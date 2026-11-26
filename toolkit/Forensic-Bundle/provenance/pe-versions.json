@@ -1,0 +1,8 @@
+{
+  "Hindsight": "2026.06",
+  "SQLECmd": "2026.10.3+3020ac2b22c3ebca695ca09591311dc9bed8f15f",
+  "MFTECmd": "2026.10.6+2faad79e5338123061bc5893ccd2055aba72a68f",
+  "SrumECmd": "2026.10.1+bf1efdc5f623fd607d4d51e9cb253617a6d822f2",
+  "Velociraptor": "0.77.3.0",
+  "Meaning": "Read from PE version resources without executing Windows code; not a signature/trust validation."
+}

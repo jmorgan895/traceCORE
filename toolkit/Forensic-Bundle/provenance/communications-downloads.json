@@ -1,0 +1,11 @@
+[
+  {
+    "name": "XstReader.zip",
+    "version": "v1.14",
+    "url": "https://github.com/Dijji/XstReader/releases/download/v1.14/XstReader.zip",
+    "sha256": "a651ecc2b39844eecebd2b4f6b405e375b47427d86075d30dbd0d07a75287796",
+    "publisher_digest_matched": false,
+    "license": "MS-PL",
+    "sourceArchiveSha256": "688d81c221c98d6d76cf1e5c789caad8268f0eee8617a37cc0567ce566619f26"
+  }
+]

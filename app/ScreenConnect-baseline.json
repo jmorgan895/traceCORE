@@ -1,0 +1,17 @@
+{
+  "ApprovedServerHosts": [],
+  "ApprovedInstanceIds": [],
+  "ApprovedOperators": [],
+  "AllowedHours": {
+    "Enabled": false,
+    "StartHour": 8,
+    "EndHour": 18,
+    "Days": [
+      "Monday",
+      "Tuesday",
+      "Wednesday",
+      "Thursday",
+      "Friday"
+    ]
+  }
+}

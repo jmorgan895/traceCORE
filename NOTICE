@@ -1,0 +1,12 @@
+traceCORE
+Copyright 2026 Elemental Enterprise
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+"traceCORE", "Elemental Enterprise" and the Tc tile logo are trademarks of Elemental Enterprise.
+The Apache License does not grant permission to use them; see TRADEMARKS.md.
+
+The release ZIP also contains third-party programs, each under its own licence. They are listed, with their
+makers, licences and where each part is used, in app/THIRD-PARTY-NOTICES.txt and in Settings > Licences in the app.
+Microsoft Sysinternals, Velociraptor, libpff and bulk_extractor are not included; the app downloads them from
+their makers when you ask it to and checks every file before use.

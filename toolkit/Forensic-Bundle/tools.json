@@ -1,0 +1,157 @@
+{
+  "SchemaVersion": 1,
+  "Target": "Windows Intel/AMD x64",
+  "PreparedDate": "2026-11-05",
+  "NativeWindowsValidation": "Not run on this macOS preparation host",
+  "Runtimes": {
+    "Python": "3.13.17 embeddable win_amd64",
+    "Dotnet": "10.0.14 win-x64"
+  },
+  "Tools": [
+    {
+      "Id": "Hindsight",
+      "Name": "Hindsight",
+      "Version": "2026.06",
+      "Executable": "tools/hindsight/hindsight.exe",
+      "PrefixArguments": [],
+      "SmokeArguments": [
+        "--help"
+      ],
+      "SmokePattern": "Hindsight|usage:",
+      "SmokeExitCodes": [
+        0
+      ],
+      "CopiedEvidenceAdapter": true,
+      "Status": "Prepared - Windows native tests pending",
+      "Note": "Frozen upstream CLI; wrapper excludes credential databases from its working copy."
+    },
+    {
+      "Id": "SQLiteDissect",
+      "Name": "DC3 SQLite Dissect",
+      "Version": "1.0.0",
+      "Executable": "tools/sqlite-dissect/sqlite_dissect.exe",
+      "PrefixArguments": [],
+      "SmokeArguments": [
+        "--help"
+      ],
+      "SmokePattern": "sqlite.dissect|usage:",
+      "SmokeExitCodes": [
+        0
+      ],
+      "CopiedEvidenceAdapter": true,
+      "Status": "Prepared - Windows native tests pending",
+      "Note": "Frozen upstream Windows x64 build; carving against supplied file copies."
+    },
+    {
+      "Id": "CCL",
+      "Name": "CCL Chromium Reader",
+      "Version": "0.3.19 (tag 0.3.19b)",
+      "Executable": "runtimes/python/python.exe",
+      "PrefixArguments": [],
+      "SmokeArguments": [],
+      "SmokePattern": "CCL_IMPORTS_OK",
+      "SmokeExitCodes": [
+        0
+      ],
+      "CopiedEvidenceAdapter": true,
+      "Status": "Prepared - Windows native tests pending",
+      "Note": "Cache adapter included; other CCL storage/session libraries are available for later integration."
+    },
+    {
+      "Id": "SQLECmd",
+      "Name": "SQLECmd",
+      "Version": "2026.10.3",
+      "Executable": "runtimes/dotnet/dotnet.exe",
+      "PrefixArguments": [
+        "tools/SQLECmd/SQLECmd.dll"
+      ],
+      "SmokeArguments": [
+        "--help"
+      ],
+      "SmokePattern": "SQLECmd|usage:",
+      "SmokeExitCodes": [
+        0
+      ],
+      "CopiedEvidenceAdapter": true,
+      "Status": "Prepared - Windows native tests pending",
+      "Note": "Pinned maps and native SQLite libraries included."
+    },
+    {
+      "Id": "MFTECmd",
+      "Name": "MFTECmd",
+      "Version": "2026.10.6",
+      "Executable": "runtimes/dotnet/dotnet.exe",
+      "PrefixArguments": [
+        "tools/MFTECmd/MFTECmd.dll"
+      ],
+      "SmokeArguments": [
+        "--help"
+      ],
+      "SmokePattern": "MFTECmd|usage:",
+      "SmokeExitCodes": [
+        0
+      ],
+      "CopiedEvidenceAdapter": true,
+      "Status": "Prepared - Windows native tests pending",
+      "Note": "Parse supplied NTFS artifact copies."
+    },
+    {
+      "Id": "SrumECmd",
+      "Name": "SrumECmd",
+      "Version": "2026.10.1",
+      "Executable": "runtimes/dotnet/dotnet.exe",
+      "PrefixArguments": [
+        "tools/SrumECmd/SrumECmd.dll"
+      ],
+      "SmokeArguments": [
+        "--help"
+      ],
+      "SmokePattern": "SrumECmd|usage:",
+      "SmokeExitCodes": [
+        0
+      ],
+      "CopiedEvidenceAdapter": true,
+      "Status": "Prepared - Windows native tests pending",
+      "Note": "Windows ESE parser; optional acquired SOFTWARE hive."
+    },
+    {
+      "Id": "PstReader",
+      "Name": "libpff PST/OST reader",
+      "Version": "libpff 20261030",
+      "Executable": "runtimes/python/python.exe",
+      "PrefixArguments": [
+        "adapters/read_pst.py"
+      ],
+      "SmokeArguments": [
+        "--version"
+      ],
+      "SmokePattern": "read_pst libpff",
+      "SmokeExitCodes": [
+        0
+      ],
+      "CopiedEvidenceAdapter": true,
+      "Status": "Added by Remote Access Review 5.8",
+      "Note": "Replaces XstReader/XstExport (quarantined by Microsoft Defender as HackTool:Win32/MailExtractor). Read-only on acquired PST/OST copies. 7.2: libpff (LGPL) is not shipped; link it in traceCORE Settings > Components (addons\\Tools\\libpff)."
+    }
+  ],
+  "DeploymentPolicy": {
+    "PortableFolder": true,
+    "RequiresInstallation": false,
+    "UsesBundledRuntimes": true,
+    "AllowInstallOrDownloadFallback": false,
+    "OnMissingPrerequisite": "Report component unavailable; never install or alter the system"
+  },
+  "CommunicationsWorkflow": {
+    "Entry": "Scan-Communications.ps1",
+    "Launcher": "Scan-Communications.cmd",
+    "Applications": [
+      "Classic Outlook PST/OST",
+      "New Outlook local stores",
+      "Classic Teams",
+      "New Teams"
+    ],
+    "Report": "PDF + inert HTML + JSONL",
+    "Coverage": "Partial local data; opaque/encrypted/unsupported schemas explicitly retained as coverage gaps",
+    "WindowsNativeValidation": "Pending"
+  }
+}

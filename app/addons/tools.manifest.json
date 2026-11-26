@@ -1,0 +1,90 @@
+{
+  "generatedUtc": "2026-11-24 02:24:52Z",
+  "files": [
+    {
+      "path": "Update-ToolManifest.ps1",
+      "sha256": "D26826AC19A3852E7CF557149D96E33D21493E706C71ED0C9EA6F7120A9499F2",
+      "bytes": 1321,
+      "signer": ""
+    },
+    {
+      "path": "Modules\\BankCorrelation.psm1",
+      "sha256": "3A4B17C8D4113E94A51EE5FFC89D7B870F60CB7FF302BD79509716E95DA1B99C",
+      "bytes": 79783,
+      "signer": ""
+    },
+    {
+      "path": "Modules\\EvidenceAddons.psm1",
+      "sha256": "C3EE6BD8A0EFE999C6F73AFE4E361F2F32F3C2979CCAC4E64F955990820DD265",
+      "bytes": 65714,
+      "signer": ""
+    },
+    {
+      "path": "Tools\\SQLite\\sqlite3.exe",
+      "sha256": "3627C4CE2632949EE6D795C92E0A33F68FB30235F0A55A7719F0636414D8E1D3",
+      "bytes": 4296192,
+      "signer": "Not signed by publisher; verified by SHA-256 (see Tools\\SQLite\\PROVENANCE.txt)",
+      "unsignedAllowed": true
+    },
+    {
+      "path": "Modules\\RsaEvidence.psm1",
+      "sha256": "449C7CC5ACF999C51432D723C2F2685A1225188B0BF38EA4429FEC2DC00A47C4",
+      "bytes": 69176,
+      "signer": ""
+    },
+    {
+      "path": "Tools\\ManagedEsent\\Esent.Interop.dll",
+      "sha256": "E0AE62A7F7D0EA369F2C9E0F4C959367432AAFF3CB599A41D5C25F2B6E1DD942",
+      "bytes": 413080,
+      "signer": "Microsoft Corporation (verified on Windows at run time)"
+    },
+    {
+      "path": "Modules\\TamperEvidence.psm1",
+      "sha256": "ED66D80495A140B84C705E8B71A6CDAA8082F92DBACE62BDE45B7E2169670256",
+      "bytes": 39867,
+      "signer": ""
+    },
+    {
+      "path": "Tools\\Tesseract\\Tesseract.dll",
+      "sha256": "BC2AD67AB5FB9E80E5E60F1A422A1F44F830FB1B9A77579E85A634B1A9630840",
+      "bytes": 133120,
+      "signer": ""
+    },
+    {
+      "path": "Tools\\Tesseract\\x64\\vcruntime140_1.dll",
+      "sha256": "A7146C08F89FE5B04541AB507CDB59FF7B44534D4BA3C668A426C6450A03434E",
+      "bytes": 50112,
+      "signer": "Microsoft Corporation (verified on Windows at run time)"
+    },
+    {
+      "path": "Tools\\Tesseract\\x64\\vcruntime140.dll",
+      "sha256": "D1F4225DF2CD877DBF130D5668A021DCE3F94118455FF5EC952061C30AFC9CE7",
+      "bytes": 178616,
+      "signer": "Microsoft Corporation (verified on Windows at run time)"
+    },
+    {
+      "path": "Tools\\Tesseract\\x64\\msvcp140.dll",
+      "sha256": "7C26614E1D733892C2DEAC7E245CE115504B1D80592DD0A01B08E3E5A55F89CA",
+      "bytes": 643512,
+      "signer": "Microsoft Corporation (verified on Windows at run time)"
+    },
+    {
+      "path": "Tools\\Tesseract\\x64\\leptonica-1.82.0.dll",
+      "sha256": "DFCB3E6ED0B16BC55BFDBCF53543CFE42A354B87C3E35BD3A95EEBF005D73E76",
+      "bytes": 4168192,
+      "signer": ""
+    },
+    {
+      "path": "Tools\\Tesseract\\x64\\tesseract50.dll",
+      "sha256": "DE4D04EC75095374D98F5DD7A60D14D7E2E0F76589DB693ECCF7AE658BE8CB2B",
+      "bytes": 2788352,
+      "signer": ""
+    },
+    {
+      "path": "Tools\\Tesseract\\tessdata\\eng.traineddata",
+      "sha256": "8280AED0782FE27257A68EA10FE7EF324CA0F8D85BD2FD145D1C2B560BCB66BA",
+      "bytes": 15400601,
+      "signer": ""
+    }
+  ]
+}

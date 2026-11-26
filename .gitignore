@@ -1,0 +1,24 @@
+# build output and caches
+dist/
+build/.cache/
+__pycache__/
+*.pyc
+# never commit case data or results
+Reports/
+Cases/
+*.evtx
+# third-party binaries come from their makers (see toolkit/Forensic-Bundle/provenance) or the release ZIP
+app/tools/
+app/addons/Tools/
+app/bin/
+app/runtime/
+*.exe
+*.dll
+*.pyd
+*.cab
+# editor / OS
+.DS_Store
+._*
+Thumbs.db
+.vscode/
+.idea/

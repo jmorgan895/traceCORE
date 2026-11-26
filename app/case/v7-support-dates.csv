@@ -1,0 +1,27 @@
+Type,Product,Version,Editions,Match,LastDay,Source
+Windows,Windows 11,26H2,Home/Pro,,2028-10-09,https://learn.microsoft.com/en-us/lifecycle/products/windows-11-home-and-pro
+Windows,Windows 11,26H1,Home/Pro,,2028-03-14,https://learn.microsoft.com/en-us/lifecycle/products/windows-11-home-and-pro
+Windows,Windows 11,25H2,Home/Pro,,2027-10-12,https://learn.microsoft.com/en-us/lifecycle/products/windows-11-home-and-pro
+Windows,Windows 11,24H2,Home/Pro,,2026-10-13,https://learn.microsoft.com/en-us/lifecycle/products/windows-11-home-and-pro
+Windows,Windows 11,23H2,Home/Pro,,2025-11-11,https://learn.microsoft.com/en-us/lifecycle/products/windows-11-home-and-pro
+Windows,Windows 11,22H2,Home/Pro,,2024-10-08,https://learn.microsoft.com/en-us/lifecycle/products/windows-11-home-and-pro
+Windows,Windows 11,21H2,Home/Pro,,2023-10-10,https://learn.microsoft.com/en-us/lifecycle/products/windows-11-home-and-pro
+Windows,Windows 11,26H2,Enterprise,,2029-10-08,https://learn.microsoft.com/en-us/lifecycle/products/windows-11-enterprise-and-education
+Windows,Windows 11,26H1,Enterprise,,2029-03-13,https://learn.microsoft.com/en-us/lifecycle/products/windows-11-enterprise-and-education
+Windows,Windows 11,25H2,Enterprise,,2028-10-10,https://learn.microsoft.com/en-us/lifecycle/products/windows-11-enterprise-and-education
+Windows,Windows 11,24H2,Enterprise,,2027-10-12,https://learn.microsoft.com/en-us/lifecycle/products/windows-11-enterprise-and-education
+Windows,Windows 11,23H2,Enterprise,,2026-11-10,https://learn.microsoft.com/en-us/lifecycle/products/windows-11-enterprise-and-education
+Windows,Windows 11,22H2,Enterprise,,2025-10-14,https://learn.microsoft.com/en-us/lifecycle/products/windows-11-enterprise-and-education
+Windows,Windows 11,21H2,Enterprise,,2024-10-08,https://learn.microsoft.com/en-us/lifecycle/products/windows-11-enterprise-and-education
+Windows,Windows 10,22H2,All,,2025-10-14,Windows 10 end of support (Extended Security Updates available separately)
+Windows,Windows 10,21H2,All,,2024-06-11,Windows 10 21H2 end of servicing (Enterprise)
+Software,Office 2016,,,(?i)^Microsoft Office.*2016,2025-10-14,https://techcommunity.microsoft.com/blog/officeeos/office-20162019-support-ends-today-prepare-for-office-ltsc-2021-end-of-support/4461272
+Software,Office 2019,,,(?i)^Microsoft Office.*2019,2025-10-14,https://techcommunity.microsoft.com/blog/officeeos/office-20162019-support-ends-today-prepare-for-office-ltsc-2021-end-of-support/4461272
+Software,Office 2021 / LTSC 2021,,,(?i)^Microsoft Office.*(2021|LTSC 2021),2026-10-13,https://learn.microsoft.com/lifecycle/products/office-ltsc-2021
+Software,Office LTSC 2024,,,(?i)^Microsoft Office.*(2024|LTSC 2024),2029-10-09,https://learn.microsoft.com/en-us/lifecycle/products/office-ltsc-2024
+Software,Office 2013,,,(?i)^Microsoft Office.*2013,2023-04-11,Microsoft lifecycle
+Software,Office 2010,,,(?i)^Microsoft Office.*2010,2020-10-13,Microsoft lifecycle
+Software,Adobe Flash Player,,,(?i)Adobe Flash Player,2020-12-31,Adobe
+Software,Microsoft Silverlight,,,(?i)^Microsoft Silverlight,2021-10-12,Microsoft lifecycle
+Software,Python 2,,,(?i)^Python 2\.,2020-01-01,python.org
+Software,Adobe Reader XI,,,(?i)Adobe Reader XI,2017-10-15,Adobe

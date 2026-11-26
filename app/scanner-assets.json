@@ -1,0 +1,5 @@
+{
+  "tools/yara/yara64.exe": "6b4897b945f408080645ec06e2d2540f067a57a68d5e5830781cdc1d88fc41e2",
+  "rules/triage.yar": "35454ac6021804813af31b090d68f6dc159c16d20cba4a43ebe87bb20ee74e90",
+  "rules/signature-base-curated.yar": "d4eb8be6621a5be7d5d4cc910edb0da7bc9fbcd355f1cbf654f1de10e4fb87a8"
+}

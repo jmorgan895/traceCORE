@@ -1,0 +1,133 @@
+﻿Domain,Category
+# Matching is by domain and its subdomains (mail.google.com matches before google.com when listed first). Edit freely; first match wins.
+mail.google.com,Personal email
+gmail.com,Personal email
+mail.yahoo.com,Personal email
+outlook.live.com,Personal email
+aol.com,Personal email
+mail.aol.com,Personal email
+icloud.com,Personal email
+office.com,Work tools / Microsoft 365
+office365.com,Work tools / Microsoft 365
+microsoft365.com,Work tools / Microsoft 365
+sharepoint.com,Work tools / Microsoft 365
+outlook.office.com,Work tools / Microsoft 365
+outlook.office365.com,Work tools / Microsoft 365
+teams.microsoft.com,Work tools / Microsoft 365
+teams.live.com,Work tools / Microsoft 365
+login.microsoftonline.com,Work tools / Microsoft 365
+portal.azure.com,Work tools / Microsoft 365
+admin.microsoft.com,Work tools / Microsoft 365
+onedrive.com,Work tools / Microsoft 365
+quickbooks.intuit.com,Work tools / Microsoft 365
+qbo.intuit.com,Work tools / Microsoft 365
+docusign.net,Work tools / Microsoft 365
+docusign.com,Work tools / Microsoft 365
+zoom.us,Work tools / Microsoft 365
+webex.com,Work tools / Microsoft 365
+google.com,Search
+bing.com,Search
+duckduckgo.com,Search
+search.yahoo.com,Search
+ecosia.org,Search
+search.brave.com,Search
+facebook.com,Social media
+fb.com,Social media
+messenger.com,Social media
+instagram.com,Social media
+tiktok.com,Social media
+x.com,Social media
+twitter.com,Social media
+snapchat.com,Social media
+reddit.com,Social media
+pinterest.com,Social media
+threads.net,Social media
+tumblr.com,Social media
+nextdoor.com,Social media
+linkedin.com,Professional networking
+youtube.com,Video / streaming
+youtu.be,Video / streaming
+netflix.com,Video / streaming
+hulu.com,Video / streaming
+disneyplus.com,Video / streaming
+max.com,Video / streaming
+hbomax.com,Video / streaming
+twitch.tv,Video / streaming
+primevideo.com,Video / streaming
+peacocktv.com,Video / streaming
+paramountplus.com,Video / streaming
+spotify.com,Video / streaming
+pandora.com,Video / streaming
+vimeo.com,Video / streaming
+amazon.com,Shopping
+ebay.com,Shopping
+walmart.com,Shopping
+target.com,Shopping
+etsy.com,Shopping
+temu.com,Shopping
+shein.com,Shopping
+wayfair.com,Shopping
+costco.com,Shopping
+kohls.com,Shopping
+macys.com,Shopping
+aliexpress.com,Shopping
+qvc.com,Shopping
+poshmark.com,Shopping
+cnn.com,News / entertainment
+foxnews.com,News / entertainment
+nytimes.com,News / entertainment
+msn.com,News / entertainment
+news.yahoo.com,News / entertainment
+buzzfeed.com,News / entertainment
+people.com,News / entertainment
+tmz.com,News / entertainment
+usatoday.com,News / entertainment
+nbcnews.com,News / entertainment
+abcnews.go.com,News / entertainment
+cbsnews.com,News / entertainment
+wpxi.com,News / entertainment
+kdka.com,News / entertainment
+wtae.com,News / entertainment
+post-gazette.com,News / entertainment
+triblive.com,News / entertainment
+dailymail.co.uk,News / entertainment
+roblox.com,Games
+poki.com,Games
+miniclip.com,Games
+chess.com,Games
+pogo.com,Games
+steampowered.com,Games
+epicgames.com,Games
+crazygames.com,Games
+addictinggames.com,Games
+espn.com,Sports
+nfl.com,Sports
+nba.com,Sports
+mlb.com,Sports
+draftkings.com,Sports
+fanduel.com,Sports
+cbssports.com,Sports
+expedia.com,Travel
+booking.com,Travel
+airbnb.com,Travel
+tripadvisor.com,Travel
+southwest.com,Travel
+delta.com,Travel
+united.com,Travel
+aa.com,Travel
+vrbo.com,Travel
+indeed.com,Job search
+ziprecruiter.com,Job search
+glassdoor.com,Job search
+monster.com,Job search
+careerbuilder.com,Job search
+examplebank.com,Banking / finance
+examplebank.com,Banking / finance
+chase.com,Banking / finance
+bankofamerica.com,Banking / finance
+wellsfargo.com,Banking / finance
+pnc.com,Banking / finance
+citizensbank.com,Banking / finance
+navyfederal.org,Banking / finance
+paypal.com,Banking / finance
+venmo.com,Banking / finance

@@ -1,0 +1,131 @@
+traceCORE - third-party notices
+================================
+
+Shipped with traceCORE under their own licences
+-----------------------------------------------
+* traceCORE NTFS reader (addons\TcNtfs.cs) - Elemental Enterprise
+  Licence: Part of traceCORE
+  Licence text: LICENSE-TOOL.txt
+
+* Microsoft Edge WebView2 SDK 1.0.3650.58 (WinForms control and loader) - Microsoft Corporation
+  Licence: BSD-3-Clause (reference only)
+  Licence text: traceCORE\bin\LICENSE-WebView2.txt
+  Shows traceCORE's own screens inside traceCORE.exe using the Edge engine that is part of Windows 10 and 11. Nothing is installed.
+  https://www.nuget.org/packages/Microsoft.Web.WebView2/1.0.3650.58
+
+* Kristi and Poppins fonts (Fontsource packages) - Astigmatic (Kristi); Indian Type Foundry (Poppins)
+  Licence: SIL Open Font License 1.1
+  Licence text: traceCORE\ui\fonts
+  The traceCORE wordmark in the app window, shipped on the drive (no internet use).
+  https://fontsource.org
+
+* SQLite command-line shell 3.54.1 - SQLite (D. Richard Hipp)
+  Licence: Public domain
+  Licence text: addons\Tools\SQLite\PROVENANCE.txt
+  https://sqlite.org/
+
+* ManagedEsent 1.9.4 - Microsoft
+  Licence: MIT
+  Licence text: addons\Tools\ManagedEsent\PROVENANCE.txt
+  https://github.com/microsoft/ManagedEsent
+
+* Tesseract OCR 5 (.NET wrapper 5.2.0), Leptonica 1.82, English model - Tesseract OCR project; Charles Weld; Dan Bloomberg
+  Licence: Apache-2.0 (Tesseract, wrapper, model); BSD-2-Clause (Leptonica)
+  Licence text: addons\Tools\Tesseract\licenses
+  https://github.com/tesseract-ocr/tesseract
+
+* Microsoft Visual C++ runtime 14.51 (app-local) - Microsoft
+  Licence: Microsoft Visual Studio redistributable files
+  Licence text: addons\Tools\Tesseract\PROVENANCE.txt
+  https://learn.microsoft.com/cpp/windows/latest-supported-vc-redist
+
+* YARA 4.6.0 - VirusTotal
+  Licence: BSD-3-Clause
+  Licence text: tools\yara\LICENSE-YARA.txt
+  https://virustotal.github.io/yara/
+
+* signature-base YARA rules (curated subset, about 1,800 rules) - Florian Roth / Nextron Systems
+  Licence: Detection Rule License 1.1 (the rule author is shown with every match)
+  Licence text: rules\LICENSE-signature-base.txt
+  https://github.com/Neo23x0/signature-base
+
+* Eric Zimmerman tools 2026.10 (MFTECmd, SrumECmd, SQLECmd) - Eric Zimmerman
+  Licence: MIT
+  Licence text: tools\Forensic-Bundle\licenses\MFTECmd
+  https://ericzimmerman.github.io/
+
+* Hindsight 2026.06 - Ryan Benson (Obsidian Forensics)
+  Licence: Apache-2.0 (source included)
+  Licence text: tools\Forensic-Bundle\licenses\Hindsight
+  https://github.com/obsidianforensics/hindsight
+
+* DC3 SQLite Dissect 1.0.0 - Department of Defense Cyber Crime Center (DC3)
+  Licence: DC3 SQLite Dissect Open Source License (source included)
+  Licence text: tools\Forensic-Bundle\licenses\SQLite-Dissect
+  https://github.com/dod-cyber-crime-center/sqlite-dissect
+
+* CCL Chromium Reader 0.3.19 - CCL Forensics
+  Licence: MIT (source included)
+  Licence text: tools\Forensic-Bundle\licenses\CCL
+  https://github.com/cclgroupltd/ccl_chromium_reader
+
+* Python 3.13.17 (private copy) - Python Software Foundation
+  Licence: PSF-2.0
+  Licence text: tools\Forensic-Bundle\licenses\CPython-LICENSE.txt
+  https://www.python.org/
+
+* .NET 10.0.14 runtime (private copy) - Microsoft
+  Licence: MIT (with third-party notices)
+  Licence text: tools\Forensic-Bundle\licenses\dotnet-LICENSE.txt
+  https://dotnet.microsoft.com/
+
+* Standard PDF font metrics - Adobe (Core 14 AFM metrics)
+  Licence: See LICENSE-FONT-METRICS.txt
+  Licence text: LICENSE-FONT-METRICS.txt
+
+Not shipped: download from the maker and link in Settings > Components
+----------------------------------------------------------------------
+* Sysinternals tools - Microsoft (Sysinternals)
+  Licence: Sysinternals Software License Terms (free; redistribution not permitted)
+  Microsoft does not offer distribution licences for Sysinternals tools, even when given away free, and asks people to download them from Microsoft.
+  https://learn.microsoft.com/sysinternals/
+
+* Velociraptor 0.77.3 (optional fallback) - Rapid7 / Velocidex
+  Licence: AGPL-3.0 (copyleft; not shipped with traceCORE)
+  Velociraptor's licence (AGPL) requires shipping its source code with every copy, so traceCORE does not include it. traceCORE's own NTFS reader now does the raw copies and the change journal; Velociraptor is only used if that reader cannot run on a computer (for example under an application control policy).
+  https://github.com/Velocidex/velociraptor/releases/tag/v0.77.3
+
+* bulk_extractor 2.2.0 (optional) - Simson Garfinkel
+  Licence: GPL-3.0-or-later (copyleft; not shipped with traceCORE)
+  bulk_extractor's licence (GPL) requires shipping its source code with every copy, so traceCORE does not include it. Link it here to search the page file for web and email addresses left in memory.
+  https://github.com/simsong/bulk_extractor/releases/tag/v2.2.0
+
+* libpff 20261030 (pypff for Python 3.13) - Joachim Metz
+  Licence: LGPL-3.0-or-later (copyleft; not shipped with traceCORE)
+  libpff's licence (LGPL) carries obligations when it is shipped, so traceCORE does not include it. Get the maker's Python package from PyPI once and link it; traceCORE checks its fingerprint before every use.
+  https://pypi.org/project/libpff-python/20261030/
+
+Provided by Windows
+-------------------
+* Windows PowerShell 5.1 and .NET Framework 4.7.2+ - Microsoft
+  Licence: Part of Windows
+  https://learn.microsoft.com/powershell/
+
+* Microsoft Edge - Microsoft
+  Licence: Part of Windows
+  https://www.microsoft.com/edge
+
+* Windows Package Manager (winget) - Microsoft
+  Licence: Part of Windows (App Installer)
+  https://learn.microsoft.com/windows/package-manager/
+
+Only on the PC where you build a bootable USB or a signed release
+-----------------------------------------------------------------
+* Windows ADK and Windows PE add-on - Microsoft
+  Licence: Free download from Microsoft; Windows PE is built on your PC, never shipped
+  https://learn.microsoft.com/windows-hardware/get-started/adk-install
+
+* Azure Artifact Signing client tools - Microsoft
+  Licence: Free tools; the signing service is a paid Azure subscription in your organization's name
+  https://learn.microsoft.com/azure/artifact-signing/
+

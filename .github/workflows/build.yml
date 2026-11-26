@@ -1,0 +1,36 @@
+name: build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Mono (C# compiler)
+        run: sudo apt-get update && sudo apt-get install -y mono-mcs
+      - name: Build app (without the third-party toolkit)
+        run: python3 build/build.py
+      - name: Check PowerShell scripts parse and are ASCII
+        shell: pwsh
+        run: |
+          $bad = 0
+          Get-ChildItem app, toolkit -Recurse -Include *.ps1, *.psm1 | ForEach-Object {
+            $t = $null; $e = $null
+            [void][System.Management.Automation.Language.Parser]::ParseFile($_.FullName, [ref]$t, [ref]$e)
+            if ($e) { $bad++; Write-Host "::error file=$($_.FullName)::$($e[0].Message)" }
+            $bytes = [IO.File]::ReadAllBytes($_.FullName)
+            $start = if ($bytes.Length -ge 3 -and $bytes[0] -eq 0xEF -and $bytes[1] -eq 0xBB -and $bytes[2] -eq 0xBF) { 3 } else { 0 }
+            for ($i = $start; $i -lt $bytes.Length; $i++) { if ($bytes[$i] -gt 127) { $bad++; Write-Host "::error file=$($_.FullName)::non-ASCII byte"; break } }
+          }
+          if ($bad) { exit 1 }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: traceCORE-app-only
+          path: dist/*.zip

@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "about": "Security software traceCORE recognizes when Windows Security Center is not available (Windows Server, offline disks) and for naming history events. 'match' is tested against Security Center display names, installed program names and service names. 'alongsideDefender': true means the maker supports running it with Microsoft Defender also switched on, so two active products are only noted, not flagged. Edit this file to add products; a product not listed is still reported by Security Center.",
+  "products": [
+    {"id": "defender", "name": "Microsoft Defender Antivirus", "maker": "Microsoft", "match": "Windows Defender|Microsoft Defender", "services": "^(WinDefend|Sense|MDCoreSvc)$", "folders": ["ProgramData\\Microsoft\\Windows Defender"], "isDefender": true, "alongsideDefender": true},
+    {"id": "malwarebytes", "name": "Malwarebytes / ThreatDown", "maker": "Malwarebytes", "match": "Malwarebytes|ThreatDown", "services": "^(MBAMService|MBEndpointAgent)$", "folders": ["ProgramData\\Malwarebytes", "ProgramData\\Malwarebytes Endpoint Agent", "ProgramData\\ThreatDown"], "alongsideDefender": true},
+    {"id": "huntress", "name": "Huntress", "maker": "Huntress Labs", "match": "Huntress", "services": "^(HuntressAgent|HuntressRio|HuntressUpdater)$", "folders": ["Program Files\\Huntress"], "alongsideDefender": true},
+    {"id": "sentinelone", "name": "SentinelOne", "maker": "SentinelOne", "match": "Sentinel ?One|Sentinel Agent", "services": "^(SentinelAgent|SentinelStaticEngine|SentinelHelperService|LogProcessorService)$", "folders": ["Program Files\\SentinelOne"], "alongsideDefender": false},
+    {"id": "crowdstrike", "name": "CrowdStrike Falcon", "maker": "CrowdStrike", "match": "CrowdStrike|Falcon Sensor", "services": "^(CSFalconService|CSAgent)$", "folders": ["Program Files\\CrowdStrike"], "alongsideDefender": false},
+    {"id": "sophos", "name": "Sophos", "maker": "Sophos", "match": "Sophos", "services": "^(Sophos.*|SAVService|SntpService|hmpalertsvc)$", "folders": ["ProgramData\\Sophos", "Program Files\\Sophos"], "alongsideDefender": false},
+    {"id": "eset", "name": "ESET", "maker": "ESET", "match": "ESET", "services": "^(ekrn|EraAgentSvc)$", "folders": ["ProgramData\\ESET", "Program Files\\ESET"], "alongsideDefender": false},
+    {"id": "bitdefender", "name": "Bitdefender", "maker": "Bitdefender", "match": "Bitdefender", "services": "^(bdredline|EPSecurityService|EPProtectedService|EPIntegrationService|VSSERV|ProductAgentService)$", "folders": ["ProgramData\\Bitdefender", "Program Files\\Bitdefender"], "alongsideDefender": false},
+    {"id": "norton", "name": "Norton", "maker": "Gen Digital (Norton)", "match": "Norton", "services": "^(NortonSecurity|nsWscSvc|Norton.*)$", "folders": ["ProgramData\\Norton", "Program Files\\Norton Security"], "alongsideDefender": false},
+    {"id": "mcafee", "name": "McAfee", "maker": "McAfee", "match": "McAfee|Trellix", "services": "^(mfefire|mfevtp|mfemms|McAPExe|mfewc|masvc)$", "folders": ["ProgramData\\McAfee", "Program Files\\McAfee"], "alongsideDefender": false},
+    {"id": "webroot", "name": "Webroot", "maker": "OpenText (Webroot)", "match": "Webroot", "services": "^(WRSVC|WRCoreService|WRSkyClient)$", "folders": ["ProgramData\\WRData", "Program Files\\Webroot"], "alongsideDefender": true},
+    {"id": "avast", "name": "Avast / AVG", "maker": "Gen Digital (Avast)", "match": "Avast|AVG ", "services": "^(avast! Antivirus|AvastWscReporter|AVGSvc|aswbIDSAgent)$", "folders": ["ProgramData\\Avast Software", "ProgramData\\AVG"], "alongsideDefender": false},
+    {"id": "kaspersky", "name": "Kaspersky", "maker": "Kaspersky", "match": "Kaspersky", "services": "^(AVP.*|klnagent)$", "folders": ["ProgramData\\Kaspersky Lab"], "alongsideDefender": false},
+    {"id": "trendmicro", "name": "Trend Micro", "maker": "Trend Micro", "match": "Trend Micro|Apex One", "services": "^(Amsp|TmCCSF|ntrtscan|TMBMServer)$", "folders": ["ProgramData\\Trend Micro", "Program Files\\Trend Micro"], "alongsideDefender": false}
+  ]
+}

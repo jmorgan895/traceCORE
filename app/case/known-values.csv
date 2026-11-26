@@ -1,0 +1,5 @@
+Value,Type,Label,Trust,Note
+# Example rows (lines starting with # are ignored). Trust: Trusted, Ours, Attacker, Suspicious, Unknown
+# 412-555-0100,Phone,Our bank (real number),Trusted,From the bank website
+# 203.0.113.10,IP,Office internet,Ours,
+# 203.0.113.0/16,IP,Mobile carrier range seen in the fraud,Suspicious,

@@ -1,0 +1,657 @@
+{
+ "version": 1,
+ "about": "Every third-party part traceCORE uses. Policy: Included = shipped on the drive under its own licence (notice in THIRD-PARTY-NOTICES.txt); GetAndLink = the maker does not allow redistribution, it costs money, or its licence is copyleft (GPL, AGPL, LGPL), so you download it from the maker and link it in Settings; Windows = part of Windows; BuildTools = only needed on your own PC to build a bootable USB or a signed release.",
+ "components": [
+  {
+   "id": "sysinternals",
+   "name": "Sysinternals tools",
+   "maker": "Microsoft (Sysinternals)",
+   "policy": "GetAndLink",
+   "licence": "Sysinternals Software License Terms (free; redistribution not permitted)",
+   "why": "Microsoft does not offer distribution licences for Sysinternals tools, even when given away free, and asks people to download them from Microsoft.",
+   "usedBy": [
+    "IT health check > advanced options",
+    "Incident trace > Banking-compromise checks (deep collection)"
+   ],
+   "purpose": "Start-up items (Autoruns), file signatures (Sigcheck), network connections (Tcpvcon), signed-in users (PsLoggedon), system summary (PsInfo), processor features (Coreinfo), service permissions (AccessChk), folder sizes (Du).",
+   "page": "https://learn.microsoft.com/sysinternals/",
+   "terms": "https://learn.microsoft.com/sysinternals/license-terms",
+   "folder": "Tools\\Sysinternals",
+   "signer": "Microsoft Corporation",
+   "files": [
+    {
+     "name": "autorunsc64.exe",
+     "url": "https://live.sysinternals.com/autorunsc64.exe",
+     "alt": [
+      "autorunsc.exe"
+     ]
+    },
+    {
+     "name": "sigcheck64.exe",
+     "url": "https://live.sysinternals.com/sigcheck64.exe",
+     "alt": [
+      "sigcheck.exe"
+     ]
+    },
+    {
+     "name": "tcpvcon64.exe",
+     "url": "https://live.sysinternals.com/tcpvcon64.exe",
+     "alt": [
+      "tcpvcon.exe"
+     ]
+    },
+    {
+     "name": "PsLoggedon64.exe",
+     "url": "https://live.sysinternals.com/PsLoggedon64.exe",
+     "alt": [
+      "PsLoggedon.exe"
+     ]
+    },
+    {
+     "name": "PsInfo64.exe",
+     "url": "https://live.sysinternals.com/PsInfo64.exe"
+    },
+    {
+     "name": "Coreinfo64.exe",
+     "url": "https://live.sysinternals.com/Coreinfo64.exe"
+    },
+    {
+     "name": "accesschk64.exe",
+     "url": "https://live.sysinternals.com/accesschk64.exe"
+    },
+    {
+     "name": "du64.exe",
+     "url": "https://live.sysinternals.com/du64.exe"
+    }
+   ],
+   "zips": [
+    "https://download.sysinternals.com/files/SysinternalsSuite.zip"
+   ],
+   "optional": true,
+   "parts": [
+    {
+     "part": "Autoruns (autorunsc64)",
+     "step": "IT health check > Start-up entries with signatures; Incident trace > Banking-compromise checks",
+     "reads": "Every program set to start with Windows or at sign-in: Run keys, services, scheduled tasks, browser add-ons, drivers",
+     "gives": "A list of start-up entries with publisher and signature, so unsigned or unknown start-up programs stand out"
+    },
+    {
+     "part": "Sigcheck (sigcheck64)",
+     "step": "Incident trace > Banking-compromise checks",
+     "reads": "Programs in each user's AppData and in ProgramData",
+     "gives": "The unsigned programs in places malware usually hides (sigcheck_unsigned_*.csv)"
+    },
+    {
+     "part": "TCPView console (tcpvcon64)",
+     "step": "Incident trace > Banking-compromise checks",
+     "reads": "Open network connections at the moment of collection",
+     "gives": "Which program is talking to which address (tcpvcon.csv)"
+    },
+    {
+     "part": "PsLoggedon (PsLoggedon64)",
+     "step": "Incident trace > Banking-compromise checks",
+     "reads": "Who is signed in locally and over the network",
+     "gives": "A record of every account signed in during collection (psloggedon.txt)"
+    },
+    {
+     "part": "PsInfo (PsInfo64)",
+     "step": "IT health check > System summary",
+     "reads": "Windows version, install date, uptime, hardware",
+     "gives": "A one-page system summary"
+    },
+    {
+     "part": "Coreinfo (Coreinfo64)",
+     "step": "IT health check > Processor features",
+     "reads": "The processor's security and virtualisation features",
+     "gives": "Whether features such as virtualisation-based security can be used"
+    },
+    {
+     "part": "AccessChk (accesschk64)",
+     "step": "IT health check > Service permissions",
+     "reads": "The permissions on every Windows service",
+     "gives": "Services that ordinary users can change (a way to gain administrator rights)"
+    },
+    {
+     "part": "Du (du64)",
+     "step": "IT health check > Storage (option)",
+     "reads": "Folder sizes on the system drive",
+     "gives": "The largest folders, for disk-space findings"
+    }
+   ]
+  },
+  {
+   "id": "velociraptor",
+   "name": "Velociraptor 0.77.3 (optional fallback)",
+   "maker": "Rapid7 / Velocidex",
+   "policy": "GetAndLink",
+   "licence": "AGPL-3.0 (copyleft; not shipped with traceCORE)",
+   "why": "Velociraptor's licence (AGPL) requires shipping its source code with every copy, so traceCORE does not include it. traceCORE's own NTFS reader now does the raw copies and the change journal; Velociraptor is only used if that reader cannot run on a computer (for example under an application control policy).",
+   "usedBy": [
+    "Incident trace > Raw NTFS copy and USN journal (fallback only)"
+   ],
+   "purpose": "Raw NTFS copies of locked files and the USN change journal, when traceCORE's own reader cannot run.",
+   "page": "https://github.com/Velocidex/velociraptor/releases/tag/v0.77.3",
+   "terms": "https://github.com/Velocidex/velociraptor/blob/master/LICENSE",
+   "folder": "Tools\\Velociraptor",
+   "signer": "Rapid7 LLC",
+   "files": [
+    {
+     "name": "velociraptor.exe",
+     "url": "https://github.com/Velocidex/velociraptor/releases/download/v0.77.3/velociraptor-v0.77.3-windows-amd64.exe.gz",
+     "gzip": true,
+     "downloadSha256": "0b9cd957e5605da74994a6c29934da9af0e3af9c9b808f2274c826fba32dc3ae",
+     "alt": [
+      "velociraptor-v0.77.3-windows-amd64.exe"
+     ]
+    }
+   ],
+   "optional": true,
+   "parts": [
+    {
+     "part": "velociraptor.exe",
+     "step": "Incident trace > Raw NTFS copy and USN journal",
+     "reads": "The drive directly, only when traceCORE's own NTFS reader cannot run (for example under application control)",
+     "gives": "The same copies the NTFS reader makes: master file table, SOFTWARE hive, SRUM database, page file, and the change journal"
+    }
+   ]
+  },
+  {
+   "id": "bulk_extractor",
+   "name": "bulk_extractor 2.2.0 (optional)",
+   "maker": "Simson Garfinkel",
+   "policy": "GetAndLink",
+   "licence": "GPL-3.0-or-later (copyleft; not shipped with traceCORE)",
+   "why": "bulk_extractor's licence (GPL) requires shipping its source code with every copy, so traceCORE does not include it. Link it here to search the page file for web and email addresses left in memory.",
+   "usedBy": [
+    "Incident trace > Pagefile memory-remnant search"
+   ],
+   "purpose": "Searches a copy of the Windows page file for web addresses, domains and email addresses.",
+   "page": "https://github.com/simsong/bulk_extractor/releases/tag/v2.2.0",
+   "terms": "https://github.com/simsong/bulk_extractor/blob/main/LICENSE.md",
+   "folder": "Tools\\bulk_extractor",
+   "files": [
+    {
+     "name": "bulk_extractor64.exe",
+     "url": "https://github.com/simsong/bulk_extractor/releases/download/v2.2.0/bulk_extractor64.exe",
+     "downloadSha256": "dfcc678ee3b7da111e8fba6259c4e842ffffcbe42dd96e6c6e6cc238d74bd911",
+     "sha256": "dfcc678ee3b7da111e8fba6259c4e842ffffcbe42dd96e6c6e6cc238d74bd911"
+    }
+   ],
+   "optional": true,
+   "parts": [
+    {
+     "part": "bulk_extractor64.exe",
+     "step": "Incident trace > Pagefile memory-remnant search",
+     "reads": "A copy of pagefile.sys (memory Windows wrote to disk)",
+     "gives": "Web addresses, domains and email addresses that were in memory, even if history was cleared; the ones that match the case are listed in the report"
+    }
+   ]
+  },
+  {
+   "id": "libpff",
+   "name": "libpff 20261030 (pypff for Python 3.13)",
+   "maker": "Joachim Metz",
+   "policy": "GetAndLink",
+   "licence": "LGPL-3.0-or-later (copyleft; not shipped with traceCORE)",
+   "why": "libpff's licence (LGPL) carries obligations when it is shipped, so traceCORE does not include it. Get the maker's Python package from PyPI once and link it; traceCORE checks its fingerprint before every use.",
+   "usedBy": [
+    "Incident trace > Outlook and Teams (offline)"
+   ],
+   "purpose": "Reads classic Outlook PST/OST files in place. Without it, new Outlook and Teams are still read; classic Outlook files are listed as not read.",
+   "page": "https://pypi.org/project/libpff-python/20261030/",
+   "terms": "https://github.com/libyal/libpff/blob/main/COPYING.LESSER",
+   "folder": "Tools\\libpff",
+   "signer": "",
+   "files": [
+    {
+     "name": "pypff.cp313-win_amd64.pyd",
+     "url": "https://files.pythonhosted.org/packages/c0/6f/b91f417198b7f034161b8305e58251b30299162a0ca45adf28421c0ddd18/libpff_python-20261030-cp313-cp313-win_amd64.whl",
+     "archive": true,
+     "downloadSha256": "7012593ca41e4e4c633a3b215290136ef252400e99dd0092d6bc96406335a590",
+     "sha256": "c45b2408ead766ae9d6620bd60fca289c0b18f852a0a13d16ba7ed942329a929"
+    }
+   ],
+   "optional": true,
+   "parts": [
+    {
+     "part": "pypff (libpff for Python)",
+     "step": "Incident trace > Outlook and Teams (offline)",
+     "reads": "Classic Outlook .pst and .ost files, read in place without signing in",
+     "gives": "Messages that match the incident rules (senders, subjects, words, addresses), exported with their times; nothing else is copied"
+    }
+   ]
+  },
+  {
+   "id": "tcntfs",
+   "name": "traceCORE NTFS reader (addons\\TcNtfs.cs)",
+   "maker": "Elemental Enterprise",
+   "policy": "Included",
+   "licence": "Part of traceCORE",
+   "usedBy": [
+    "Incident trace > Raw NTFS copy and USN journal",
+    "Incident trace > Deleted files (case period)",
+    "Offline examination > Find deleted files"
+   ],
+   "purpose": "Reads NTFS directly: copies locked files, lists and recovers deleted files, reads the USN change journal.",
+   "page": "",
+   "notice": "LICENSE-TOOL.txt",
+   "parts": [
+    {
+     "part": "Raw copy",
+     "step": "Incident trace > Raw NTFS copy and USN journal",
+     "reads": "The NTFS file system directly, bypassing Windows file locks",
+     "gives": "Copies of locked files: the master file table, SOFTWARE hive, SRUM database and (optionally) the page file"
+    },
+    {
+     "part": "Change journal",
+     "step": "Incident trace > Raw NTFS copy and USN journal",
+     "reads": "The USN change journal",
+     "gives": "When each file was created, changed, renamed or deleted in the period (usn-journal-case-window.jsonl, plus usn-key-file-changes.csv for files such as the browser history)"
+    },
+    {
+     "part": "Deleted files",
+     "step": "Incident trace > Deleted files (case period); Offline examination",
+     "reads": "File records marked deleted, the Recycle Bin and shadow copies",
+     "gives": "Every file deleted in the period with its path and times; files that matter recovered and hashed; Windows and security updates grouped as update bursts"
+    }
+   ]
+  },
+  {
+   "id": "webview2",
+   "name": "Microsoft Edge WebView2 SDK 1.0.3650.58 (WinForms control and loader)",
+   "maker": "Microsoft Corporation",
+   "policy": "Included",
+   "licence": "BSD-3-Clause (reference only)",
+   "why": "Shows traceCORE's own screens inside traceCORE.exe using the Edge engine that is part of Windows 10 and 11. Nothing is installed.",
+   "usedBy": [
+    "traceCORE.exe (the app window)"
+   ],
+   "purpose": "Hosts the app window's screens.",
+   "page": "https://www.nuget.org/packages/Microsoft.Web.WebView2/1.0.3650.58",
+   "notice": "traceCORE\\bin\\LICENSE-WebView2.txt",
+   "parts": [
+    {
+     "part": "Microsoft.Web.WebView2.Core.dll, .WinForms.dll",
+     "step": "traceCORE.exe > app window",
+     "reads": "Nothing; it displays traceCORE\\ui",
+     "gives": "The app window"
+    },
+    {
+     "part": "WebView2Loader.dll (x64, x86)",
+     "step": "traceCORE.exe > start",
+     "reads": "The Edge WebView2 runtime already on Windows",
+     "gives": "Starts the window's engine; if it is missing (Windows PE), the classic windows open instead"
+    }
+   ]
+  },
+  {
+   "id": "fonts-ui",
+   "name": "Kristi and Poppins fonts (Fontsource packages)",
+   "maker": "Astigmatic (Kristi); Indian Type Foundry (Poppins)",
+   "policy": "Included",
+   "licence": "SIL Open Font License 1.1",
+   "why": "The traceCORE wordmark in the app window, shipped on the drive (no internet use).",
+   "usedBy": [
+    "traceCORE.exe (the app window)"
+   ],
+   "purpose": "Wordmark lettering.",
+   "page": "https://fontsource.org",
+   "notice": "traceCORE\\ui\\fonts"
+  },
+  {
+   "id": "sqlite",
+   "name": "SQLite command-line shell 3.54.1",
+   "maker": "SQLite (D. Richard Hipp)",
+   "policy": "Included",
+   "licence": "Public domain",
+   "usedBy": [
+    "Usage timeline > Websites",
+    "Incident trace > RSA authenticator review"
+   ],
+   "purpose": "Reads copies of browser history databases.",
+   "page": "https://sqlite.org/",
+   "notice": "addons\\Tools\\SQLite\\PROVENANCE.txt",
+   "parts": [
+    {
+     "part": "sqlite3.exe",
+     "step": "Usage timeline; Incident trace > RSA authenticator review",
+     "reads": "Copies of the Edge, Chrome and Firefox history databases (never the originals)",
+     "gives": "Pages visited and downloads, with times, for the timeline and the bank-session comparison"
+    }
+   ]
+  },
+  {
+   "id": "managedesent",
+   "name": "ManagedEsent 1.9.4",
+   "maker": "Microsoft",
+   "policy": "Included",
+   "licence": "MIT",
+   "usedBy": [
+    "Usage timeline > App use",
+    "Incident trace > RSA authenticator review",
+    "Case timeline"
+   ],
+   "purpose": "Reads copies of the SRUM app-usage database.",
+   "page": "https://github.com/microsoft/ManagedEsent",
+   "notice": "addons\\Tools\\ManagedEsent\\PROVENANCE.txt",
+   "parts": [
+    {
+     "part": "Esent.Interop.dll",
+     "step": "Usage timeline; Incident trace > RSA authenticator review",
+     "reads": "A copy of SRUDB.dat, Windows' record of app and network use (usually the last 30 to 60 days)",
+     "gives": "Which apps ran, for how long, with keyboard, microphone and network activity per hour"
+    }
+   ]
+  },
+  {
+   "id": "tesseract",
+   "name": "Tesseract OCR 5 (.NET wrapper 5.2.0), Leptonica 1.82, English model",
+   "maker": "Tesseract OCR project; Charles Weld; Dan Bloomberg",
+   "policy": "Included",
+   "licence": "Apache-2.0 (Tesseract, wrapper, model); BSD-2-Clause (Leptonica)",
+   "usedBy": [
+    "Evidence timeline > Add screenshots or scanned PDFs"
+   ],
+   "purpose": "Reads text from screenshots and scanned PDFs.",
+   "page": "https://github.com/tesseract-ocr/tesseract",
+   "notice": "addons\\Tools\\Tesseract\\licenses",
+   "parts": [
+    {
+     "part": "Tesseract OCR",
+     "step": "Evidence timeline > import",
+     "reads": "Screenshots and scanned PDFs you add (bank portals, phone call logs, texts)",
+     "gives": "The text in the picture, turned into rows you check before they are used"
+    }
+   ]
+  },
+  {
+   "id": "vcredist",
+   "name": "Microsoft Visual C++ runtime 14.51 (app-local)",
+   "maker": "Microsoft",
+   "policy": "Included",
+   "licence": "Microsoft Visual Studio redistributable files",
+   "usedBy": [
+    "Evidence timeline (needed by Tesseract)"
+   ],
+   "purpose": "Runtime the Tesseract libraries need.",
+   "page": "https://learn.microsoft.com/cpp/windows/latest-supported-vc-redist",
+   "notice": "addons\\Tools\\Tesseract\\PROVENANCE.txt",
+   "parts": [
+    {
+     "part": "Visual C++ runtime",
+     "step": "Evidence timeline",
+     "reads": "Nothing; it is a support library",
+     "gives": "Lets the Tesseract libraries run from the tool folder without installing anything"
+    }
+   ]
+  },
+  {
+   "id": "yara",
+   "name": "YARA 4.6.0",
+   "maker": "VirusTotal",
+   "policy": "Included",
+   "licence": "BSD-3-Clause",
+   "usedBy": [
+    "Incident trace > Optional current scans"
+   ],
+   "purpose": "Signature scan of selected files.",
+   "page": "https://virustotal.github.io/yara/",
+   "notice": "tools\\yara\\LICENSE-YARA.txt",
+   "parts": [
+    {
+     "part": "yara64.exe",
+     "step": "Incident trace > Optional current scans",
+     "reads": "Files in the folder you choose to scan (within size limits); nothing is changed or removed",
+     "gives": "Files matching known malware patterns, with the rule name that matched"
+    }
+   ]
+  },
+  {
+   "id": "signature-base",
+   "name": "signature-base YARA rules (curated subset, about 1,800 rules)",
+   "maker": "Florian Roth / Nextron Systems",
+   "policy": "Included",
+   "licence": "Detection Rule License 1.1 (the rule author is shown with every match)",
+   "usedBy": [
+    "Incident trace > Optional current scans (rules for YARA)"
+   ],
+   "purpose": "Rules for crimeware, remote-access trojans, stealers and hacking tools.",
+   "page": "https://github.com/Neo23x0/signature-base",
+   "notice": "rules\\LICENSE-signature-base.txt",
+   "parts": [
+    {
+     "part": "Curated rules (about 1,800)",
+     "step": "Incident trace > Optional current scans",
+     "reads": "Used by YARA",
+     "gives": "Matches for crimeware, remote-access trojans, password stealers and hacking tools"
+    }
+   ]
+  },
+  {
+   "id": "eztools",
+   "name": "Eric Zimmerman tools 2026.10 (MFTECmd, SrumECmd, SQLECmd)",
+   "maker": "Eric Zimmerman",
+   "policy": "Included",
+   "licence": "MIT",
+   "usedBy": [
+    "Incident trace > File-system timeline",
+    "Incident trace > SRUM cross-check",
+    "Incident trace > Browser database parse"
+   ],
+   "purpose": "Parses the MFT, USN journal, SRUM and SQLite databases.",
+   "page": "https://ericzimmerman.github.io/",
+   "notice": "tools\\Forensic-Bundle\\licenses\\MFTECmd",
+   "parts": [
+    {
+     "part": "MFTECmd",
+     "step": "Incident trace > File-system timeline (MFTECmd)",
+     "reads": "The master file table copy",
+     "gives": "Every file's created, changed and accessed times in one timeline"
+    },
+    {
+     "part": "SrumECmd",
+     "step": "Incident trace > SRUM cross-check (SrumECmd)",
+     "reads": "The SRUM database copy",
+     "gives": "A second, independent read of app and network use, to confirm the first one"
+    },
+    {
+     "part": "SQLECmd",
+     "step": "Incident trace > Browser database parse (SQLECmd)",
+     "reads": "Copies of browser databases",
+     "gives": "A standard parse of history and downloads, to cross-check the other browser readers"
+    }
+   ]
+  },
+  {
+   "id": "hindsight",
+   "name": "Hindsight 2026.06",
+   "maker": "Ryan Benson (Obsidian Forensics)",
+   "policy": "Included",
+   "licence": "Apache-2.0 (source included)",
+   "usedBy": [
+    "Incident trace > Browser history deep parse"
+   ],
+   "purpose": "Browser history and cache timeline.",
+   "page": "https://github.com/obsidianforensics/hindsight",
+   "notice": "tools\\Forensic-Bundle\\licenses\\Hindsight",
+   "parts": [
+    {
+     "part": "hindsight.exe",
+     "step": "Incident trace > Browser history deep parse (Hindsight)",
+     "reads": "Copies of Chrome and Edge profiles (password and cookie stores are left out)",
+     "gives": "Full history, downloads and browser settings, in one timeline"
+    }
+   ]
+  },
+  {
+   "id": "sqlite-dissect",
+   "name": "DC3 SQLite Dissect 1.0.0",
+   "maker": "Department of Defense Cyber Crime Center (DC3)",
+   "policy": "Included",
+   "licence": "DC3 SQLite Dissect Open Source License (source included)",
+   "usedBy": [
+    "Incident trace > Deleted browser record carving"
+   ],
+   "purpose": "Recovers deleted records from SQLite databases.",
+   "page": "https://github.com/dod-cyber-crime-center/sqlite-dissect",
+   "notice": "tools\\Forensic-Bundle\\licenses\\SQLite-Dissect",
+   "parts": [
+    {
+     "part": "sqlite_dissect.exe",
+     "step": "Incident trace > Deleted browser record carving (SQLite Dissect)",
+     "reads": "The free space inside browser history databases",
+     "gives": "History records that were deleted or cleared but are still in the file"
+    }
+   ]
+  },
+  {
+   "id": "ccl",
+   "name": "CCL Chromium Reader 0.3.19",
+   "maker": "CCL Forensics",
+   "policy": "Included",
+   "licence": "MIT (source included)",
+   "usedBy": [
+    "Incident trace > Browser cache decode",
+    "Incident trace > Outlook and Teams (offline)"
+   ],
+   "purpose": "Browser cache, Teams and new Outlook data.",
+   "page": "https://github.com/cclgroupltd/ccl_chromium_reader",
+   "notice": "tools\\Forensic-Bundle\\licenses\\CCL",
+   "parts": [
+    {
+     "part": "CCL Chromium Reader",
+     "step": "Incident trace > Browser cache decode (CCL)",
+     "reads": "The Edge and Chrome cache",
+     "gives": "Pages and files that were loaded, even if history was cleared"
+    },
+    {
+     "part": "CCL Chromium Reader",
+     "step": "Incident trace > Outlook and Teams (offline)",
+     "reads": "New Outlook and Teams local storage",
+     "gives": "Chats and messages that match the incident rules"
+    }
+   ]
+  },
+  {
+   "id": "python",
+   "name": "Python 3.13.17 (private copy)",
+   "maker": "Python Software Foundation",
+   "policy": "Included",
+   "licence": "PSF-2.0",
+   "usedBy": [
+    "Incident trace (runs Hindsight, SQLite Dissect, CCL and libpff)"
+   ],
+   "purpose": "Runs Hindsight, SQLite Dissect and CCL without installing anything.",
+   "page": "https://www.python.org/",
+   "notice": "tools\\Forensic-Bundle\\licenses\\CPython-LICENSE.txt",
+   "parts": [
+    {
+     "part": "Python 3.13 (private copy)",
+     "step": "Incident trace",
+     "reads": "Nothing itself",
+     "gives": "Runs the browser and email readers from the tool folder; nothing is installed on the computer"
+    }
+   ]
+  },
+  {
+   "id": "dotnet10",
+   "name": ".NET 10.0.14 runtime (private copy)",
+   "maker": "Microsoft",
+   "policy": "Included",
+   "licence": "MIT (with third-party notices)",
+   "usedBy": [
+    "Incident trace (runs MFTECmd, SrumECmd, SQLECmd)"
+   ],
+   "purpose": "Runs the Eric Zimmerman tools without installing anything.",
+   "page": "https://dotnet.microsoft.com/",
+   "notice": "tools\\Forensic-Bundle\\licenses\\dotnet-LICENSE.txt",
+   "parts": [
+    {
+     "part": ".NET 10 (private copy)",
+     "step": "Incident trace",
+     "reads": "Nothing itself",
+     "gives": "Runs the Eric Zimmerman tools from the tool folder; nothing is installed on the computer"
+    }
+   ]
+  },
+  {
+   "id": "font-metrics",
+   "name": "Standard PDF font metrics",
+   "maker": "Adobe (Core 14 AFM metrics)",
+   "policy": "Included",
+   "licence": "See LICENSE-FONT-METRICS.txt",
+   "usedBy": [
+    "Every PDF report"
+   ],
+   "purpose": "Text widths for the built-in PDF writer.",
+   "page": "",
+   "notice": "LICENSE-FONT-METRICS.txt"
+  },
+  {
+   "id": "powershell",
+   "name": "Windows PowerShell 5.1 and .NET Framework 4.7.2+",
+   "maker": "Microsoft",
+   "policy": "Windows",
+   "licence": "Part of Windows",
+   "usedBy": [
+    "Everything"
+   ],
+   "purpose": "Runs the tool.",
+   "page": "https://learn.microsoft.com/powershell/",
+   "detect": "powershell"
+  },
+  {
+   "id": "edge",
+   "name": "Microsoft Edge",
+   "maker": "Microsoft",
+   "policy": "Windows",
+   "licence": "Part of Windows",
+   "usedBy": [
+    "Case timeline (PDF printing)"
+   ],
+   "purpose": "Prints timeline PDFs in the final style. Without it, a plainer PDF is made.",
+   "page": "https://www.microsoft.com/edge",
+   "detect": "edge"
+  },
+  {
+   "id": "winget",
+   "name": "Windows Package Manager (winget)",
+   "maker": "Microsoft",
+   "policy": "Windows",
+   "licence": "Part of Windows (App Installer)",
+   "usedBy": [
+    "IT health check (optional update check)",
+    "Fix-it script"
+   ],
+   "purpose": "Checks for and installs updates from each software maker.",
+   "page": "https://learn.microsoft.com/windows/package-manager/",
+   "detect": "winget"
+  },
+  {
+   "id": "adk",
+   "name": "Windows ADK and Windows PE add-on",
+   "maker": "Microsoft",
+   "policy": "BuildTools",
+   "licence": "Free download from Microsoft; Windows PE is built on your PC, never shipped",
+   "usedBy": [
+    "Make a bootable USB (Build-WinPE-USB.ps1)"
+   ],
+   "purpose": "Builds the Secure Boot Windows PE start-up partition.",
+   "page": "https://learn.microsoft.com/windows-hardware/get-started/adk-install",
+   "detect": "adk"
+  },
+  {
+   "id": "artifact-signing",
+   "name": "Azure Artifact Signing client tools",
+   "maker": "Microsoft",
+   "policy": "BuildTools",
+   "licence": "Free tools; the signing service is a paid Azure subscription in your organization's name",
+   "usedBy": [
+    "Signed releases (build\\Build-Release.ps1)"
+   ],
+   "purpose": "Signs traceCORE.exe and the scripts with your verified identity.",
+   "page": "https://learn.microsoft.com/azure/artifact-signing/",
+   "detect": "signtool"
+  }
+ ]
+}

@@ -1,0 +1,47 @@
+Changes made to this bundle for Remote Access Review 5.1 (2026-11-06)
+-------------------------------------------------------------------
+No tool, runtime or adapter binary was changed. Two wrapper scripts were fixed and re-pinned
+in Payload-SHA256.json (new size and SHA-256):
+
+  Bundle-Common.ps1          Test-BundleIntegrity read Payload-SHA256.json with
+                             @(Get-Content | ConvertFrom-Json). Windows PowerShell 5.1 returns a
+                             JSON array as a single object, so the manifest looked like 1 row and
+                             every entry point stopped with "Invalid or incomplete payload
+                             manifest". The bundle had only been tested on PowerShell 7.
+  Communications-Helpers.ps1 Same pattern in Test-CommunicationAcquisition (Outlook/Teams scan).
+
+Both now assign the parsed JSON first and then wrap it in @(), which works in 5.1 and 7.
+
+5.3 (2026-11-06): Bundle-Common.ps1 Test-BundleIntegrity honours BUNDLE_SKIP_TOOL_DIRS, a list of
+tool folders (tools/<name>) that the Remote Access Review worker has already switched off because
+their files failed its own per-file check (for example blocked by antivirus). Those tools are never
+run in that case; every other file is still verified. Re-pinned in Payload-SHA256.json.
+
+5.5 (2026-11-09): Test-BundleIntegrity hashes each file with shared read access (an antivirus or
+indexer holding a file open is not a failure) and its error names the file and the Windows reason
+instead of the generic "The file '...' cannot be read". Re-pinned in Payload-SHA256.json.
+
+5.7 (2026-11-09): Invoke-BundleProcess gave every tool a TEMP folder inside its (deep) working folder.
+Hindsight and SQLite Dissect are PyInstaller programs that unpack paths of about 110 characters into
+TEMP, which went past Windows' 260-character limit (Hindsight: "PYI-1484 Failed to extract
+pyhindsight\lib\proto\content\browser\..."). When the folder path is long, a short temporary folder
+(<drive of the toolkit>:\~rt\<8 characters>) is used instead and removed when the program ends.
+Re-pinned in Payload-SHA256.json.
+
+5.8 (2026-11-09): XstReader/XstExport 1.14 REMOVED (tools/XstExport). Microsoft Defender quarantines
+XstExport.exe as HackTool:Win32/MailExtractor!AMTR. Replaced by libpff 20261030 (tools/pypff, LGPL-3.0+,
+wheel SHA-256 7012593c...a590 from PyPI) driven by adapters/read_pst.py on the bundled Python 3.13.
+Export-OutlookFile.ps1 now runs that reader and writes the same messages.jsonl / coverage.json layout,
+so Scan-Communications.ps1 and adapters/communications.py are unchanged. libpff also returns orphan
+(deleted but recoverable) items; they are marked "Recovered". tools.json: XstExport entry replaced by
+PstReader (startup check: read_pst.py --version). Payload-SHA256.json updated for all of the above.
+sources/xstreader-source.zip removed as well (unused; avoids antivirus flags on the toolkit).
+
+5.9  (Remote Access Review 5.9 - selective mail export)
+  - adapters/read_pst.py: new --mode select (reads the live PST/OST read-only, exports ONLY messages that meet the
+    incident rules as .eml with an X-RAR-Export note, plus selected.csv/.jsonl and a counts-only scan-summary.json
+    with the mailbox size/time/SHA-256 before and after reading) and --select-jsonl (same rules on Teams/new Outlook
+    records). The old full mode is unchanged but is no longer called by Remote Access Review.
+  - Communications-Helpers.ps1 Find-CommunicationSources: when RAR_SKIP_CLASSIC_OUTLOOK=1, PST/OST files are not
+    discovered or copied (Remote Access Review reads them in place instead).
+  - Payload-SHA256.json re-pinned for these two files.

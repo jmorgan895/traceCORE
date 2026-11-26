@@ -1,0 +1,75 @@
+﻿traceCORE 7.2 - WHAT IS INCLUDED (portable)
+=====================================================
+Everything the tool uses is inside this folder. Paths below are relative to START-HERE.cmd.
+Nothing is installed, registered, or downloaded on the computer being examined. Temporary files
+go to Reports\_temp\ on this drive; evidence and reports go to Reports\.
+
+Needed from Windows itself (built in to Windows 10/11, cannot be bundled):
+  Windows PowerShell 5.1 (64-bit), .NET Framework 4.7.2 or later, WinForms.
+
+Scripts (this tool)
+  START-HERE.cmd ................ the only thing to open
+  Case-Wizard.ps1 ............... 5-step case window
+  Preflight.ps1 ................. readiness check before every run
+  Run-Collection.ps1 ............ background worker
+  Review-RemoteAccess.ps1 ....... collector; V3-*/V35-*/V4-*/V45-*/V46-*/V5*-* pieces
+  addons\Modules\*.psm1 ......... evidence modules (banking checks, bank correlation, RSA, tamper)
+  advanced\Classic-Window.cmd ... 4.6 single-page window (optional)
+  advanced\Run-Command-Line.cmd . text-only collector (optional)
+
+Bundled programs
+  tools\yara\yara64.exe ............................ YARA 4.6.0 (current YARA scan)
+  rules\triage.yar, rules\signature-base-curated.yar  YARA rules (about 1,800)
+  addons\Tools\SQLite\sqlite3.exe .................. SQLite 3.54.1 (reads COPIES of browser history)
+  addons\Tools\ManagedEsent\Esent.Interop.dll ...... ManagedEsent 1.9.4 (reads COPIES of SRUM)
+  Sysinternals (autorunsc, sigcheck, tcpvcon, PsLoggedon, PsInfo, Coreinfo, AccessChk, Du) are NOT included from 7.2:
+      Microsoft does not offer distribution licences for them. Get them from Microsoft and link them in
+      Settings > Components (they go to addons\Tools\Sysinternals\ and are signature-checked before each use).
+      Every third-party part and its licence: THIRD-PARTY-NOTICES.txt
+  addons\TcNtfs.cs (TcNtfs.dll in signed builds) .. traceCORE's own NTFS reader: raw copies of locked files, deleted files,
+                                                     the USN change journal (no third-party licence)
+  Velociraptor (AGPL), bulk_extractor (GPL) and libpff (LGPL) are NOT included from 7.2: their copyleft licences
+      carry obligations when shipped. Link them in Settings > Components if you want them (addons\Tools\Velociraptor,
+      addons\Tools\bulk_extractor, addons\Tools\libpff); traceCORE's own reader replaces Velociraptor, bulk_extractor
+      is only needed for the page-file search, and libpff only for classic Outlook PST/OST files.
+  tools\Forensic-Bundle\ ............................ Windows Forensic Tools Bundle (459 files, pinned):
+      tools\MFTECmd\ SrumECmd\ SQLECmd\          Eric Zimmerman tools 2026.10 (run on private .NET 10)
+      tools\hindsight\hindsight.exe              Hindsight 2026.06 (browser history)
+      tools\sqlite-dissect\sqlite_dissect.exe    DC3 SQLite Dissect 1.0.0 (deleted-record carving)
+      tools\ccl\ + adapters\ccl_cache.py         CCL Chromium Reader 0.3.19 (browser cache, Teams/new Outlook)
+      adapters\read_pst.py                      classic Outlook PST/OST read in place, using libpff when linked
+      runtimes\python\  runtimes\dotnet\         private Python 3.13.17 and .NET 10.0.14
+      PATCH-NOTES-5.1.txt                       script fixes, XstReader replaced by libpff (see PATCH-NOTES-5.1.txt) for Windows PowerShell 5.1
+  tools\Windows-Forensic-Tools-Bundle.zip ............ spare copy of the toolkit exactly as shipped; "Fix blocked toolkit
+                                                       files" puts back removed files from it
+                                                       (each file fingerprint-checked)
+
+Case files (edit for each case)
+  case\bank-sessions.csv   bank login log (TimestampLocal, IP, Function[, Label])
+  case\statements.csv      what people said or wrote (Date, Time, Source, Person, Statement, Approximate)
+  case\known-locations.csv office/home addresses and networks
+
+Integrity
+  PACKAGE-SHA256.json            fingerprints of this tool's own files (checked by preflight)
+  addons\tools.manifest.json     fingerprints of the add-on modules and programs
+  tools\Forensic-Bundle\Payload-SHA256.json  fingerprints of all toolkit files (checked before each use)
+  scanner-assets.json            fingerprints of YARA and its rules
+
+Not included (not used by this tool): WinPmem / RAM capture, Hayabusa, Chainsaw, KAPE, Loki.
+
+6.0 computer usage timeline: uses the bundled sqlite3.exe (browser history) and ManagedEsent (SRUM), both hash-checked against addons\tools.manifest.json. No new third-party programs.
+
+7.0 IT health check: Health-Wizard.ps1 (window), Health-Run.ps1 (worker), V7-Health.ps1 (collectors),
+V7-Health-Report.ps1 (findings rules and reports), case\v7-support-dates.csv (end-of-support dates, editable).
+Usage timeline executive summary: V7-Usage-Summary.ps1. Built-in Windows commands used: net accounts, auditpol,
+netsh wlan, w32tm, dsregcmd, powercfg /batteryreport.
+
+7.1 additions:
+  Evidence timeline: Evidence-Wizard.ps1, Evidence-Run.ps1, V7-Evidence.ps1 (readers, OCR, parsing),
+    V7-Evidence-Report.ps1 (comparisons and report), case\known-values.csv (labels).
+  addons\Tools\Tesseract\ ... Tesseract OCR 5 via the charlesw .NET wrapper 5.2.0 (Apache-2.0), Leptonica 1.82
+    (BSD-2), English model tessdata_best (Apache-2.0), Microsoft Visual C++ runtime 14.51 app-local (Microsoft-signed).
+    See addons\Tools\Tesseract\PROVENANCE.txt and licenses\.
+  Fix-it script: V7-FixScript.ps1.
+  Offline/bootable: V7-Offline.ps1, PE-Start.ps1, PE-Run.ps1, WinPE\PE-Launcher.ps1, Build-WinPE-USB.ps1.
+    Windows PE itself is not included: Build-WinPE-USB.ps1 builds it on your PC from Microsoft's ADK.

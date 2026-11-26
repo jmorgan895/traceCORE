@@ -1,0 +1,837 @@
+﻿traceCORE - VERSION 7.2 (PORTABLE, BOOTABLE, READY TO RUN)
+
+  THE DRIVE
+    traceCORE.exe     the app: double-click it and accept the administrator prompt
+    Start traceCORE.cmd  the same app, opened through Windows PowerShell - use it when traceCORE.exe does nothing
+    READ-ME.txt       this file
+    case\             your case inputs (bank login log, statements, known numbers) - templates to start from
+    Reports\          every result, case and log (created on first use)
+    traceCORE\        the app's own files: scripts, forensic toolkit, rules, the app screens (ui\) - readable,
+                      and checked against traceCORE\PACKAGE-SHA256.json every time the app starts
+
+  1. Copy the whole package onto the tool drive (exFAT or NTFS; not FAT32). If you copy from a ZIP you
+     downloaded, right-click the ZIP > Properties > tick "Unblock" first. If you copy from a Mac, the app
+     removes the hidden ._ files macOS leaves behind.
+  2. Double-click traceCORE.exe and accept the administrator prompt (declining gives limited coverage).
+     The app window opens with the same screens as the design: Home, IT health check, Usage timeline,
+     Evidence timeline, Case timeline, Incident trace, Offline examination, What it checks, Reports,
+     Diagnostics and Settings. Nothing is installed on the computer; temporary files stay in Reports\_temp.
+     In this build Home, Incident trace, Reports and Diagnostics run in the new window; the other screens open
+     their current window (same engine) until they move over.
+  3. If double-clicking traceCORE.exe does nothing, Windows is blocking it (usually the Defender rule that blocks
+     unsigned programs started from a USB drive; it stays that way until traceCORE.exe is code-signed). Double-click
+     "Start traceCORE.cmd" instead: it opens the same app and screens through Windows PowerShell and asks for
+     administrator rights the same way. traceCORE\START-HERE-classic.cmd still opens the classic start window.
+  4. traceCORE.exe does not start if any of its own files was changed; copy the build onto the drive again
+     (Reports, Cases and case are never affected).
+
+NEW IN 7.2
+  CASE TIMELINE (start window > Case timeline)
+    One folder per case in Cases\<case>\ keeps everything together: the evidence files as received (with
+    SHA-256), the records read from them, the collection runs from each computer, known numbers and IPs, the
+    drafted rows, every review decision and every published version. Nothing outside the drive is changed.
+      1 Case and evidence: name the matter, set the collection period, the main period (the days the timeline
+        shows) and the time zone. "Add a file" brings in bank/vendor sign-in logs, carrier call and text records,
+        bank emails and notices, and written statements (CSV, Excel, PDF or pictures; pictures are read by OCR
+        and marked "to check"). "Add a collection run" adds an incident trace run from Reports: sign-ins, unlocks,
+        lid open/close, sleep, network joins with their address, browser history, SRUM app use (with its +/-
+        margin), the RSA app's own log, remote-control tools and Prefetch.
+        "Compare and draft the timeline" lines every record up and drafts the rows itself:
+          - our own bank sign-ins with what the laptop did in the same minutes ("Bank + laptop");
+          - attacker/fake rows with calls in progress and what was NOT recorded on the laptop, naming each check
+            ("No keyboard input recorded in any app 10:34:41-10:39:03 (SRUM)");
+          - each statement against the nearest record: within 30 min (60 when "about") it matches; up to 75 min
+            the note says the time was corrected from the record; further away the link waits for approval;
+          - one summary row per source before the main period and on days without attacker activity.
+        Laptop key events are always drafted; other laptop activity only within 30 minutes of an outside record.
+      2 Known numbers and IPs: label, trust and the one-line definition printed in "How to read this timeline".
+      3 Review the timeline: pick a row to see the draft, its records and the source picture; Keep or Leave out,
+        your own wording (the draft is kept beside it), notes, and approval of proposed links. New evidence can be
+        added at any time: your decisions and wording are kept, changed rows show the old and new draft.
+      4 Publish: a new version each time in published\v<n>_<date>\ - PDF in the style of the final timeline
+        (printed by Edge in the background; a plainer PDF in Windows PE), HTML, the rows as published and an
+        evidence index with SHA-256. T-numbers never change once published; later rows get letters (T63a).
+        Publishing is blocked while rows need review unless you choose "Publish as a draft" (marked DRAFT).
+        Anyone may Finalize; the Windows user name is recorded. Every change is in review-log.csv.
+      Time zones: each file you add gets "Times in this file are" (the zone the source itself used; carriers often
+        use UTC). Until it is set ("Not known yet") the file's records are held out of the comparison and a final
+        version cannot be published. Every record keeps the time exactly as its source showed it, that zone, and
+        the moment in UTC (records.csv: RecordedTime, RecordedZone, Utc); the evidence copies are never changed.
+        "Show times in" on the Publish tab prints any version in the case zone, another zone or UTC; the tool's own
+        wording is redrafted in that zone, and where a source recorded in a different zone its own time is printed
+        under the row time ("10:03 AM (15:03 UTC as recorded)"). Rows you edited have their clock times converted
+        and must be checked once per zone before a non-draft version (zone-checks.csv records who checked them).
+        Reviews, edits and T-numbers do not change.
+
+  FLASH DRIVE AND COMPRESSED EVIDENCE (7.2)
+    - Run everything from the flash drive (a 128 GB drive formatted exFAT or NTFS). Reports, evidence and temporary
+      files all stay on it; nothing is written to the examined computer's drive, which is preserved for the authorities.
+      Preflight shows the drive's format and free space and warns on FAT32 (it cannot hold files over 4 GB).
+    - "Compress and seal evidence" (on by default): evidence is packed into ZIPs as the run goes. Raw copies (file
+      table, page file, SRUM, registry hive, change journal) are packed as soon as the toolkit has read them,
+      recovered deleted files right after their step, and the rest at the end. Every file's SHA-256 is taken while
+      it is packed, the ZIP is read back and each file checked, and only then is the loose copy removed. A real run
+      of 945 MB packed into 142 MB (15%).
+    - The case folder then holds: Incident-Trace-Report_<PC>_<time>.pdf, Appendices\, Case-Timeline_*.csv,
+      Evidence-01-raw-copies.zip, Evidence-02-recovered-files.zip, Evidence-03-collection.zip (each with a .sha256),
+      evidence-SHA256.csv (every file: ZIP, path, size, SHA-256), packing-log.txt and Chain-of-Custody.txt.
+      The ZIPs open in Windows Explorer; unpacking all of them rebuilds the original evidence folder exactly.
+    - The page file is copied only when the drive has room for it plus 2 GB; otherwise the report says why.
+    - The case timeline reads packed runs directly ("Add a collection run": pick the Case_ folder).
+
+  TIMELINE LAYOUT (7.2)
+    - Published timelines are landscape, one table per day: ID, Time, Who (with an Attacker / Fake caller tag where
+      the case labels say so), Where, the bank/phone records, the laptop, the person's written account and Source.
+      Attacker rows are shaded. Calls in progress are shown in red under the bank record. The same table is printed
+      by Edge or, on the bootable USB, by the built-in PDF writer. Reviewed rows are never changed by the layout.
+
+  DELETED FILES (incident trace, offline examination, case timeline)
+    - Lists every file deleted during the case period: the exact time from the NTFS change journal (or the
+      Recycle Bin), the full path, size and times from the file table. traceCORE reads NTFS itself
+      (addons\TcNtfs.cs; no third-party licence) and never writes to the examined disk.
+    - Files that give context are recovered as evidence: browser and app history and caches, user files and
+      downloads, temp files and traces (shortcuts, jump lists, PowerShell history, remote-tool logs), programs and
+      scripts. Recovery order: the Recycle Bin copy, the newest shadow copy that still has it, then the data still in
+      the file record or in clusters NTFS still marks as free. Files whose clusters were reused are listed as not
+      recovered. Nothing is carved; carving free space needs PhotoRec or The Sleuth Kit linked (GPL, not shipped).
+    - Routine updates are summarized, not listed one by one: Windows Update, Defender and other definition updates,
+      Office, browsers and runtimes become rows such as "Windows Update: 1,842 files removed or replaced 2:10-2:25 AM".
+    - Output: deleted-files-v7.2\ (incident trace) or deleted-files\ (offline): deleted-files.csv, update-activity.csv,
+      recovered\ with recovered-SHA256.csv, summary.json. Limits: 200 MB per file, 4 GB in total.
+    - Copyleft programs are not shipped from 7.2: Velociraptor (AGPL) and libpff (LGPL) are optional
+      "get from the maker and link" components in Settings; the internal edition keeps them linked.
+
+  SECURITY SOFTWARE (health check, offline examination, incident trace, case timeline)
+    - Lists every product Windows Security Center has registered: antivirus, anti-spyware and firewall, with
+      on / off / paused / expired, definitions up to date, its program and that program's signature.
+      Defender, Malwarebytes, Huntress, Sophos and others are all found this way, one or several at once.
+    - Also lists security software that is installed but not registered (it may be off or expired).
+      Products traceCORE recognizes by name are in addons\security-products.json; edit it to add more.
+    - More than one antivirus switched on is "Worth a look", unless it is a combination the maker supports
+      (for example Malwarebytes or Huntress alongside Defender), which is only noted.
+    - History: every time security software was switched off, paused, expired, had an exclusion added, or
+      its service was stopped, disabled or installed (routine stops at shut-down and starts at start-up are
+      left out). Incident traces keep it in security-software-v7.2\ and the case timeline drafts a row for each.
+    - Windows Server has no Security Center and an offline disk cannot be asked, so there the list comes from
+      installed programs, services and folders, and the history from the event logs.
+
+  SETTINGS AND THIRD-PARTY COMPONENTS (start window > Settings and third-party components)
+    Components lists every third-party part: included with traceCORE (with its licence), provided by Windows,
+    needed only on the PC where you build, or "get from the maker and link". Microsoft does not allow the
+    Sysinternals tools to be shipped with other tools, so they are no longer on the drive: press "Download for me"
+    (fetched from Microsoft after you accept Microsoft's terms) or download the Sysinternals Suite ZIP yourself and
+    use "Link files". Only programs with a valid Microsoft signature are accepted; their fingerprints are kept in
+    addons\tools.local.json and checked again before every use. Until they are linked, the checks that need them
+    are skipped and the reports say so. General holds the organization and examiner names, the time zone for
+    new cases, how long run logs are kept and whether downloads are allowed. Licences shows every notice.
+    YARA matches now show each rule's author, as the Detection Rule License requires.
+
+  SIGNED RELEASES (build\Build-Release.ps1, run on your own PC)
+    Signed releases carry traceCORE.exe (a small launcher with Elemental Enterprise's name, version and
+    icon) and an Authenticode signature (SHA-256, timestamped) on the launcher and on every script and module of
+    this tool. Third-party programs keep their makers' own signatures. SIGNED.json lists every signed file; the
+    start window checks them each time and shows "Signed by ..." or how many files changed since signing.
+    Because the scripts are signed they also run where Group Policy requires signed scripts (AllSigned) and
+    where application control allows a trusted publisher. Not signed: the Fix-it scripts the health check
+    writes for each computer (they are created on the spot) and START-HERE.cmd (Windows cannot sign .cmd files).
+    New signed programs can still show a SmartScreen notice until Microsoft's reputation for the publisher builds
+    up; every release signed with the same identity adds to it.
+      .\build\Build-Release.ps1 -Mode TestCertificate          try the whole flow on your PC (not for others)
+      .\build\Build-Release.ps1 -Mode ArtifactSigning -MetadataJson C:\signing\metadata.json
+      .\build\Build-Release.ps1 -Mode Certificate -Thumbprint <certificate thumbprint>
+
+  RUN LOG AND DIAGNOSTICS (every window and every run)
+    Each window and worker writes Reports\_logs\<time>_<part>_<computer>_<process>.log (readable) and .jsonl
+    (one JSON line per event). It records the environment at start (Windows build, PowerShell, administrator or
+    not, language mode, execution policy, Defender, Smart App Control, AppLocker, drive and free space), each step
+    and how long it took, each external program and its exit code, and every error - including the ones a run
+    caught and carried on from - sorted into AccessDenied, Blocked, NotFound, InUse, Timeout, Network, Data,
+    MissingTool or Unknown, with a plain hint and the script file and line. A copy goes into each report folder
+    (run-log.txt). Passwords and BitLocker recovery keys are never written (they are removed if they ever appear).
+    Start window > "Save diagnostics for support" makes Reports\Diagnostics_<computer>_<time>.zip: a summary of
+    every problem in the last 14 days (how often, where in the code, what to do) plus the logs. No evidence or
+    reports are included.
+
+NEW IN 7.1
+  EVIDENCE TIMELINE (start window > Evidence timeline)
+    For records from outside the computer, from anyone: bank/vendor/Microsoft 365 sign-in logs, phone carrier
+    call/text records, lists of known IPs and phone numbers, and statements. Files can be CSV, text, Excel (.xlsx),
+    PDF or screenshots/photos. Pictures and PDF pages are read with Windows' built-in OCR and Tesseract 5 (bundled
+    in addons\Tools\Tesseract, fingerprint-checked); the better reading is kept.
+      1 Add evidence: say what each file is and which time zone its times are in.
+      2 Check what was read: every row beside its picture with the line outlined; fix, add or exclude rows.
+      3 Known numbers and IPs: label each one Trusted / Ours / Attacker / Suspicious / Unknown (IP ranges work).
+        "Save as this drive's default list" keeps them in case\known-values.csv.
+      4 Build the timeline: merges the checked records with earlier health checks, usage timelines and case
+        reviews; compares each sign-in with nearby calls and the computer's activity, each call with nearby
+        sign-ins, and each statement with the nearest record ("Supported" or how far the nearest record is).
+        "Use these records in the incident trace" writes case\bank-sessions.csv, statements.csv and
+        known-locations.csv (old files kept as .bak).
+    Results: Reports\Evidence_<case>_<time>\ (sources with SHA-256, OCR text, checked records, timeline\...).
+
+  FIX-IT SCRIPT (IT health check > Advanced options, off by default)
+    The check still changes nothing. When ticked, a Fix-It_<computer>_<time>.ps1 is saved with the report:
+    updates from the makers (Windows Update/WSUS, Defender definitions, Microsoft 365 Apps, winget packages from
+    each publisher when "Check winget" is ticked) and easy reversible fixes (firewall on, SMBv1 off, WDigest off,
+    Guest off, Remote Desktop NLA, UAC default, SmartScreen, Defender real-time and PUA, Windows Update service).
+    It previews by default; -Apply asks before each item, refuses to run on another computer, makes a restore
+    point and logs every step. Everything needing a decision or hardware is listed as a manual task.
+
+  OFFLINE EXAMINATION AND BOOTABLE USB
+    Build-WinPE-USB.ps1 (run once, as administrator, on YOUR PC with Microsoft's free Windows ADK + WinPE add-on)
+    erases a USB drive and makes a Microsoft-signed Windows PE boot partition (Secure Boot stays on; add
+    -UseUefiCa2023 for the 2023 certificate) and an NTFS IT-TOOLKIT partition with this tool (optional BitLocker To
+    Go with -EncryptToolPartition; storage drivers with -DriverFolder). Booting a computer from it opens the
+    Offline examination window: unlock a BitLocker drive with its recovery key or password (never saved or
+    logged), copy evidence read-only with SHA-256 for every file (evidence-manifest.csv, Chain-of-Custody.txt) and
+    run the offline IT health check from the copied logs and registry, in the examined computer's own time zone.
+    The same window works in normal Windows for a drive taken from another computer. Not a full disk image and
+    WinPE does not hardware-block writes: for court-grade preservation use a write blocker and a disk image first.
+    Update the tool on an existing USB: .\Build-WinPE-USB.ps1 -UpdateToolOnly -ToolDrive E:
+
+  WHAT-IT-CHECKS.html now has tabs for the Evidence timeline, Offline & bootable USB and the Fix-it script, written
+  for technicians, leadership, insurers and law enforcement.
+
+WHAT THIS TOOL CHECKS: open WHAT-IT-CHECKS.html (or the link on the start window). It lists every event log,
+  file, setting and program each review reads, the findings rules, what is never read or changed, and how
+  to set up a dedicated, BitLocker-encrypted flash drive with START-HERE.cmd at the drive root.
+
+NEW IN 7.0: IT HEALTH CHECK
+  One window. Tick what to check, choose how far back to look (7, 30 or 90 days, or dates), select Start check.
+    - Performance & reliability: start-up and shut-down times and what slowed them, blue screens, unclean
+      restarts, program crashes and freezes, low-memory events, failing services, Reliability Monitor
+      stability index, 10-second live load sample, busiest programs, start-up programs, page file.
+    - Security health: antivirus (Security Center and Defender: real-time, tamper protection, definitions
+      age, exclusions, last scan), firewall per network type, BitLocker (recovery keys are NOT read),
+      Secure Boot, TPM, Credential Guard, UAC, Remote Desktop and NLA, SMBv1, LSA protection, WDigest,
+      NTLM level, automatic sign-in (the saved password is NOT read, only whether one exists), PowerShell
+      logging, LAPS, SmartScreen, local accounts and administrators, password and lock-out policy,
+      audit policy, open remote-access ports, shared folders, remote-access programs, unusual scheduled
+      tasks, start-up items with signatures (Autoruns), services ordinary users can reconfigure
+      (AccessChk), new root certificates; and from the logs: malware detections, logs cleared, antivirus
+      turned off, accounts created or added to groups, failed sign-ins and lock-outs, new services,
+      Remote Desktop sign-ins.
+    - Updates & software: Windows version and its end-of-support date, update history and failures,
+      last successful update, pending restart, Windows Update service and policy, Microsoft 365 Apps
+      channel, installed programs (all users) with end-of-support flags, drivers. Optional: ask Windows
+      Update / WSUS which updates are missing (off by default; contacts Microsoft or your WSUS server).
+    - Hardware & network: computer, firmware date, memory, disk health/wear/temperature/SMART warning,
+      free space (largest folders when low), battery capacity and battery report, temperature sensors,
+      devices not working, processor and disk errors, overheating slow-downs, display driver resets;
+      network adapters, Wi-Fi signal and drops, router ping and DNS test, DNS/DHCP/IP-conflict errors,
+      clock sync, Group Policy errors, Entra ID join and Microsoft 365 sign-on token, VPN, mapped drives,
+      printers.
+  Results: Reports\Health_<COMPUTER>_<time>\
+     Health-Check_<COMPUTER>_<time>.html  - full report: summary, findings, checklist, timeline with filters,
+                                           every table read, what was checked
+     Health-Check_<COMPUTER>_<time>.pdf   - summary for a manager or customer
+     findings.csv, checklist.csv, scores.csv, timeline.csv, events-all.csv, coverage.csv, data\*.csv,
+     collected.json (everything read; the report can be rebuilt from it), SHA256-results.csv, run-log.txt
+  Each finding says WHAT WE FOUND, WHY IT MATTERS and WHAT TO DO, with a priority: Act now (today),
+  Fix soon (this week), Plan to fix (this month), Worth a look. Findings come from fixed rules and
+  thresholds written into V7-Health-Report.ps1 - check the evidence before acting on anything serious.
+  "Not available" in What was checked is a gap, not a clean result. If more than half of the sources
+  could not be read the overall result says "Incomplete check".
+  Advanced options (button on the main window): turn each extra tool on or off (Autoruns, AccessChk,
+  PsInfo/Coreinfo, Du, battery report, network test, missing-updates search), add a ticket number,
+  technician and reason, rebuild a report from a saved collected.json, edit the end-of-support list
+  (case\v7-support-dates.csv - check Microsoft's lifecycle pages and add rows as versions change).
+  Read-only: nothing is installed, enabled or repaired. Changes to the computer: Sysinternals programs
+  record that their licence was accepted (HKCU\Software\Sysinternals\<tool>); the battery report and
+  results are written to the tool drive only. Every change is listed in the report.
+  New bundled programs (Microsoft Sysinternals, hash-checked against addons\tools.manifest.json and
+  signature-checked before each use): PsInfo64, Coreinfo64, AccessChk64, Du64.
+
+USAGE TIMELINE IN 7.0: AUTOMATIC EXECUTIVE SUMMARY
+  The HTML and PDF now open with a management summary written by the tool: typical working hours and
+  hours of use per day, share of screen time in a browser and on non-work sites, heavy news/article
+  clicking (articles, slideshows, videos; share opened during work hours outside the noon hour),
+  sponsored-ad click-throughs and where they led, job search, games, video, social media, shopping,
+  personal banking, use outside work hours and at weekends, days with no usage record, and claimed
+  activities the record does not support. Fixed rules; numbers behind each line are in the report.
+
+6.0.2 (11/12/2026): the program-usage (SRUM) reader failed on some computers ("Cannot convert System.Byte[] to
+  System.Int32") - fixed. The user list now starts on the person signed in at the screen, not the
+  administrator account used to start the tool, and shows when each user last signed in. A warning shows
+  if the tool is run from OneDrive or another cloud-synced folder. The finish message says when the chosen
+  user has no usage or browser history in the period.
+6.0.1 (11/12/2026): fixed "The property 'Start' cannot be found" when no claimed schedule is given;
+  the progress bar now resets if a run stops; the finish message says when no usage records were found.
+
+NEW IN 6.0: COMPUTER USAGE TIMELINE
+  For one Windows user and a period you choose, it shows:
+  - when the computer was in use (keyboard/mouse input), locked, asleep or off, day by day and hour by hour;
+  - which programs were on screen and for how long;
+  - every web page the user opened and HOW: clicked a link (and on which page), typed the address,
+    bookmark, search, form, back/forward, or opened from another program such as a link in an email.
+    Automatic redirects and page parts are recorded but not counted as the user's actions;
+  - estimated time per website and per category (work sites, Microsoft 365, social media, video,
+    shopping, news, personal email, games, travel, job search ...), searches and downloads;
+  - a check against a claimed schedule: give it a CSV (Date, Start, End, Activity, Expected) and each
+    entry is compared with what the computer recorded in that time span. "Expected" lists programs or
+    sites that work should show (e.g. excel; quickbooks; accounting); the report shows what share of
+    on-screen time they actually took.
+  Sources: Windows' app-usage database (SRUM, about one-minute detail, kept roughly 30-60 days), the
+  Security and System event logs, and the Edge / Chrome / Brave / Opera / Firefox history files.
+  Results: Reports\Usage_<COMPUTER>_<user>_<time>\
+     Usage-Timeline_<user>_<dates>.html  - the full interactive report (opens in any browser, offline)
+     Usage-Timeline_<user>_<dates>.pdf   - summary for HR / management
+     days.csv, hours.csv, programs.csv, websites.csv, pages-opened.csv, searches.csv, downloads.csv,
+     timeline.csv, computer-events.csv, claimed-schedule-compared.csv, records-read.csv,
+     SHA256-results.csv (fingerprints of every result file), run-log.txt, request.json
+  Limits (also printed in the report): website time is an ESTIMATE (each minute a browser was in front
+  is credited to the last page opened in it; switching between open tabs is not recorded). Page counts
+  and times are exact. Private/InPrivate windows, phones, cleared history and other devices are not
+  covered. Locked time needs Windows lock/unlock auditing (the lock-screen app is used as a fallback).
+  Privacy: only the chosen user and period are read; the browser and SRUM databases are read from
+  temporary copies on the tool drive that are deleted afterwards (their SHA-256 is recorded). Page
+  content, passwords, cookies and form data are never read. Web addresses are shortened (the part
+  after "?" removed) unless you tick "Keep full web addresses". Use only on company computers you are
+  authorized to review, under your company's policy.
+  Site categories can be edited in case\usage-site-categories.csv. A schedule template is in
+  case\usage-claimed-schedule-TEMPLATE.csv (or use "Make a template" in the window).
+
+Changes in 5.9 (11/09/2026): EMAIL AND TEAMS ARE NO LONGER COPIED WHOLE
+  Before 5.9 the Outlook and Teams check copied every mailbox file (PST/OST) and the Teams/new
+  Outlook data into the evidence and wrote out every message. Now:
+  - Classic Outlook PST/OST files are read where they are, read-only. Nothing in the mailbox is
+    moved, flagged, marked read or deleted, and the mailbox file is not copied. Its size, time and
+    SHA-256 are recorded before and after reading to show it was not changed.
+  - Only messages that meet the incident rules are exported, as .eml files (with attachments),
+    to evidence\forensic-v5\email-selected\<user>\. Rules: inside the case period AND about the
+    bank, codes/sign-in/MFA/RSA, remote support tools, payment or bank-detail changes, share/sign
+    lures (DocuSign etc.), links to bare IP addresses, risky attachment types or SPF/DKIM/DMARC
+    failures - or any of the examiner's search terms (step 2; prefilled with the Example Bank
+    addresses, Ashley Hernandez, 203.0.113.248 and 412-555-0142). Bank and search-term matches are
+    also taken from the 60 days before the period. At most 500 per mailbox (highest scoring).
+  - Every exported item says why it was selected (selected.csv, and X-RAR-Selected-Because lines
+    inside each .eml). Everything else is only counted (per folder, per day) - never copied.
+  - Teams and new Outlook caches have to be decoded from a working copy. That copy is made in the
+    tool drive's temporary folder, only matching items are kept, and the copy is deleted; the
+    deletion is logged (working-copy-log.txt).
+  - If Outlook is open and has a mailbox locked: by default a temporary copy on the tool drive is
+    read and deleted afterwards (logged in read-note.txt). Untick the option in step 2 to skip
+    locked files instead.
+  - The Outlook/Teams appendix PDF (which listed every message) is gone; the master report lists
+    the selected messages.
+
+Changes in 5.8 (11/09/2026):
+  - XstReader/XstExport (which Microsoft Defender quarantines as HackTool:Win32/MailExtractor) is
+    removed from the package entirely. Classic Outlook PST/OST files are now read with libpff
+    (libyal, LGPL; tools\Forensic-Bundle\tools\pypff + adapters\read_pst.py) on the bundled Python.
+    It writes the same output, so the Outlook/Teams report is unchanged, and it also lists
+    deleted-but-recoverable ("orphan") items, marked Recovered.
+  - The spare toolkit copy (tools\Windows-Forensic-Tools-Bundle.zip) now matches the shipped
+    toolkit exactly (no XstReader inside it either).
+  - Everything from 5.7: Hindsight / SQLite Dissect short-temp-folder fix, portable checks.
+
+traceCORE - VERSION 5.7 (PORTABLE)
+Fixes in 5.7 (11/09/2026), from the 5.6 preflight on WORKSTATION-01:
+  - Hindsight (and SQLite Dissect) failed with "PYI-1484 Failed to extract pyhindsight\lib\proto\
+    content\browser\...". Not antivirus: these programs unpack long internal paths into their
+    temporary folder, and with the tool in a deep folder the total went past Windows' 260-character
+    limit. They now get a short temporary folder (<tool drive>:\~rt\...) that is removed afterwards.
+    Preflight also warns when the tool folder path itself is long - extract to C:\RAR57 or D:\RAR57.
+  - Microsoft Defender quarantined XstExport.exe (the classic Outlook PST/OST reader) as
+    "HackTool:Win32/MailExtractor". Only classic Outlook reading needs it now: the Outlook and Teams
+    check still runs for new Outlook and Teams, and the report says PST/OST files were not read.
+    To read PST/OST files you can allow it in Windows Security (your decision), then use
+    "Fix blocked toolkit files..." to put it back from the spare copy.
+
+traceCORE - VERSION 5.6 (PORTABLE)
+Extract the ZIP anywhere (USB drive or C:\), keep the folder together, open START-HERE.cmd.
+  - Everything is found relative to START-HERE.cmd; nothing is installed or downloaded.
+    INCLUDED-TOOLS.txt lists every bundled program and where it is.
+  - The forensic toolkit is already unpacked in tools\Forensic-Bundle, and an untouched spare
+    copy (tools\Windows-Forensic-Tools-Bundle.zip) is included so removed toolkit files can be
+    put back without anything else on hand.
+  - Temporary files are kept on this drive (Reports\_temp\), not in the examined computer's
+    temp folder; folders older than two days are cleaned up when START-HERE.cmd opens.
+  - Preflight has a "Portable" section confirming all of this before each run.
+  - Includes everything from 5.3, 5.4 and 5.5 below.
+
+New in 5.5 (11/09/2026): blocked toolkit programs
+  On the 11/06 run (version 5.2) the toolkit file check stopped after 13 seconds because Windows
+  would not let it read one toolkit file, so all toolkit stages were skipped. 5.3 and 5.4 already
+  switch off only the affected checks and run a preflight; 5.5 adds:
+  - The toolkit's own file check reads files with shared access (a scanner holding a file open is
+    no longer a failure) and names the exact file and Windows reason.
+  - "Fix blocked toolkit files..." on step 4 (shown when preflight finds blocked or missing
+    toolkit files): lists them, explains how to allow them in Windows Security > Protection
+    history (your decision - the tool never changes antivirus settings), opens Windows Security
+    if you want, then puts missing files back from Windows-Forensic-Tools-Bundle.zip
+    (fingerprint-checked) and re-runs the preflight.
+  - Allowing a file changes this computer's security settings: note what you allowed and when.
+
+New in 5.4 (11/06/2026): preflight check before every case run
+  Step 4 has a "Run preflight check" button, and preflight runs automatically when you click
+  "Run incident trace". It takes about 30-90 seconds and touches no evidence. It checks:
+  - Windows: 64-bit PowerShell 5.1, language mode, Group Policy script rules, administrator
+    rights, .NET version, Event Log service, Security log access, Shadow Copy service, Defender.
+  - This tool: every script and module is present and unchanged (PACKAGE-SHA256.json), parses
+    as valid PowerShell, and actually loads with its functions available.
+  - Helper programs: SQLite, ManagedEsent, YARA (started once: version only), Sysinternals,
+    YARA rules.
+  - Inputs: output folder is writable and local, free space vs. what the selected checks need,
+    bank log columns (TimestampLocal, IP, Function), statements rows readable, selected user
+    folders exist, Outlook/Teams data present, scan folder exists.
+  - Forensic toolkit: all 464 files match their fingerprints, Defender detections in the toolkit
+    folder, and each selected toolkit program is started once (help/version only).
+  Result: READY / READY WITH WARNINGS / READY - SOME CHECKS WILL BE SKIPPED / NOT READY.
+  - NOT READY (a problem that would break the whole run): the run does not start; the reasons
+    are listed.
+  - Some checks would not work: you are asked whether to run without them; they are unticked.
+  Every row is listed (double-click for the full text). The result is saved in
+  Reports\Preflight\ and copied into the case folder as preflight.json.
+
+Fixes in 5.3 (11/06/2026):
+  - The forensic toolkit check stopped every toolkit stage at the first file Windows would not
+    let it read ("The file 'C:\traceCORE\...' ..."). This usually means antivirus
+    has blocked or quarantined one of the toolkit programs. 5.3 checks EVERY toolkit file, lists
+    each problem and why (missing, blocked by antivirus, locked, changed), looks up Microsoft
+    Defender's detections for the toolkit folder, and switches off only the checks whose own
+    programs are affected - the rest still run. List: forensic-v5\toolkit-integrity-problems.csv
+    and toolkit-antivirus-detections.csv.
+  - Step 3 shows "Blocked by antivirus" next to any check whose program cannot be opened, before
+    you run.
+  - Step 5: click any stage to see its full details (they were cut off before).
+  - The tool never changes antivirus settings. To use a blocked tool, allow it in
+    Windows Security > Virus & threat protection > Protection history (or in Malwarebytes), or
+    exclude the tools\Forensic-Bundle folder, then run again.
+
+New in 5.2 (11/06/2026): live progress for every stage and overall
+  Step 5 of the wizard now shows:
+  - Overall bar with percent complete, how many stages are finished and how many are left,
+    which stage is running (e.g. "Stage 8 of 17"), elapsed time and an estimate of time left.
+  - One row per stage: status, its own progress bar, percent done, time used (or typical time
+    for stages not started yet) and what it is doing right now, e.g.
+    "Reading Security (5 of 23)", "Browser files (all users) (7 of 13)",
+    "Sealing the evidence ZIP: 812 of 2,140 files, 1,204 of 3,310 MB".
+  - Measured vs estimated: most stages report their real progress. A few are one long program
+    that cannot report its own progress (MFTECmd, SrumECmd, bulk_extractor, mailbox reading,
+    current scans, PDF). Their bar is estimated from typical time and shown with "~" (e.g. ~40%).
+  - Time left is an estimate that adjusts to how fast this computer is running the stages
+    already finished, so it gets more accurate as the run goes on.
+  - Bars turn red for a failed stage and yellow for partial / skipped.
+
+New in 5.2: Malwarebytes review (always runs when Malwarebytes is installed; read-only)
+  - Every scan result Malwarebytes keeps: start and finish time, whether it was scheduled or
+    started by a person (and which Windows user), items scanned, what it found and what it did
+    with each item (quarantined / ignored), version and licence (free / trial / premium).
+  - Real-time and web-protection detections (blocked programs, websites, IP addresses).
+  - Service log lines about scans, protection on/off, licence/trial changes, exclusions, updates.
+  - Current settings and exclusions / allow list; quarantine LISTED with hashes, never copied.
+  - Malwarebytes entries in the Windows Application log; Browser Guard extension if present.
+  - Plain-English answers and a scan table in the master PDF; scans and blocks on the timeline.
+  - Output: IncidentTrace_...\malwarebytes-v5.2\
+  Also fixed: earlier versions could not read Malwarebytes result files at all (they begin with a
+  signature line before the data), so their scans were never counted. They are now.
+
+Fixes in 5.1 (11/06/2026):
+  - "Test toolkit" and every toolkit check stopped with "Invalid or incomplete payload manifest".
+    The toolkit's own scripts read their file list in a way that only works in PowerShell 7;
+    Windows uses PowerShell 5.1. Two toolkit scripts were fixed and re-pinned (see
+    tools\Forensic-Bundle\PATCH-NOTES-5.1.txt). No tool program was changed.
+  - The wizard crashed with "Value of '-1' is not valid for 'index'" when the Checks list was
+    first shown. Related checks are now ticked when you move to Review (listed there).
+  - Progress list reading fixed for PowerShell 5.1 (same JSON issue).
+  - Any unexpected window error now shows a plain message instead of the .NET crash box.
+  - The toolkit is included and already set up in tools\Forensic-Bundle.
+
+Offline Windows incident trace: guided wizard, one report PDF, sealed evidence for authorities
+
+FIRST-TIME SETUP (ONCE PER FLASH DRIVE)
+1. Extract this ZIP to the flash drive, e.g. D:\traceCORE\
+   (directly on the drive - not inside another tool folder; long folder paths break copies).
+2. (5.6: not needed - the toolkit and a spare copy of its ZIP are already included.)
+3. Double-click START-HERE.cmd. On step 3 ("Checks") click "Set up forensic toolkit".
+   It unpacks the toolkit into tools\Forensic-Bundle\ (about 340 MB, 1-3 minutes).
+   Optional: "Test toolkit" runs the toolkit's own startup check in a console window.
+   Without the toolkit the wizard still runs every version 4.6 check; toolkit checks show
+   "Toolkit missing" and are skipped.
+
+EACH CASE (ONE COMPUTER)
+Double-click START-HERE.cmd, accept the administrator prompt, then follow the five steps:
+  1 Case and people  - case #, your name, which Windows users to examine, the bank login log
+                       (case\bank-sessions.csv) and the statements file (case\statements.csv).
+  2 Period           - the dates to review, plus optional "times of interest"
+                       (e.g. 2026-11-02 10:30-10:40). Left empty, the report focuses on
+                       10 minutes either side of every ATTACKER/SUSPECT bank entry.
+  3 Checks           - presets: Quick triage / Bank fraud (recommended) / Full forensic.
+                       Each check shows whether it is ready (toolkit, admin rights, free space).
+  4 Review and run   - a plain summary of everything that will happen; click Run.
+  5 Progress         - every step with Waiting / Running / Done / Partial / Failed / Skipped,
+                       start and finish times, and the live log. Closing the window does not
+                       stop the run.
+
+WHAT YOU GET
+   Reports\Case_<case#>_<COMPUTER>_<date>\
+     Master-Report_<COMPUTER>_<date>.pdf   <- THE report: what was checked, plain-English
+                                              ratings, combined timeline (bank + laptop + RSA
+                                              app + file changes + email/Teams + statements),
+                                              technical detail, list of appendices
+     Case-Timeline_<COMPUTER>_<date>.csv   <- every timeline row, opens in Excel
+     Appendices\
+       Appendix-A_RSA-Bank-Assessment_<COMPUTER>.pdf
+       Appendix-C_Technical-Report.html
+     Chain-of-Custody.txt, Evidence-Package_...zip + .sha256
+     IncidentTrace_<COMPUTER>_<date>\      <- full evidence; forensic-v5\ holds toolkit output,
+                                              forensic-v5\email-selected\ the selected messages only
+     progress.json, collection.log, request.json, result.json
+
+NEW IN 5.0: FORENSIC TOOLKIT CHECKS (Windows Forensic Tools Bundle, run from the drive)
+  - Raw NTFS copy + USN change journal (7.2: traceCORE's own NTFS reader, addons\TcNtfs.cs, read-only;
+    Velociraptor is only a fallback if you link it, see forensic-v5\raw-ntfs\RunLog.txt): copies $MFT, the SOFTWARE hive and SRUDB.dat
+    even while Windows has them locked, and reads the change journal for the case period.
+    Pins the minute the Edge history file was rewritten/cleared ("When exactly was the
+    browser history erased?"). The journal only reaches back a limited time; the report
+    states how far.
+  - File-system timeline (MFTECmd) of key files (browser databases, remote tools, scripts,
+    downloads) in the case period; flags a History file that was created new.
+  - SRUM cross-check (SrumECmd): a second, independent reader of the app-usage database.
+  - Browser history deep parse (Hindsight; password/cookie stores excluded, nothing decrypted).
+  - Deleted browser record carving (SQLite Dissect) of History, Favicons, Shortcuts, Top Sites,
+    Network Action Predictor and shadow-copy History copies: recovered-browser-records.csv.
+  - Browser database parse (SQLECmd, offline maps, no --sync).
+  - Browser cache decode (CCL): pages loaded even if history was cleared (cache is copied
+    first, capped at 1 GB per profile).
+  - Outlook and Teams (offline, no sign-in): PST/OST, new Outlook and Teams caches. The PDF
+    shows only time, app, sender, subject and review hints; full content stays in evidence.
+  - Page-file memory-remnant search (bulk_extractor, when linked in Settings > Components): web/email
+    addresses left in memory.
+    Needs free space of about 1.3 x the page file + 3 GB; the page-file copy is deleted after
+    the search unless "Keep the page-file copy" is ticked (its SHA-256 is always recorded).
+  Every toolkit run: integrity check of all toolkit files first; tools run on copies; output
+  never inside the evidence or toolkit folders; nothing installed, downloaded or uploaded;
+  RSA token files are listed with hashes but never copied.
+
+STATEMENTS ON THE TIMELINE
+  case\statements.csv (Date, Time, Source, Person, Statement, Approximate) starts empty: add
+  each person's own account of what happened. Blue rows on the timeline; times
+  marked Approximate are the person's own estimate. Edit it from step 1.
+
+LIMITS
+  The toolkit's Windows execution has not been validated by its publisher; the report says
+  so. A tool finishing is not a finding, and an empty result is not a clean bill of health.
+  Partial and failed steps are listed in the master PDF with their reason.
+  Advanced: advanced\Classic-Window.cmd opens the 4.6 single-page window;
+  advanced\Run-Command-Line.cmd is the text-only collector.
+
+NEW IN 4.6: MISSING LOGS, CLEARED LOGS AND DISABLED SECURITY SOFTWARE
+Runs on every collection (read-only). Results: tamper-and-missing-logs-v4.6\ and a
+"Signs of tampering" page in the PDFs, one row per date and time, rated
+LIKELY | POSSIBLE | UNLIKELY.
+  - Logs turned off, shrunk, or starting later than they should (cleared/replaced)
+  - Missing records: gaps in each log's record numbers, long Security-log silences
+    while the computer was busy, record numbers running backwards
+  - Log cleared (1102, 104), event-log service stopped outside a shutdown (1100),
+    audit-policy and clock changes (4719, 4907, 4616)
+  - Security software: Windows Security Center on/off and up-to-date state,
+    Defender real-time / tamper protection / exclusions / disabling policies,
+    security services disabled or stopped, security programs crashing or failing
+    to start, Defender turned off (5001/5010/5012), update failures,
+    Code Integrity blocks
+  - Programs blocked or hijacked: Image File Execution Options "Debugger",
+    Silent Process Exit, DisallowRun, Software Restriction / AppLocker deny rules,
+    hosts-file redirects of security vendors or the bank, firewall rules blocking
+    security software, Safe-mode boot flag
+  - Clean-up / anti-security tools run (CCleaner, BleachBit, SDelete, Defender
+    Control, Process Hacker, AV-killers, ...) from Prefetch and UserAssist; Windows
+    tools that can clear logs or delete backups; Prefetch / event-log service
+    turned off; shadow-copy deletions
+  - Copies of Malwarebytes / other antivirus logs with their error lines
+
+NEW IN 4.5: HOW WAS THIS COMPUTER'S RSA AUTHENTICATOR USED?
+Runs automatically whenever the bank login log (case\bank-sessions.csv) is used.
+Nothing extra to install; everything it needs is in addons\.
+
+What it collects (copies only; token secrets are never copied):
+  - RSA SecurID installs (Store app and classic), every file in the app's
+    folder with dates and SHA-256, plain-text RSA logs
+  - Prefetch: every program's last 8 start times, including SecurIDOneClient.exe
+  - UserAssist: programs each user opened and when, from each user's registry
+  - SRUM (C:\Windows\System32\sru\SRUDB.dat), read from a copy with the bundled
+    Microsoft ManagedEsent library (addons\Tools\ManagedEsent\Esent.Interop.dll):
+      * minute-level "on screen", "clicked" and "typed" times for every app
+      * which Wi-Fi network the computer was connected to, and when
+      * hourly data use per app per network
+  - System log sleep/wake/hibernate (Kernel-Power 42/107/506/507,
+    Power-Troubleshooter 1), start-up/shut-down (6005/6006/6008/1074);
+    Security sign-in, lock and unlock (4624/4800/4801)
+  - App activation/installation logs, notifications and Windows Timeline
+    entries for the RSA app (clipboard use: time and size only)
+
+What it answers, on one fixed scale -
+  LIKELY | POSSIBLE | UNLIKELY | NOT POSSIBLE | IMPOSSIBLE | UNDETERMINED
+  * Was this computer the device that signed in to the bank?
+  * Did this computer's RSA app supply the code for each token sign-in?
+  * Was anyone controlling the computer remotely at that moment?
+  * Was the code typed into a browser on this computer?
+The method checks itself: it reports how many of the known-good token sign-ins
+line up with an RSA-app click on this computer.
+
+Key files: rsa-authenticator-v4.5\attacker-minute-evidence.csv (everything the
+computer recorded within 10 minutes of each attacker minute),
+bank-signin-ratings.csv, executive-questions.csv, srum-rsa-activity.csv,
+srum-network-connections.csv, prefetch-rsa-runs.csv, userassist-rsa.csv.
+
+4.5 fixes: Microsoft Entra ID (Azure AD) user profiles are now included
+(4.0 skipped C:\Users\<name> for cloud accounts); Delivery Optimization times
+are converted from UTC and only its ExternalIpAddress field is used; resume
+events written with a stale clock after hibernation are discarded; the
+network-to-location map no longer mislabels the office network; the GUI
+"unique report path" error after collection is fixed (the package is sealed).
+
+NEW IN 4.0: WAS THIS COMPUTER USED FOR THE BANK SESSIONS?
+Version 4 compares this computer's own records with the bank's login log and
+answers, for every bank entry, whether this computer could have made it.
+  - Bank log: case\bank-sessions.csv (the bank's login log, transcribed from the bank's
+    screenshots or export; verify rows you rely on). The GUI's "Bank login log (CSV)" box points here by default.
+  - case\known-locations.csv: your own public IP addresses and what they are
+    (office, home). Network names are learned automatically if not entered.
+  - External IP evidence: anything on the computer that recorded the public
+    internet address it was using - Windows Delivery Optimization logs, browser
+    pages/titles showing an IP ("what is my IP" sites), and a sweep of log/text
+    files (AppData, ProgramData, Windows logs, Documents, Downloads) for every IP
+    in the bank log. Matching files are copied. Also: Wi-Fi report (netsh wlan
+    show wlanreport, logged as a host change) and each network's gateway MAC
+    address (a fingerprint of the physical location).
+  - Daily online activity: for EVERY day in the bank log window, when the
+    computer was awake and online, on which network/location, which external
+    IPs it recorded, and which bank sessions happened that day
+    (daily-online-activity.csv, online-intervals.csv).
+  - Each bank entry is also checked against the computer's location at that
+    minute: "NOT THIS COMPUTER - different network" when the computer was on
+    the office or home connection and the bank saw another IP.
+  - Collected from the computer for the bank log's full date range (not the GUI
+    period): power (boot, shutdown, sleep, wake, modern standby, power loss,
+    clock changes), network/Wi-Fi connect and disconnect with network names,
+    known networks, Windows sign-in/unlock/lock, RDP and ScreenConnect/remote-
+    tool activity, every browser visit to the bank (Chrome, Edge, Brave, Opera,
+    Firefox, all profiles and users), downloads, saved bank logins (site,
+    username and dates only - passwords are never read), installed
+    authenticator/token apps and their logs, and how far back each log goes.
+  - Browser history is read from COPIES using the bundled sqlite3.exe
+    (addons\Tools\SQLite, public domain, hash-checked before use). In-use files
+    are copied with Windows' own esentutl /vss.
+  - Results per bank entry: NOT THIS COMPUTER (asleep/off, no network, or a
+    different network), CONSISTENT WITH THIS COMPUTER, NO BANK ACTIVITY ON THIS
+    COMPUTER, or UNDETERMINED. Concurrent sessions from two IPs are noted.
+  - Output: bank-correlation-v4\ (bank-session-correlation.csv,
+    computer-timeline.csv, browser\, known-networks.csv, log-retention.csv,
+    authenticator-apps.csv) and a new PDF page "Was this computer used for the
+    bank sessions?".
+  - Limits: results depend on log retention (older entries are UNDETERMINED),
+    the computer's clock, and whether browser history was cleared. A visit to
+    the bank on this computer shows the site was open here, not who typed.
+
+FIXED IN 3.5.1
+- Windows PowerShell 5.1 (the version built into Windows) reads JSON lists
+  differently from PowerShell 7. With no retained Defender detections the run
+  stopped at "InitialDetectionTime cannot be found". All affected reads now use
+  one 5.1-safe helper (Read-V3JsonArray).
+- Each finishing stage is isolated: if one fails, the reason is listed under
+  coverage gaps in the PDF (and stage-errors.json) and the report is still built.
+
+WHAT'S NEW IN 3.5 (addons\ folder, runs automatically, still fully offline)
+Version 3.5 adds collectors aimed at "how were our bank credentials or session
+taken?" They run after the v3.0 event/inventory collection and BEFORE
+PreScan-SHA256.csv and any optional scans. Output: addons-v3.5\ plus
+addon-findings.csv/.json, and a "Banking-compromise checks" page in Report.pdf.
+
+  - ScreenConnect instance audit: every "ScreenConnect Client (<id>)" service is
+    parsed (relay host h=, port, key thumbprint) and compared with
+    ScreenConnect-baseline.json. Per-user / ClickOnce clients in AppData\Apps\2.0,
+    Downloads and Temp are flagged. user.config files are copied.
+    RECOMMENDED: add your instance ID to ApprovedInstanceIds (the text in
+    parentheses of your service name). Most ScreenConnect log events do not
+    contain a hostname, so without the instance ID a rogue instance's events
+    cannot be told apart from yours.
+  - About 20 other remote-access tools (AnyDesk, TeamViewer, Splashtop, RustDesk,
+    Atera, NetSupport, Quick Assist, VNC, tunnels...) for ALL user profiles, with
+    their logs copied. v3.0 only checked the account running the tool.
+  - All user profiles' registry, including users not logged on: RunMRU
+    (fake-CAPTCHA "ClickFix" commands pasted into Win+R), UserAssist, TypedPaths,
+    per-user Run keys, browser proxy/PAC settings.
+  - Network tampering: hosts-file redirects of banking/login domains, WinHTTP
+    proxy, DNS servers, root certificates issued recently (HTTPS interception).
+  - Defender exclusions and current preferences (v3.0 only saw exclusion changes
+    that happened inside the selected window).
+  - Browsers (Chrome, Edge, Brave, Opera, Firefox, every profile): History,
+    Cookies, Login Data, Web Data, preferences and extension inventory with
+    permissions. Credential stores are copied ENCRYPTED and are never decrypted.
+  - Mark-of-the-Web: source URL of recently downloaded files.
+  - Recent executables/scripts in user-writable paths and ProgramData: SHA-256,
+    Authenticode status, offline match against signature-base hash, file-name
+    and C2 indicators (addons\Rules\signature-base\iocs, DRL 1.1).
+  - Execution/system artifacts via a Volume Shadow Copy: registry hives,
+    Amcache, SRUM, Prefetch, Tasks, NTUSER/UsrClass, PowerShell history,
+    LNK/Jump Lists, Outlook temporary attachments list, 16 full EVTX logs.
+  - Sysinternals autorunsc, sigcheck, tcpvcon, PsLoggedon (Microsoft-signed,
+    hash and signature checked against addons\tools.manifest.json first).
+  - Optional YARA scan now also uses rules\signature-base-curated.yar (about
+    1,800 crimeware/RAT/stealer/hack-tool rules from signature-base, DRL 1.1).
+
+CHANGES 3.5 MAKES TO THE COMPUTER (all logged as HOSTCHANGE in
+addons-v3.5\RunLog.txt). This differs from v3.0's "no changes" default:
+  - Creates one Volume Shadow Copy plus a temporary link C:\EVD_VSS_xxxx and
+    deletes both at the end.
+  - Temporarily loads/unloads NTUSER.DAT of users who are not logged on.
+  - Sysinternals -accepteula writes HKCU\Software\Sysinternals\<tool>.
+To avoid all three, run from the command line with -NoHostChanges (locked
+files and not-logged-on users are then reported as coverage gaps). Use
+-SkipAddons to get exact v3.0 behaviour.
+  .\Review-RemoteAccess.ps1 -Start '2026-10-20 00:00' -End '2026-11-06 00:00' -OutputDirectory '.\Reports' -NoHostChanges
+
+RUN ORDER FOR AN INVESTIGATION
+1. Capture RAM first if possible (WinPmem/Magnet RAM Capture; see
+   addons\Tools\_ManualDownloads\DOWNLOAD_LIST.md).
+2. Run this tool as Administrator, writing Reports to the flash drive.
+3. Choose a window that starts well before the first fraud (e.g. 2-3 weeks).
+4. Correlate addons-v3.5\06_Browsers history with the bank's session times/IPs.
+If you edit any add-on file or add tools, run addons\Update-ToolManifest.ps1
+and refresh PACKAGE-SHA256.json on a trusted PC.
+
+
+DEFAULT OPERATION
+No internet, uploads, downloads, definition updates, installs, new scheduled
+tasks, audit-policy changes or firewall-policy changes are requested.
+Collection uses the existing Windows logs, retained AV history and current
+configuration. New file scans are OFF by default. Raw evidence is retained,
+then PreScan-SHA256.csv is written BEFORE optional scans. SHA256.csv covers
+final output files, including the PDF, and excludes itself. These hashes
+check consistency, not authenticity, source trust or chain of custody.
+Live collection creates files/process activity and is not a disk/memory image.
+Existing endpoint real-time protection can still act under its own policy.
+
+APPROVED SCREENCONNECT
+ScreenConnect-baseline.json contains these approved exact hostnames:
+  example.screenconnect.com
+  instance-example-relay.screenconnect.com
+An explicit match is informational, with a short known-instance statement
+in the executive PDF. Successful transport is NOT a technician session.
+Timeout/connection exceptions are NOT counted as sessions. An unmatched
+hostname still requires review. A hostname does not establish operator
+identity/authorization and does not suppress independent malware, log-clearing
+or other security evidence. Configured/installed alone is not historical
+proof of communication. Instance/operator allowlists are optional and empty;
+no unknown instance IDs are silently approved. Edit the baseline if needed.
+
+REPORT CONTENT
+Report.pdf: colorful executive assessment, historical malware detections and
+actions, access records, compromise indicators, current checks/scans, coverage
+and a technical evidence trail. Original details remain in
+Technical-Report.html; Report.html is a small PDF entry page.
+assessment.json holds the full structured model. PDF item lists have limits;
+complete normalized records remain in JSON/CSV. Counts are evidence records,
+not unique incidents, sessions, files or people. PDF replaces unsupported
+non-ASCII display characters; raw evidence retains original Unicode.
+
+The report uses evidence-based categories, never an automatic "clean" verdict:
+- Antimalware detection records during the selected period.
+- Recorded actions/earlier detections updated during the period.
+- Current active Defender threat entries (separate from historical evidence).
+- Recorded remote access whose authorization needs validation.
+- Unapproved agent endpoint or targeted suspicious indicators.
+- Inconclusive when supported evidence cannot establish compromise.
+A malware detection does not by itself prove execution, successful remediation,
+who operated the computer, or present compromise. An access event does not
+by itself mean unauthorized access. Verify original fields and timestamps.
+
+HISTORICAL AND CURRENT SOURCES
+Selected-window Windows events include logon/RDP, service/task installation,
+PowerShell, WinRM, WMI activity, log clearing/audit changes and Defender
+protection/detection/action events. Existing ScreenConnect logs are examined.
+Existing WFP 5156/5157, Sysmon network, and firewall text logs are collected when
+available; the tool cannot reconstruct outbound traffic that was never logged.
+Current socket/DNS/configuration snapshots are NOT historical connections.
+
+Defender event detections 1006/1116 and actions 1007/1008/1117/1118/1119 are
+retained, along with protection/configuration events. Get-MpThreatDetection
+history is filtered by initial time; earlier detections updated in the window
+are actions, not invented new infections. Exact detection IDs deduplicate
+Defender event/API records when available. Current threat catalog/health,
+signature information and API errors are retained separately.
+Registered known AV Application providers are queried when present. Known
+Malwarebytes ScanResults/RtpDetections JSON folders are copied with limits.
+Only supported structured detection fields and resolvable timestamps are
+automatically normalized. Undated reports remain separate. Unsupported schemas,
+other AV products, missing retention and permissions are coverage gaps, not
+proof of no detections. Raw copied vendor reports are available for review.
+
+Additional current probes: local users/admin membership, AV registration,
+Run/RunOnce entries, permanent WMI filters/consumers/bindings, hosts file,
+DNS cache and current audit-policy display. Existing collector inventory,
+processes/services/tasks, startup entries and network state are retained.
+Targeted script/persistence rules flag encoded download/execute combinations,
+log clearing, protection weakening and unusual current persistence. Legitimate
+administration can match. Up to 100 current candidate files (50 MiB each) are
+hashed. No online reputation or certificate-chain trust lookup is performed.
+
+OPTIONAL CURRENT SCANS
+On Optional current scans, select Defender and/or YARA and choose a LOCAL
+folder. These run AFTER the evidence snapshot and never backdate results.
+Timeout is per scanner, 1–60 minutes (default 15). Check raw stdout/stderr.
+A timeout/error is reported as incomplete, never clean.
+
+Defender: uses installed MpCmdRun custom scan with -DisableRemediation.
+No definition update or protection-policy change is requested. Real-time
+protection still applies. Microsoft documents special custom-scan behavior,
+including that this mode may not write normal detection events/UI history.
+Command output is therefore retained. English Threat: lines can be extracted;
+other output/languages require raw review. Exit 2 means detection requiring
+action OR error, so the exit code alone is not a malware finding. Terminating
+the launcher on timeout may leave a Defender engine scan running.
+
+YARA: bundled official open-source Windows x64 4.6.0 engine, pinned hash,
+with THREE local starter triage rules. These are NOT comprehensive malware
+signatures; matches are suspicious content, not diagnoses/proof of execution.
+No memory scan, archive decompression or online feeds. Local selection cap:
+500 files, 25 MiB per file, 500 MiB total; skips reparse links and this tool's
+folder/output. Inaccessible/skipped files and selection limits are recorded.
+Individual YARA timeout is 60 seconds, plus the overall scanner limit.
+Signature rules and engine hashes are checked before execution. Changing
+bundled rules requires intentionally updating scanner-assets.json.
+
+MANUAL COMMAND-LINE EXAMPLE (Windows PowerShell, from extracted folder)
+.\Review-RemoteAccess.ps1 -Start '2026-11-01 00:00' -End '2026-11-05 00:00' -OutputDirectory '.\Reports' -OpenReport
+Optional: -RunDefenderScan -RunYaraScan -ScanFolder 'C:\Users\Example\Downloads' -MaxScanMinutes 15
+Dates accept yyyy-M-d H:mm, with an excluded end; invalid calendar dates fail.
+Do not paste only the param block into a console. Run the saved script file.
+
+PRESERVATION AND LIMITS
+Retain every run folder, logs, JSON, CSV, EVTX, vendor copies and manifests.
+This data may contain usernames, IPs, command lines and other sensitive data.
+Store/share using your normal incident-evidence controls. Scanners may read
+files and trigger existing real-time protection. No deletion/quarantine is
+requested by this tool. Remediation is a separate incident-response decision.
+No packet capture, full disk/memory acquisition, exhaustive rootkit scan,
+operator attribution or guarantee of identifying every compromise is provided.
+Disabled/absent/truncated logs, unsupported schemas and permission failures
+are reported where detectable. Dates use local Windows time and retain UTC
+references; review DST/time-zone context. Preserve partial output on failure.
+
+VALIDATION / PLATFORM LIMIT
+Portable PowerShell parser, evidence fixtures, worker success/failure, date
+handling, scanner invocation mocks, real process output/timeout capture, actual
+PDF generation and archive integrity were tested on macOS with PowerShell 7.
+PDFs were independently parsed and visually reviewed. This is NOT a claim
+that Windows Forms, Windows PowerShell 5.1, native Defender, Windows log/CIM
+providers or the Windows YARA executable were executed here. Validate on a
+test Windows endpoint before operational use. Missing APIs should produce
+coverage failures instead of a clean verdict. A supplied-run sample PDF is
+format demonstration from retained data, not a fresh Windows collection.
+
+LICENSES / PROVENANCE / PRIMARY REFERENCES
+Tool scripts and local triage rules: LICENSE-TOOL.txt (MIT).
+YARA: tools/yara/LICENSE-YARA.txt and provenance.json (BSD 3-Clause).
+Font-width facts: LICENSE-FONT-METRICS.txt; no Python/font runtime bundled.
+PACKAGE-SHA256.json lists release payload hashes (excluding itself).
+PDF is generated offline by PowerShell itself. No browser, Python or PDF
+printer installation is needed to generate it; use a normal PDF viewer.
+
+https://learn.microsoft.com/defender-endpoint/troubleshoot-microsoft-defender-antivirus
+https://learn.microsoft.com/defender-endpoint/command-line-arguments-microsoft-defender-antivirus
+https://learn.microsoft.com/powershell/module/defender/get-mpthreatdetection
+https://github.com/VirusTotal/yara/releases/tag/v4.6.0
+https://yara.readthedocs.io/en/stable/commandline.html
