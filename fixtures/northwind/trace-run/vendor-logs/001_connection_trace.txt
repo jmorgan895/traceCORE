@@ -1,0 +1,3 @@
+Incoming    2026-11-02, 00:55    User    731548295    731548295
+Outgoing    2026-11-01, 10:00    User    111222333    111222333
+not a connection line

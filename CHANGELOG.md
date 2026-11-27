@@ -2,6 +2,13 @@
 
 ## Unreleased (7.4 work)
 
+- **Remote access audit**: a new screen per case listing every remote tool the incident trace found (catalog
+  remote-support tools, Quick Assist, Remote Desktop), each checked against the client's IT profiles: your IT, same
+  product but not your instance, not in your IT, or built into Windows. For the selected tool: instance, signer, state,
+  how it got there, its sessions drawn against the matter's incident window, and every source checked, including those
+  that were missing. Reads what the trace preserved (services, installed apps, processes, ScreenConnect sessions,
+  AnyDesk and TeamViewer connection logs, Prefetch, Remote Desktop events); one Remote Desktop sign-in seen in several
+  logs is counted once. "Make a finding" writes a hypothesis with the sessions linked.
 - **IT profiles**: tell traceCORE which tools your own IT runs (ScreenConnect, Defender for Endpoint, Microsoft 365
   and Intune, Edge, Chrome, VMware, Citrix, Webex and more) so they are marked "Your IT" while an attacker's copy of the
   same product is still flagged. Remote-support and management tools only count as yours when their instance matches

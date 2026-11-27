@@ -1,0 +1,18 @@
+[
+ {
+  "Tool": "AnyDesk service connections",
+  "Source": "C:\\ProgramData\\AnyDesk\\connection_trace.txt",
+  "Status": "Copied - unfiltered",
+  "Copy": "vendor-logs/001_connection_trace.txt",
+  "Bytes": 120,
+  "Detail": "Last write UTC: 2026-11-02T00:58:12Z"
+ },
+ {
+  "Tool": "TeamViewer 64-bit connections",
+  "Source": "C:\\Program Files\\TeamViewer\\Connections_incoming.txt",
+  "Status": "Copied - unfiltered",
+  "Copy": "vendor-logs/002_Connections_incoming.txt",
+  "Bytes": 120,
+  "Detail": "Last write UTC: 2026-11-04"
+ }
+]

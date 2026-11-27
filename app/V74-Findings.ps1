@@ -51,6 +51,17 @@ function Get-TcCaseRecordCandidates {
             $out.Add([pscustomobject]@{Ref=(ConvertTo-TcRecRef 'trace' $key);Kind='Incident trace';When=[string](Get-TcCaseProp $x 'Time' '');Source=('Incident trace - '+[string](Get-TcCaseProp $x 'Type' ''));What=[string](Get-TcCaseProp $x 'Title' '');Raw=@($raw)})
         }
     }
+    if(Get-Command Get-TcRemoteAuditModel -ErrorAction SilentlyContinue){
+        try{$ra=Get-TcRemoteAuditModel $C $m}catch{$ra=$null}
+        if($null -ne $ra -and -not $ra.NoRun){
+            $when=@{};foreach($t in @($ra.Tools)){foreach($x in @($t.Sessions)){$when[[string]$x[4]]=[string]$x[0]}}
+            foreach($k in @($ra.Recs.Keys)){$rec=$ra.Recs[$k]
+                $raw=@(@($rec.Rows) | ForEach-Object {New-TcKV ([string]$_[0]) ([string]$_[1])})
+                $what=((@($rec.Rows) | Where-Object {@('Operator','Service','Program','As written','Account','Name') -contains [string]$_[0]} | Select-Object -First 1 | ForEach-Object {[string]$_[1]}) -join '')
+                $out.Add([pscustomobject]@{Ref=(ConvertTo-TcRecRef 'remote' ($ra.Run+'#'+$k));Kind='Remote access';When=$(if($when.ContainsKey($k)){$when[$k].Replace('T',' ')}else{''});Source=('Remote access - '+[string]$rec.Title);What=$what;Raw=$raw})
+            }
+        }
+    }
     $ed=Join-Path $C.Path 'email'
     if(Test-Path -LiteralPath $ed){foreach($d in @(Get-ChildItem -LiteralPath $ed -Directory)){
         $rj=Join-Path $d.FullName 'report.json';if(-not (Test-Path -LiteralPath $rj)){continue};$rep=Read-TcJsonFile $rj

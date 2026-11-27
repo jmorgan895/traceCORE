@@ -306,6 +306,34 @@
       if (side === 'against') { args.Against = arr; } else { args.For = arr; }
       this.fdCall('findingSave', args, 'Record linked to ' + f.no + ' as a new version.').then(function () {}, function () {});
     }
+    // ----- remote access audit (Phase 4)
+    raModel() {
+      var t = this.state.appRemote; var list = function (a) { return a ? (Array.isArray(a) ? a : [a]) : []; };
+      if (!t) { return { caseName: '', noRun: true, scope: 'Reading the case…', window: ['2026-01-01T00:00', '2026-01-02T00:00'], axis: ['2026-01-01T00:00', '2026-01-02T00:00'], windowLabel: '', profiles: '', tools: [], recs: {} }; }
+      var recs = {}; var r = t.Recs || {}; Object.keys(r).forEach(function (k) { recs[k] = [r[k].Title, list(r[k].Rows).map(function (x) { return list(x); })]; });
+      var win = list(t.Window), axis = list(t.Axis);
+      return { caseName: t.CaseName, noRun: !!t.NoRun, run: t.Run, scope: t.Scope, profiles: t.Profiles, windowLabel: t.WindowLabel, window: win.length ? win : ['2026-01-01T00:00', '2026-01-02T00:00'], axis: axis.length ? axis : ['2026-01-01T00:00', '2026-01-02T00:00'], recs: recs,
+        tools: list(t.Tools).map(function (x) { return { id: x.Id, group: x.Group, name: x.Name, verdict: x.Verdict, profile: x.Profile, instance: x.Instance, signer: x.Signer, state: x.State, how: x.How,
+          sessions: list(x.Sessions).map(function (s) { return list(s); }), sources: list(x.Sources).map(function (s) { return list(s); }) }; }) };
+    }
+    raOpen(m, k) {
+      var self = this; if (!m || !k) { return; }
+      this.setState({ raCase: { Matter: m.id, Case: k.caseId, m: m, k: k }, appRemote: null, raSel: '', raRec: '' }); this.go('remote');
+      call('remoteAudit', { Matter: m.id, Case: k.caseId }).then(function (r) { self.setState({ appRemote: JSON.parse(r.Json) }); }, function (e) { self.say(e.message); });
+    }
+    raMakeFinding(tool, inWin) {
+      var self = this, c = this.state.raCase || {}, run = (this.state.appRemote || {}).Run || '';
+      var sess = tool.sessions.filter(function (s) { return s[4]; }); var inw = sess.filter(inWin);
+      var refs = (inw.length ? inw : sess).map(function (s) { return 'remote:' + run + '#' + s[4]; });
+      if (!refs.length) { refs = tool.sources.filter(function (s) { return s[3]; }).map(function (s) { return 'remote:' + run + '#' + s[3]; }); }
+      var what = { 'not-yours': ' (same product as your IT, not your instance)', unknown: ' (not in this client\'s IT profiles)', never: ' (built into Windows)', yours: ' (your IT)' }[tool.verdict] || '';
+      var stmt = tool.name + what + (inw.length ? ' was used for ' + inw.length + ' session' + (inw.length === 1 ? '' : 's') + ' in the incident window.' : (sess.length ? ' was used ' + sess.length + ' time' + (sess.length === 1 ? '' : 's') + ', outside the incident window.' : ' is present on this computer.'));
+      call('findingSave', { Matter: c.Matter, Case: c.Case, Statement: stmt, Status: 'Hypothesis', Why: '', Alt: '', For: refs.slice(0, 25) }).then(function (r) {
+        self.fdApply(r); var l = (JSON.parse(r.Json).Findings) || []; l = Array.isArray(l) ? l : [l];
+        self.setState({ fdCase: { Matter: c.Matter, Case: c.Case }, fdSel: l.length ? l[l.length - 1].Id : '', fdRec: '', fdFilter: 'all', fdEdit: '', fdPick: '', fdReviewing: false }); self.go('findings');
+        self.say('Finding written as a hypothesis with ' + refs.length + ' record' + (refs.length === 1 ? '' : 's') + ' linked. Decide its status when you have checked them.'); self.loadCases();
+      }, function (e) { self.say(e.message); });
+    }
     // ----- IT profiles (Phase 3)
     loadIt(first) { var self = this; call('itProfiles').then(function (r) { if (!r || !r.Json) { return; } var t = JSON.parse(r.Json); self.setState({ appIt: t }); if (first && t.FirstRun && !self.state.itOffered) { self.setState({ itOffered: true }); self.itStartWizard(null, 1); } }, function () {}); }
     itModel() {

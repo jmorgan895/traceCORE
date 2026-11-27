@@ -1619,6 +1619,74 @@
         </div>
       </sc-if>
 
+      <sc-if value="{{isRemote}}" hint-placeholder-val="{{ false }}">
+        <div style="flex: 1; min-height: 0; display: flex;">
+          <section aria-label="Remote access found" style="flex: 0 1 330px; min-width: 250px; min-height: 0; display: flex; flex-direction: column; background: #ffffff; border-right: 1px solid #c6c6c8;">
+            <div style="flex: none; padding: 16px 16px 12px; display: flex; flex-direction: column; gap: 8px; border-bottom: 1px solid #e5e5ea;">
+              <button onClick="{{raBack}}" style="align-self: flex-start; border: 0; background: transparent; padding: 0; color: #0a6cdb; font-size: 13px; font-weight: 600;">‹ {{raCaseName}}</button>
+              <h1 style="margin: 0; font-size: 20px; line-height: 26px; font-weight: 700;">Remote access</h1>
+              <span style="font-size: 12px; line-height: 17px; color: #3c3c43;">{{raScope}}</span>
+            </div>
+            <div style="flex: 1; min-height: 0; overflow-y: auto;">
+              <sc-for list="{{raGroups}}" as="rg" hint-placeholder-count="2">
+                <div style="padding: 12px 16px 6px; font-size: 11px; font-weight: 600; letter-spacing: 0.04em; color: #636366;">{{rg.title}}</div>
+                <sc-for list="{{rg.items}}" as="ri" hint-placeholder-count="2">
+                  <button onClick="{{ri.open}}" style="{{ri.style}}">
+                    <span style="display: flex; align-items: center; gap: 8px;"><span style="font-size: 14px; font-weight: 700;">{{ri.name}}</span><span style="{{ri.chip}}">{{ri.verdict}}</span></span>
+                    <span style="font-size: 12px; color: #3c3c43;">{{ri.sub}}</span>
+                    <span style="font-size: 12px; font-weight: 600; color: {{ri.inWinColor}};">{{ri.inWin}}</span>
+                  </button>
+                </sc-for>
+              </sc-for>
+            </div>
+            <div style="flex: none; padding: 10px 16px; border-top: 1px solid #e5e5ea; font-size: 12px; line-height: 17px; color: #636366;">{{raProfiles}}</div>
+          </section>
+
+          <section aria-label="Tool" style="flex: 1 1 560px; min-width: 0; min-height: 0; overflow-y: auto; padding: 22px 28px; display: flex; flex-direction: column; gap: 16px; background: #f2f2f7;">
+            <div style="{{raBanner.style}}"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="flex: none;"><path d="{{raBanner.icon}}"/></svg><span>{{raBanner.text}}</span></div>
+            <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px;">
+              <div style="flex: 1 1 320px; display: flex; flex-direction: column; gap: 4px;"><h2 style="margin: 0; font-size: 22px; font-weight: 700;">{{raName}}</h2><span style="{{raVerdictStyle}}">{{raVerdictText}}</span></div>
+              <button onClick="{{raMakeFinding}}" style="min-height: 44px; padding: 0 22px; border-radius: 999px; border: 0; background: #0a6cdb; color: #ffffff; font-weight: 600;">Make a finding…</button>
+            </div>
+            <div style="flex: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px;">
+              <sc-for list="{{raFacts}}" as="rf" hint-placeholder-count="4"><div style="background: #ffffff; border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 2px;"><span style="font-size: 12px; color: #636366;">{{rf.k}}</span><span style="font-weight: 600; font-size: 14px; overflow-wrap: anywhere;">{{rf.v}}</span></div></sc-for>
+            </div>
+            <section style="flex: none; background: #ffffff; border-radius: 16px; padding: 14px 20px; display: flex; flex-direction: column; gap: 8px;">
+              <h3 style="margin: 0; font-size: 13px; font-weight: 600; color: #3c3c43;">SESSIONS AGAINST THE INCIDENT WINDOW</h3>
+              <div style="position: relative; height: 54px; border-radius: 8px; background: #f2f2f7;">
+                <div style="{{raWindowStyle}}"></div>
+                <sc-for list="{{raBars}}" as="rb" hint-placeholder-count="3"><div title="{{rb.tip}}" style="{{rb.style}}"></div></sc-for>
+              </div>
+              <div style="display: flex; justify-content: space-between; font-size: 11px; color: #636366;"><span>{{raAxisFrom}}</span><span style="color: #a11b12; font-weight: 600;">{{raWindowLabel}}</span><span>{{raAxisTo}}</span></div>
+            </section>
+            <section style="flex: none; background: #ffffff; border-radius: 16px; padding: 6px 0;">
+              <div style="display: grid; grid-template-columns: 120px 58px minmax(0, 1.2fr) minmax(0, 1fr) 76px; gap: 12px; padding: 10px 20px; font-size: 12px; font-weight: 600; color: #636366;"><span>Started</span><span>Length</span><span>Who connected</span><span>From</span><span>Window</span></div>
+              <sc-for list="{{raSessions}}" as="rs" hint-placeholder-count="3">
+                <button onClick="{{rs.pick}}" style="{{rs.style}}"><span>{{rs.start}}</span><span>{{rs.len}}</span><span style="font-weight: 600;">{{rs.who}}</span><span style="font-family: ui-monospace, Consolas, monospace; font-size: 12px; overflow-wrap: anywhere; min-width: 0;">{{rs.from}}</span><span style="{{rs.winStyle}}">{{rs.win}}</span></button>
+              </sc-for>
+              <sc-if value="{{raNoSessions}}" hint-placeholder-val="{{ false }}"><div style="padding: 12px 20px; border-top: 1px solid #f0f0f3; font-size: 13px; color: #636366;">{{raNoSessionsText}}</div></sc-if>
+            </section>
+            <section style="flex: none; background: #ffffff; border-radius: 16px; padding: 6px 0;">
+              <h3 style="margin: 0; padding: 12px 20px 8px; font-size: 13px; font-weight: 600; color: #3c3c43;">HOW WE KNOW · EVERY SOURCE CHECKED</h3>
+              <sc-for list="{{raSources}}" as="rc" hint-placeholder-count="4">
+                <button onClick="{{rc.pick}}" style="{{rc.style}}"><span style="{{rc.dot}}"></span><span style="font-weight: 600;">{{rc.src}}</span><span style="min-width: 0;">{{rc.what}}</span></button>
+              </sc-for>
+            </section>
+          </section>
+
+          <section aria-label="Record" style="flex: 0 1 330px; min-width: 250px; min-height: 0; overflow-y: auto; background: #ffffff; border-left: 1px solid #c6c6c8; display: flex; flex-direction: column;">
+            <div style="flex: none; padding: 16px 18px 12px; border-bottom: 1px solid #e5e5ea; display: flex; flex-direction: column; gap: 4px;">
+              <span style="font-size: 12px; font-weight: 600; letter-spacing: 0.04em; color: #636366;">THE RECORD, AS THE SOURCE HAS IT</span>
+              <span style="font-size: 16px; font-weight: 700;">{{raRecTitle}}</span>
+            </div>
+            <sc-for list="{{raRecRows}}" as="rr" hint-placeholder-count="6">
+              <div style="display: flex; flex-direction: column; gap: 2px; padding: 10px 18px; border-bottom: 1px solid #f0f0f3;"><span style="font-size: 12px; color: #636366;">{{rr.k}}</span><span style="font-size: 13px; line-height: 18px; overflow-wrap: anywhere; {{rr.style}}">{{rr.v}}</span></div>
+            </sc-for>
+            <div style="flex: none; padding: 12px 18px; font-size: 12px; line-height: 17px; color: #636366;">Copies in the case folder only. Times as each source records them; shown in the case time zone.</div>
+          </section>
+        </div>
+      </sc-if>
+
       <sc-if value="{{isFindings}}" hint-placeholder-val="{{ false }}">
         <div style="flex: 1; min-height: 0; display: flex;">
           <section aria-label="Findings" style="flex: 0 1 320px; min-width: 240px; min-height: 0; display: flex; flex-direction: column; background: #ffffff; border-right: 1px solid #c6c6c8;">
@@ -1870,7 +1938,7 @@
                 <h2 style="margin: 0; font-size: 24px; line-height: 30px; font-weight: 700;">{{cmTitle}}</h2>
                 <span style="font-size: 13px; color: #3c3c43;">{{cmSub}}</span>
               </div>
-              <sc-if value="{{cmIsCase}}" hint-placeholder-val="{{ false }}"><button onClick="{{cmFindings}}" style="min-height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid #c6c6c8; background: #ffffff; font-weight: 600;">{{cmFindingsLabel}}</button><button onClick="{{cmOpenCase}}" style="min-height: 44px; padding: 0 22px; border-radius: 999px; border: 0; background: #0a6cdb; color: #ffffff; font-weight: 600;">{{cmOpenLabel}}</button></sc-if>
+              <sc-if value="{{cmIsCase}}" hint-placeholder-val="{{ false }}"><button onClick="{{cmRemote}}" style="min-height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid #c6c6c8; background: #ffffff; font-weight: 600;">Remote access</button><button onClick="{{cmFindings}}" style="min-height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid #c6c6c8; background: #ffffff; font-weight: 600;">{{cmFindingsLabel}}</button><button onClick="{{cmOpenCase}}" style="min-height: 44px; padding: 0 22px; border-radius: 999px; border: 0; background: #0a6cdb; color: #ffffff; font-weight: 600;">{{cmOpenLabel}}</button></sc-if>
               <sc-if value="{{cmIsMatter}}" hint-placeholder-val="{{ true }}"><button onClick="{{cmMatterTimeline}}" style="min-height: 44px; padding: 0 22px; border-radius: 999px; border: 0; background: #0a6cdb; color: #ffffff; font-weight: 600;">{{cmMatterTlLabel}}</button></sc-if>
             </div>
 

@@ -403,6 +403,34 @@ var IT_PROFILES = [
   { id: 'ee', name: 'Elemental Enterprise – MSP', kind: 'MSP · DEFAULT FOR NEW CLIENTS', badge: 'From the Elemental private repository', source: 'elemental', isDefault: true, usedBy: 'Used by every client by default · 2 clients', tools: IT_FOUND.filter(function (f) { return f[2].indexOf('Not installed') < 0; }).map(function (f) { return [f[1], f[0], f[3], f[4], 'Elemental pack 2026.11.27']; }) },
   { id: 'nw', name: 'Northwind Shelters – in-house IT', kind: 'IN-HOUSE IT', badge: 'Made on this drive', source: 'drive', isDefault: false, usedBy: 'Used by Northwind Shelters', tools: [['Datto RMM', 'dt', 'Site', 'northwind (site ID 4471)', 'Detected on NW-IT-01, 20 Nov'], ['Microsoft Defender for Endpoint', 'mde', 'Organisation ID', 'c91d…0b7e', 'Detected on NW-IT-01, 20 Nov'], ['Google Chrome', 'chrome', 'Publisher', 'Google LLC', 'Typed in, 20 Nov']] }
 ];
+var RA_SAMPLE = { caseName: 'WORKSTATION-01 – incident trace', window: ['2026-11-02T00:00', '2026-11-05T23:59'], axis: ['2026-10-28T00:00', '2026-11-08T00:00'], windowLabel: 'Incident window 2–5 Nov',
+  scope: 'This computer · 28 Oct – 7 Nov 2026 · every remote tool in the catalog, Remote Desktop, Quick Assist, WinRM and SSH', profiles: 'Compared with: Elemental Enterprise – MSP (default). Change in the client\'s IT profiles.',
+  tools: [
+    { id: 'sc2', group: 'Remote tools', name: 'ScreenConnect', verdict: 'not-yours', instance: 'relay attacker-relay.screenconnect.com · thumbprint 9b17…0c44', signer: 'ConnectWise, LLC (valid)', state: 'Installed 2 Nov 4:12 PM · still installed', how: 'Installer from Downloads, run by user1',
+      sessions: [['2026-11-02T16:20', 11, 'support (operator)', '203.0.113.248', 'ra1'], ['2026-11-03T09:41', 25, 'support (operator)', '203.0.113.248', 'ra2'], ['2026-11-04T08:02', 4, 'support (operator)', '203.0.113.248', 'ra3']],
+      sources: [['ok', 'Services', 'ScreenConnect Client (9b17…0c44) · automatic · relay attacker-relay', 'ra4'], ['ok', 'Application log', '3 session joins and 3 leaves', 'ra2'], ['ok', 'Amcache', 'Installer first seen 2 Nov 4:12 PM', 'ra5'], ['ok', 'Download origin', 'Mark of the Web: hxxps://support-portal[.]example', 'ra6'], ['ok', 'App usage (SRUM)', '41 MB sent 3 Nov 9–10 AM', 'ra7'], ['none', 'ScreenConnect session log', 'Not present on this computer']] },
+    { id: 'sc1', group: 'Remote tools', name: 'ScreenConnect', verdict: 'yours', profile: 'Elemental Enterprise – MSP', instance: 'relay instance-example-relay.screenconnect.com · thumbprint 5f2c…a91c', signer: 'ConnectWise, LLC (valid)', state: 'Installed 14 Mar 2024 · still installed', how: 'Deployed by your MSP',
+      sessions: [['2026-10-29T14:10', 30, 'ee-tech (your technician)', '198.51.100.20', 'ra8']], sources: [['ok', 'Services', 'ScreenConnect Client (5f2c…a91c) · relay instance-example-relay', 'ra8'], ['ok', 'Application log', '1 session join and leave', 'ra8']] },
+    { id: 'ad', group: 'Remote tools', name: 'AnyDesk', verdict: 'unknown', instance: 'portable copy, no ID recorded', signer: 'AnyDesk Software GmbH (valid)', state: 'Ran 1 Nov 7:55 PM from Downloads · since deleted', how: 'Portable: never installed',
+      sessions: [], sources: [['ok', 'Prefetch', 'ANYDESK.EXE ran 2 times, last 1 Nov 7:58 PM', 'ra9'], ['ok', 'Amcache', 'First seen 1 Nov 7:55 PM, Downloads', 'ra9'], ['none', 'AnyDesk connection log', 'Not present: the folder was deleted'], ['none', 'Recycle Bin', 'Emptied 2 Nov']] },
+    { id: 'qa', group: 'Built into Windows', name: 'Quick Assist', verdict: 'never', instance: 'Microsoft, built in', signer: 'Microsoft Corporation (valid)', state: 'Opened 30 Oct 11:02 AM', how: 'Part of Windows',
+      sessions: [['2026-10-30T11:02', 6, 'unknown helper', 'not recorded', 'ra10']], sources: [['ok', 'Prefetch', 'QUICKASSIST.EXE ran once', 'ra10'], ['none', 'Quick Assist log', 'Windows keeps no session log']] },
+    { id: 'rdp', group: 'Built into Windows', name: 'Remote Desktop (RDP)', verdict: 'none', instance: 'Remote Desktop is turned off', signer: 'Windows', state: 'No inbound connections in the period', how: 'Security 4624 type 10, RemoteConnectionManager 1149, LocalSessionManager 21/24/25',
+      sessions: [], sources: [['ok', 'Security log', 'No type 10 sign-ins · log covers 28 Oct – 7 Nov'], ['ok', 'RemoteConnectionManager', 'No 1149 events'], ['ok', 'Settings', 'fDenyTSConnections = 1 (off)']] }
+  ] };
+var RA_RECS = {
+  ra1: ['Application log', [['Source file', 'runs\\20261125-1349\\evtx\\Application.evtx (copy)'], ['Record number', '47902'], ['Provider', 'ScreenConnect Client (9b17…0c44)'], ['Time as recorded', '2026-11-02 21:20:14 UTC'], ['Message', 'Cloud Account Administrator Connected (support) 203.0.113.248']]],
+  ra2: ['Application log', [['Source file', 'runs\\20261125-1349\\evtx\\Application.evtx (copy)'], ['Record number', '48211'], ['Provider', 'ScreenConnect Client (9b17…0c44)'], ['Time as recorded', '2026-11-03 14:41:07 UTC'], ['Message', 'Cloud Account Administrator Connected (support) 203.0.113.248'], ['Left', '2026-11-03 15:06:40 UTC (record 48233)']]],
+  ra3: ['Application log', [['Source file', 'runs\\20261125-1349\\evtx\\Application.evtx (copy)'], ['Record number', '48530'], ['Time as recorded', '2026-11-04 13:02:51 UTC'], ['Message', 'Cloud Account Administrator Connected (support) 203.0.113.248']]],
+  ra4: ['Services', [['Source', 'SYSTEM hive (copy) · Services\\ScreenConnect Client (9b17…0c44)'], ['ImagePath', '"C:\\Program Files (x86)\\ScreenConnect Client (9b17…0c44)\\ScreenConnect.ClientService.exe" "?e=Access&y=Guest&h=attacker-relay.screenconnect.com&p=443&k=…"'], ['Start', '2 (automatic)'], ['IT profile check', 'Relay host does not match Elemental Enterprise – MSP (instance-example-relay.screenconnect.com)']]],
+  ra5: ['Amcache', [['Source file', 'runs\\20261125-1349\\registry\\Amcache.hve (copy)'], ['Path', 'C:\\Users\\user1\\Downloads\\ScreenConnect.ClientSetup.exe'], ['First seen', '2026-11-02 21:12:40 UTC'], ['SHA-1', 'b7d4…9e21']]],
+  ra6: ['Download origin', [['Source', 'Zone.Identifier of the installer'], ['HostUrl', 'hxxps://support-portal[.]example/ClientSetup.exe'], ['Zone', '3 (Internet)']]],
+  ra7: ['App usage (SRUM)', [['Source file', 'runs\\20261125-1349\\srum\\SRUDB.dat (copy)'], ['Program', 'ScreenConnect.ClientService.exe'], ['Sent · received', '41.2 MB · 3.1 MB'], ['Slot', '2026-11-03 14:00 UTC, one hour']]],
+  ra8: ['Application log', [['Provider', 'ScreenConnect Client (5f2c…a91c)'], ['Time as recorded', '2026-10-29 18:10:03 UTC'], ['Message', 'Session joined by ee-tech'], ['IT profile check', 'Relay host and thumbprint match Elemental Enterprise – MSP']]],
+  ra9: ['Prefetch', [['Source file', 'runs\\20261125-1349\\prefetch\\ANYDESK.EXE-1A2B3C4D.pf (copy)'], ['Run count', '2'], ['Last run', '2026-11-02 00:58:12 UTC'], ['Path', 'C:\\Users\\user1\\Downloads\\AnyDesk.exe']]],
+  ra10: ['Prefetch', [['Source file', 'runs\\20261125-1349\\prefetch\\QUICKASSIST.EXE-…pf (copy)'], ['Run count', '1'], ['Last run', '2026-10-30 15:02:44 UTC'], ['Note', 'Quick Assist keeps no record of who helped']]]
+};
+var RA_VERDICT = { yours: ['Your IT', '#3c3c43', '#e5e5ea'], 'not-yours': ['Not your instance', '#a11b12', '#fdecea'], unknown: ['Not in your IT', '#5c3b00', '#fff4e5'], never: ['Built into Windows', '#5c3b00', '#fff4e5'], none: ['Not used', '#1c6b31', '#e3f6e8'] };
 var FD_RECS = {
   r1: { when: '3 Nov 9:41:07 AM', source: 'Application log', what: 'ScreenConnect: operator "support" connected from 203.0.113.248', side: 'for',
     rows: [['Source file', 'runs\\20261125-1349\\evtx\\Application.evtx (copy of the computer\'s log)'], ['File SHA-256', '9c1e…40ab, matches the run\'s hash list'], ['Record number', '48211'], ['Provider · event', 'ScreenConnect Client (5f2c…) · event 0'], ['Time as recorded', '2026-11-03 14:41:07 UTC (event logs store UTC)'], ['In case time', '3 Nov 2026 9:41:07 AM Eastern'], ['Message', 'Cloud Account Administrator Connected (support) 203.0.113.248'], ['Read by', 'EvtxECmd 1.5 · traceCORE 7.4']] },
@@ -549,7 +577,7 @@ class Component extends DCLogic {
       oEvid: true, oBrowser: true, oWu: false, oDel: true, oHealth: true, oDays: '30', oCase: '', oMsg: '', oMsgKind: '', oProgress: 0,
       // other screens
       guideOpen: 'Five ways to use one drive', repFilter: 'all', diagFilter: 'all',
-      cmSel: 'm:dbach', cmNew: '', cmErr: '', cmCustody: false, itVals: {}, cmItEditing: false, cmItPick: [], itSel: 'ee', itStep: 2, itRole: 'msp', itPick: {}, itFoundOff: {}, itNameIn: 'Elemental Enterprise – MSP', itUseFor: 'Every new client (default)', fdSel: 'f1', fdFilter: 'all', fdRec: '', fdStatusX: {}, eQuick: false, cmOpen: 'c1', cmIn: { c1: true, c2: true, c3: false, c4: false }, cmUses: {}, ghState: 'off', uInst: {}, uSel: 'app', uPct: 0, uBusy: '', uPrev: {}, defVer: '2026.11.25', defAge: '2 days old', defAgeDays: 2, defLearned: 37, defMsg: '', defUpd: -1, eFrom: 'file', eStage: 'pick', eTab: 'checks', eRowSel: '', eChecked: {}, olSel: 'when', kpExists: false, kpUnlocked: false, kpPass: '', kpPass2: '', kpErr: '', eSel: 'phish', ePasted2: false, ePct: 0, eNet: true, eUpdated: {}, eUpdating: false, eUpdPct: 0, eWhy: {}, ePasted: E_PASTE_SAMPLE, ePasteErr: '',
+      cmSel: 'm:dbach', cmNew: '', cmErr: '', cmCustody: false, itVals: {}, cmItEditing: false, cmItPick: [], itSel: 'ee', itStep: 2, itRole: 'msp', itPick: {}, itFoundOff: {}, itNameIn: 'Elemental Enterprise – MSP', itUseFor: 'Every new client (default)', raSel: 'sc2', raRec: '', fdSel: 'f1', fdFilter: 'all', fdRec: '', fdStatusX: {}, eQuick: false, cmOpen: 'c1', cmIn: { c1: true, c2: true, c3: false, c4: false }, cmUses: {}, ghState: 'off', uInst: {}, uSel: 'app', uPct: 0, uBusy: '', uPrev: {}, defVer: '2026.11.25', defAge: '2 days old', defAgeDays: 2, defLearned: 37, defMsg: '', defUpd: -1, eFrom: 'file', eStage: 'pick', eTab: 'checks', eRowSel: '', eChecked: {}, olSel: 'when', kpExists: false, kpUnlocked: false, kpPass: '', kpPass2: '', kpErr: '', eSel: 'phish', ePasted2: false, ePct: 0, eNet: true, eUpdated: {}, eUpdating: false, eUpdPct: 0, eWhy: {}, ePasted: E_PASTE_SAMPLE, ePasteErr: '',
       fTopics: { bank: true }, fBanks: 'Example Bank', fApprovers: 'Approver A, Approver B', fPayees: 'Vendor A, Vendor B', fPayChange: '',
       olOffer: true, olAsk: true, olUsSubmit: false, olKeys: { vt: '', us: '', mx: '' }, olDraft: { vt: '', us: '', mx: '' }, olErr: {},
       setTab: 'components', comp: 'sysinternals', accepted: false, linked: { sysinternals: false, velociraptor: false, libpff: false, bulk_extractor: false }, dl: -1, dlFor: ''
@@ -732,6 +760,8 @@ class Component extends DCLogic {
     if (k) { var c = k.consent || {}; this.setState({ cmNew: 'consent', cmErr: '', cmReason: '', knCustodian: c.custodian || '', knOwner: c.owner || '', knConsent: c.basis || '', knConsentNote: c.note || '' }); return; }
     var a = (m && m.auth) || {}; this.setState({ cmNew: 'auth', cmErr: '', cmReason: '', mnAuthBy: a.by || '', mnAuthRole: a.role || '', mnAuthHow: a.how || '', mnAuthDate: a.dateIso || '', mnScope: a.scope || '', mnNotScope: a.notScope || '', mnAuthDoc: a.doc || '' });
   }
+  raOpen(m, k) { this.go('remote', { raSel: 'sc2', raRec: '' }); }
+  raMakeFinding(t, inWin) { this.say('Opens a new finding with this tool\'s sessions and sources already linked as supporting records (prototype).'); }
   itSave() { this.go('settings', { setTab: 'itp', toast: 'Profile saved on this drive (prototype).' }); }
   itDetectRun() { }
   itSkip() { this.go('home'); }
@@ -781,7 +811,7 @@ class Component extends DCLogic {
 
     // ===== navigation
     function navItem(label, icon, key) {
-      var on = s.screen === key || (key === 'cases' && s.screen === 'findings');
+      var on = s.screen === key || (key === 'cases' && (s.screen === 'findings' || s.screen === 'remote'));
       return {
         label: label, icon: ICONS[icon],
         style: 'display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px; border-radius: 999px; border: 0; text-align: left; width: 100%; ' + (on ? 'background: #0a6cdb; color: #ffffff; font-weight: 600;' : 'background: transparent; color: #000000;'),
@@ -797,7 +827,7 @@ class Component extends DCLogic {
     var titles = {
       home: 'traceCORE 7.3', health: 'IT health check - traceCORE 7.3', usage: 'traceCORE 7.3 | Computer usage timeline', evidence: 'Evidence timeline - traceCORE 7.3',
       case: 'Case timeline - Example Bank ACH Matter', fraud: 'traceCORE 7.3 | Incident trace', offline: 'Offline examination - traceCORE 7.3',
-      checks: 'What this tool checks - traceCORE', reports: 'Reports - traceCORE', diag: 'Diagnostics - traceCORE', cases: 'Cases - traceCORE', findings: 'Findings - traceCORE', itwiz: 'IT profile - traceCORE', upd: 'Updates - traceCORE', settings: 'traceCORE - Settings', email: 'Email check - traceCORE 7.3'
+      checks: 'What this tool checks - traceCORE', reports: 'Reports - traceCORE', diag: 'Diagnostics - traceCORE', cases: 'Cases - traceCORE', findings: 'Findings - traceCORE', remote: 'Remote access - traceCORE', itwiz: 'IT profile - traceCORE', upd: 'Updates - traceCORE', settings: 'traceCORE - Settings', email: 'Email check - traceCORE 7.3'
     };
 
     // ===== home
@@ -1405,6 +1435,44 @@ class Component extends DCLogic {
       cmItOptions: ITX.profiles.map(function (p) { var on = (s.cmItPick || []).indexOf(p.id) >= 0; return { name: p.name + (p.isDefault ? ' (default)' : ''), on: on, toggle: function () { var x = (self.state.cmItPick || []).slice(); var i = x.indexOf(p.id); if (i >= 0) { x.splice(i, 1); } else { x.push(p.id); } self.setState({ cmItPick: x }); } }; }),
       cmItSave: function () { self.itAssign(cmC, s.cmItPick || []); }
     };
+
+    // ===== remote access audit (prototype: RA_SAMPLE; the app supplies the real one through raModel())
+    var RAX = self.raModel ? self.raModel() : RA_SAMPLE;
+    var raCur = RAX.tools.filter(function (t) { return t.id === s.raSel; })[0] || RAX.tools[0] || null;
+    var tms = function (iso) { return Date.parse(iso + (iso.length === 16 ? ':00' : '')); };
+    var raW0 = tms(RAX.window[0]), raW1 = tms(RAX.window[1]), raA0 = tms(RAX.axis[0]), raA1 = tms(RAX.axis[1]);
+    var pct = function (t) { return Math.max(0, Math.min(100, (t - raA0) / (raA1 - raA0) * 100)); };
+    var raFmt = function (iso) { var d = new Date(tms(iso)); var h = d.getHours(); return d.getDate() + ' ' + ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][d.getMonth()] + ' ' + (h % 12 || 12) + ':' + String(d.getMinutes()).padStart(2, '0') + ' ' + (h < 12 ? 'AM' : 'PM'); };
+    var inWin = function (sess) { var t = tms(sess[0]); return t >= raW0 && t <= raW1; };
+    var raChip = function (v) { var c = RA_VERDICT[v] || RA_VERDICT.unknown; return 'font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; color: ' + c[1] + '; background: ' + c[2] + ';'; };
+    var raBad = RAX.tools.filter(function (t) { return t.verdict === 'not-yours' || t.verdict === 'unknown' || t.verdict === 'never'; });
+    var raRecId = s.raRec || (raCur ? ((raCur.sessions[0] || [])[4] || (raCur.sources[0] || [])[3] || '') : '');
+    var raR = RA_RECS[raRecId] || (RAX.recs ? RAX.recs[raRecId] : null);
+    var raVals = {
+      isRemote: s.screen === 'remote', raCaseName: RAX.caseName, raScope: RAX.scope, raProfiles: RAX.profiles, raBack: function () { self.go('cases'); },
+      raGroups: ['Remote tools', 'Built into Windows'].map(function (g) { return { title: g.toUpperCase(), items: RAX.tools.filter(function (t) { return t.group === g; }).map(function (t) { var on = raCur && t.id === raCur.id; var n = t.sessions.filter(inWin).length;
+        return { name: t.name, verdict: (RA_VERDICT[t.verdict] || RA_VERDICT.unknown)[0] + (t.verdict === 'yours' && t.profile ? ' · ' + t.profile.split(' – ')[0] : ''), chip: raChip(t.verdict), sub: t.state, inWin: t.sessions.length ? n + ' of ' + t.sessions.length + ' sessions in the incident window' : (t.verdict === 'none' ? 'No sessions' : 'No sessions recorded'), inWinColor: n ? '#a11b12' : '#636366',
+          open: function () { self.setState({ raSel: t.id, raRec: '' }); }, style: 'width: 100%; display: flex; flex-direction: column; gap: 4px; padding: 12px 16px; border: 0; border-bottom: 1px solid #f0f0f3; text-align: left; ' + (on ? 'background: #e8f1fc; box-shadow: inset 3px 0 0 #0a6cdb;' : 'background: #ffffff;') }; }) }; }),
+      raBanner: RAX.noRun ? { text: RAX.scope, icon: 'M12 8v5M12 16v.01', style: 'flex: none; display: flex; gap: 10px; align-items: flex-start; padding: 12px 16px; border-radius: 14px; background: #e5e5ea; color: #3c3c43; font-size: 14px; line-height: 20px;' } : raBad.length ? { text: raBad.length + ' remote tool' + (raBad.length === 1 ? ' that is' : 's that are') + ' not your IT ' + (raBad.length === 1 ? 'was' : 'were') + ' found: ' + raBad.map(function (t) { var n = t.sessions.filter(inWin).length; var lab = (RA_VERDICT[t.verdict] || RA_VERDICT.unknown)[0]; return t.name + ' (' + lab.charAt(0).toLowerCase() + lab.slice(1) + (n ? ', ' + n + ' session' + (n === 1 ? '' : 's') + ' in the window' : ', ' + t.state.charAt(0).toLowerCase() + t.state.slice(1)) + ')'; }).join('; ') + '.', icon: 'M12 9v4M12 17v.01M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z', style: 'flex: none; display: flex; gap: 10px; align-items: flex-start; padding: 12px 16px; border-radius: 14px; background: #fdecea; color: #7a140c; font-size: 14px; line-height: 20px;' }
+        : { text: 'Only your own IT tools were found.', icon: 'M5 12l4 4 10-10', style: 'flex: none; display: flex; gap: 10px; align-items: flex-start; padding: 12px 16px; border-radius: 14px; background: #e3f6e8; color: #1c6b31; font-size: 14px;' },
+      raName: raCur ? raCur.name : '', raVerdictStyle: raCur ? raChip(raCur.verdict) + ' align-self: flex-start; font-size: 12px;' : '',
+      raVerdictText: !raCur ? '' : raCur.verdict === 'yours' ? 'Your IT · ' + raCur.profile + ': instance and signer match' : raCur.verdict === 'not-yours' ? 'Same product as your IT, but not your instance' : raCur.verdict === 'never' ? 'Built into Windows: never counted as your IT' : raCur.verdict === 'none' ? 'Not used in the period' : 'Not in this client\'s IT profiles',
+      raFacts: raCur ? [['Instance', raCur.instance], ['Signed by', raCur.signer], ['State', raCur.state], ['How it got there', raCur.how]].map(function (f) { return { k: f[0], v: f[1] }; }) : [],
+      raWindowStyle: 'position: absolute; top: 0; bottom: 0; left: ' + pct(raW0) + '%; width: ' + (pct(raW1) - pct(raW0)) + '%; background: rgba(161, 27, 18, 0.08); border-left: 2px dashed #a11b12; border-right: 2px dashed #a11b12;',
+      raBars: raCur ? raCur.sessions.map(function (x) { var l = pct(tms(x[0])), w = Math.max(0.8, (+x[1] || 3) * 60000 / (raA1 - raA0) * 100); var bad = raCur.verdict !== 'yours';
+        return { tip: raFmt(x[0]) + ' · ' + x[1] + ' min · ' + x[2], style: 'position: absolute; top: 14px; height: 26px; left: ' + l + '%; width: ' + w + '%; min-width: 6px; border-radius: 4px; background: ' + (bad ? '#d93025' : '#8e8e93') + ';' }; }) : [],
+      raAxisFrom: raFmt(RAX.axis[0]).replace(/ \d+:\d+ [AP]M$/, ''), raAxisTo: raFmt(RAX.axis[1]).replace(/ \d+:\d+ [AP]M$/, ''), raWindowLabel: RAX.windowLabel,
+      raSessions: raCur ? raCur.sessions.map(function (x) { var w = inWin(x); var on = raRecId === x[4];
+        return { start: raFmt(x[0]), len: x[1] === null || x[1] === undefined || x[1] === '' ? 'unknown' : Math.round(x[1]) + ' min', who: x[2], from: x[3], win: w ? 'In window' : 'Outside', winStyle: 'font-size: 12px; font-weight: 700; color: ' + (w ? '#a11b12' : '#636366') + ';', pick: function () { self.setState({ raRec: x[4] }); },
+          style: 'width: 100%; display: grid; grid-template-columns: 120px 58px minmax(0, 1.2fr) minmax(0, 1fr) 76px; gap: 12px; align-items: baseline; padding: 10px 20px; border: 0; border-top: 1px solid #f0f0f3; text-align: left; font-size: 13px; ' + (on ? 'background: #e8f1fc; box-shadow: inset 3px 0 0 #0a6cdb;' : 'background: transparent;') }; }) : [],
+      raNoSessions: !!raCur && !raCur.sessions.length, raNoSessionsText: raCur && raCur.verdict === 'unknown' ? 'It ran, but its session log was removed, so who connected is not known. Its running is still evidence.' : 'No sessions recorded.',
+      raSources: raCur ? raCur.sources.map(function (x) { var on = x[3] && raRecId === x[3];
+        return { src: x[1], what: x[2], dot: 'flex: none; width: 10px; height: 10px; border-radius: 50%; margin-top: 4px; background: ' + (x[0] === 'ok' ? '#34c759' : '#c6c6c8') + ';', pick: function () { if (x[3]) { self.setState({ raRec: x[3] }); } },
+          style: 'width: 100%; display: grid; grid-template-columns: 14px 180px minmax(0, 1fr); gap: 10px; align-items: baseline; padding: 10px 20px; border: 0; border-top: 1px solid #f0f0f3; text-align: left; font-size: 13px; line-height: 18px; ' + (on ? 'background: #e8f1fc;' : 'background: transparent;') + (x[3] ? '' : ' color: #636366;') }; }) : [],
+      raRecTitle: raR ? raR[0] : 'Pick a session or a source', raRecRows: raR ? raR[1].map(function (r) { return { k: r[0], v: r[1], style: /ImagePath|SHA|HostUrl|Record/.test(r[0]) ? 'font-family: ui-monospace, Consolas, monospace; font-size: 12px;' : (r[0] === 'IT profile check' ? 'font-weight: 600; color: ' + (/does not/.test(r[1]) ? '#a11b12' : '#1c6b31') + ';' : '') }; }) : [],
+      raMakeFinding: function () { if (raCur) { self.raMakeFinding(raCur, inWin); } },
+      cmRemote: function () { self.raOpen(cmM, cmK); }
+    };
     // ===== updates (prototype: UPDX; the app supplies the real list through updModel())
     var UPDX = self.updModel ? self.updModel() : UPD;
     function uInstalled(u) { return s.uInst[u[0]] || u[3]; }
@@ -1504,10 +1572,10 @@ class Component extends DCLogic {
     };
     var olKv = olK ? olVals.olKeys.filter(function (x, i) { return OL_KEYS[i][0] === olK[0]; })[0] : null;
     olVals.olDetSetDraft = olKv ? olKv.setDraft : null; olVals.olDetSave = olKv ? olKv.save : null; olVals.olDetGet = olKv ? olKv.get : null; olVals.olDetTest = olKv ? olKv.test : null; olVals.olDetRemove = olKv ? olKv.remove : null;
-    var ws = s.screen === 'email' || s.screen === 'upd' || s.screen === 'cases' || s.screen === 'findings' || (s.screen === 'settings' && (s.setTab === 'online' || s.setTab === 'itp')) || s.screen === 'itwiz';
+    var ws = s.screen === 'email' || s.screen === 'upd' || s.screen === 'cases' || s.screen === 'findings' || s.screen === 'remote' || (s.screen === 'settings' && (s.setTab === 'online' || s.setTab === 'itp')) || s.screen === 'itwiz';
     var shellVals = { mainWs: ws ? 'yes' : 'no', mainStyle: 'flex: 1; min-width: 0; min-height: 0; box-sizing: border-box; display: flex; flex-direction: column; ' + (ws ? 'overflow: hidden; padding: 0; gap: 0;' : 'overflow-y: auto; padding: 28px 32px; gap: 24px;'),
       setRootStyle: (s.setTab === 'online' || s.setTab === 'itp') ? 'flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 16px; padding: 24px 28px; box-sizing: border-box;' : 'display: flex; flex-direction: column; gap: 20px;' };
-    return Object.assign(eVals, fVals, olVals, shellVals, uVals, cmVals, fdVals, itVals, {
+    return Object.assign(eVals, fVals, olVals, shellVals, uVals, cmVals, fdVals, itVals, raVals, {
       internal: internal, windowTitle: titles[s.screen] + (internal ? ' - Internal edition' : ''),
       toast: s.toast, closeToast: function () { self.setState({ toast: '' }); },
       navMain: navMain, navMore: navMore,

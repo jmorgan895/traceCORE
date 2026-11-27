@@ -1,0 +1,50 @@
+[
+ {
+  "Provider": "ScreenConnect Client (9b17aa00bb110c44)",
+  "Operator": "support",
+  "ConnectionId": "c1",
+  "SessionId": "s1",
+  "StartUtc": "2026-11-02T21:20:14.0000000Z",
+  "EndUtc": "2026-11-02T21:31:02.0000000Z",
+  "DurationMinutes": 10.8,
+  "Status": "Candidate interval from matching host-role records; confirm with server audit history.",
+  "Evidence": "Application#47902; Application#47910",
+  "Role": "Host"
+ },
+ {
+  "Provider": "ScreenConnect Client (9b17aa00bb110c44)",
+  "Operator": "support",
+  "ConnectionId": "c2",
+  "SessionId": "s1",
+  "StartUtc": "2026-11-03T14:41:07.0000000Z",
+  "EndUtc": "2026-11-03T15:06:40.0000000Z",
+  "DurationMinutes": 25.55,
+  "Status": "Candidate interval from matching host-role records; confirm with server audit history.",
+  "Evidence": "Application#48211; Application#48233",
+  "Role": "Host"
+ },
+ {
+  "Provider": "ScreenConnect Client (9b17aa00bb110c44)",
+  "Operator": "support",
+  "ConnectionId": "c3",
+  "SessionId": "s1",
+  "StartUtc": "2026-11-04T13:02:51.0000000Z",
+  "EndUtc": "",
+  "DurationMinutes": "",
+  "Status": "Start only: end outside selected window, missing, or session ongoing.",
+  "Evidence": "Application#48530",
+  "Role": "Host"
+ },
+ {
+  "Provider": "ScreenConnect Client (5f2c0a1b9e8d7c6b)",
+  "Operator": "ee-tech",
+  "ConnectionId": "c9",
+  "SessionId": "s9",
+  "StartUtc": "2026-10-29T18:10:03.0000000Z",
+  "EndUtc": "2026-10-29T18:40:03.0000000Z",
+  "DurationMinutes": 30,
+  "Status": "Candidate interval from matching host-role records; confirm with server audit history.",
+  "Evidence": "Application#47001; Application#47008",
+  "Role": "Host"
+ }
+]

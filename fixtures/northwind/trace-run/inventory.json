@@ -1,0 +1,53 @@
+{
+ "Items": [
+  {
+   "Source": "Services",
+   "Name": "ScreenConnect Client (9b17aa00bb110c44)",
+   "Detail": "{\"DisplayName\": \"ScreenConnect Client (9b17aa00bb110c44)\", \"State\": \"Running\", \"StartMode\": \"Auto\", \"StartName\": \"LocalSystem\", \"PathName\": \"\\\"C:\\\\Program Files (x86)\\\\ScreenConnect Client (9b17aa00bb110c44)\\\\ScreenConnect.ClientService.exe\\\" \\\"?e=Access&y=Guest&h=attacker-relay.screenconnect.com&p=443&k=BgIAAACk\\\"\", \"ProcessId\": 1234}",
+   "ToolNameMatch": true
+  },
+  {
+   "Source": "Services",
+   "Name": "ScreenConnect Client (5f2c0a1b9e8d7c6b)",
+   "Detail": "{\"DisplayName\": \"ScreenConnect Client (5f2c0a1b9e8d7c6b)\", \"State\": \"Running\", \"StartMode\": \"Auto\", \"StartName\": \"LocalSystem\", \"PathName\": \"\\\"C:\\\\Program Files (x86)\\\\ScreenConnect Client (5f2c0a1b9e8d7c6b)\\\\ScreenConnect.ClientService.exe\\\" \\\"?e=Access&y=Guest&h=instance-example-relay.screenconnect.com&p=443&k=BgIAAACk\\\"\", \"ProcessId\": 2345}",
+   "ToolNameMatch": true
+  },
+  {
+   "Source": "Services",
+   "Name": "TeamViewer",
+   "Detail": "{\"DisplayName\": \"TeamViewer\", \"State\": \"Stopped\", \"StartMode\": \"Manual\", \"StartName\": \"LocalSystem\", \"PathName\": \"\\\"C:\\\\Program Files\\\\TeamViewer\\\\TeamViewer_Service.exe\\\"\"}",
+   "ToolNameMatch": true
+  },
+  {
+   "Source": "Installed apps",
+   "Name": "TeamViewer",
+   "Detail": "{\"DisplayVersion\": \"15.60\", \"Publisher\": \"TeamViewer Germany GmbH\", \"InstallLocation\": \"C:\\\\Program Files\\\\TeamViewer\", \"InstallDate\": \"20261030\"}",
+   "ToolNameMatch": true
+  },
+  {
+   "Source": "Installed apps",
+   "Name": "ScreenConnect Client (9b17aa00bb110c44)",
+   "Detail": "{\"DisplayVersion\": \"24.3\", \"Publisher\": \"ScreenConnect Software\", \"InstallLocation\": \"\", \"InstallDate\": \"20261102\"}",
+   "ToolNameMatch": true
+  },
+  {
+   "Source": "Processes",
+   "Name": "ScreenConnect.ClientService.exe",
+   "Detail": "{\"ProcessId\": 1234, \"ExecutablePath\": \"C:\\\\Program Files (x86)\\\\ScreenConnect Client (9b17aa00bb110c44)\\\\ScreenConnect.ClientService.exe\", \"CommandLine\": \"\", \"CreationDate\": \"2026-11-25\"}",
+   "ToolNameMatch": true
+  },
+  {
+   "Source": "Services",
+   "Name": "Spooler",
+   "Detail": "{\"State\": \"Running\", \"StartMode\": \"Auto\", \"PathName\": \"C:\\\\Windows\\\\System32\\\\spoolsv.exe\"}",
+   "ToolNameMatch": false
+  },
+  {
+   "Source": "Remote Desktop settings",
+   "Name": "fDenyTSConnections",
+   "Detail": "1 (0=allowed, 1=denied; current setting only)",
+   "ToolNameMatch": false
+  }
+ ],
+ "Coverage": []
+}

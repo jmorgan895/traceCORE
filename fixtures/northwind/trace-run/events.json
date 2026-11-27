@@ -1,0 +1,62 @@
+[
+ {
+  "TimeUtc": "2026-11-03T13:20:05.0000000Z",
+  "Log": "Microsoft-Windows-TerminalServices-LocalSessionManager/Operational",
+  "Provider": "Microsoft-Windows-TerminalServices-LocalSessionManager",
+  "EventId": 21,
+  "RecordId": 501,
+  "User": "WORKSTATION-01\\user1",
+  "Address": "198.51.100.77",
+  "LogonType": "",
+  "SessionOrLogonId": "3",
+  "Message": "Remote Desktop Services: Session logon succeeded"
+ },
+ {
+  "TimeUtc": "2026-11-03T13:52:40.0000000Z",
+  "Log": "Microsoft-Windows-TerminalServices-LocalSessionManager/Operational",
+  "Provider": "Microsoft-Windows-TerminalServices-LocalSessionManager",
+  "EventId": 24,
+  "RecordId": 502,
+  "User": "WORKSTATION-01\\user1",
+  "Address": "198.51.100.77",
+  "LogonType": "",
+  "SessionOrLogonId": "3",
+  "Message": "Remote Desktop Services: Session has been disconnected"
+ },
+ {
+  "TimeUtc": "2026-11-03T13:20:01.0000000Z",
+  "Log": "Microsoft-Windows-TerminalServices-RemoteConnectionManager/Operational",
+  "Provider": "Microsoft-Windows-TerminalServices-RemoteConnectionManager",
+  "EventId": 1149,
+  "RecordId": 88,
+  "User": "user1",
+  "Address": "198.51.100.77",
+  "LogonType": "",
+  "SessionOrLogonId": "",
+  "Message": "Remote Desktop Services: User authentication succeeded"
+ },
+ {
+  "TimeUtc": "2026-11-03T13:20:04.0000000Z",
+  "Log": "Security",
+  "Provider": "Microsoft-Windows-Security-Auditing",
+  "EventId": 4624,
+  "RecordId": 9001,
+  "User": "user1",
+  "Address": "198.51.100.77",
+  "LogonType": "10",
+  "SessionOrLogonId": "0x3e7",
+  "Message": "An account was successfully logged on."
+ },
+ {
+  "TimeUtc": "2026-11-03T14:00:00.0000000Z",
+  "Log": "Security",
+  "Provider": "Microsoft-Windows-Security-Auditing",
+  "EventId": 4624,
+  "RecordId": 9002,
+  "User": "user1",
+  "Address": "-",
+  "LogonType": "2",
+  "SessionOrLogonId": "0x1",
+  "Message": "Interactive logon, not remote"
+ }
+]
