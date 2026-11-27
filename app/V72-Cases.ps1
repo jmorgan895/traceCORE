@@ -9,6 +9,7 @@
 Set-StrictMode -Version 2.0
 $script:TcCasesHere=[IO.Path]::GetDirectoryName($PSCommandPath)
 if(-not (Get-Command New-RcCase -ErrorAction SilentlyContinue)){. (Join-Path $script:TcCasesHere 'V72-Case.ps1')}
+. (Join-Path $script:TcCasesHere 'V74-Custody.ps1')
 
 function Get-TcCasesRoot {
     $r=$(if($env:RAR_DATA -and (Test-Path -LiteralPath $env:RAR_DATA)){$env:RAR_DATA.TrimEnd('\','/')}else{$script:TcCasesHere})
@@ -80,7 +81,12 @@ function Invoke-UiCaseNewMatter {
     if($from -and $to -and ($to -lt $from)){throw 'The end date is before the start date.'}
     $m=New-RcCase -Root (Get-TcCasesRoot) -Name $name -Organization ([string]$client[0].Name) -PeriodStart $from -PeriodEnd $to -TimeZone ([string](Get-TcCaseProp $A 'TimeZone' ''))
     $j=Read-TcJsonFile (Join-Path $m.Path 'case.json');$j | Add-Member -NotePropertyName ClientId -NotePropertyValue $cid -Force
+    $auth=ConvertTo-TcAuthority $A $null
+    if($auth.By -or $auth.How -or $auth.Scope){$j | Add-Member -NotePropertyName Authority -NotePropertyValue $auth -Force}
     Write-TcJsonFile $j (Join-Path $m.Path 'case.json')
+    [void](Add-TcCustody $m.Path 'Matter created' ($name+' for '+[string]$client[0].Name) '')
+    if($auth.By -or $auth.How -or $auth.Scope){[void](Add-TcCustody $m.Path 'Authority recorded' (Format-TcAuthorityText $auth) '')}
+    $doc=[string](Get-TcCaseProp $A 'AuthDocPath' '');if($doc){[void](Invoke-UiCaseAttachAuth ([pscustomobject]@{Matter=(Split-Path -Leaf $m.Path);Path=$doc}))}
     return (Get-UiCasesTree)
 }
 function Invoke-UiCaseImport {
@@ -107,6 +113,7 @@ function Invoke-UiCaseNewCase {
     $m=Get-TcMatter ([string]$A.Matter)
     $name=([string](Get-TcCaseProp $A 'Name' '')).Trim();if(-not $name){throw 'Enter a name for the case (for example the computer name).'}
     $kind=[string](Get-TcCaseProp $A 'Kind' 'Computer');if($kind -notin @('Computer','Mailbox','Phone','Other')){$kind='Other'}
+    $consent=ConvertTo-TcConsent $A   # checked before anything is created
     $mslug=Split-Path -Leaf $m.Path
     $slug=Get-TcSafeSlug $name;$base=$slug;$i=1;while(Test-Path -LiteralPath (Get-TcCaseDir $mslug $slug)){$i++;$slug=$base+'-'+$i}
     $d=Get-TcCaseDir $mslug $slug
@@ -114,10 +121,14 @@ function Invoke-UiCaseNewCase {
     $codes=@(Get-TcSources $m.Path | ForEach-Object {[string]$_.Code})
     $c=[pscustomobject]@{Id=$slug;Name=$name;Kind=$kind;Computer=([string](Get-TcCaseProp $A 'Computer' '')).Trim().ToUpperInvariant();WinUser=([string](Get-TcCaseProp $A 'WinUser' '')).Trim();Mailbox=([string](Get-TcCaseProp $A 'Mailbox' '')).Trim()
         Uses=@($codes);InMatterTimeline=$true;Runs=@();Created=(Get-Date).ToString('yyyy-MM-dd HH:mm:ss');CreatedBy=(Get-TcWho);Versions=(Get-TcVersions)}
+    if($consent.Custodian -or $consent.Basis){$c | Add-Member -NotePropertyName Consent -NotePropertyValue $consent -Force}
     $c | Add-Member -NotePropertyName Path -NotePropertyValue $d -Force
     Save-TcCaseObj $c
     Add-RcLog $m.Path 'case' ('Case added: '+$name+' ('+$kind+')')
-    if([bool](Get-TcCaseProp $A 'Open' $true)){Set-TcOpenCase $mslug $slug}
+    [void](Add-TcCustody $d 'Case created' ($name+' ('+$kind+$(if($c.Computer){', computer '+$c.Computer}else{''})+$(if($c.Mailbox){', mailbox '+$c.Mailbox}else{''})+')') ('Matter authority: '+(Format-TcAuthorityText (Get-TcAuthority $m))))
+    if($consent.Custodian -or $consent.Basis){[void](Add-TcCustody $d 'Consent recorded' (Format-TcConsentText $consent) '')}
+    [void](Add-TcCustody $m.Path 'Case added' $name '')
+    if([bool](Get-TcCaseProp $A 'Open' $true)){Set-TcOpenCase $mslug $slug;[void](Add-TcCustody $d 'Case opened' ('on '+$env:COMPUTERNAME) '')}
     return (Get-UiCasesTree)
 }
 function Get-TcVersions {
@@ -143,8 +154,8 @@ function Get-TcOpenCase {
     $client=@(Get-TcClients | Where-Object {[string]$_.Id -eq [string](Get-TcCaseProp $m 'ClientId' '')})
     return [pscustomobject]@{Matter=[string]$o.Matter;Case=[string]$o.Case;CaseObj=$c;MatterObj=$m;Client=$(if($client.Count){$client[0]}else{$null})}
 }
-function Invoke-UiCaseOpen {param($A) [void](Get-TcCaseObj ([string]$A.Matter) ([string]$A.Case));Set-TcOpenCase ([string]$A.Matter) ([string]$A.Case);Get-UiCasesTree}
-function Invoke-UiCaseClose {$p=Get-TcOpenPath;if(Test-Path -LiteralPath $p){Remove-Item -LiteralPath $p -Force};Get-UiCasesTree}
+function Invoke-UiCaseOpen {param($A) $c=Get-TcCaseObj ([string]$A.Matter) ([string]$A.Case);Set-TcOpenCase ([string]$A.Matter) ([string]$A.Case);[void](Add-TcCustody $c.Path 'Case opened' ('on '+$env:COMPUTERNAME) '');Get-UiCasesTree}
+function Invoke-UiCaseClose {$oc=$null;try{$oc=Get-TcOpenCase}catch{};$p=Get-TcOpenPath;if(Test-Path -LiteralPath $p){Remove-Item -LiteralPath $p -Force};if($null -ne $oc){[void](Add-TcCustody $oc.CaseObj.Path 'Case closed' ('on '+$env:COMPUTERNAME) '')};Get-UiCasesTree}
 
 function Get-TcCaseProfileFile {
     # The open case's client profile as a file the email engine reads (written to the case's notes folder).
@@ -189,6 +200,7 @@ function Invoke-UiCaseLink {
     $status='';$res=Join-Path $p 'result.json';if(Test-Path -LiteralPath $res){try{$status=[string](([IO.File]::ReadAllText($res) | ConvertFrom-Json).Status)}catch{}}
     $runs.Add([pscustomobject]@{Kind=[string](Get-TcCaseProp $A 'Kind' 'Incident trace');Name=(Split-Path -Leaf $p);When=(Get-Item -LiteralPath $p).LastWriteTime.ToString('d MMM yyyy HH:mm');Status=$status;Path=$p;Listing=(Get-RcHash $sb.ToString());LinkedBy=(Get-TcWho);LinkedOn=(Get-Date).ToString('yyyy-MM-dd HH:mm:ss')})
     $c.Runs=$runs.ToArray();Save-TcCaseObj $c
+    [void](Add-TcCustody $c.Path 'Run linked' ($p+' (file listing '+(Get-RcHash $sb.ToString()).Substring(0,16).ToLowerInvariant()+')') 'Made before 7.3; linked, not moved')
     Add-RcLog (Split-Path (Split-Path $c.Path -Parent) -Parent) 'case' ('Run linked to '+$c.Name+': '+$p)
     return (Get-UiCasesTree)
 }
@@ -203,6 +215,7 @@ function Invoke-UiCaseAddQuick {
     $note=[pscustomobject]@{AddedLater=$true;From=$src;AddedOn=(Get-Date).ToString('yyyy-MM-dd HH:mm:ss');AddedBy=(Get-TcWho)
         Files=@(Get-ChildItem -LiteralPath $dest -File | ForEach-Object {[pscustomobject]@{Name=$_.Name;SHA256=(Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash}})}
     Write-TcJsonFile $note (Join-Path $dest 'added-later.json')
+    [void](Add-TcCustody $c.Path 'Email check added later' ((Split-Path -Leaf $src)+'; '+(@($note.Files | ForEach-Object {$_.Name+' '+$_.SHA256.Substring(0,16).ToLowerInvariant()}) -join ', ')) 'Quick check added to the case')
     Add-RcLog (Split-Path (Split-Path $c.Path -Parent) -Parent) 'case' ('Quick check added to '+$c.Name+': '+(Split-Path -Leaf $src))
     return (Get-UiCasesTree)
 }
@@ -227,9 +240,11 @@ function Get-UiCasesTree {
         $cd=Join-Path $d.FullName 'cases'
         if(Test-Path -LiteralPath $cd){foreach($k in @(Get-ChildItem -LiteralPath $cd -Directory | Sort-Object Name)){
             $c=Read-TcJsonFile (Join-Path $k.FullName 'case.json');if($null -eq $c){continue};$c | Add-Member -NotePropertyName Path -NotePropertyValue $k.FullName -Force
-            $cases.Add([pscustomobject]@{Id=[string]$c.Id;Name=[string]$c.Name;Kind=[string]$c.Kind;Computer=[string]$c.Computer;WinUser=[string]$c.WinUser;Mailbox=[string]$c.Mailbox;Uses=@(Get-TcCaseProp $c 'Uses' @());InMatterTimeline=[bool](Get-TcCaseProp $c 'InMatterTimeline' $true);Versions=(Get-TcCaseProp $c 'Versions' $null);Runs=@(Get-TcCaseRuns $c);Path=$k.FullName})
+            $cu=Read-TcCustody $k.FullName;$tail=@($cu.Entries | Select-Object -Last 200)
+            $cases.Add([pscustomobject]@{Id=[string]$c.Id;Name=[string]$c.Name;Kind=[string]$c.Kind;Computer=[string]$c.Computer;WinUser=[string]$c.WinUser;Mailbox=[string]$c.Mailbox;Uses=@(Get-TcCaseProp $c 'Uses' @());InMatterTimeline=[bool](Get-TcCaseProp $c 'InMatterTimeline' $true);Versions=(Get-TcCaseProp $c 'Versions' $null);Runs=@(Get-TcCaseRuns $c);Path=$k.FullName
+                Consent=(Get-TcConsent $c);Block=(Get-TcCollectBlock $m $c);Custody=[pscustomobject]@{Ok=$cu.Ok;Count=$cu.Count;Problem=$cu.Problem;Entries=$tail}})
         }}
-        $matters.Add([pscustomobject]@{Slug=$d.Name;Name=[string]$m.Name;ClientId=[string](Get-TcCaseProp $m 'ClientId' '');Organization=[string](Get-TcCaseProp $m 'Organization' '');PeriodStart=[string](Get-TcCaseProp $m 'PeriodStart' '');PeriodEnd=[string](Get-TcCaseProp $m 'PeriodEnd' '');TimeZone=[string](Get-TcCaseProp $m 'TimeZone' '');Inputs=$inputs;Cases=$cases.ToArray();Path=$d.FullName})
+        $matters.Add([pscustomobject]@{Slug=$d.Name;Name=[string]$m.Name;ClientId=[string](Get-TcCaseProp $m 'ClientId' '');Organization=[string](Get-TcCaseProp $m 'Organization' '');PeriodStart=[string](Get-TcCaseProp $m 'PeriodStart' '');PeriodEnd=[string](Get-TcCaseProp $m 'PeriodEnd' '');TimeZone=[string](Get-TcCaseProp $m 'TimeZone' '');Inputs=$inputs;Cases=$cases.ToArray();Path=$d.FullName;Authority=(Get-TcAuthority $m);AuthOk=(Test-TcAuthorityComplete (Get-TcAuthority $m))})
     }
     return [pscustomobject]@{Clients=$clients;Matters=$matters.ToArray();Open=$open;Root=(Get-TcCasesRoot);Computer=$env:COMPUTERNAME}
 }

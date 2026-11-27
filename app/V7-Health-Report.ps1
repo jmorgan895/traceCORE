@@ -470,7 +470,9 @@ function Write-HcReports {
     Write-HcHtml $HM $findings $scores $sum $tl $daily $html
     try{Write-HcPdf $HM $findings $scores $sum $tl $daily $pdf $Root}catch{Write-HcLog ('PDF: '+$_.Exception.Message+' '+$_.ScriptStackTrace)}
     $fix=$null
-    if([bool](Get-HcProp (Get-HcProp $HM 'Options' $null) 'FixScript' $false)){
+    $caseOpen=$false;foreach($r in @($Root,$env:RAR_ROOT)){if($r -and (Test-Path -LiteralPath (Join-Path $r 'config\open-case.json'))){$caseOpen=$true}}
+    if($caseOpen -and [bool](Get-HcProp (Get-HcProp $HM 'Options' $null) 'FixScript' $false)){Write-HcLog 'Fix-it script not written: a case is open, and a case must never contain changes made by traceCORE. Close the case first.'}
+    elseif([bool](Get-HcProp (Get-HcProp $HM 'Options' $null) 'FixScript' $false)){
         try{$fix=New-HcFixScript $HM $findings (Join-Path $Out ('Fix-It_'+$tag+'.ps1'));Write-HcLog ('Fix-it script: '+$fix.Automatic+' automatic items, '+$fix.Manual+' manual')}catch{Write-HcLog ('Fix-it script: '+$_.Exception.Message)}
     }
     [pscustomobject]@{Html=$html;Pdf=$pdf;Summary=$sum;Findings=$findings.Count;Fix=$fix}

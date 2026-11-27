@@ -48,6 +48,8 @@ function Write-TcExceptionLog {
     $line=((& $q $now.ToString('yyyy-MM-dd HH:mm:ss zzz')),(& $q ([datetime]::UtcNow.ToString('yyyy-MM-dd HH:mm:ss'))),(& $q $env:COMPUTERNAME),(& $q ($env:USERDOMAIN+'\'+$env:USERNAME)),(& $q $Action),(& $q $Product),(& $q $Item),(& $q $Result),(& $q $Note),(& $q $Case)) -join ','
     [IO.File]::AppendAllText($f,$line+"`r`n",(New-Object Text.UTF8Encoding $false))
     if(Get-Command Write-RarLog -ErrorAction SilentlyContinue){Write-RarLog $(if($Result -like 'OK*'){'Info'}else{'Warn'}) 'Exceptions' ($Action+' '+$Product+': '+$Item+' - '+$Result)}
+    # 7.4: also in the open case's custody log, so the report shows when exclusions were active
+    if(Get-Command Add-TcCustodyOpenCase -ErrorAction SilentlyContinue){Add-TcCustodyOpenCase ('Antivirus exception: '+$Action) ($Product+': '+$Item+' - '+$Result) $Note}
 }
 function Test-TcExcAdmin {try{return ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)}catch{return $false}}
 

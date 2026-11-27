@@ -191,12 +191,16 @@ function Start-UiTrace {
     $case=[pscustomobject]@{CaseNumber=[string](Get-UiProp $A 'Case' '');Examiner=[string](Get-UiProp $A 'Examiner' '');Notes=[string](Get-UiProp $A 'Notes' '');RunAddons=$o.On.Contains('Addons');DeepCollection=($o.On.Contains('Addons') -and $o.On.Contains('Deep'));CreatePackage=$o.On.Contains('Package');BankSessionsPath=$o.Bank;V5=$v5;Preset=[string](Get-UiProp $A 'Preset' 'Custom')}
     # 7.3: a run that does not fit the open case is stopped until the examiner confirms it.
     $oc=$null;try{$oc=Get-TcOpenCase}catch{}
+    Assert-TcCollectAllowed $oc
+    $mismatchOk=$false
     if($null -ne $oc -and -not [bool](Get-UiProp $A 'ConfirmMismatch' $false)){$why=Test-TcRunMatchesCase $oc;if($why){throw ('CASE MISMATCH: '+$why+' Open the right case, or confirm that this run belongs to it.')}}
+    elseif($null -ne $oc){$mismatchOk=[bool](Test-TcRunMatchesCase $oc)}
     $saveTo=[string](Get-UiProp $A 'SaveTo' '');if(-not $saveTo){$saveTo=$(if($null -ne $oc){Join-Path $oc.CaseObj.Path 'runs'}else{Join-Path (Get-UiDataRoot) 'Reports'})};[void](New-Item -ItemType Directory -Force -Path $saveTo)
     $job=New-GuiJob $o.Window $saveTo $o.On.Contains('Evtx') 10000 1500 $o.On.Contains('Defender') $o.On.Contains('Yara') $o.Scan 15 $case
     $pre=[string](Get-UiProp $A 'PreflightResult' '');if($pre -and (Test-Path -LiteralPath $pre)){try{Copy-Item -LiteralPath $pre -Destination (Join-Path $job.Folder 'preflight.json') -Force}catch{}}
     $p=Start-UiWorker 'Run-Collection.ps1' @('-RequestPath',$job.RequestPath)
     Write-RarLog 'Info' 'Trace' ('Incident trace started: '+$job.Folder) @{Pid=$p.Id;Checks=(@($o.On) -join ',')}
+    if($null -ne $oc){[void](Add-TcCustody $oc.CaseObj.Path 'Collection started' ('Incident trace on '+$env:COMPUTERNAME+' into '+$job.Folder+'; checks: '+(@($o.On) -join ', ')) $(if($mismatchOk){'Examiner confirmed this computer belongs to the case although its name differs'}else{''}))}
     [pscustomobject]@{Folder=$job.Folder;Pid=$p.Id;Added=@($o.Added);Window=$o.Window.Preview}
 }
 function Get-UiTraceProgress {
@@ -349,7 +353,7 @@ $script:UiCommands=@{
     emailCheck={param($a) Invoke-UiEmailCheck $a};emailOnline={param($a) Invoke-UiEmailOnline $a};emailReport={param($a) Get-UiEmailReport $a};emailList={Get-UiEmailList};netCheck={Test-UiInternet}
     casesTree={Get-UiCasesJson};caseNewClient={param($a) [void](Invoke-UiCaseNewClient $a);Get-UiCasesJson};caseSaveProfile={param($a) [void](Invoke-UiCaseSaveProfile $a);Get-UiCasesJson};caseNewMatter={param($a) [void](Invoke-UiCaseNewMatter $a);Get-UiCasesJson}
     caseAssign={param($a) [void](Invoke-UiCaseAssign $a);Get-UiCasesJson};caseImport={param($a) [void](Invoke-UiCaseImport $a);Get-UiCasesJson};caseNewCase={param($a) [void](Invoke-UiCaseNewCase $a);Get-UiCasesJson};caseSet={param($a) [void](Invoke-UiCaseSet $a);Get-UiCasesJson}
-    caseOpen={param($a) [void](Invoke-UiCaseOpen $a);Get-UiCasesJson};caseClose={[void](Invoke-UiCaseClose);Get-UiCasesJson};caseLink={param($a) [void](Invoke-UiCaseLink $a);Get-UiCasesJson};caseAddQuick={param($a) [void](Invoke-UiCaseAddQuick $a);Get-UiCasesJson};caseLegacy={Get-UiCaseLegacy}
+    caseOpen={param($a) [void](Invoke-UiCaseOpen $a);Get-UiCasesJson};caseClose={[void](Invoke-UiCaseClose);Get-UiCasesJson};caseLink={param($a) [void](Invoke-UiCaseLink $a);Get-UiCasesJson};caseAddQuick={param($a) [void](Invoke-UiCaseAddQuick $a);Get-UiCasesJson};caseLegacy={Get-UiCaseLegacy};caseSetAuth={param($a) [void](Invoke-UiCaseSetAuth $a);Get-UiCasesJson};caseAttachAuth={param($a) [void](Invoke-UiCaseAttachAuth $a);Get-UiCasesJson};caseSetConsent={param($a) [void](Invoke-UiCaseSetConsent $a);Get-UiCasesJson};caseCustody={param($a) Get-UiCaseCustody $a}
     defsStatus={Get-UiDefsStatus};defsUpdate={Invoke-UiDefsUpdate};updStatus={Get-UiUpdStatus};updCheck={Invoke-UiUpdCheck}
     keysStatus={Get-UiKeysStatus};keysCreate={param($a) Invoke-UiKeysCreate $a};keysUnlock={param($a) Invoke-UiKeysUnlock $a};keysSave={param($a) Invoke-UiKeysSave $a};keysTest={param($a) Invoke-UiKeysTest $a};keysRemove={param($a) Invoke-UiKeysRemove $a};keysForget={Invoke-UiKeysForget}
     openUrl={param($a) $u=[string]$a.Url;if($u -notmatch '^https://[A-Za-z0-9.-]+(/|$)'){throw 'Only https web addresses can be opened.'};Start-Process $u;$true};settingsGet={Get-TcSettings};settingsSave={param($a) $cur=Get-TcSettings;foreach($k in @('Organization','Examiner','CaseTimeZone','HealthDays','LogDays','OpenReportWhenDone','AllowDownloads')){if($a.PSObject.Properties[$k]){$cur.$k=$a.$k}};Save-TcSettings $cur;$cur}

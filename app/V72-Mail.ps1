@@ -77,7 +77,7 @@ function Invoke-UiEmailCheck {
     # 7.3: saved in the open case (with the client's profile), unless this is a Quick check
     $parent=[string](Get-UiProp $A 'Parent' '');$caseProfile='';$caseName=''
     if(-not $parent -and -not [bool](Get-UiProp $A 'Quick' $false) -and (Get-Command Get-TcOpenCase -ErrorAction SilentlyContinue)){
-        $oc=Get-TcOpenCase;if($null -ne $oc){$parent=Join-Path $oc.CaseObj.Path 'email';$caseProfile=Get-TcCaseProfileFile;$caseName=[string]$oc.CaseObj.Name}
+        $oc=Get-TcOpenCase;if($null -ne $oc){Assert-TcCollectAllowed $oc;$parent=Join-Path $oc.CaseObj.Path 'email';$caseProfile=Get-TcCaseProfileFile;$caseName=[string]$oc.CaseObj.Name}
     }
     $folder=New-TcMailFolder -Name $name -Parent $parent
     $ext=[IO.Path]::GetExtension($name);if(-not $ext){$ext='.eml'}
@@ -91,6 +91,7 @@ function Invoke-UiEmailCheck {
     $prof=[string](Get-UiProp $A 'Profile' '');if(-not $prof){$prof=$caseProfile};if($prof -and (Test-Path -LiteralPath $prof)){$args2+=@('--profile',$prof)}
     $json=Invoke-TcMailEngine -Arguments $args2 -TimeoutSec 120
     if(Get-Command Write-RarLog -ErrorAction SilentlyContinue){Write-RarLog 'Info' 'EmailCheck' ('Checked '+$name) @{Folder=$folder}}
+    if($caseName -and (Get-Command Add-TcCustody -ErrorAction SilentlyContinue)){[void](Add-TcCustody $oc.CaseObj.Path 'Email check' ($name+' -> '+(Split-Path -Leaf $folder)+'; original SHA-256 '+(Get-FileHash -LiteralPath $orig -Algorithm SHA256).Hash.ToLowerInvariant()) '')}
     return [pscustomobject]@{Folder=$folder;Json=$json;Case=$caseName}
 }
 function Invoke-UiEmailOnline {

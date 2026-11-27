@@ -195,12 +195,18 @@
       var list = function (a) { return a ? (Array.isArray(a) ? a : [a]) : []; };
       var fmtSize = function (n) { return n > 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB'; };
       var matter = function (m) {
-        return { id: m.Slug, name: m.Name, period: m.PeriodStart ? m.PeriodStart + (m.PeriodEnd ? ' – ' + m.PeriodEnd : '') : '', tz: m.TimeZone || '', color: '#0a6cdb', raw: m,
+        var au = m.Authority || null, doc = au && au.Doc ? au.Doc.Name + ' · SHA-256 ' + String(au.Doc.SHA256 || '').slice(0, 4).toLowerCase() + '…' + String(au.Doc.SHA256 || '').slice(-4).toLowerCase() : '';
+        var auth = au && m.AuthOk ? { by: au.By, role: au.Role || '–', how: au.How, date: au.Date || 'date not given', dateIso: au.Date || '', doc: doc || 'No proof attached', scope: au.Scope, notScope: au.NotScope || '–' } : null;
+        return { id: m.Slug, name: m.Name, period: m.PeriodStart ? m.PeriodStart + (m.PeriodEnd ? ' – ' + m.PeriodEnd : '') : '', tz: m.TimeZone || '', color: '#0a6cdb', raw: m, auth: auth,
           inputs: list(m.Inputs).map(function (i) { return [i.Code, i.Description || i.File, i.Records ? i.Records + ' rows' : fmtSize(i.Bytes || 0), (i.Added || '').slice(0, 16) + (i.By ? ' · ' + i.By.split('\\').pop() : ''), (i.SHA256 || '').slice(0, 4).toLowerCase() + '…' + (i.SHA256 || '').slice(-4).toLowerCase()]; }),
           cases: list(m.Cases).map(function (k) {
             var who = k.Kind === 'Mailbox' ? (k.Mailbox || 'Mailbox') : ((k.Computer ? 'Computer ' + k.Computer : 'Any computer') + (k.WinUser ? ' · Windows user ' + k.WinUser : ''));
             var v = k.Versions || {};
+            var co = k.Consent || null, cu = k.Custody || { Ok: true, Count: 0, Problem: '', Entries: [] };
+            var consent = co && co.Custodian && co.Basis ? { custodian: co.Custodian, owner: co.Owner || '–', basis: co.Basis, note: co.Note || '–' } : null;
+            var custody = list(cu.Entries).map(function (e) { return [String(e.TimeLocal || '').slice(0, 16), String(e.Who || '').split('\\').pop(), e.Action, (e.Item || '') + (e.Reason ? ' – ' + e.Reason : ''), String(e.Hash || '').slice(0, 4) + '…' + String(e.Hash || '').slice(-4)]; }).reverse();
             return { id: m.Slug + '/' + k.Id, caseId: k.Id, name: k.Name, kind: k.Kind, who: who, uses: list(k.Uses), inMatter: !!k.InMatterTimeline, computer: k.Computer || '', path: k.Path,
+              consent: consent, rawConsent: co, custody: custody, chainOk: cu.Ok !== false, chainCount: cu.Count, chainProblem: cu.Problem || '', block: k.Block || '',
               versions: 'App ' + (v.App || '?') + ' · Email engine ' + (v.MailEngine || '?') + ' · Definitions ' + (v.Definitions || '?'),
               runs: list(k.Runs).map(function (r) { return [r.Kind + (r.Linked ? ' (linked)' : '') + ' · ' + r.Name, r.When, r.Status || '', r.Path]; }) };
           }) };
@@ -233,8 +239,22 @@
     cmCreate(kind) {
       var s = this.state, self = this;
       if (kind === 'client') { this.cmCall('caseNewClient', { Name: s.cnName || '', Profile: { OfficeIPs: s.cnOffice || '', HomeIPs: s.cnHome || '', Banks: s.cnBanks || '', BankDomains: s.cnBankDomains || '', Vendors: s.cnVendors || '', VendorDomains: s.cnVendorDomains || '', Approvers: s.cnApprovers || '', MailDomains: s.cnMail || '' } }, 'Client created.').then(function () { self.setState({ cmNew: '', cmErr: '', cmSel: 'c:' + (s.cnName || '').replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, ''), cnName: '' }); }, function () {}); }
-      if (kind === 'matter') { this.cmCall('caseNewMatter', { ClientId: s.mnClient, Name: s.mnName || '', PeriodStart: s.mnFrom || '', PeriodEnd: s.mnTo || '' }, 'Matter created.').then(function () { self.setState({ cmNew: '', cmErr: '', mnName: '' }); }, function () {}); }
-      if (kind === 'case') { this.cmCall('caseNewCase', { Matter: s.knMatter, Name: s.knName || '', Kind: s.knKind || 'Computer', Computer: s.knComputer || '', WinUser: s.knUser || '', Mailbox: s.knMailbox || '', Open: true }, 'Case created and opened.').then(function (r) { var t = JSON.parse(r.Json); self.setState({ cmNew: '', cmErr: '', knName: '', cmSel: t.Open ? 'k:' + t.Open.Matter + '/' + t.Open.Case : self.state.cmSel }); }, function () {}); }
+      if (kind === 'matter') { this.cmCall('caseNewMatter', { ClientId: s.mnClient, Name: s.mnName || '', PeriodStart: s.mnFrom || '', PeriodEnd: s.mnTo || '', AuthBy: s.mnAuthBy || '', AuthRole: s.mnAuthRole || '', AuthHow: s.mnAuthHow || '', AuthDate: s.mnAuthDate || '', Scope: s.mnScope || '', NotScope: s.mnNotScope || '', AuthDocPath: s.mnAuthDocPath || '' }, 'Matter created.').then(function () { self.setState({ cmNew: '', cmErr: '', mnName: '', mnAuthBy: '', mnAuthRole: '', mnAuthHow: '', mnAuthDate: '', mnScope: '', mnNotScope: '', mnAuthDocPath: '', mnAuthDoc: '' }); }, function () {}); }
+      if (kind === 'case') { this.cmCall('caseNewCase', { Matter: s.knMatter, Name: s.knName || '', Kind: s.knKind || 'Computer', Computer: s.knComputer || '', WinUser: s.knUser || '', Mailbox: s.knMailbox || '', Custodian: s.knCustodian || '', Owner: s.knOwner || '', ConsentBasis: s.knConsent || '', ConsentNote: s.knConsentNote || '', Open: true }, 'Case created and opened.').then(function (r) { var t = JSON.parse(r.Json); self.setState({ cmNew: '', cmErr: '', knName: '', cmSel: t.Open ? 'k:' + t.Open.Matter + '/' + t.Open.Case : self.state.cmSel }); }, function () {}); }
+    }
+    cmEditAuth(m, k) {
+      if (k) { var c = k.rawConsent || {}; this.setState({ cmNew: 'consent', cmErr: '', cmReason: '', knCustodian: c.Custodian || '', knOwner: c.Owner || '', knConsent: c.Basis || '', knConsentNote: c.Note || '' }); return; }
+      var a = (m && m.raw && m.raw.Authority) || {}; this.setState({ cmNew: 'auth', cmErr: '', cmReason: '', mnAuthBy: a.By || '', mnAuthRole: a.Role || '', mnAuthHow: a.How || '', mnAuthDate: a.Date || '', mnScope: a.Scope || '', mnNotScope: a.NotScope || '', mnAuthDoc: a.Doc ? a.Doc.Name + ' · SHA-256 ' + String(a.Doc.SHA256).slice(0, 4).toLowerCase() + '…' : '' });
+    }
+    cmSaveAuth(m) { var s = this.state, self = this; if (!m) { return; } this.cmCall('caseSetAuth', { Matter: m.id, AuthBy: s.mnAuthBy || '', AuthRole: s.mnAuthRole || '', AuthHow: s.mnAuthHow || '', AuthDate: s.mnAuthDate || '', Scope: s.mnScope || '', NotScope: s.mnNotScope || '', Reason: s.cmReason || '' }, 'Authority saved and written to the custody log.').then(function () { self.setState({ cmNew: '', cmErr: '', cmReason: '' }); }, function () {}); }
+    cmSaveConsent(m, k) { var s = this.state, self = this; if (!m || !k) { return; } this.cmCall('caseSetConsent', { Matter: m.id, Case: k.caseId, Custodian: s.knCustodian || '', Owner: s.knOwner || '', ConsentBasis: s.knConsent || '', ConsentNote: s.knConsentNote || '', Reason: s.cmReason || '' }, 'Custodian and consent saved and written to the custody log.').then(function () { self.setState({ cmNew: '', cmErr: '', cmReason: '' }); }, function () {}); }
+    mnAttach(m) {
+      var self = this;
+      call('pickFile', { Filter: 'Letters and emails (*.pdf;*.msg;*.eml;*.docx;*.png;*.jpg)|*.pdf;*.msg;*.eml;*.docx;*.png;*.jpg|All files (*.*)|*.*', Start: 'last' }).then(function (p) {
+        if (!p) { return; }
+        if (m) { self.cmCall('caseAttachAuth', { Matter: m.id, Path: p }, 'Proof of authority copied into the matter and fingerprinted.').then(function (r) { var t = JSON.parse(r.Json); var mm = (t.Matters || []).filter(function (x) { return x.Slug === m.id; })[0]; var d = mm && mm.Authority && mm.Authority.Doc; self.setState({ mnAuthDoc: d ? d.Name + ' · SHA-256 ' + String(d.SHA256).slice(0, 4).toLowerCase() + '…' : '' }); }, function () {}); return; }
+        self.setState({ mnAuthDocPath: p, mnAuthDoc: p.split('\\').pop() + ' · copied and fingerprinted when the matter is created' });
+      }).catch(function (e) { self.say(e.message); });
     }
     cmAssign(m, cid) { if (!cid) { this.say('Choose the client first.'); return; } this.cmCall('caseAssign', { Matter: m.id, ClientId: cid }, m.name + ' is now under its client.'); }
     cmLegacy() { return this.state.appLegacy || []; }

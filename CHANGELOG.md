@@ -2,6 +2,15 @@
 
 ## Unreleased (7.4 work)
 
+- **Authority, scope and consent**: a matter records who authorised the work, how, when, the proof (copied into the
+  matter with its SHA-256) and what is in and out of scope; a case records the custodian, who owns the device and the
+  basis for examining it. Incident traces and email checks saved into a case are refused until both are filled in.
+  A personally owned device needs written consent or a court order. Changes need a reason.
+- **Custody log**: every matter and case keeps custody.jsonl, added to and never edited. Each entry carries the hash of
+  the one before it, so an edited, removed or reordered entry shows as a broken chain. Logged: case created, opened,
+  closed, authority and consent recorded or changed, collection started, email checks, runs linked, antivirus
+  exceptions added and removed.
+- **Fix-it script** is not written while a case is open, so a case never contains changes made by traceCORE.
 - **Spreadsheet-safe CSV files**: cells that start with = + - @ open as plain text in Excel, so evidence text can
   never run as a formula. Plain numbers are untouched, and traceCORE reads its own files back unchanged.
 - **Clock changes handled honestly**: a time that did not happen (clocks went forward) is held with a reason instead

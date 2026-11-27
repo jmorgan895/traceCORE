@@ -27,7 +27,7 @@ on the drive. This page lists what we protect, who could attack it, and how each
 
 | Risk | Control | Status |
 | --- | --- | --- |
-| Evidence changed after collection | SHA-256 at intake, hash lists per run, originals kept read-only; hash-chained custody log | Hashes: built. Hash-chained log: phase 1 |
+| Evidence changed after collection | SHA-256 at intake, hash lists per run, originals kept read-only; hash-chained custody log | Built (hash-chained custody log in 7.4) |
 | A parser runs attacker code | Evidence is only read as data; nothing from a case file is ever executed; links are never opened; email engine uses only the Python standard library | Built |
 | Formula injection in exported CSVs | Cells starting with = + - @ get a leading apostrophe; read back unchanged | Built (7.4) |
 | Script or HTML injection in reports | All displayed text is escaped; links are defanged | Built |
@@ -38,7 +38,7 @@ on the drive. This page lists what we protect, who could attack it, and how each
 | Stolen drive | Drive passphrase protects keys; BitLocker To Go recommended for the case partition | Partly built |
 | Fake update | Ed25519-signed update manifest; signing happens in a protected GitHub environment after the owner approves | Phase 9 |
 | Antivirus blocks a tool | The block is recorded and reported. Defender exclusions only for the drive's own folders, only with the technician's approval, logged and removed after the run, and stated in the report | Built; compatibility record in phase 8 |
-| Misuse | Authority, scope and consent recorded before collection; run log on the drive | Phase 1 |
+| Misuse | Authority, scope and consent recorded before collection; run log on the drive | Built (7.4) |
 | Client data published | Export scripts scrub names and stop if a known client name, IP or address is still present | Built |
 
 ## Out of scope

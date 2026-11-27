@@ -360,11 +360,15 @@ var CM_CLIENTS = [
   { id: 'els', name: 'Northwind Shelters', profile: [['Office internet', '203.0.113.30 · Corp Office'], ['Home internet', '198.51.100.28 · Sam (home)'], ['Banks', 'Example Bank'], ['May approve payments', 'Approver A, Approver B'], ['Mail domains', 'northwind-shelters.com, elementalenterprise.com']],
     matters: [
       { id: 'dbach', name: 'Example Bank ACH fraud', period: '2 Nov – 5 Nov 2026', tz: 'Eastern', color: '#0a6cdb',
+        auth: { by: 'Client owner', role: 'Owner and payment approver', how: 'Signed engagement letter', date: '9 Nov 2026', doc: 'Engagement-letter-signed.pdf · SHA-256 3f1a…c9e2', scope: 'Office computers, the accounts mailbox, bank and phone records, 1 Oct – 15 Nov 2026', notScope: 'Personal phones and home computers' },
         inputs: [['B01', 'Example Bank emails', '14 messages', '9 Nov · examiner', '4be1…9c02'], ['B02', 'Bank sign-in log (from screenshots)', '129 rows', '9 Nov · examiner', 'a7d3…11fe'], ['B03', 'ACH notices', '3 PDFs', '9 Nov · examiner', '52c9…e7a0'], ['C01', 'AT&T call records', '61 rows', '12 Nov · examiner', 'f018…3b6d'], ['S01', 'Statements (daily log, bank contact)', '18 rows', '9 Nov · examiner', '0e7a…d415']],
         cases: [
-          { id: 'c1', name: 'WORKSTATION-01 – incident trace', kind: 'Computer', who: 'Windows user user1', runs: [['Incident trace', '25 Nov 1:49 PM', 'Done · 48 min'], ['Incident trace', '24 Nov 9:12 AM', 'Stopped by examiner']], uses: ['B01', 'B02', 'B03', 'C01', 'S01'], versions: 'App 7.2.2 · Engines 2026.10 · Definitions 2026.11.25', inMatter: true },
+          { id: 'c1', name: 'WORKSTATION-01 – incident trace', kind: 'Computer', who: 'Windows user user1', runs: [['Incident trace', '25 Nov 1:49 PM', 'Done · 48 min'], ['Incident trace', '24 Nov 9:12 AM', 'Stopped by examiner']], uses: ['B01', 'B02', 'B03', 'C01', 'S01'], versions: 'App 7.2.2 · Engines 2026.10 · Definitions 2026.11.25', inMatter: true,
+            consent: { custodian: 'Sam Example', owner: 'The client company', basis: 'Company-owned, covered by the client\'s IT policy', note: 'Custodian present during collection on 24 Nov' },
+            custody: [['24 Nov 9:05 AM', 'examiner', 'Case opened', 'Authority: signed engagement letter (9 Nov)', 'a91c…02fe'], ['24 Nov 9:12 AM', 'examiner', 'Collection started', 'Incident trace; computer name matches the case', '5d2e…7b10'], ['24 Nov 9:40 AM', 'examiner', 'Collection stopped', 'Stopped by examiner: the user needed the computer', 'c03b…e4a9'], ['25 Nov 1:47 PM', 'examiner', 'Antivirus exclusion added', 'Drive folder tools\\Forensic-Bundle only, approved by examiner', '4b8e…a2d1'], ['25 Nov 1:49 PM', 'examiner', 'Collection started', 'Incident trace, second attempt', '77f0…1c3d'], ['25 Nov 2:38 PM', 'examiner', 'Antivirus exclusion removed', 'Removed after the run', '0fd4…9b72'], ['25 Nov 2:39 PM', 'examiner', 'Evidence sealed', '412 files · SHA256.csv 8be4…0a71', 'e2d9…5f60'], ['26 Nov 10:02 AM', 'examiner', 'Exported', 'Report PDF to the bank – reason: requested by the bank\'s fraud team', '19aa…d3c7']] },
           { id: 'c2', name: 'OS-ENTERPRISE – usage timeline', kind: 'Computer', who: 'Windows user user2', runs: [['Usage timeline', '12 Nov 3:05 PM', 'Done']], uses: ['S01'], versions: 'App 7.2.0 · Engines 2026.10 · Definitions 2026.11.10', inMatter: true },
-          { id: 'c3', name: 'Mailbox – sam@northwind-shelters.com', kind: 'Email', who: 'Microsoft 365 mailbox export', runs: [['Email scan', '26 Nov 10:40 AM', 'Done · 41 flagged of 1,140']], uses: ['B01'], versions: 'App 7.2.2 · Definitions 2026.11.25', inMatter: false }
+          { id: 'c3', name: 'Mailbox – sam@northwind-shelters.com', kind: 'Email', who: 'Microsoft 365 mailbox export', runs: [['Email scan', '26 Nov 10:40 AM', 'Done · 41 flagged of 1,140']], uses: ['B01'], versions: 'App 7.2.2 · Definitions 2026.11.25', inMatter: false,
+            consent: { custodian: 'Sam Example', owner: 'The client company', basis: 'Company-owned, covered by the client\'s IT policy', note: 'Mailbox exported by the client\'s Microsoft 365 administrator' } }
         ] }
     ] },
   { id: 'psh', name: 'Client B', profile: [['Banks', 'Not set'], ['Mail domains', 'clientb.example, clientc.example']],
@@ -479,7 +483,7 @@ class Component extends DCLogic {
       oEvid: true, oBrowser: true, oWu: false, oDel: true, oHealth: true, oDays: '30', oCase: '', oMsg: '', oMsgKind: '', oProgress: 0,
       // other screens
       guideOpen: 'Five ways to use one drive', repFilter: 'all', diagFilter: 'all',
-      cmSel: 'm:dbach', cmNew: '', cmErr: '', eQuick: false, cmOpen: 'c1', cmIn: { c1: true, c2: true, c3: false, c4: false }, cmUses: {}, ghState: 'off', uInst: {}, uSel: 'app', uPct: 0, uBusy: '', uPrev: {}, defVer: '2026.11.25', defAge: '2 days old', defAgeDays: 2, defLearned: 37, defMsg: '', defUpd: -1, eFrom: 'file', eStage: 'pick', eTab: 'checks', eRowSel: '', eChecked: {}, olSel: 'when', kpExists: false, kpUnlocked: false, kpPass: '', kpPass2: '', kpErr: '', eSel: 'phish', ePasted2: false, ePct: 0, eNet: true, eUpdated: {}, eUpdating: false, eUpdPct: 0, eWhy: {}, ePasted: E_PASTE_SAMPLE, ePasteErr: '',
+      cmSel: 'm:dbach', cmNew: '', cmErr: '', cmCustody: false, eQuick: false, cmOpen: 'c1', cmIn: { c1: true, c2: true, c3: false, c4: false }, cmUses: {}, ghState: 'off', uInst: {}, uSel: 'app', uPct: 0, uBusy: '', uPrev: {}, defVer: '2026.11.25', defAge: '2 days old', defAgeDays: 2, defLearned: 37, defMsg: '', defUpd: -1, eFrom: 'file', eStage: 'pick', eTab: 'checks', eRowSel: '', eChecked: {}, olSel: 'when', kpExists: false, kpUnlocked: false, kpPass: '', kpPass2: '', kpErr: '', eSel: 'phish', ePasted2: false, ePct: 0, eNet: true, eUpdated: {}, eUpdating: false, eUpdPct: 0, eWhy: {}, ePasted: E_PASTE_SAMPLE, ePasteErr: '',
       fTopics: { bank: true }, fBanks: 'Example Bank', fApprovers: 'Approver A, Approver B', fPayees: 'Vendor A, Vendor B', fPayChange: '',
       olOffer: true, olAsk: true, olUsSubmit: false, olKeys: { vt: '', us: '', mx: '' }, olDraft: { vt: '', us: '', mx: '' }, olErr: {},
       setTab: 'components', comp: 'sysinternals', accepted: false, linked: { sysinternals: false, velociraptor: false, libpff: false, bulk_extractor: false }, dl: -1, dlFor: ''
@@ -658,6 +662,13 @@ class Component extends DCLogic {
   cmImport(m) { this.say(OTHER_NOTE + 'a file picker. The file is copied into the matter with its fingerprint, original name, who imported it and when.'); }
   cmMatterTimeline(m) { this.go('case', { caseTab: 'review' }); }
   cmCreate(kind) { this.setState({ cmNew: '', toast: (kind === 'client' ? 'Client' : kind === 'matter' ? 'Matter' : 'Case') + ' created (prototype).' }); }
+  cmEditAuth(m, k) {
+    if (k) { var c = k.consent || {}; this.setState({ cmNew: 'consent', cmErr: '', cmReason: '', knCustodian: c.custodian || '', knOwner: c.owner || '', knConsent: c.basis || '', knConsentNote: c.note || '' }); return; }
+    var a = (m && m.auth) || {}; this.setState({ cmNew: 'auth', cmErr: '', cmReason: '', mnAuthBy: a.by || '', mnAuthRole: a.role || '', mnAuthHow: a.how || '', mnAuthDate: a.dateIso || '', mnScope: a.scope || '', mnNotScope: a.notScope || '', mnAuthDoc: a.doc || '' });
+  }
+  cmSaveAuth(m) { this.setState({ cmNew: '', toast: 'Authority saved and written to the custody log (prototype).' }); }
+  cmSaveConsent(m, k) { this.setState({ cmNew: '', toast: 'Custodian and consent saved and written to the custody log (prototype).' }); }
+  mnAttach(m) { this.setState({ mnAuthDoc: 'Engagement-letter-signed.pdf · 184 KB · SHA-256 3f1a…c9e2' }); }
   cmAssign(m, cid) { this.say('Matter assigned (prototype).'); }
   cmLegacy() { return []; }
   cmLink(m, k, p) {}
@@ -1178,7 +1189,7 @@ class Component extends DCLogic {
       cmAssignPick: s.cmAssignTo || '', cmSetAssign: set('cmAssignTo'), cmAssign: function () { if (cmM) { self.cmAssign(cmM, s.cmAssignTo || ''); } },
       // New client / matter / case
       cmNew: function () { self.setState({ cmNew: 'choose' }); }, cmNewChoose: cmNewKind === 'choose', cmNewClient: cmNewKind === 'client', cmNewMatter: cmNewKind === 'matter', cmNewCase: cmNewKind === 'case',
-      cmNewCancel: function () { self.setState({ cmNew: '', cmErr: '' }); }, cmErr: s.cmErr || '',
+      cmNewCancel: function () { self.setState({ cmNew: '', cmErr: '', cmReason: '' }); }, cmErr: s.cmErr || '',
       cmPickNewClient: function () { self.setState({ cmNew: 'client', cmErr: '' }); },
       cmPickNewMatter: function () { if (!CMX.filter(function (c) { return c.id !== '_none'; }).length) { self.setState({ cmErr: 'Add a client first.' }); return; } self.setState({ cmNew: 'matter', cmErr: '', mnClient: (cmC && cmC.id !== '_none' ? cmC.id : CMX.filter(function (c) { return c.id !== '_none'; })[0].id) }); },
       cmPickNewCase: function () { var ms = []; CMX.forEach(function (c) { c.matters.forEach(function (m) { ms.push(m); }); }); if (!ms.length) { self.setState({ cmErr: 'Add a matter first.' }); return; } self.setState({ cmNew: 'case', cmErr: '', knMatter: cmM ? cmM.id : ms[0].id, knComputer: s.knComputer || self.cmThisComputer() }); },
@@ -1190,7 +1201,32 @@ class Component extends DCLogic {
       mnName: s.mnName || '', mnSetName: set('mnName'), mnFrom: s.mnFrom || '', mnSetFrom: set('mnFrom'), mnTo: s.mnTo || '', mnSetTo: set('mnTo'),
       knMatterOptions: (function () { var o = []; CMX.forEach(function (c) { c.matters.forEach(function (m) { o.push({ id: m.id, name: c.name + ' › ' + m.name }); }); }); return o; })(), knMatter: s.knMatter || '', knSetMatter: set('knMatter'),
       knName: s.knName || '', knSetName: set('knName'), knKind: s.knKind || 'Computer', knSetKind: set('knKind'), knComputer: s.knComputer || '', knSetComputer: set('knComputer'),
-      knUser: s.knUser || '', knSetUser: set('knUser'), knMailbox: s.knMailbox || '', knSetMailbox: set('knMailbox'), knIsMailbox: (s.knKind || 'Computer') === 'Mailbox',
+      knUser: s.knUser || '', knSetUser: set('knUser'),
+      knCustodian: s.knCustodian || '', knSetCustodian: set('knCustodian'), knOwner: s.knOwner || '', knSetOwner: set('knOwner'), knConsent: s.knConsent || '', knSetConsent: set('knConsent'),
+      knConsentNote: s.knConsentNote || '', knSetConsentNote: set('knConsentNote'), knPersonalWarn: s.knOwner === 'The custodian personally' && s.knConsent === 'Company-owned, covered by the client\'s IT policy',
+      mnAuthBy: s.mnAuthBy || '', mnSetAuthBy: set('mnAuthBy'), mnAuthRole: s.mnAuthRole || '', mnSetAuthRole: set('mnAuthRole'), mnAuthHow: s.mnAuthHow || '', mnSetAuthHow: set('mnAuthHow'),
+      mnAuthDate: s.mnAuthDate || '', mnSetAuthDate: set('mnAuthDate'), mnScope: s.mnScope || '', mnSetScope: set('mnScope'), mnNotScope: s.mnNotScope || '', mnSetNotScope: set('mnNotScope'),
+      mnAuthDoc: s.mnAuthDoc || 'Optional. Copied into the matter and fingerprinted (SHA-256).', mnAttach: function () { self.mnAttach(cmNewKind === 'auth' ? cmM : null); },
+      cmAuthRows: (function () { var a = cmM && cmM.auth; if (!a) { return [{ k: 'Authorised by', v: 'Not recorded yet', style: 'color: #a11b12; font-weight: 600;' }, { k: 'Scope', v: 'Not recorded yet', style: 'color: #a11b12; font-weight: 600;' }]; }
+        return [['Authorised by', a.by + ' · ' + a.role], ['How', a.how + ' · ' + a.date], ['Proof', a.doc], ['In scope', a.scope], ['Not in scope', a.notScope]].map(function (r) { return { k: r[0], v: r[1], style: '' }; }); })(),
+      cmAuthBadge: cmM && cmM.auth ? 'Complete' : 'Missing – collection locked',
+      cmAuthBadgeStyle: 'font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 999px; ' + (cmM && cmM.auth ? 'background: #e3f6e8; color: #1c6b31;' : 'background: #fdecea; color: #a11b12;'),
+      cmEditAuth: function () { self.cmEditAuth(cmM, null); }, cmEditConsent: function () { self.cmEditAuth(cmM, cmK); }, cmFillIn: function () { self.cmEditAuth(cmM, cmM && cmM.auth ? cmK : null); },
+      cmEditingAuth: cmNewKind === 'auth', cmEditingConsent: cmNewKind === 'consent', cmEditTitle: cmNewKind === 'consent' ? (cmK ? cmK.name : '') : (cmM ? cmM.name : ''),
+      cmEditNeedsReason: cmNewKind === 'auth' ? !!(cmM && cmM.auth) : cmNewKind === 'consent' ? !!(cmK && cmK.consent) : false,
+      cmReason: s.cmReason || '', cmSetReason: set('cmReason'),
+      cmSaveAuth: function () { self.cmSaveAuth(cmM); }, cmSaveConsent: function () { self.cmSaveConsent(cmM, cmK); },
+      cmCaseLocked: !!cmK && (cmK.block !== undefined ? !!cmK.block : (!(cmM && cmM.auth) || !cmK.consent)),
+      cmLockText: !cmK ? '' : cmK.block ? cmK.block + ' Past runs and email checks can still be read, but no new collection can start.' : !(cmM && cmM.auth) ? 'The matter has no record of who authorised the work or its scope.' : 'This case has no custodian or basis for examining it. Runs and email checks can still be read, but no new collection can start.',
+      cmConsentRows: (function () { var c = cmK && cmK.consent; if (!c) { return [{ k: 'Custodian', v: 'Not recorded yet', style: 'color: #a11b12; font-weight: 600;' }, { k: 'Basis', v: 'Not recorded yet', style: 'color: #a11b12; font-weight: 600;' }]; }
+        return [['Custodian', c.custodian], ['Owned by', c.owner], ['Basis', c.basis], ['Notes', c.note]].map(function (r) { return { k: r[0], v: r[1], style: '' }; }); })(),
+      cmChainText: cmK && cmK.custody && cmK.custody.length ? (cmK.chainOk === false ? 'Chain broken · ' + (cmK.chainCount || cmK.custody.length) + ' entries' : 'Chain verified · ' + (cmK.chainCount || cmK.custody.length) + ' entries') : 'No custody entries yet',
+      cmChainSub: cmK && cmK.custody && cmK.custody.length ? (cmK.chainOk === false ? cmK.chainProblem + ' Entries from that point on cannot be trusted.' : 'Checked just now. Last entry ' + cmK.custody[cmK.custody.length - 1][0] + '.') : 'Entries start when the case is opened.',
+      cmChainIcon: cmK && cmK.custody && cmK.custody.length ? (cmK.chainOk === false ? 'M6 6l12 12M18 6L6 18' : 'M5 12l4 4 10-10') : 'M12 8v5M12 16v.01',
+      cmChainStyle: 'display: inline-flex; align-items: center; gap: 6px; font-weight: 600; ' + (cmK && cmK.custody && cmK.custody.length ? (cmK.chainOk === false ? 'color: #a11b12;' : 'color: #1c6b31;') : 'color: #636366;'),
+      cmCustodyShow: !!s.cmCustody && !!(cmK && cmK.custody && cmK.custody.length), cmCustodyLabel: s.cmCustody ? 'Hide custody log' : 'Show custody log',
+      cmToggleCustody: function () { self.setState({ cmCustody: !self.state.cmCustody }); },
+      cmCustodyRows: cmK && cmK.custody ? cmK.custody.map(function (r) { return { when: r[0], who: r[1], what: r[2], item: r[3], hash: r[4] }; }) : [], knMailbox: s.knMailbox || '', knSetMailbox: set('knMailbox'), knIsMailbox: (s.knKind || 'Computer') === 'Mailbox',
       cmCreateClient: function () { self.cmCreate('client'); }, cmCreateMatter: function () { self.cmCreate('matter'); }, cmCreateCase: function () { self.cmCreate('case'); },
       cmFind: function () { self.say('Search all cases is the next step: an IP, domain, phone or account across every case, read-only, listed by case.'); },
       hasOpenCase: !!cmOpenX && s.screen !== 'cases' && s.screen !== 'upd' && s.screen !== 'settings',
@@ -1330,7 +1366,7 @@ class Component extends DCLogic {
       advSummary: extras.length ? 'Also: ' + extras.join(', ') : 'Standard checks only',
       extraToolsNote: 'Microsoft Sysinternals programs you linked in Settings > Components (Microsoft does not allow them to be shipped). Each one is checked against its fingerprint and Microsoft signature before it runs.' + (sysReady ? '' : ' Not linked on this drive, so these are off.'),
       advSys: advSys, advWin: advWin, sysMissing: !sysReady,
-      optFix: s.opt.FixScript, toggleFix: function () { var x = copy(s.opt); x.FixScript = !x.FixScript; self.setState({ opt: x }); },
+      optFix: s.opt.FixScript && !cmOpenX, toggleFix: function () { if (cmOpenX) { self.say('The Fix-it script is not available while a case is open: a case must never contain changes made by traceCORE. Close the case first.'); return; } var x = copy(s.opt); x.FixScript = !x.FixScript; self.setState({ opt: x }); },
       hcTicket: s.hcTicket, hcTech: s.hcTech, hcReason: s.hcReason, setHcTicket: set('hcTicket'), setHcTech: set('hcTech'), setHcReason: set('hcReason'),
       noAreas: selAreas.length === 0, startHealthStyle: primary(selAreas.length > 0),
       hcHint: selAreas.length ? 'Choose what to check and select Start check. A typical check takes 2 to 8 minutes.' : 'Choose at least one area to check.',
