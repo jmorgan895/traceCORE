@@ -11,6 +11,7 @@ $script:TcCasesHere=[IO.Path]::GetDirectoryName($PSCommandPath)
 if(-not (Get-Command New-RcCase -ErrorAction SilentlyContinue)){. (Join-Path $script:TcCasesHere 'V72-Case.ps1')}
 . (Join-Path $script:TcCasesHere 'V74-Custody.ps1')
 . (Join-Path $script:TcCasesHere 'V74-Findings.ps1')
+. (Join-Path $script:TcCasesHere 'V74-ItProfiles.ps1')
 
 function Get-TcCasesRoot {
     $r=$(if($env:RAR_DATA -and (Test-Path -LiteralPath $env:RAR_DATA)){$env:RAR_DATA.TrimEnd('\','/')}else{$script:TcCasesHere})

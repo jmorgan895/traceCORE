@@ -74,7 +74,7 @@
       this.mounted2();
     }
     mounted2() {
-      var self = this; this.refresh(); this.loadCases(); this.loadUpd();
+      var self = this; this.refresh(); this.loadCases(); this.loadUpd(); this.loadIt(true);
       // definitions update by themselves at start when there is internet and they are more than a day old
       call('netCheck').then(function (n) {
         self.setState({ appNet: !!n.Online, eNet: !!n.Online });
@@ -211,9 +211,13 @@
               runs: list(k.Runs).map(function (r) { return [r.Kind + (r.Linked ? ' (linked)' : '') + ' · ' + r.Name, r.When, r.Status || '', r.Path]; }) };
           }) };
       };
+      var self2 = this;
       var out = list(t.Clients).map(function (c) {
         var p = c.Profile || {}; var j = function (a) { return list(a).join(', ') || '–'; };
-        return { id: c.Id, name: c.Name, profile: [['Office internet', j(p.OfficeIPs)], ['Home internet', j(p.HomeIPs)], ['Banks', j(p.Banks)], ['Bank email domains', j(p.BankDomains)], ['Vendors', j(p.Vendors)], ['Vendor email domains', j(p.VendorDomains)], ['May approve payments', j(p.Approvers)], ['Own mail domains', j(p.MailDomains)]],
+        var itAll = (self2.state.appIt && self2.state.appIt.Profiles) ? (Array.isArray(self2.state.appIt.Profiles) ? self2.state.appIt.Profiles : [self2.state.appIt.Profiles]) : [];
+        var itIds = c.ItProfiles ? (Array.isArray(c.ItProfiles) ? c.ItProfiles : [c.ItProfiles]) : [];
+        var itNames = itIds.length ? itAll.filter(function (p) { return itIds.indexOf(p.Id) >= 0; }).map(function (p) { return p.Name; }) : itAll.filter(function (p) { return p.Default; }).map(function (p) { return p.Name + ' (default)'; });
+        return { id: c.Id, name: c.Name, itIds: itIds, itProfiles: itNames.length ? itNames : ['None yet: set one up in Settings › IT profiles'], profile: [['Office internet', j(p.OfficeIPs)], ['Home internet', j(p.HomeIPs)], ['Banks', j(p.Banks)], ['Bank email domains', j(p.BankDomains)], ['Vendors', j(p.Vendors)], ['Vendor email domains', j(p.VendorDomains)], ['May approve payments', j(p.Approvers)], ['Own mail domains', j(p.MailDomains)]],
           matters: list(t.Matters).filter(function (m) { return m.ClientId === c.Id; }).map(matter) };
       });
       var loose = list(t.Matters).filter(function (m) { return !m.ClientId || !list(t.Clients).some(function (c) { return c.Id === m.ClientId; }); });
@@ -302,6 +306,48 @@
       if (side === 'against') { args.Against = arr; } else { args.For = arr; }
       this.fdCall('findingSave', args, 'Record linked to ' + f.no + ' as a new version.').then(function () {}, function () {});
     }
+    // ----- IT profiles (Phase 3)
+    loadIt(first) { var self = this; call('itProfiles').then(function (r) { if (!r || !r.Json) { return; } var t = JSON.parse(r.Json); self.setState({ appIt: t }); if (first && t.FirstRun && !self.state.itOffered) { self.setState({ itOffered: true }); self.itStartWizard(null, 1); } }, function () {}); }
+    itModel() {
+      var t = this.state.appIt; var list = function (a) { return a ? (Array.isArray(a) ? a : [a]) : []; };
+      if (!t) { return { profiles: [], catalog: [], found: [], catVer: '', catSrc: '' }; }
+      var cat = list(t.Catalog), byId = {}; cat.forEach(function (a) { byId[a.Id] = a; });
+      var groups = [], gi = {}; cat.forEach(function (a) { if (a.Match === 'never') { return; } if (gi[a.Group] === undefined) { gi[a.Group] = groups.length; groups.push([a.Group, []]); } groups[gi[a.Group]][1].push([a.Id, a.Name, a.Match]); });
+      var profiles = list(t.Profiles).map(function (p) {
+        var used = list(p.UsedBy);
+        return { id: p.Id, name: p.Name, isDefault: !!p.Default, source: p.Source, kind: String(p.Kind || 'IT').toUpperCase() + (p.Default ? ' · DEFAULT FOR NEW CLIENTS' : ''),
+          badge: p.Source === 'elemental' ? 'From the Elemental private repository' : 'Made on this drive', usedBy: used.length ? 'Used by ' + used.join(', ') : 'Not used by any client yet',
+          tools: list(p.Tools).map(function (tl) { var a = byId[tl.App] || { Name: tl.App, Fields: [] }; var v = tl.Values || {}; var keys = Object.keys(v).filter(function (k) { return v[k]; });
+            var val = a.Match === 'instance' ? (keys.length ? keys.map(function (k) { return v[k]; }).join(' · ') : 'Not recorded yet: detect it on a PC you manage') : (list(a.Publishers).join(' or ') || 'publisher');
+            return [a.Name, tl.App, list(a.Fields).map(function (f) { return f.Label; }).join(' and ') || 'Publisher', val, tl.Source ? tl.Source + (tl.Added ? ', ' + tl.Added.slice(0, 10) : '') : (p.Source === 'elemental' ? 'Elemental pack ' + (p.Version || '') : '')]; }) };
+      });
+      var found = list(this.state.appItFound).map(function (x) { var v = x.Values || {}; var keys = Object.keys(v).filter(function (k) { return v[k]; });
+        return [x.App, x.Name, x.State, x.Match === 'instance' ? 'Your instance' : 'Publisher', x.Match === 'instance' ? (keys.map(function (k) { return v[k]; }).join(' · ') || 'type it in') : (x.Publisher || 'checked when seen'),
+          x.Match === 'instance' ? list(x.Fields).map(function (f) { return { Key: f.Key, Label: f.Label, Value: v[f.Key] || '' }; }) : []]; });
+      return { profiles: profiles, catalog: groups, found: found, me: t.Computer, catVer: (t.CatalogVersion || '') + ' · ' + cat.length + ' apps', catSrc: 'Public catalog ' + (t.CatalogVersion || '') + ' (' + (t.CatalogSource || '') + ')' + (t.ElementalVersion ? ' · Elemental additions ' + t.ElementalVersion : '') };
+    }
+    itStartWizard(p, step) {
+      var pick = {}; if (p) { var m = this.itModel(); m.catalog.forEach(function (g) { g[1].forEach(function (a) { pick[a[0]] = false; }); }); p.tools.forEach(function (tl) { pick[tl[1]] = true; }); }
+      var vals = {}; if (p && p.source !== 'elemental') { var raw = list2((this.state.appIt || {}).Profiles).filter(function (x) { return x.Id === p.id; })[0]; if (raw) { list2(raw.Tools).forEach(function (tl) { var v = tl.Values || {}; Object.keys(v).forEach(function (k) { vals[tl.App + '.' + k] = v[k]; }); }); } }
+      this.setState({ itEditId: p && p.source !== 'elemental' ? p.id : '', itPick: pick, itVals: vals, itFoundOff: {}, appItFound: [], itNameIn: p ? (p.source === 'elemental' ? p.name + ' (this drive)' : p.name) : (this.state.itNameIn || ''), itRole: 'msp' });
+      this.go('itwiz', { itStep: step });
+      function list2(a) { return a ? (Array.isArray(a) ? a : [a]) : []; }
+    }
+    itPickedIds() { var s = this.state, out = []; this.itModel().catalog.forEach(function (g) { g[1].forEach(function (a) { var on = s.itPick[a[0]] !== undefined ? s.itPick[a[0]] : ['screenconnect', 'mde', 'entra', 'intune', 'teams', 'onedrive', 'edge', 'chrome', 'vmware', 'horizon', 'citrix', 'webex'].indexOf(a[0]) >= 0; if (on) { out.push(a[0]); } }); }); return out; }
+    itDetectRun() { var self = this; this.setState({ appItFound: [] }); call('itDetect', { Apps: this.itPickedIds() }).then(function (r) { var t = JSON.parse(r.Json); self.setState({ appItFound: t.Items ? (Array.isArray(t.Items) ? t.Items : [t.Items]) : [], itComputer: t.Computer }); }, function (e) { self.say(e.message); }); }
+    itSave() {
+      var s = this.state, self = this; var tools = [];
+      (s.appItFound || []).forEach(function (x) { var off = s.itFoundOff[x.App] !== undefined ? s.itFoundOff[x.App] : !x.Found; if (off) { return; } var v = {};
+        (x.Fields ? (Array.isArray(x.Fields) ? x.Fields : [x.Fields]) : []).forEach(function (f) { var key = x.App + '.' + f.Key; var val = s.itVals[key] !== undefined ? s.itVals[key] : ((x.Values || {})[f.Key] || ''); if (val) { v[f.Key] = val; } });
+        tools.push({ App: x.App, Values: v, Source: x.Found ? 'Detected on ' + (s.itComputer || 'this PC') : 'Typed in' }); });
+      call('itSave', { Id: s.itEditId || '', Name: s.itNameIn || '', Kind: { msp: 'MSP', inhouse: 'In-house IT', examiner: 'Examiner' }[s.itRole] || 'MSP', MakeDefault: s.itUseFor !== 'Only clients I choose', Tools: tools }).then(function (r) {
+        self.setState({ appIt: JSON.parse(r.Json) }); self.go('settings', { setTab: 'itp' }); self.say('IT profile saved on this drive.'); self.loadCases(); }, function (e) { self.say(e.message); });
+    }
+    itSkip() { var self = this; call('itDismiss').then(function (r) { self.setState({ appIt: JSON.parse(r.Json) }); }, function () {}); this.go('home'); }
+    itMakeDefault(p) { var self = this; call('itSetDefault', { Id: p.id }).then(function (r) { self.setState({ appIt: JSON.parse(r.Json) }); self.say(p.name + ' is now the default for new clients.'); self.loadCases(); }, function (e) { self.say(e.message); }); }
+    itExport(p) { var self = this; call('itExport', { Id: p.id }).then(function (r) { self.say('Saved ' + r.Path + '. Send it to add it to the Elemental pack in the private repository.'); }, function (e) { self.say(e.message); }); }
+    itAssign(c, ids) { var self = this; if (!c) { return; } call('itAssign', { ClientId: c.id, Ids: ids }).then(function (r) { self.setState({ appIt: JSON.parse(r.Json), cmItEditing: false }); self.loadCases(); self.say('IT profiles saved for ' + c.name + '.'); }, function (e) { self.say(e.message); }); }
+    itCatUpdate() { var self = this; call('itCatalogUpdate').then(function (r) { self.say(r.Updated ? 'App catalog updated to ' + r.Version + '.' : 'The app catalog is up to date (' + r.Version + ').'); self.loadIt(false); }, function (e) { self.say(e.message); }); }
     cmAssign(m, cid) { if (!cid) { this.say('Choose the client first.'); return; } this.cmCall('caseAssign', { Matter: m.id, ClientId: cid }, m.name + ' is now under its client.'); }
     cmLegacy() { return this.state.appLegacy || []; }
     cmLink(m, k, p) { var self = this; this.cmCall('caseLink', { Matter: m.id, Case: k.caseId, Path: p }, 'Linked. The run stays where it is; its file list fingerprint is recorded in the case.').then(function () { self.loadCases(); }, function () {}); }

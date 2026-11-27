@@ -2,6 +2,13 @@
 
 ## Unreleased (7.4 work)
 
+- **IT profiles**: tell traceCORE which tools your own IT runs (ScreenConnect, Defender for Endpoint, Microsoft 365
+  and Intune, Edge, Chrome, VMware, Citrix, Webex and more) so they are marked "Your IT" while an attacker's copy of the
+  same product is still flagged. Remote-support and management tools only count as yours when their instance matches
+  (relay host, tenant, organisation ID, store or server); ordinary apps when signed by the real publisher; Quick Assist
+  never. A first-launch wizard detects your tools on a PC you manage (read only). Several profiles, one per IT
+  organisation, assigned per client with a default. The app catalog is in `app/itcatalog/catalog.json` and updates from
+  this repository; the profiles applied are written to each case's custody log.
 - **Findings**: a new Findings screen per case. Each finding is one statement with a status (hypothesis, supported,
   contradicted, inconclusive), why it has that status, other explanations considered, and the records for and against
   it, linked from the matter timeline, the case's incident-trace runs and its email checks. A linked record is kept

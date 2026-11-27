@@ -39,6 +39,7 @@ on the drive. This page lists what we protect, who could attack it, and how each
 | Fake update | Ed25519-signed update manifest; signing happens in a protected GitHub environment after the owner approves | Phase 9 |
 | Antivirus blocks a tool | The block is recorded and reported. Defender exclusions only for the drive's own folders, only with the technician's approval, logged and removed after the run, and stated in the report | Built; compatibility record in phase 8 |
 | Misuse | Authority, scope and consent recorded before collection; run log on the drive | Built (7.4) |
+| An attacker's copy of an IT tool passed off as the client's own | IT profiles match remote-support and management tools on their instance and signer, never on the name; Quick Assist is never marked as yours; a tool without recorded instance details never matches | Built (7.4) |
 | Client data published | Export scripts scrub names and stop if a known client name, IP or address is still present | Built |
 
 ## Out of scope

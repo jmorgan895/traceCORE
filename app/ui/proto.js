@@ -378,6 +378,31 @@ var CM_CLIENTS = [
         cases: [{ id: 'c4', name: 'Email check – Employee Handbook lure', kind: 'Email', who: 'Added later from a Quick check (27 Nov)', runs: [['Email check', '27 Nov 9:14 AM', 'Phishing']], uses: [], versions: 'App 7.2.2 · Definitions 2026.11.25', inMatter: false }] }
     ] }
 ];
+var IT_CATALOG = [
+  ['Remote support', [['sc', 'ScreenConnect', 'instance'], ['tv', 'TeamViewer', 'instance'], ['ad', 'AnyDesk', 'instance'], ['sp', 'Splashtop', 'instance'], ['nj', 'NinjaOne', 'instance'], ['dt', 'Datto RMM', 'instance']]],
+  ['Security', [['mde', 'Microsoft Defender for Endpoint', 'instance'], ['s1', 'SentinelOne', 'instance'], ['hu', 'Huntress', 'instance'], ['mb', 'Malwarebytes', 'publisher']]],
+  ['Microsoft 365', [['entra', 'Entra ID / Microsoft 365 tenant', 'instance'], ['ime', 'Intune Management Extension', 'instance'], ['teams', 'Microsoft Teams', 'publisher'], ['od', 'OneDrive', 'instance']]],
+  ['Browsers', [['edge', 'Microsoft Edge', 'publisher'], ['chrome', 'Google Chrome', 'publisher'], ['ff', 'Mozilla Firefox', 'publisher']]],
+  ['Virtual desktops', [['vmw', 'VMware Workstation', 'publisher'], ['hz', 'VMware Horizon Client', 'instance'], ['ctx', 'Citrix Workspace', 'instance'], ['avd', 'Windows App (AVD)', 'instance']]],
+  ['Meetings', [['wbx', 'Webex', 'instance'], ['zoom', 'Zoom', 'publisher']]]
+];
+var IT_MINE = ['sc', 'mde', 'entra', 'ime', 'teams', 'od', 'edge', 'chrome', 'vmw', 'hz', 'ctx', 'wbx'];
+var IT_FOUND = [['sc', 'ScreenConnect', 'Found · service ScreenConnect Client (5f2c…a91c)', 'Relay host and key', 'instance-example-relay.screenconnect.com · key …a91c'],
+  ['mde', 'Microsoft Defender for Endpoint', 'Found · onboarded', 'Organisation ID', 'b3e0…4f12'],
+  ['entra', 'Entra ID / Microsoft 365 tenant', 'Found · this PC is Entra joined', 'Tenant', 'example-msp.onmicrosoft.com · 7f3c…e21a'],
+  ['ime', 'Intune Management Extension', 'Found · enrolled', 'Tenant', 'same tenant as above'],
+  ['edge', 'Microsoft Edge', 'Found · signed by Microsoft Corporation', 'Publisher', 'Microsoft Corporation'],
+  ['chrome', 'Google Chrome', 'Found · signed by Google LLC', 'Publisher', 'Google LLC'],
+  ['vmw', 'VMware Workstation', 'Found · signed by VMware, Inc.', 'Publisher', 'VMware, Inc. / Broadcom'],
+  ['ctx', 'Citrix Workspace', 'Found · 1 store', 'Store URL', 'https://storefront.example.com/Citrix/Store'],
+  ['wbx', 'Webex', 'Found', 'Site', 'example.webex.com'],
+  ['hz', 'VMware Horizon Client', 'Not installed on this PC', 'Server', 'type it in later'],
+  ['teams', 'Microsoft Teams', 'Found · signed by Microsoft Corporation', 'Publisher', 'Microsoft Corporation'],
+  ['od', 'OneDrive', 'Found · signed in to the tenant', 'Tenant', 'same tenant as above']];
+var IT_PROFILES = [
+  { id: 'ee', name: 'Elemental Enterprise – MSP', kind: 'MSP · DEFAULT FOR NEW CLIENTS', badge: 'From the Elemental private repository', source: 'elemental', isDefault: true, usedBy: 'Used by every client by default · 2 clients', tools: IT_FOUND.filter(function (f) { return f[2].indexOf('Not installed') < 0; }).map(function (f) { return [f[1], f[0], f[3], f[4], 'Elemental pack 2026.11.27']; }) },
+  { id: 'nw', name: 'Northwind Shelters – in-house IT', kind: 'IN-HOUSE IT', badge: 'Made on this drive', source: 'drive', isDefault: false, usedBy: 'Used by Northwind Shelters', tools: [['Datto RMM', 'dt', 'Site', 'northwind (site ID 4471)', 'Detected on NW-IT-01, 20 Nov'], ['Microsoft Defender for Endpoint', 'mde', 'Organisation ID', 'c91d…0b7e', 'Detected on NW-IT-01, 20 Nov'], ['Google Chrome', 'chrome', 'Publisher', 'Google LLC', 'Typed in, 20 Nov']] }
+];
 var FD_RECS = {
   r1: { when: '3 Nov 9:41:07 AM', source: 'Application log', what: 'ScreenConnect: operator "support" connected from 203.0.113.248', side: 'for',
     rows: [['Source file', 'runs\\20261125-1349\\evtx\\Application.evtx (copy of the computer\'s log)'], ['File SHA-256', '9c1e…40ab, matches the run\'s hash list'], ['Record number', '48211'], ['Provider · event', 'ScreenConnect Client (5f2c…) · event 0'], ['Time as recorded', '2026-11-03 14:41:07 UTC (event logs store UTC)'], ['In case time', '3 Nov 2026 9:41:07 AM Eastern'], ['Message', 'Cloud Account Administrator Connected (support) 203.0.113.248'], ['Read by', 'EvtxECmd 1.5 · traceCORE 7.4']] },
@@ -524,7 +549,7 @@ class Component extends DCLogic {
       oEvid: true, oBrowser: true, oWu: false, oDel: true, oHealth: true, oDays: '30', oCase: '', oMsg: '', oMsgKind: '', oProgress: 0,
       // other screens
       guideOpen: 'Five ways to use one drive', repFilter: 'all', diagFilter: 'all',
-      cmSel: 'm:dbach', cmNew: '', cmErr: '', cmCustody: false, fdSel: 'f1', fdFilter: 'all', fdRec: '', fdStatusX: {}, eQuick: false, cmOpen: 'c1', cmIn: { c1: true, c2: true, c3: false, c4: false }, cmUses: {}, ghState: 'off', uInst: {}, uSel: 'app', uPct: 0, uBusy: '', uPrev: {}, defVer: '2026.11.25', defAge: '2 days old', defAgeDays: 2, defLearned: 37, defMsg: '', defUpd: -1, eFrom: 'file', eStage: 'pick', eTab: 'checks', eRowSel: '', eChecked: {}, olSel: 'when', kpExists: false, kpUnlocked: false, kpPass: '', kpPass2: '', kpErr: '', eSel: 'phish', ePasted2: false, ePct: 0, eNet: true, eUpdated: {}, eUpdating: false, eUpdPct: 0, eWhy: {}, ePasted: E_PASTE_SAMPLE, ePasteErr: '',
+      cmSel: 'm:dbach', cmNew: '', cmErr: '', cmCustody: false, itVals: {}, cmItEditing: false, cmItPick: [], itSel: 'ee', itStep: 2, itRole: 'msp', itPick: {}, itFoundOff: {}, itNameIn: 'Elemental Enterprise – MSP', itUseFor: 'Every new client (default)', fdSel: 'f1', fdFilter: 'all', fdRec: '', fdStatusX: {}, eQuick: false, cmOpen: 'c1', cmIn: { c1: true, c2: true, c3: false, c4: false }, cmUses: {}, ghState: 'off', uInst: {}, uSel: 'app', uPct: 0, uBusy: '', uPrev: {}, defVer: '2026.11.25', defAge: '2 days old', defAgeDays: 2, defLearned: 37, defMsg: '', defUpd: -1, eFrom: 'file', eStage: 'pick', eTab: 'checks', eRowSel: '', eChecked: {}, olSel: 'when', kpExists: false, kpUnlocked: false, kpPass: '', kpPass2: '', kpErr: '', eSel: 'phish', ePasted2: false, ePct: 0, eNet: true, eUpdated: {}, eUpdating: false, eUpdPct: 0, eWhy: {}, ePasted: E_PASTE_SAMPLE, ePasteErr: '',
       fTopics: { bank: true }, fBanks: 'Example Bank', fApprovers: 'Approver A, Approver B', fPayees: 'Vendor A, Vendor B', fPayChange: '',
       olOffer: true, olAsk: true, olUsSubmit: false, olKeys: { vt: '', us: '', mx: '' }, olDraft: { vt: '', us: '', mx: '' }, olErr: {},
       setTab: 'components', comp: 'sysinternals', accepted: false, linked: { sysinternals: false, velociraptor: false, libpff: false, bulk_extractor: false }, dl: -1, dlFor: ''
@@ -707,6 +732,14 @@ class Component extends DCLogic {
     if (k) { var c = k.consent || {}; this.setState({ cmNew: 'consent', cmErr: '', cmReason: '', knCustodian: c.custodian || '', knOwner: c.owner || '', knConsent: c.basis || '', knConsentNote: c.note || '' }); return; }
     var a = (m && m.auth) || {}; this.setState({ cmNew: 'auth', cmErr: '', cmReason: '', mnAuthBy: a.by || '', mnAuthRole: a.role || '', mnAuthHow: a.how || '', mnAuthDate: a.dateIso || '', mnScope: a.scope || '', mnNotScope: a.notScope || '', mnAuthDoc: a.doc || '' });
   }
+  itSave() { this.go('settings', { setTab: 'itp', toast: 'Profile saved on this drive (prototype).' }); }
+  itDetectRun() { }
+  itSkip() { this.go('home'); }
+  itCatUpdate() { this.say('Catalog is up to date (prototype). Public catalog and Elemental additions update with the other definitions.'); }
+  itStartWizard(p, step) { this.go('itwiz', { itStep: step, itEditId: p && p.source !== 'elemental' ? p.id : '', itVals: {}, itFoundOff: {} }); }
+  itMakeDefault(p) { this.setState({ toast: p.name + ' is now the default for new clients (prototype).' }); }
+  itExport(p) { this.setState({ toast: 'Saved Reports\\_it-profiles\\' + p.id + '.json. Send it to add it to the Elemental pack in the private repository (prototype).' }); }
+  itAssign(c, ids) { this.setState({ cmItEditing: false, toast: 'IT profiles saved for ' + (c ? c.name : 'the client') + ' (prototype).' }); }
   fdOpen(m, k) { this.go('findings', { fdSel: '', fdRec: '', fdFilter: 'all', fdEdit: '', fdPick: '', fdReviewing: false }); }
   fdSave(f) { var s = this.state; if (s.fdEdit === 'status') { var x = Object.assign({}, s.fdStatusX); x[f.id] = s.fdEditStatus; this.setState({ fdStatusX: x }); } this.setState({ fdEdit: '', toast: 'Saved as a new version and written to the custody log (prototype).' }); }
   fdSaveReview(f) { this.setState({ fdReviewing: false, toast: 'Review signed (prototype).' }); }
@@ -764,7 +797,7 @@ class Component extends DCLogic {
     var titles = {
       home: 'traceCORE 7.3', health: 'IT health check - traceCORE 7.3', usage: 'traceCORE 7.3 | Computer usage timeline', evidence: 'Evidence timeline - traceCORE 7.3',
       case: 'Case timeline - Example Bank ACH Matter', fraud: 'traceCORE 7.3 | Incident trace', offline: 'Offline examination - traceCORE 7.3',
-      checks: 'What this tool checks - traceCORE', reports: 'Reports - traceCORE', diag: 'Diagnostics - traceCORE', cases: 'Cases - traceCORE', findings: 'Findings - traceCORE', upd: 'Updates - traceCORE', settings: 'traceCORE - Settings', email: 'Email check - traceCORE 7.3'
+      checks: 'What this tool checks - traceCORE', reports: 'Reports - traceCORE', diag: 'Diagnostics - traceCORE', cases: 'Cases - traceCORE', findings: 'Findings - traceCORE', itwiz: 'IT profile - traceCORE', upd: 'Updates - traceCORE', settings: 'traceCORE - Settings', email: 'Email check - traceCORE 7.3'
     };
 
     // ===== home
@@ -1112,7 +1145,7 @@ class Component extends DCLogic {
     var env = [['Windows', '11 Pro 24H2 · 26100.2605'], ['Administrator', 'Yes'], ['PowerShell', '5.1 · FullLanguage'], ['Execution policy', 'Process Bypass'], ['Defender', 'Real-time on'], ['Smart App Control', 'Evaluation'], ['Code signature', 'Valid · Elemental Enterprise'], ['Edition', internal ? 'Internal' : 'Public'], ['Started by', 'traceCORE.exe (signed launcher)'], ['Tool drive', 'E:\\ · exFAT · 212 GB free']].map(function (e) { return { k: e[0], v: e[1] }; });
 
     // ===== settings
-    var setTabs = [['components', 'Components'], ['general', 'General'], ['online', 'Online lookups'], ['licences', 'Licences']].map(function (t) { return { label: t[1], on: s.setTab === t[0], style: seg(s.setTab === t[0]), go: function () { self.setState({ setTab: t[0] }); } }; });
+    var setTabs = [['components', 'Components'], ['general', 'General'], ['online', 'Online lookups'], ['itp', 'IT profiles'], ['licences', 'Licences']].map(function (t) { return { label: t[1], on: s.setTab === t[0], style: seg(s.setTab === t[0]), go: function () { self.setState({ setTab: t[0] }); } }; });
     function compState(c) {
       if (c.group === 'get') {
         if (internal) { return { text: 'INCLUDED (INTERNAL)', kind: 'blue' }; }
@@ -1334,6 +1367,44 @@ class Component extends DCLogic {
       fdRecNote: 'Shown exactly as the source records it. Times are converted for display only; the copy is never changed.',
       cmFindings: function () { self.fdOpen(cmM, cmK); }, cmFindingsLabel: 'Findings' + (cmK && cmK.findingsCount !== undefined ? ' · ' + cmK.findingsCount : ' · ' + fdAll.length)
     };
+
+    // ===== IT profiles (prototype: IT_PROFILES; the app supplies the real ones through itModel())
+    var ITX = self.itModel ? self.itModel() : { profiles: IT_PROFILES, catalog: IT_CATALOG, found: IT_FOUND, catVer: '2026.11.27 · 26 apps', catSrc: 'Public catalog 2026.11.27 · Elemental additions 2026.11.27' };
+    var itCur = ITX.profiles.filter(function (p) { return p.id === s.itSel; })[0] || ITX.profiles[0] || null;
+    var itGroupOf = {}; ITX.catalog.forEach(function (g) { g[1].forEach(function (a) { itGroupOf[a[0]] = [g[0], a[2]]; }); });
+    var itPicked = function (id) { return s.itPick[id] !== undefined ? s.itPick[id] : IT_MINE.indexOf(id) >= 0; };
+    var IT_STEPS = [['Who you are', 'Your IT tools, so traceCORE can tell them apart from an attacker\'s.'], ['The tools you use', 'Tick what your team installs or runs on the computers it looks after. Remote-support and management tools are matched to your own instance; the rest to the real publisher.'], ['Found on this PC', 'traceCORE looked at this PC (read only) for the tools you ticked. Confirm what is yours.'], ['Name and use', 'Give the profile a name and choose which clients it applies to.']];
+    var itVals = {
+      itProfiles: ITX.profiles.map(function (p) { var on = itCur && p.id === itCur.id; return { name: p.name, sub: p.tools.length + ' tools · ' + p.usedBy, badge: p.badge, pick: function () { self.setState({ itSel: p.id }); },
+        badgeStyle: 'align-self: flex-start; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: ' + (/private/.test(p.badge) ? '#e8f1fc; color: #0a4fa3;' : '#e5e5ea; color: #3c3c43;'),
+        style: 'width: 100%; display: flex; flex-direction: column; gap: 4px; padding: 12px 18px; border: 0; border-bottom: 1px solid #f0f0f3; text-align: left; ' + (on ? 'background: #e8f1fc; box-shadow: inset 3px 0 0 #0a6cdb;' : 'background: #ffffff;') }; }),
+      itName: itCur ? itCur.name : '', itKind: itCur ? itCur.kind : '', itUsedBy: itCur ? itCur.usedBy : '',
+      itTools: itCur ? itCur.tools.map(function (t) { var g = itGroupOf[t[1]] || ['', 'publisher']; var inst = g[1] === 'instance';
+        return { name: t[0], group: g[0], rule: inst ? 'Your instance · ' + t[2] : 'Signed by the publisher', ruleStyle: 'font-size: 12px; font-weight: 600; color: ' + (inst ? '#0a4fa3' : '#3c3c43') + ';', value: t[3], source: t[4] }; }) : [],
+      itCatVer: ITX.catVer, itCatSrc: ITX.catSrc, itCatUpdate: function () { self.itCatUpdate(); },
+      itWizard: function () { self.itStartWizard(null, 1); }, itDetect: function () { self.itStartWizard(itCur, 2); }, itAddTool: function () { self.itStartWizard(itCur, 2); },
+      itDetectLabel: itCur && itCur.source === 'elemental' ? 'Detect on this PC (new copy)' : 'Detect again on this PC', itAddLabel: itCur && itCur.source === 'elemental' ? 'Copy and edit…' : 'Add a tool…',
+      itCanDefault: !!itCur && !itCur.isDefault, itMakeDefault: function () { if (itCur) { self.itMakeDefault(itCur); } }, itExport: function () { if (itCur) { self.itExport(itCur); } },
+      isItWiz: s.screen === 'itwiz', itStep1: s.itStep === 1, itStep2: s.itStep === 2, itStep3: s.itStep === 3, itStep4: s.itStep === 4,
+      itSteps: IT_STEPS.map(function (x, i) { var n = i + 1, on = s.itStep === n, done = s.itStep > n; return { n: done ? '✓' : String(n), label: x[0],
+        style: 'display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 0 8px; border-radius: 10px; font-size: 14px; ' + (on ? 'background: #e8f1fc; font-weight: 700;' : 'color: ' + (done ? '#1c6b31' : '#3c3c43') + ';'),
+        numStyle: 'flex: none; width: 24px; height: 24px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; ' + (on ? 'background: #0a6cdb; color: #ffffff;' : done ? 'background: #e3f6e8; color: #1c6b31;' : 'background: #e5e5ea; color: #3c3c43;') }; }),
+      itStepTitle: (IT_STEPS[s.itStep - 1] || IT_STEPS[0])[0], itStepText: (IT_STEPS[s.itStep - 1] || IT_STEPS[0])[1],
+      itRoles: [['msp', 'Managed service provider', 'You look after several companies\' computers. Your tools are on all of them.'], ['inhouse', 'In-house IT', 'You run IT for one organisation.'], ['examiner', 'Independent examiner', 'You examine computers but do not manage them. You can still add each client\'s own IT later.']].map(function (r) { var on = s.itRole === r[0];
+        return { label: r[1], text: r[2], pick: function () { self.setState({ itRole: r[0] }); }, style: 'flex: 1 1 240px; display: flex; flex-direction: column; gap: 6px; padding: 16px 18px; border-radius: 16px; text-align: left; background: #ffffff; ' + (on ? 'border: 0; box-shadow: inset 0 0 0 2px #0a6cdb;' : 'border: 1px solid #c6c6c8;') }; }),
+      itCatGroups: ITX.catalog.map(function (g) { return { title: g[0].toUpperCase(), apps: g[1].map(function (a) { return { name: a[1], match: a[2] === 'instance' ? 'your instance' : 'publisher', on: itPicked(a[0]), toggle: function () { var x = Object.assign({}, self.state.itPick); x[a[0]] = !itPicked(a[0]); self.setState({ itPick: x }); } }; }) }; }),
+      itFound: ITX.found.filter(function (f) { return itPicked(f[0]); }).map(function (f) { var miss = f[2].indexOf('Not installed') >= 0 || f[2].indexOf('Not found') >= 0; var flds = (f[5] || []).map(function (fd) { var key = f[0] + '.' + fd.Key; var v = s.itVals[key] !== undefined ? s.itVals[key] : (fd.Value || ''); return { label: fd.Label, value: v, set: function (e) { var x = Object.assign({}, self.state.itVals); x[key] = e.target.value; self.setState({ itVals: x }); } }; });
+        return { name: f[1], state: f[2], stateColor: miss ? '#5c3b00' : '#1c6b31', what: f[3], value: f[4], fields: flds, hasFields: flds.length > 0, noFields: flds.length === 0, on: s.itFoundOff[f[0]] !== undefined ? !s.itFoundOff[f[0]] : !miss,
+        toggle: function () { var x = Object.assign({}, self.state.itFoundOff); var cur = x[f[0]] !== undefined ? x[f[0]] : miss; x[f[0]] = !cur; self.setState({ itFoundOff: x }); } }; }),
+      itNameIn: s.itNameIn, itSetName: set('itNameIn'), itUseFor: s.itUseFor, itSetUseFor: set('itUseFor'),
+      itBackLabel: s.itStep === 1 ? 'Skip for now' : 'Back', itNextLabel: s.itStep === 4 ? 'Save the profile' : 'Next',
+      itBack: function () { if (s.itStep === 1) { self.itSkip(); return; } self.setState({ itStep: s.itStep - 1 }); },
+      itNext: function () { if (s.itStep === 4) { self.itSave(); return; } if (s.itStep === 2) { self.itDetectRun(); } self.setState({ itStep: s.itStep + 1 }); },
+      cmItChips: (cmC && cmC.itProfiles ? cmC.itProfiles : ['Elemental Enterprise – MSP (default)']).map(function (n) { return { name: n }; }),
+      cmItAdd: function () { self.setState({ cmItEditing: true, cmItPick: (cmC && cmC.itIds) ? cmC.itIds.slice() : [] }); }, cmItEditing: !!s.cmItEditing, cmItCancel: function () { self.setState({ cmItEditing: false }); },
+      cmItOptions: ITX.profiles.map(function (p) { var on = (s.cmItPick || []).indexOf(p.id) >= 0; return { name: p.name + (p.isDefault ? ' (default)' : ''), on: on, toggle: function () { var x = (self.state.cmItPick || []).slice(); var i = x.indexOf(p.id); if (i >= 0) { x.splice(i, 1); } else { x.push(p.id); } self.setState({ cmItPick: x }); } }; }),
+      cmItSave: function () { self.itAssign(cmC, s.cmItPick || []); }
+    };
     // ===== updates (prototype: UPDX; the app supplies the real list through updModel())
     var UPDX = self.updModel ? self.updModel() : UPD;
     function uInstalled(u) { return s.uInst[u[0]] || u[3]; }
@@ -1433,10 +1504,10 @@ class Component extends DCLogic {
     };
     var olKv = olK ? olVals.olKeys.filter(function (x, i) { return OL_KEYS[i][0] === olK[0]; })[0] : null;
     olVals.olDetSetDraft = olKv ? olKv.setDraft : null; olVals.olDetSave = olKv ? olKv.save : null; olVals.olDetGet = olKv ? olKv.get : null; olVals.olDetTest = olKv ? olKv.test : null; olVals.olDetRemove = olKv ? olKv.remove : null;
-    var ws = s.screen === 'email' || s.screen === 'upd' || s.screen === 'cases' || s.screen === 'findings' || (s.screen === 'settings' && s.setTab === 'online');
+    var ws = s.screen === 'email' || s.screen === 'upd' || s.screen === 'cases' || s.screen === 'findings' || (s.screen === 'settings' && (s.setTab === 'online' || s.setTab === 'itp')) || s.screen === 'itwiz';
     var shellVals = { mainWs: ws ? 'yes' : 'no', mainStyle: 'flex: 1; min-width: 0; min-height: 0; box-sizing: border-box; display: flex; flex-direction: column; ' + (ws ? 'overflow: hidden; padding: 0; gap: 0;' : 'overflow-y: auto; padding: 28px 32px; gap: 24px;'),
-      setRootStyle: s.setTab === 'online' ? 'flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 16px; padding: 24px 28px; box-sizing: border-box;' : 'display: flex; flex-direction: column; gap: 20px;' };
-    return Object.assign(eVals, fVals, olVals, shellVals, uVals, cmVals, fdVals, {
+      setRootStyle: (s.setTab === 'online' || s.setTab === 'itp') ? 'flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 16px; padding: 24px 28px; box-sizing: border-box;' : 'display: flex; flex-direction: column; gap: 20px;' };
+    return Object.assign(eVals, fVals, olVals, shellVals, uVals, cmVals, fdVals, itVals, {
       internal: internal, windowTitle: titles[s.screen] + (internal ? ' - Internal edition' : ''),
       toast: s.toast, closeToast: function () { self.setState({ toast: '' }); },
       navMain: navMain, navMore: navMore,
@@ -1628,7 +1699,7 @@ class Component extends DCLogic {
       saveDiag: function () { self.say('Saved Diagnostics_WORKSTATION-01_20261123-2148.zip to Reports\\_logs. It holds logs only, never evidence or reports.'); },
 
       // settings
-      setTabs: setTabs, stComponents: s.setTab === 'components', stGeneral: s.setTab === 'general', stLicences: s.setTab === 'licences', stOnline: s.setTab === 'online',
+      setTabs: setTabs, stComponents: s.setTab === 'components', stGeneral: s.setTab === 'general', stLicences: s.setTab === 'licences', stOnline: s.setTab === 'online', stItp: s.setTab === 'itp',
       compGroups: compGroups, comp: comp, compHasPage: !!cSel.page,
       sysSelected: cSel.group === 'get', otherSelected: cSel.group !== 'get',
       sysNeedsLink: !(internal || s.linked[cSel.id]), sysLinked: (cSel.group === 'get') && (internal || !!s.linked[cSel.id]), canUnlink: !internal,

@@ -1570,6 +1570,55 @@
       </sc-if>
 
       <!-- ================= CASES (clients › matters › cases) – 2-pane workspace ================= -->
+      <sc-if value="{{isItWiz}}" hint-placeholder-val="{{ false }}">
+        <div style="flex: 1; min-height: 0; display: flex;">
+          <section aria-label="Steps" style="flex: 0 0 260px; min-height: 0; display: flex; flex-direction: column; gap: 4px; padding: 20px 16px; background: #ffffff; border-right: 1px solid #c6c6c8;">
+            <span style="font-size: 12px; font-weight: 600; letter-spacing: 0.04em; color: #636366; padding: 0 8px 8px;">SET UP YOUR IT PROFILE</span>
+            <sc-for list="{{itSteps}}" as="sp" hint-placeholder-count="5"><div style="{{sp.style}}"><span style="{{sp.numStyle}}">{{sp.n}}</span><span>{{sp.label}}</span></div></sc-for>
+            <span style="margin-top: auto; padding: 8px; font-size: 12px; line-height: 17px; color: #636366;">You can skip this and do it later in Settings › IT profiles. Nothing is installed or changed on this PC.</span>
+          </section>
+          <section aria-label="Step" style="flex: 1; min-width: 0; min-height: 0; overflow-y: auto; padding: 28px 32px; display: flex; flex-direction: column; gap: 18px; background: #f2f2f7;">
+            <h1 style="margin: 0; font-size: 24px; font-weight: 700;">{{itStepTitle}}</h1>
+            <span style="margin-top: -10px; font-size: 14px; line-height: 20px; color: #3c3c43; max-width: 760px;">{{itStepText}}</span>
+            <sc-if value="{{itStep1}}" hint-placeholder-val="{{ false }}">
+              <div style="display: flex; flex-wrap: wrap; gap: 12px;"><sc-for list="{{itRoles}}" as="ro" hint-placeholder-count="3"><button onClick="{{ro.pick}}" style="{{ro.style}}"><b style="font-size: 15px;">{{ro.label}}</b><span style="font-size: 13px; line-height: 18px; color: #3c3c43;">{{ro.text}}</span></button></sc-for></div>
+            </sc-if>
+            <sc-if value="{{itStep2}}" hint-placeholder-val="{{ true }}">
+              <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px;">
+                <sc-for list="{{itCatGroups}}" as="cg" hint-placeholder-count="6">
+                  <section style="background: #ffffff; border-radius: 16px; padding: 6px 0;"><h3 style="margin: 0; padding: 10px 16px 6px; font-size: 12px; font-weight: 600; letter-spacing: 0.04em; color: #636366;">{{cg.title}}</h3>
+                    <sc-for list="{{cg.apps}}" as="ca" hint-placeholder-count="3"><label style="display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 0 16px; border-top: 1px solid #f0f0f3; font-size: 14px;"><input type="checkbox" checked="{{ca.on}}" onChange="{{ca.toggle}}" style="width: 18px; height: 18px; accent-color: #0a6cdb; flex: none; margin: 1px 0 0;"><span style="flex: 1;">{{ca.name}}</span><span style="font-size: 11px; color: #636366;">{{ca.match}}</span></label></sc-for>
+                  </section>
+                </sc-for>
+              </div>
+            </sc-if>
+            <sc-if value="{{itStep3}}" hint-placeholder-val="{{ false }}">
+              <section style="flex: none; background: #ffffff; border-radius: 16px; padding: 6px 0;">
+                <sc-for list="{{itFound}}" as="fo" hint-placeholder-count="5">
+                  <div style="display: grid; grid-template-columns: 28px minmax(0, 1fr) minmax(0, 1.4fr); gap: 12px; align-items: baseline; padding: 12px 18px; border-top: 1px solid #f0f0f3; font-size: 13px; line-height: 18px;">
+                    <input type="checkbox" aria-label="{{fo.name}} is ours" checked="{{fo.on}}" onChange="{{fo.toggle}}" style="width: 18px; height: 18px; accent-color: #0a6cdb; flex: none; margin: 1px 0 0;">
+                    <span style="display: flex; flex-direction: column; gap: 1px;"><b style="font-size: 14px;">{{fo.name}}</b><span style="font-size: 12px; color: {{fo.stateColor}};">{{fo.state}}</span></span>
+                    <span style="display: flex; flex-direction: column; gap: 6px;"><span style="color: #636366;">{{fo.what}}</span>
+                      <sc-if value="{{fo.hasFields}}" hint-placeholder-val="{{ false }}"><sc-for list="{{fo.fields}}" as="ff" hint-placeholder-count="1"><span style="display: flex; flex-direction: column; gap: 3px;"><span style="font-size: 11px; color: #636366;">{{ff.label}}</span><input aria-label="{{ff.label}}" value="{{ff.value}}" onChange="{{ff.set}}" placeholder="{{ff.label}}" style="min-height: 44px; border-radius: 10px; border: 1px solid #c6c6c8; padding: 0 12px; background: #ffffff; box-sizing: border-box; font-family: ui-monospace, Consolas, monospace; font-size: 12px; min-height: 34px;"></span></sc-for></sc-if>
+                      <sc-if value="{{fo.noFields}}" hint-placeholder-val="{{ true }}"><span style="font-family: ui-monospace, Consolas, monospace; font-size: 12px; overflow-wrap: anywhere;">{{fo.value}}</span></sc-if>
+                    </span>
+                  </div>
+                </sc-for>
+              </section>
+              <span style="font-size: 12px; line-height: 17px; color: #636366; max-width: 760px;">Read from this PC's registry, services and program signatures. Untick anything that is not yours; you can edit every value later.</span>
+            </sc-if>
+            <sc-if value="{{itStep4}}" hint-placeholder-val="{{ false }}">
+              <section style="flex: none; background: #ffffff; border-radius: 16px; padding: 20px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 18px; max-width: 900px;">
+                <label style="display: flex; flex-direction: column; gap: 6px; font-weight: 600;">Profile name<input value="{{itNameIn}}" onChange="{{itSetName}}" style="min-height: 44px; border-radius: 10px; border: 1px solid #c6c6c8; padding: 0 12px; background: #ffffff; box-sizing: border-box; font-weight: 400;"></label>
+                <label style="display: flex; flex-direction: column; gap: 6px; font-weight: 600;">Use it for<select value="{{itUseFor}}" onChange="{{itSetUseFor}}" style="min-height: 44px; border-radius: 10px; border: 1px solid #c6c6c8; padding: 0 12px; background: #ffffff; box-sizing: border-box; font-weight: 400;"><option>Every new client (default)</option><option>Only clients I choose</option></select></label>
+                <span style="grid-column: 1 / -1; font-size: 13px; line-height: 18px; color: #3c3c43;">Kept on this drive. Elemental drives also get the Elemental MSP profile from the private repository; it is never in the public one.</span>
+              </section>
+            </sc-if>
+            <div style="display: flex; gap: 10px; margin-top: 4px;"><button onClick="{{itBack}}" style="min-height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid #c6c6c8; background: #ffffff; font-weight: 600;">{{itBackLabel}}</button><button onClick="{{itNext}}" style="min-height: 44px; padding: 0 22px; border-radius: 999px; border: 0; background: #0a6cdb; color: #ffffff; font-weight: 600;">{{itNextLabel}}</button></div>
+          </section>
+        </div>
+      </sc-if>
+
       <sc-if value="{{isFindings}}" hint-placeholder-val="{{ false }}">
         <div style="flex: 1; min-height: 0; display: flex;">
           <section aria-label="Findings" style="flex: 0 1 320px; min-width: 240px; min-height: 0; display: flex; flex-direction: column; background: #ffffff; border-right: 1px solid #c6c6c8;">
@@ -1832,6 +1881,18 @@
                   <div style="display: grid; grid-template-columns: 200px 1fr; gap: 12px; padding: 12px 20px; border-top: 1px solid #f0f0f3; font-size: 14px;"><span style="color: #636366;">{{pf.k}}</span><span>{{pf.v}}</span></div>
                 </sc-for>
               </section>
+              <div style="flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 14px 18px; border-radius: 16px; background: #ffffff; font-size: 14px;">
+                <span style="font-size: 13px; font-weight: 600; color: #3c3c43; margin-right: 4px;">IT PROFILES FOR THIS CLIENT</span>
+                <sc-for list="{{cmItChips}}" as="ic" hint-placeholder-count="2"><span style="font-size: 13px; font-weight: 600; padding: 4px 12px; border-radius: 999px; background: #e5e5ea;">{{ic.name}}</span></sc-for>
+                <button onClick="{{cmItAdd}}" style="min-height: 44px; padding: 0 16px; border-radius: 999px; border: 0; background: transparent; color: #0a6cdb; font-weight: 600;">Add or remove…</button>
+                <sc-if value="{{cmItEditing}}" hint-placeholder-val="{{ false }}">
+                  <div style="flex: 1 1 100%; display: flex; flex-direction: column; gap: 2px; padding-top: 8px; border-top: 1px solid #f0f0f3;">
+                    <sc-for list="{{cmItOptions}}" as="io" hint-placeholder-count="2"><label style="display: flex; align-items: center; gap: 10px; min-height: 38px; font-size: 14px;"><input type="checkbox" checked="{{io.on}}" onChange="{{io.toggle}}" style="width: 18px; height: 18px; accent-color: #0a6cdb; flex: none; margin: 1px 0 0;"><span>{{io.name}}</span></label></sc-for>
+                    <span style="font-size: 12px; color: #636366;">None ticked = this client uses the default profile.</span>
+                    <div style="display: flex; gap: 10px; margin-top: 6px;"><button onClick="{{cmItSave}}" style="min-height: 44px; padding: 0 22px; border-radius: 999px; border: 0; background: #0a6cdb; color: #ffffff; font-weight: 600;">Save</button><button onClick="{{cmItCancel}}" style="min-height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid #c6c6c8; background: #ffffff; font-weight: 600;">Cancel</button></div>
+                  </div>
+                </sc-if>
+              </div>
               <span style="font-size: 13px; line-height: 19px; color: #3c3c43; max-width: 760px;">These details also answer the email scan's questions (banks, who may approve payments, vendors), so search terms come from the client – never from the program.</span>
             </sc-if>
 
@@ -2245,6 +2306,48 @@
                     </sc-if>
                   </sc-if>
                 </sc-if>
+              </section>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{stItp}}" hint-placeholder-val="{{ false }}">
+            <div style="flex: 1; min-height: 0; display: flex; border-radius: 18px; overflow: hidden; background: #ffffff; border: 1px solid #e5e5ea;">
+              <section aria-label="IT profiles" style="flex: none; width: 320px; min-height: 0; display: flex; flex-direction: column; border-right: 1px solid #e5e5ea;">
+                <div style="flex: none; padding: 16px 18px 12px; display: flex; flex-direction: column; gap: 8px; border-bottom: 1px solid #e5e5ea;">
+                  <span style="font-size: 13px; line-height: 18px; color: #3c3c43;">The tools your IT runs, so they are marked "Your IT" and an attacker's copy still stands out.</span>
+                  <button onClick="{{itWizard}}" style="min-height: 36px; border-radius: 999px; border: 0; background: #0a6cdb; color: #ffffff; font-weight: 600; font-size: 13px;">New profile…</button>
+                </div>
+                <div style="flex: 1; min-height: 0; overflow-y: auto;">
+                  <sc-for list="{{itProfiles}}" as="ip" hint-placeholder-count="2">
+                    <button onClick="{{ip.pick}}" style="{{ip.style}}"><span style="font-size: 14px; font-weight: 700;">{{ip.name}}</span><span style="font-size: 12px; color: #3c3c43;">{{ip.sub}}</span><span style="{{ip.badgeStyle}}">{{ip.badge}}</span></button>
+                  </sc-for>
+                </div>
+                <div style="flex: none; padding: 12px 18px; border-top: 1px solid #e5e5ea; display: flex; flex-direction: column; gap: 6px; font-size: 12px; line-height: 17px; color: #3c3c43;">
+                  <span><b style="margin-right: 4px;">App catalog</b>{{itCatVer}}</span><span style="color: #636366;">{{itCatSrc}}</span>
+                  <button onClick="{{itCatUpdate}}" style="min-height: 44px; padding: 0 16px; border-radius: 999px; border: 0; background: transparent; color: #0a6cdb; font-weight: 600; align-self: flex-start;">Check for catalog updates</button>
+                </div>
+              </section>
+              <section aria-label="Profile" style="flex: 1; min-width: 0; min-height: 0; overflow-y: auto; padding: 20px 24px; display: flex; flex-direction: column; gap: 16px; background: #f2f2f7;">
+                <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px;">
+                  <div style="flex: 1 1 300px; display: flex; flex-direction: column; gap: 2px;"><span style="font-size: 12px; font-weight: 600; letter-spacing: 0.04em; color: #636366;">{{itKind}}</span><h2 style="margin: 0; font-size: 22px; font-weight: 700;">{{itName}}</h2><span style="font-size: 13px; color: #3c3c43;">{{itUsedBy}}</span></div>
+                  <sc-if value="{{itCanDefault}}" hint-placeholder-val="{{ false }}"><button onClick="{{itMakeDefault}}" style="min-height: 44px; padding: 0 16px; border-radius: 999px; border: 0; background: transparent; color: #0a6cdb; font-weight: 600;">Make default</button></sc-if><button onClick="{{itExport}}" style="min-height: 44px; padding: 0 16px; border-radius: 999px; border: 0; background: transparent; color: #0a6cdb; font-weight: 600;">Export for the Elemental pack</button><button onClick="{{itDetect}}" style="min-height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid #c6c6c8; background: #ffffff; font-weight: 600;">{{itDetectLabel}}</button><button onClick="{{itAddTool}}" style="min-height: 44px; padding: 0 22px; border-radius: 999px; border: 0; background: #0a6cdb; color: #ffffff; font-weight: 600;">{{itAddLabel}}</button>
+                </div>
+                <section style="flex: none; background: #ffffff; border-radius: 16px; padding: 6px 0;">
+                  <div style="display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.6fr) minmax(0, 1fr); gap: 12px; padding: 10px 20px; font-size: 12px; font-weight: 600; color: #636366;"><span>Tool</span><span>Counts as yours when</span><span>Where it came from</span></div>
+                  <sc-for list="{{itTools}}" as="it" hint-placeholder-count="6">
+                    <div style="display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.6fr) minmax(0, 1fr); gap: 12px; align-items: baseline; padding: 11px 20px; border-top: 1px solid #f0f0f3; font-size: 13px; line-height: 18px;">
+                      <span style="display: flex; flex-direction: column; gap: 1px;"><b style="font-size: 14px;">{{it.name}}</b><span style="color: #636366; font-size: 12px;">{{it.group}}</span></span>
+                      <span style="display: flex; flex-direction: column; gap: 2px;"><span style="{{it.ruleStyle}}">{{it.rule}}</span><span style="font-family: ui-monospace, Consolas, monospace; font-size: 12px; overflow-wrap: anywhere;">{{it.value}}</span></span>
+                      <span style="color: #3c3c43;">{{it.source}}</span>
+                    </div>
+                  </sc-for>
+                </section>
+                <section style="flex: none; background: #ffffff; border-radius: 16px; padding: 14px 20px; display: flex; flex-direction: column; gap: 10px;">
+                  <h3 style="margin: 0; font-size: 13px; font-weight: 600; color: #3c3c43;">HOW IT SHOWS IN RESULTS</h3>
+                  <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-size: 13px;"><span style="font-size: 12px; font-weight: 700; padding: 2px 9px; border-radius: 999px; background: #e5e5ea; color: #3c3c43;">Your IT · {{itName}}</span><span>ScreenConnect on instance-example-relay.screenconnect.com: still listed, never hidden.</span></div>
+                  <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-size: 13px;"><span style="font-size: 12px; font-weight: 700; padding: 2px 9px; border-radius: 999px; background: #fdecea; color: #a11b12;">Same product, not your instance</span><span>ScreenConnect on another relay host: flagged for review.</span></div>
+                  <span style="font-size: 12px; line-height: 17px; color: #636366;">Remote-support and management tools must match your instance. Ordinary apps (browsers, VMware Workstation, Webex) match on the real publisher's signature. Quick Assist and other tools built into Windows are never marked as yours.</span>
+                </section>
               </section>
             </div>
           </sc-if>

@@ -1,0 +1,474 @@
+{
+ "Kind": "traceCORE IT app catalog",
+ "Version": "2026.11.27",
+ "Layer": "public",
+ "About": "How to recognise IT tools and where their instance details live. No customer or MSP details belong in this file.",
+ "Apps": [
+  {
+   "Id": "screenconnect",
+   "Name": "ScreenConnect",
+   "Group": "Remote support",
+   "Match": "instance",
+   "Publishers": [
+    "ConnectWise, LLC",
+    "ScreenConnect Software"
+   ],
+   "Fields": [
+    {
+     "Key": "RelayHost",
+     "Label": "Relay host"
+    },
+    {
+     "Key": "Thumbprint",
+     "Label": "Instance thumbprint"
+    }
+   ],
+   "Services": [
+    "ScreenConnect Client (*)"
+   ],
+   "Programs": [
+    "ScreenConnect.ClientService.exe"
+   ],
+   "Note": "The instance is in the client service name and its h= relay host."
+  },
+  {
+   "Id": "teamviewer",
+   "Name": "TeamViewer",
+   "Group": "Remote support",
+   "Match": "instance",
+   "Publishers": [
+    "TeamViewer Germany GmbH",
+    "TeamViewer GmbH"
+   ],
+   "Fields": [
+    {
+     "Key": "ManagedGroup",
+     "Label": "Company or managed group"
+    }
+   ],
+   "Services": [
+    "TeamViewer"
+   ],
+   "Programs": [
+    "TeamViewer_Service.exe"
+   ]
+  },
+  {
+   "Id": "anydesk",
+   "Name": "AnyDesk",
+   "Group": "Remote support",
+   "Match": "instance",
+   "Publishers": [
+    "AnyDesk Software GmbH",
+    "philandro Software GmbH"
+   ],
+   "Fields": [
+    {
+     "Key": "LicenseId",
+     "Label": "Licence or custom client"
+    }
+   ],
+   "Services": [
+    "AnyDesk"
+   ],
+   "Programs": [
+    "AnyDesk.exe"
+   ]
+  },
+  {
+   "Id": "splashtop",
+   "Name": "Splashtop",
+   "Group": "Remote support",
+   "Match": "instance",
+   "Publishers": [
+    "Splashtop Inc."
+   ],
+   "Fields": [
+    {
+     "Key": "TeamCode",
+     "Label": "Team or deployment code"
+    }
+   ],
+   "Services": [
+    "SplashtopRemoteService"
+   ],
+   "Programs": [
+    "SRService.exe"
+   ]
+  },
+  {
+   "Id": "ninjaone",
+   "Name": "NinjaOne",
+   "Group": "Remote support",
+   "Match": "instance",
+   "Publishers": [
+    "NinjaRMM LLC"
+   ],
+   "Fields": [
+    {
+     "Key": "Organization",
+     "Label": "Organisation"
+    }
+   ],
+   "Services": [
+    "NinjaRMMAgent"
+   ],
+   "Programs": [
+    "NinjaRMMAgent.exe"
+   ]
+  },
+  {
+   "Id": "datto",
+   "Name": "Datto RMM",
+   "Group": "Remote support",
+   "Match": "instance",
+   "Publishers": [
+    "Datto, Inc.",
+    "Datto Inc."
+   ],
+   "Fields": [
+    {
+     "Key": "Site",
+     "Label": "Site ID"
+    }
+   ],
+   "Services": [
+    "CagService"
+   ],
+   "Programs": [
+    "CagService.exe"
+   ]
+  },
+  {
+   "Id": "quickassist",
+   "Name": "Quick Assist",
+   "Group": "Remote support",
+   "Match": "never",
+   "Publishers": [
+    "Microsoft Corporation"
+   ],
+   "Fields": [],
+   "Services": [],
+   "Programs": [
+    "QuickAssist.exe"
+   ],
+   "Note": "Built into Windows and often abused; never marked as yours."
+  },
+  {
+   "Id": "mde",
+   "Name": "Microsoft Defender for Endpoint",
+   "Group": "Security",
+   "Match": "instance",
+   "Publishers": [
+    "Microsoft Corporation",
+    "Microsoft Windows Publisher"
+   ],
+   "Fields": [
+    {
+     "Key": "OrgId",
+     "Label": "Organisation ID"
+    }
+   ],
+   "Services": [
+    "Sense"
+   ],
+   "Programs": [
+    "MsSense.exe"
+   ]
+  },
+  {
+   "Id": "sentinelone",
+   "Name": "SentinelOne",
+   "Group": "Security",
+   "Match": "instance",
+   "Publishers": [
+    "Sentinel Labs, Inc.",
+    "SentinelOne Inc."
+   ],
+   "Fields": [
+    {
+     "Key": "Site",
+     "Label": "Site token or site name"
+    }
+   ],
+   "Services": [
+    "SentinelAgent"
+   ],
+   "Programs": [
+    "SentinelAgent.exe"
+   ]
+  },
+  {
+   "Id": "huntress",
+   "Name": "Huntress",
+   "Group": "Security",
+   "Match": "instance",
+   "Publishers": [
+    "Huntress Labs Inc."
+   ],
+   "Fields": [
+    {
+     "Key": "Organization",
+     "Label": "Organisation key"
+    }
+   ],
+   "Services": [
+    "HuntressAgent"
+   ],
+   "Programs": [
+    "HuntressAgent.exe"
+   ]
+  },
+  {
+   "Id": "malwarebytes",
+   "Name": "Malwarebytes",
+   "Group": "Security",
+   "Match": "publisher",
+   "Publishers": [
+    "Malwarebytes Inc.",
+    "Malwarebytes Inc"
+   ],
+   "Fields": [],
+   "Services": [
+    "MBAMService"
+   ],
+   "Programs": [
+    "MBAMService.exe"
+   ]
+  },
+  {
+   "Id": "entra",
+   "Name": "Entra ID / Microsoft 365 tenant",
+   "Group": "Microsoft 365",
+   "Match": "instance",
+   "Publishers": [
+    "Microsoft Corporation"
+   ],
+   "Fields": [
+    {
+     "Key": "TenantId",
+     "Label": "Tenant ID"
+    },
+    {
+     "Key": "TenantName",
+     "Label": "Tenant name"
+    }
+   ],
+   "Services": [],
+   "Programs": []
+  },
+  {
+   "Id": "intune",
+   "Name": "Intune Management Extension",
+   "Group": "Microsoft 365",
+   "Match": "instance",
+   "Publishers": [
+    "Microsoft Corporation"
+   ],
+   "Fields": [
+    {
+     "Key": "TenantId",
+     "Label": "Tenant ID"
+    }
+   ],
+   "Services": [
+    "IntuneManagementExtension"
+   ],
+   "Programs": [
+    "Microsoft.Management.Services.IntuneWindowsAgent.exe"
+   ]
+  },
+  {
+   "Id": "teams",
+   "Name": "Microsoft Teams",
+   "Group": "Microsoft 365",
+   "Match": "publisher",
+   "Publishers": [
+    "Microsoft Corporation"
+   ],
+   "Fields": [],
+   "Services": [],
+   "Programs": [
+    "ms-teams.exe",
+    "Teams.exe"
+   ]
+  },
+  {
+   "Id": "onedrive",
+   "Name": "OneDrive",
+   "Group": "Microsoft 365",
+   "Match": "instance",
+   "Publishers": [
+    "Microsoft Corporation"
+   ],
+   "Fields": [
+    {
+     "Key": "TenantId",
+     "Label": "Tenant ID"
+    }
+   ],
+   "Services": [],
+   "Programs": [
+    "OneDrive.exe"
+   ]
+  },
+  {
+   "Id": "edge",
+   "Name": "Microsoft Edge",
+   "Group": "Browsers",
+   "Match": "publisher",
+   "Publishers": [
+    "Microsoft Corporation"
+   ],
+   "Fields": [],
+   "Services": [],
+   "Programs": [
+    "msedge.exe"
+   ]
+  },
+  {
+   "Id": "chrome",
+   "Name": "Google Chrome",
+   "Group": "Browsers",
+   "Match": "publisher",
+   "Publishers": [
+    "Google LLC"
+   ],
+   "Fields": [],
+   "Services": [],
+   "Programs": [
+    "chrome.exe"
+   ]
+  },
+  {
+   "Id": "firefox",
+   "Name": "Mozilla Firefox",
+   "Group": "Browsers",
+   "Match": "publisher",
+   "Publishers": [
+    "Mozilla Corporation"
+   ],
+   "Fields": [],
+   "Services": [],
+   "Programs": [
+    "firefox.exe"
+   ]
+  },
+  {
+   "Id": "vmware",
+   "Name": "VMware Workstation",
+   "Group": "Virtual desktops",
+   "Match": "publisher",
+   "Publishers": [
+    "VMware, Inc.",
+    "Broadcom Inc."
+   ],
+   "Fields": [],
+   "Services": [
+    "VMAuthdService"
+   ],
+   "Programs": [
+    "vmware.exe"
+   ]
+  },
+  {
+   "Id": "horizon",
+   "Name": "VMware Horizon Client",
+   "Group": "Virtual desktops",
+   "Match": "instance",
+   "Publishers": [
+    "VMware, Inc.",
+    "Omnissa, LLC",
+    "Broadcom Inc."
+   ],
+   "Fields": [
+    {
+     "Key": "Server",
+     "Label": "Connection server"
+    }
+   ],
+   "Services": [],
+   "Programs": [
+    "vmware-view.exe",
+    "horizon-client.exe"
+   ]
+  },
+  {
+   "Id": "citrix",
+   "Name": "Citrix Workspace",
+   "Group": "Virtual desktops",
+   "Match": "instance",
+   "Publishers": [
+    "Citrix Systems, Inc.",
+    "Cloud Software Group, Inc."
+   ],
+   "Fields": [
+    {
+     "Key": "StoreUrl",
+     "Label": "Store URL"
+    }
+   ],
+   "Services": [],
+   "Programs": [
+    "SelfService.exe",
+    "Receiver.exe"
+   ]
+  },
+  {
+   "Id": "avd",
+   "Name": "Windows App (Azure Virtual Desktop)",
+   "Group": "Virtual desktops",
+   "Match": "instance",
+   "Publishers": [
+    "Microsoft Corporation"
+   ],
+   "Fields": [
+    {
+     "Key": "Workspace",
+     "Label": "Workspace or feed URL"
+    }
+   ],
+   "Services": [],
+   "Programs": [
+    "msrdc.exe",
+    "Windows365.exe"
+   ]
+  },
+  {
+   "Id": "webex",
+   "Name": "Webex",
+   "Group": "Meetings",
+   "Match": "instance",
+   "Publishers": [
+    "Cisco Systems, Inc.",
+    "Cisco WebEx LLC"
+   ],
+   "Fields": [
+    {
+     "Key": "Site",
+     "Label": "Site"
+    }
+   ],
+   "Services": [],
+   "Programs": [
+    "CiscoCollabHost.exe",
+    "webexmta.exe"
+   ]
+  },
+  {
+   "Id": "zoom",
+   "Name": "Zoom",
+   "Group": "Meetings",
+   "Match": "publisher",
+   "Publishers": [
+    "Zoom Video Communications, Inc.",
+    "Zoom Communications, Inc."
+   ],
+   "Fields": [],
+   "Services": [],
+   "Programs": [
+    "Zoom.exe"
+   ]
+  }
+ ]
+}
