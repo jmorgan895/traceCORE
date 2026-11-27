@@ -24,6 +24,10 @@ button:disabled{cursor:default;opacity:.55}
 #app>div>div:nth-of-type(1){flex-wrap:nowrap!important}
 nav[aria-label="Main"]{flex:0 0 232px!important;max-width:232px!important;position:sticky;top:0;align-self:flex-start;height:calc(100vh - 41px);overflow-y:auto}
 main{flex:1 1 auto!important;padding:22px 26px!important;gap:18px!important}
+main[data-ws="yes"]{padding:0!important;gap:0!important;overflow:hidden!important}
+main>div[role="status"]{width:auto!important;max-width:560px!important;margin:0!important}
+main[data-ws="yes"]>div{max-width:none!important}
+main[data-ws="yes"] section{border-radius:0!important}
 @media (max-width:1180px){
   nav[aria-label="Main"]{flex:0 0 68px!important;max-width:68px!important;padding:14px 8px!important;align-items:center}
   nav[aria-label="Main"] button>span,nav[aria-label="Main"] button>div[aria-hidden="true"]:not(:first-child){display:none!important}

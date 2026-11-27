@@ -1,5 +1,20 @@
 # Changelog
 
+## 7.3.0
+
+- **Email check** (new): checks one email offline – .eml, Outlook .msg or pasted headers. Sender checks (SPF, DKIM,
+  DMARC) and whether they line up, where it started and its path, every link unwrapped (Safe Links, trackers,
+  encoded addresses), Microsoft and Google sign-in traps, real services carrying someone else's message, look-alike
+  names, attachments. Green, yellow and red at a glance; saved as one HTML report plus JSON.
+- **Online checks** when there is internet: today's mail records, server owner, public blocklists, domain age;
+  optional VirusTotal, urlscan (search only) and MXToolbox keys, stored encrypted with a drive passphrase.
+  Links are never opened.
+- **Mail Intel definitions**: phishing links and domains, criminal server ranges, server owners and remote-access
+  tools, downloaded from public sources and updated automatically.
+- **Clients › matters › cases**: every run and email check belongs to one case; matter inputs keep their
+  fingerprints; a run from the wrong computer is stopped; nothing is shared between clients.
+- **Updates** screen; full-window layout with side-by-side panes for Email check, Cases, Updates and Online lookups.
+
 ## 7.2.2 - first public release
 
 - New app window (`traceCORE.exe`) with a loading screen, the redesigned screens and an icon-rail layout for small

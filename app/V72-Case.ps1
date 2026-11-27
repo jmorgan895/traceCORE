@@ -1,4 +1,4 @@
-# traceCORE - cases and the shared record model (stage 1 of the evidence timeline workflow).
+﻿# traceCORE - cases and the shared record model (stage 1 of the evidence timeline workflow).
 # A case folder holds everything for one matter: settings (case.json), the sources register (sources.json),
 # copies of every imported file, labels for known IPs/numbers, every record (imported or collected) in ONE model,
 # and later the drafted rows, the review log and published versions. Every record carries its source code and
@@ -126,7 +126,13 @@ function Add-RcLog {
     $row=[pscustomobject]@{Time=(Get-Date).ToString('yyyy-MM-dd HH:mm:ss');User=$(try{[Security.Principal.WindowsIdentity]::GetCurrent().Name}catch{[Environment]::UserName});What=$What;Detail=$Text}
     if(Test-Path -LiteralPath $p){$row | Export-Csv -LiteralPath $p -NoTypeInformation -Encoding UTF8 -Append}else{$row | Export-Csv -LiteralPath $p -NoTypeInformation -Encoding UTF8}
 }
-function Get-RcSources {param($Case) @(@(Read-RcJson (Join-Path $Case.Path 'sources.json')) | Where-Object {$_})}
+function Get-RcSources {
+    # 7.3: unrolls the list itself (Windows PowerShell 5.1 hands a JSON array back as ONE object when piped).
+    param($Case)
+    $j=Read-RcJson (Join-Path $Case.Path 'sources.json');$out=New-Object 'System.Collections.Generic.List[object]'
+    foreach($x in @($j)){if($x -is [array]){foreach($y in $x){if($null -ne $y){$out.Add($y)}}}elseif($null -ne $x){$out.Add($x)}}
+    return $out.ToArray()
+}
 
 # ---------- sources ----------
 function Add-RcSource {

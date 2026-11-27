@@ -5,7 +5,7 @@ from PIL import Image, ImageDraw, ImageFont
 S = os.path.dirname(os.path.abspath(__file__))
 FB = '/usr/share/fonts/truetype/google-fonts/Poppins-Bold.ttf'
 FM = '/usr/share/fonts/truetype/google-fonts/Poppins-Medium.ttf'
-VER = '7.2'
+VER = '7.3'
 
 def tile(px, tagline=True):
     k = 4  # supersample

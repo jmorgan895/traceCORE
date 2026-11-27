@@ -1,4 +1,4 @@
-// traceCORE.exe - the app. Sits at the root of the tool drive next to traceCORE\ (the app files) and Reports\.
+﻿// traceCORE.exe - the app. Sits at the root of the tool drive next to traceCORE\ (the app files) and Reports\.
 //   traceCORE.exe                    the app window: the designed screens (traceCORE\ui) in Edge WebView2, connected
 //                                    to the engine (traceCORE\UI-Bridge.ps1) that runs inside this process
 //   traceCORE.exe --worker <script>  a long job (incident trace, preflight) with no window, so it keeps running
@@ -32,9 +32,9 @@ using Microsoft.Web.WebView2.WinForms;
 [assembly: AssemblyCompany("Elemental Enterprise")]
 [assembly: AssemblyProduct("traceCORE")]
 [assembly: AssemblyCopyright("Copyright (c) 2026 Elemental Enterprise")]
-[assembly: AssemblyVersion("7.2.1.0")]
-[assembly: AssemblyFileVersion("7.2.1.0")]
-[assembly: AssemblyInformationalVersion("7.2")]
+[assembly: AssemblyVersion("7.3.0.0")]
+[assembly: AssemblyFileVersion("7.3.0.0")]
+[assembly: AssemblyInformationalVersion("7.3")]
 
 namespace TraceCore
 {
@@ -56,7 +56,7 @@ namespace TraceCore
             ExePath = Hosted ? Path.Combine(DataRoot, "traceCORE.exe") : Application.ExecutablePath;
             try { Directory.CreateDirectory(Path.Combine(DataRoot, @"Reports\_logs")); } catch (Exception ex) { Log("could not create Reports\\_logs: " + ex.Message); }
             LogPath = Path.Combine(DataRoot, @"Reports\_logs\traceCORE-app.log");
-            Log("---- traceCORE 7.2.1 " + (Hosted ? "(inside Windows PowerShell)" : "(traceCORE.exe)") + " on " + Environment.MachineName + ", Windows " + Environment.OSVersion.Version + ", .NET " + Environment.Version + ", " + (Environment.Is64BitProcess ? "64" : "32") + "-bit, data " + DataRoot);
+            Log("---- traceCORE 7.3.0 " + (Hosted ? "(inside Windows PowerShell)" : "(traceCORE.exe)") + " on " + Environment.MachineName + ", Windows " + Environment.OSVersion.Version + ", .NET " + Environment.Version + ", " + (Environment.Is64BitProcess ? "64" : "32") + "-bit, data " + DataRoot);
             AppDomain.CurrentDomain.AssemblyResolve += ResolveFromBin;
             // Any error the app does not handle is written to the log and shown, never a silent exit.
             AppDomain.CurrentDomain.UnhandledException += (s, e) => { Log("unhandled: " + e.ExceptionObject); Fail("traceCORE stopped because of an error:" + Environment.NewLine + Environment.NewLine + ((e.ExceptionObject is Exception) ? ((Exception)e.ExceptionObject).Message : "" + e.ExceptionObject) + Environment.NewLine + Environment.NewLine + "Details are in Reports\\_logs\\traceCORE-app.log."); };
@@ -611,7 +611,7 @@ namespace TraceCore
             int id = int.Parse(mm.Groups[1].Value);
             string cmd = mm.Groups[2].Value;
             string args = mm.Groups[3].Value;
-            if (cmd == "pickFile" || cmd == "pickFolder") { Reply(id, Pick(cmd)); return; }
+            if (cmd == "pickFile" || cmd == "pickFolder") { Reply(id, Pick(cmd, args)); return; }
             if (cmd == "log") { Program.Log("page: " + args); Reply(id, "{\"ok\":true,\"value\":true}"); return; }
             ThreadPool.QueueUserWorkItem(_ =>
             {
@@ -622,13 +622,24 @@ namespace TraceCore
             });
         }
 
-        private string Pick(string cmd)
+        private string Pick(string cmd, string args)
         {
+            // args may carry "Filter" (a Windows file-dialog filter) and "Start" ("case" = the drive's case folder, otherwise the last folder used).
+            string filter = null, start = null;
+            System.Text.RegularExpressions.Match f = System.Text.RegularExpressions.Regex.Match(args ?? "", "\"Filter\"\\s*:\\s*\"((?:[^\"\\\\]|\\\\.)*)\"");
+            if (f.Success) { filter = Json.Unescape(f.Groups[1].Value); }
+            System.Text.RegularExpressions.Match st = System.Text.RegularExpressions.Regex.Match(args ?? "", "\"Start\"\\s*:\\s*\"([A-Za-z]+)\"");
+            if (st.Success) { start = st.Groups[1].Value; }
             if (cmd == "pickFolder")
             {
                 using (FolderBrowserDialog d = new FolderBrowserDialog()) { d.ShowNewFolderButton = true; return d.ShowDialog(this) == DialogResult.OK ? Ok(d.SelectedPath) : Ok(""); }
             }
-            using (OpenFileDialog d = new OpenFileDialog()) { d.Filter = "CSV files (*.csv)|*.csv|All files (*.*)|*.*"; d.InitialDirectory = Path.Combine(Program.DataRoot, "case"); return d.ShowDialog(this) == DialogResult.OK ? Ok(d.FileName) : Ok(""); }
+            using (OpenFileDialog d = new OpenFileDialog())
+            {
+                try { d.Filter = string.IsNullOrEmpty(filter) ? "CSV files (*.csv)|*.csv|All files (*.*)|*.*" : filter; } catch (ArgumentException) { d.Filter = "All files (*.*)|*.*"; }
+                if (start == null || start == "case") { d.InitialDirectory = Path.Combine(Program.DataRoot, "case"); }
+                return d.ShowDialog(this) == DialogResult.OK ? Ok(d.FileName) : Ok("");
+            }
         }
         private static string Ok(string v) { return "{\"ok\":true,\"value\":" + Engine.Json(v) + "}"; }
 

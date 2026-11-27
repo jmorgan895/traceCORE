@@ -10,10 +10,9 @@
 <body>
 <div id="app"></div>
 <template id="tpl">
-<div style="min-height: 820px; display: flex; flex-direction: column; background: #f2f2f7; color: #000000; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif; font-size: 15px;">
+<div style="height: 100vh; min-height: 640px; overflow: hidden; display: flex; flex-direction: column; background: #f2f2f7; color: #000000; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif; font-size: 15px;">
 
   <header style="height: 40px; display: flex; align-items: center; gap: 10px; padding: 0 0 0 14px; background: #ffffff; border-bottom: 1px solid #c6c6c8;">
-    <div aria-hidden="true" style="width: 18px; height: 18px; border-radius: 4px; background: #000000; color: #ffffff; font-family: Poppins, sans-serif; font-weight: 600; font-size: 9px; display: flex; align-items: center; justify-content: center;">Tc</div>
     <span style="font-size: 12px; flex-grow: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{windowTitle}}</span>
     <sc-if value="{{internal}}" hint-placeholder-val="{{ false }}">
       <span style="font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 999px; background: #ffe5e3; color: #a11b12; margin-right: 8px; white-space: nowrap;">INTERNAL EDITION – NOT FOR DISTRIBUTION</span>
@@ -24,13 +23,22 @@
       <button aria-label="Close" style="width: 46px; height: 40px; border: 0; background: transparent; display: flex; align-items: center; justify-content: center;"><svg aria-hidden="true" width="10" height="10" viewBox="0 0 10 10"><path d="M0 0l10 10M10 0L0 10" stroke="#000"/></svg></button>
     </div>
   </header>
+  <sc-if value="{{hasOpenCase}}" hint-placeholder-val="{{ false }}">
+    <div style="{{caseBarStyle}}">
+      <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h6l2 2h10v10H3z"/></svg>
+      <span style="flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;"><b>Case open</b> · {{openCaseText}}</span>
+      <button onClick="{{goCases}}" style="border: 0; background: transparent; color: inherit; font-weight: 600; text-decoration: underline; min-height: 28px;">Case details</button>
+      <button onClick="{{closeCase}}" style="border: 0; background: transparent; color: inherit; font-weight: 600; text-decoration: underline; min-height: 28px;">Close case</button>
+    </div>
+  </sc-if>
 
-  <div style="flex: 1; display: flex; flex-wrap: wrap;">
-    <nav aria-label="Main" style="flex: 1 1 240px; max-width: 260px; background: #ffffff; border-right: 1px solid #c6c6c8; padding: 20px 12px; display: flex; flex-direction: column; gap: 4px; box-sizing: border-box;">
+  <div style="flex: 1; min-height: 0; display: flex;">
+    <nav aria-label="Main" style="flex: none; width: 248px; overflow-y: auto; background: #ffffff; border-right: 1px solid #c6c6c8; padding: 20px 12px; display: flex; flex-direction: column; gap: 4px; box-sizing: border-box;">
       <button onClick="{{goHome}}" aria-label="traceCORE home" style="display: flex; align-items: center; gap: 10px; padding: 4px 4px 20px; border: 0; background: transparent; text-align: left;">
-        <div aria-hidden="true" style="width: 48px; height: 48px; border-radius: 9px; background: #000000; position: relative; box-sizing: border-box; border: 2px solid #ffffff; outline: 3px solid #000000; flex: none;">
-          <span style="position: absolute; top: 4px; left: 6px; font-family: Poppins, sans-serif; font-weight: 600; font-size: 9px; color: #ffffff;">7.2</span>
-          <span style="position: absolute; bottom: 5px; left: 0; right: 0; text-align: center; font-family: Poppins, sans-serif; font-weight: 600; font-size: 20px; color: #ffffff; letter-spacing: -0.5px;">Tc</span>
+        <div aria-hidden="true" style="width: 58px; height: 58px; border-radius: 11px; background: #000000; position: relative; box-sizing: border-box; border: 2px solid #ffffff; outline: 3px solid #000000; flex: none;">
+          <span style="position: absolute; top: 4px; left: 6px; font-family: Poppins, sans-serif; font-weight: 600; font-size: 8px; color: #ffffff;">7.3</span>
+          <span style="position: absolute; top: 11px; left: 0; right: 0; text-align: center; font-family: Poppins, sans-serif; font-weight: 600; font-size: 23px; line-height: 23px; color: #ffffff; letter-spacing: -0.5px;">Tc</span>
+          <span style="position: absolute; bottom: 5px; left: 0; right: 0; text-align: center; font-family: Poppins, sans-serif; font-weight: 600; font-size: 5px; line-height: 6px; letter-spacing: 0.5px; color: #ffffff;">ELEMENTAL<br>ENTERPRISE</span>
         </div>
         <div aria-hidden="true" style="display: flex; flex-direction: column; gap: 2px; min-width: 0;">
           <div style="display: flex; align-items: baseline; gap: 2px;">
@@ -55,10 +63,10 @@
       </sc-for>
     </nav>
 
-    <main style="flex: 999 1 560px; min-width: 0; padding: 28px 32px; box-sizing: border-box; display: flex; flex-direction: column; gap: 24px;">
+    <main data-ws="{{mainWs}}" style="{{mainStyle}}">
 
       <sc-if value="{{toast}}" hint-placeholder-val="{{ false }}">
-        <div role="status" style="display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-radius: 14px; background: #1b2228; color: #ffffff; font-size: 14px;">
+        <div role="status" style="position: fixed; right: 24px; bottom: 24px; z-index: 50; max-width: 560px; box-shadow: 0 8px 24px rgba(0,0,0,0.25); display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-radius: 14px; background: #1b2228; color: #ffffff; font-size: 14px;">
           <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#34c759" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
           <span style="flex: 1;">{{toast}}</span>
           <button onClick="{{closeToast}}" style="border: 0; background: transparent; color: #ffffff; font-weight: 600; min-height: 32px; padding: 0 8px;">Dismiss</button>
@@ -77,6 +85,11 @@
               <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#248a3d" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>
               <span>{{homeSigned}}</span>
             </div>
+          </div>
+          <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px;">
+            <button onClick="{{homeNewCase}}" style="display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 0 18px; border-radius: 16px; border: 0; background: #0a6cdb; color: #ffffff; text-align: left;"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span style="display: flex; flex-direction: column;"><b style="font-size: 16px;">New case</b><span style="font-size: 12px; opacity: 0.9;">Pick a client and matter first</span></span></button>
+            <button onClick="{{goCases}}" style="display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 0 18px; border-radius: 16px; border: 0; background: #ffffff; text-align: left;"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0a6cdb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h6l2 2h10v10H3z"/></svg><span style="display: flex; flex-direction: column;"><b style="font-size: 16px;">Open case</b><span style="font-size: 12px; color: #636366;">{{homeCaseCount}}</span></span></button>
+            <button onClick="{{homeQuick}}" style="display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 0 18px; border-radius: 16px; border: 0; background: #ffffff; text-align: left;"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0a6cdb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg><span style="display: flex; flex-direction: column;"><b style="font-size: 16px;">Quick check</b><span style="font-size: 12px; color: #636366;">Email or health check · not linked to a case</span></span></button>
           </div>
           <div data-grid="tiles" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px;">
             <sc-for list="{{tiles}}" as="t" hint-placeholder-count="6">
@@ -107,6 +120,7 @@
               <div style="display: flex; justify-content: space-between;"><span style="color: #3c3c43;">Free space</span><span>{{driveFree}}</span></div>
               <div style="height: 6px; border-radius: 999px; background: #e3e3e8;"><div style="{{driveBar}}"></div></div>
               <div style="display: flex; justify-content: space-between;"><span style="color: #3c3c43;">Sysinternals</span><span>{{sysShort}}</span></div>
+              <div style="display: flex; justify-content: space-between;"><span style="color: #3c3c43;">Updates</span><button onClick="{{goUpdates}}" style="border: 0; background: transparent; padding: 0; color: #0a6cdb; font-weight: 600;">{{homeUpd}}</button></div>
               <button onClick="{{goDiag}}" style="align-self: flex-start; border: 0; background: transparent; padding: 0; color: #0a6cdb; font-weight: 600; min-height: 36px; text-align: left;">Save diagnostics for support</button>
               <button onClick="{{goSettings}}" style="align-self: flex-start; border: 0; background: transparent; padding: 0; color: #0a6cdb; font-weight: 600; min-height: 36px; text-align: left;">Settings and third-party components</button>
               <button onClick="{{goUsbHowTo}}" style="align-self: flex-start; border: 0; background: transparent; padding: 0; color: #0a6cdb; font-weight: 600; min-height: 36px; text-align: left;">Make this a bootable tool USB – how to</button>
@@ -974,6 +988,26 @@
                 <span style="font-size: 13px; line-height: 18px; font-weight: 400; color: #3c3c43;">Mailboxes are read where they are and are not changed. Only messages that match these terms or the built-in incident rules (bank, codes and sign-in, remote support, payment changes, share/sign lures, IP-address links, risky attachments) are exported, as .eml files, to the evidence folder. Everything else is counted, not copied.</span>
               </label>
               <label style="display: flex; align-items: flex-start; gap: 10px; min-height: 44px; padding-top: 10px; box-sizing: border-box;"><input type="checkbox" checked="{{fMailCopy}}" onChange="{{toggleFMail}}" style="width: 18px; height: 18px; accent-color: #0a6cdb; flex: none; margin: 1px 0 0;"><span>If Outlook has a mailbox file locked, read a temporary copy on this tool drive and delete it afterwards</span></label>
+              <div style="display: flex; flex-direction: column; gap: 12px; padding-top: 14px; border-top: 1px solid #e5e5ea;">
+                <h3 style="margin: 0; font-size: 15px; font-weight: 600;">Email scan – which dates and what to look for</h3>
+                <span style="font-size: 13px; line-height: 18px; color: #3c3c43;">{{fMailScope}}</span>
+                <span style="font-weight: 600;">What is this case about? Pick any.</span>
+                <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+                  <sc-for list="{{fTopicList}}" as="tp" hint-placeholder-count="5"><button aria-pressed="{{tp.on}}" onClick="{{tp.toggle}}" style="{{tp.style}}">{{tp.label}}</button></sc-for>
+                </div>
+                <sc-if value="{{fBankOn}}" hint-placeholder-val="{{ true }}">
+                  <div style="display: flex; flex-direction: column; gap: 12px; padding: 16px; border-radius: 14px; background: #f2f2f7;">
+                    <span style="font-weight: 600;">Banking and wires · 4 quick questions</span>
+                    <label style="display: flex; flex-direction: column; gap: 6px; font-weight: 600;">Which banks does the business use?<input value="{{fBanks}}" onChange="{{setFBanks}}" style="min-height: 44px; border-radius: 10px; border: 1px solid #c6c6c8; padding: 0 12px; background: #ffffff; box-sizing: border-box; font-weight: 400;"><span style="font-size: 13px; font-weight: 400; color: #3c3c43;">Look-alikes of these names and domains are flagged; genuine ones are matched to their real senders.</span></label>
+                    <label style="display: flex; flex-direction: column; gap: 6px; font-weight: 600;">Who may request or approve payments?<input value="{{fApprovers}}" onChange="{{setFApprovers}}" style="min-height: 44px; border-radius: 10px; border: 1px solid #c6c6c8; padding: 0 12px; background: #ffffff; box-sizing: border-box; font-weight: 400;"><span style="font-size: 13px; font-weight: 400; color: #3c3c43;">Payment requests from anyone else – or "from" these people but sent from outside – are raised.</span></label>
+                    <label style="display: flex; flex-direction: column; gap: 6px; font-weight: 600;">Vendors or clients paid regularly<input value="{{fPayees}}" onChange="{{setFPayees}}" style="min-height: 44px; border-radius: 10px; border: 1px solid #c6c6c8; padding: 0 12px; background: #ffffff; box-sizing: border-box; font-weight: 400;"><span style="font-size: 13px; font-weight: 400; color: #3c3c43;">Watches for "new bank details", changed invoices and look-alike domains of these.</span></label>
+                    <div style="display: flex; flex-direction: column; gap: 6px;"><span style="font-weight: 600;">Did anyone ask to change payment details, add a payee or skip a call-back?</span>
+                      <div style="display: flex; gap: 8px;"><sc-for list="{{fPayAsk}}" as="pa" hint-placeholder-count="3"><button onClick="{{pa.pick}}" style="{{pa.style}}">{{pa.label}}</button></sc-for></div>
+                    </div>
+                  </div>
+                </sc-if>
+                <span style="font-size: 13px; line-height: 18px; color: #3c3c43;">Always checked in every message: sender checks, every link unwrapped, Microsoft and Google sign-in traps, real services carrying someone else's message (Google security alerts, recovery-contact requests, DocSend, DocuSign, Adobe, Dropbox), look-alike domains, and inbox rules or forwarding created in the period. Each flagged message gets its own email check report.</span>
+              </div>
             </section>
           </sc-if>
 
@@ -1250,6 +1284,473 @@
         </div>
       </sc-if>
 
+      <!-- ================= EMAIL CHECK (one-off .eml / .msg / pasted headers) – 3-pane workspace ================= -->
+      <sc-if value="{{isEmail}}" hint-placeholder-val="{{ false }}">
+        <div style="flex: 1; min-height: 0; display: flex;">
+
+          <!-- left pane: emails -->
+          <section aria-label="Emails" style="flex: 0 1 290px; min-width: 200px; display: flex; flex-direction: column; background: #ffffff; border-right: 1px solid #c6c6c8; min-height: 0;">
+            <div style="flex: none; padding: 16px 16px 12px; display: flex; flex-direction: column; gap: 10px; border-bottom: 1px solid #e5e5ea;">
+              <h1 style="margin: 0; font-size: 20px; line-height: 26px; font-weight: 700;">Email check</h1>
+              <span style="font-size: 12px; color: #636366; margin-top: -6px;">{{eWhere}}</span>
+              <div style="display: flex; gap: 8px;">
+                <button onClick="{{eBrowse}}" style="flex: 1; min-height: 36px; border-radius: 999px; border: 0; background: #0a6cdb; color: #ffffff; font-weight: 600; font-size: 13px;">Add .eml / .msg…</button>
+                <button onClick="{{eSetPaste}}" style="flex: 1; min-height: 36px; border-radius: 999px; border: 1px solid #c6c6c8; background: #ffffff; font-weight: 600; font-size: 13px;">Paste headers</button>
+              </div>
+            </div>
+            <div style="flex: 1; min-height: 0; overflow-y: auto;">
+              <sc-for list="{{eList}}" as="el" hint-placeholder-count="3">
+                <button onClick="{{el.open}}" style="{{el.style}}">
+                  <span style="flex: none; width: 10px; height: 10px; border-radius: 50%; margin-top: 5px; background: {{el.dot}};"></span>
+                  <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px;">
+                    <span style="font-weight: 600; font-size: 14px; line-height: 19px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">{{el.subject}}</span>
+                    <span style="font-size: 12px; color: #3c3c43; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">{{el.from}}</span>
+                    <span style="font-size: 12px; font-weight: 600; color: {{el.stateColor}};">{{el.state}}</span>
+                  </span>
+                </button>
+              </sc-for>
+            </div>
+            <button onClick="{{eOpenSaved}}" style="flex: none; min-height: 40px; border: 0; border-top: 1px solid #e5e5ea; background: #ffffff; color: #0a6cdb; font-weight: 600; font-size: 13px;">Open a saved report…</button>
+            <sc-if value="{{eShowNetToggle}}" hint-placeholder-val="{{ true }}">
+            <div style="flex: none; padding: 10px 16px; border-top: 1px solid #e5e5ea; display: flex; align-items: center; gap: 8px; font-size: 12px; color: #3c3c43;">
+              <span style="flex: 1;">Prototype: this PC</span>
+              <div role="radiogroup" aria-label="Internet" style="display: flex; gap: 2px; background: #e3e3e8; border-radius: 999px; padding: 2px;">
+                <button role="radio" aria-checked="{{eNetOn}}" onClick="{{eSetNetOn}}" style="{{eNetOnStyle}}">Online</button>
+                <button role="radio" aria-checked="{{eNetOff}}" onClick="{{eSetNetOff}}" style="{{eNetOffStyle}}">Offline</button>
+              </div>
+            </div>
+            </sc-if>
+          </section>
+
+          <!-- centre pane -->
+          <section aria-label="Report" style="flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column;">
+
+            <sc-if value="{{ePickEmpty}}" hint-placeholder-val="{{ false }}">
+              <div style="flex: 1; display: flex; align-items: center; justify-content: center; padding: 32px;">
+                <div style="width: 100%; max-width: 520px; padding: 40px 28px; border-radius: 18px; border: 2px dashed #c6c6c8; background: #ffffff; display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center;">
+                  <svg aria-hidden="true" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#0a6cdb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16v12H4zM4 7l8 6 8-6"/></svg>
+                  <span style="font-size: 17px; font-weight: 600;">Drop .eml or .msg files here</span>
+                  <span style="font-size: 13px; line-height: 18px; color: #3c3c43;">Or pick one on the left. In Outlook, drag the message to the desktop first. Sender checks, origin and links are done offline; online checks are offered when there is internet.</span>
+                </div>
+              </div>
+            </sc-if>
+
+            <sc-if value="{{ePasteMode}}" hint-placeholder-val="{{ false }}">
+              <div style="flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 12px; padding: 20px 24px;">
+                <h2 style="margin: 0; font-size: 20px; font-weight: 700;">Paste message headers</h2>
+                <span style="font-size: 13px; line-height: 18px; color: #3c3c43;">Outlook: open the message › File › Properties › copy "Internet headers". New Outlook or web: ⋯ › View › View message source. Links and attachments can't be checked from headers alone.</span>
+                <textarea aria-label="Message headers" value="{{ePasted}}" onChange="{{eSetPasted}}" style="flex: 1; min-height: 0; border-radius: 12px; border: 1px solid #c6c6c8; padding: 12px 14px; font-family: Consolas, 'Cascadia Mono', monospace; font-size: 12px; line-height: 18px; resize: none; background: #ffffff;"></textarea>
+                <div style="display: flex; align-items: center; gap: 12px;">
+                  <button onClick="{{eCheckPasted}}" style="min-height: 44px; padding: 0 22px; border-radius: 999px; border: 0; background: #0a6cdb; color: #ffffff; font-weight: 600;">Check headers</button>
+                  <span style="font-size: 13px; color: #a11b12;">{{ePasteErr}}</span>
+                </div>
+              </div>
+            </sc-if>
+
+            <sc-if value="{{eChecking}}" hint-placeholder-val="{{ false }}">
+              <div style="flex: 1; display: flex; align-items: center; justify-content: center; padding: 32px;">
+                <div style="width: 100%; max-width: 520px; display: flex; flex-direction: column; gap: 12px;">
+                  <span style="font-size: 17px; font-weight: 600;">Checking {{eFile}}</span>
+                  <div style="height: 8px; border-radius: 999px; background: #e3e3e8;"><div style="{{eBar}}"></div></div>
+                  <sc-for list="{{eSteps}}" as="st" hint-placeholder-count="5">
+                    <div style="display: flex; align-items: center; gap: 12px; min-height: 28px; font-size: 14px;"><span style="{{st.dot}}"></span><span style="{{st.style}}">{{st.text}}</span></div>
+                  </sc-for>
+                </div>
+              </div>
+            </sc-if>
+
+            <sc-if value="{{eReport}}" hint-placeholder-val="{{ false }}">
+              <!-- verdict strip -->
+              <div style="{{eVerdictStyle}}">
+                <div style="{{eVerdictIconBox}}"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="{{eVerdictIcon}}"/></svg></div>
+                <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px;">
+                  <span style="{{eVerdictLblStyle}}">{{eVerdictLbl}}</span>
+                  <span style="font-size: 17px; line-height: 22px; font-weight: 700;">{{eHead}}</span>
+                </div>
+              </div>
+              <!-- online bar -->
+              <div style="{{eBannerStyle}}">
+                <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="{{eBannerIcon}}"/></svg>
+                <span style="flex: 1; min-width: 0;">{{eBannerText}}</span>
+                <sc-if value="{{eCanUpdate}}" hint-placeholder-val="{{ false }}"><button onClick="{{eUpdate}}" style="min-height: 30px; padding: 0 14px; border-radius: 999px; border: 0; background: #0a6cdb; color: #ffffff; font-weight: 600; font-size: 13px; white-space: nowrap;">Update online</button></sc-if>
+                <sc-if value="{{eUpdating}}" hint-placeholder-val="{{ false }}"><span style="font-weight: 600;">Looking up… {{eUpdPct}}%</span></sc-if>
+              </div>
+              <!-- tabs -->
+              <div role="tablist" aria-label="Report view" style="flex: none; display: flex; align-items: center; gap: 4px; padding: 0 16px; border-bottom: 1px solid #c6c6c8; background: #ffffff; overflow: hidden; white-space: nowrap; font-size: 12px;">
+                <sc-for list="{{eTabs}}" as="tb" hint-placeholder-count="2">
+                  <button role="tab" aria-selected="{{tb.on}}" onClick="{{tb.go}}" style="{{tb.style}}">{{tb.label}}</button>
+                </sc-for>
+                <div style="flex: none; margin-left: auto; display: flex; align-items: center; gap: 6px;">
+                  <span style="padding: 3px 10px; border-radius: 999px; background: #ffe5e3; color: #a11b12; text-align: center; font-size: 12px;"><b>{{eNBad}}</b> failed</span>
+                  <span style="padding: 3px 10px; border-radius: 999px; background: #fff4e5; color: #8a5a00; text-align: center; font-size: 12px;"><b>{{eNWarn}}</b> check</span>
+                  <span style="padding: 3px 10px; border-radius: 999px; background: #e3f6e8; color: #1c6b31; text-align: center; font-size: 12px;"><b>{{eNOk}}</b> passed</span>
+                  <span style="padding: 3px 10px; border-radius: 999px; background: #f2f2f7; color: #636366; text-align: center; font-size: 12px;"><b>{{eNWait}}</b> online</span>
+                </div>
+              </div>
+              <!-- checks tab: dense list -->
+              <sc-if value="{{eTabChecks}}" hint-placeholder-val="{{ true }}">
+                <div style="flex: 1; min-height: 0; overflow-y: auto; background: #ffffff;">
+                  <sc-for list="{{eSections}}" as="sec" hint-placeholder-count="3">
+                    <div style="padding: 10px 20px 6px; font-size: 11px; font-weight: 600; letter-spacing: 0.04em; color: #636366; background: #f7f7fa; border-bottom: 1px solid #e5e5ea;">{{sec.title}}</div>
+                    <sc-for list="{{sec.rows}}" as="er" hint-placeholder-count="3">
+                      <button onClick="{{er.pick}}" aria-pressed="{{er.sel}}" style="{{er.rowStyle}}">
+                        <span style="flex: none; display: flex;">
+                          <sc-if value="{{er.isOk}}" hint-placeholder-val="{{ true }}"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20"><circle cx="10" cy="10" r="10" fill="#1f9d45"/><path d="M5.5 10.5l3 3 6-6.5" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></sc-if>
+                          <sc-if value="{{er.isWarn}}" hint-placeholder-val="{{ false }}"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20"><path d="M10 1.5L19 18H1z" fill="#f0a400" stroke="#f0a400" stroke-linejoin="round"/><path d="M10 7.5v5" stroke="#000" stroke-width="2" stroke-linecap="round"/><circle cx="10" cy="15.2" r="1.2"/></svg></sc-if>
+                          <sc-if value="{{er.isBad}}" hint-placeholder-val="{{ false }}"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20"><path d="M6 0h8l6 6v8l-6 6H6l-6-6V6z" fill="#d70015"/><path d="M6.5 6.5l7 7M13.5 6.5l-7 7" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg></sc-if>
+                          <sc-if value="{{er.isWait}}" hint-placeholder-val="{{ false }}"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8.5" fill="none" stroke="#8e8e93" stroke-width="2" stroke-dasharray="3 3"/></svg></sc-if>
+                          <sc-if value="{{er.isInfo}}" hint-placeholder-val="{{ false }}"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20"><circle cx="10" cy="10" r="10" fill="#0a6cdb"/><path d="M10 9v5M10 6v.5" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg></sc-if>
+                        </span>
+                        <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px;">
+                          <span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; font-size: 14px;">{{er.title}}</span>
+                          <span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; color: #636366;">{{er.why}}</span>
+                        </span>
+                        <span style="{{er.tagStyle}}">{{er.tag}}</span>
+                      </button>
+                    </sc-for>
+                  </sc-for>
+                </div>
+              </sc-if>
+              <!-- message tab -->
+              <sc-if value="{{eTabMsg}}" hint-placeholder-val="{{ false }}">
+                <div style="flex: 1; min-height: 0; overflow-y: auto; background: #ffffff; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: start;">
+                  <div style="padding: 16px 20px; display: flex; flex-direction: column; gap: 8px; border-right: 1px solid #e5e5ea;">
+                    <span style="font-size: 11px; font-weight: 600; letter-spacing: 0.04em; color: #636366;">THE EMAIL</span>
+                    <sc-for list="{{eMeta}}" as="m" hint-placeholder-count="5">
+                      <div style="display: grid; grid-template-columns: 96px 1fr; gap: 10px; font-size: 13px; line-height: 18px;"><span style="color: #636366;">{{m.k}}</span><span style="overflow-wrap: anywhere;">{{m.v}}</span></div>
+                    </sc-for>
+                  </div>
+                  <div style="padding: 16px 20px; display: flex; flex-direction: column; gap: 8px;">
+                    <span style="font-size: 11px; font-weight: 600; letter-spacing: 0.04em; color: #636366;">WHERE IT STARTED</span>
+                    <sc-for list="{{eOrigin}}" as="m" hint-placeholder-count="4">
+                      <div style="display: grid; grid-template-columns: 96px 1fr; gap: 10px; font-size: 13px; line-height: 18px;"><span style="color: #636366;">{{m.k}}</span><span style="overflow-wrap: anywhere;">{{m.v}}</span></div>
+                    </sc-for>
+                    <span style="font-size: 11px; font-weight: 600; letter-spacing: 0.04em; color: #636366; margin-top: 8px;">PATH</span>
+                    <sc-for list="{{ePath}}" as="hp" hint-placeholder-count="3">
+                      <div style="display: flex; gap: 10px; font-size: 13px; line-height: 18px;"><span style="flex: none; width: 8px; height: 8px; border-radius: 50%; background: #0a6cdb; margin-top: 5px;"></span><span>{{hp}}</span></div>
+                    </sc-for>
+                  </div>
+                </div>
+              </sc-if>
+            </sc-if>
+          </section>
+
+          <!-- right pane: inspector -->
+          <sc-if value="{{eReport}}" hint-placeholder-val="{{ false }}">
+            <aside aria-label="Details" style="flex: 0 1 360px; min-width: 280px; min-height: 0; display: flex; flex-direction: column; background: #ffffff; border-left: 1px solid #c6c6c8;">
+              <div style="flex: 1; min-height: 0; overflow-y: auto; padding: 18px 20px; display: flex; flex-direction: column; gap: 10px;">
+                <span style="{{eDetTagStyle}}">{{eDetTag}}</span>
+                <span style="font-size: 17px; line-height: 22px; font-weight: 700;">{{eDetTitle}}</span>
+                <span style="font-size: 13px; line-height: 19px; color: #3c3c43;">{{eDetWhy}}</span>
+                <sc-if value="{{eDetHasChain}}" hint-placeholder-val="{{ false }}">
+                  <div style="flex: none; display: flex; flex-direction: column; padding: 10px 12px; border-radius: 12px; background: #f2f2f7;">
+                    <sc-for list="{{eDetChain}}" as="hop" hint-placeholder-count="3">
+                      <span style="display: flex; gap: 10px; font-size: 13px; line-height: 18px; padding: 4px 0;"><span style="flex: none; font-weight: 700; color: #0a6cdb; width: 14px;">{{hop.n}}</span><span style="min-width: 0; overflow-wrap: anywhere;"><b>{{hop.host}}</b> {{hop.path}}<br><span style="color: #3c3c43;">{{hop.note}}</span></span></span>
+                    </sc-for>
+                  </div>
+                </sc-if>
+                <sc-if value="{{eDetIsLink}}" hint-placeholder-val="{{ false }}">
+                  <div style="flex: none; display: flex; gap: 10px; padding: 12px; border-radius: 12px; background: #fff4e5; font-size: 13px; line-height: 18px; color: #5c3b00;">
+                    <svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20" style="flex: none; margin-top: 1px;"><path d="M10 1.5L19 18H1z" fill="#f0a400"/><path d="M10 7.5v5" stroke="#000" stroke-width="2" stroke-linecap="round"/><circle cx="10" cy="15.2" r="1.2"/></svg>
+                    <span><b>Don't open this link to check it.</b> It carries a code unique to the recipient. Opening it – even in a "safe" browser – tells the sender the address is real and someone looked, can use up a one-time link you need as evidence, and can sign you in silently. traceCORE only reads the link's text and, online, asks reputation services about it.</span>
+                  </div>
+                  <div style="flex: none; padding: 10px 12px; border-radius: 10px; background: #f2f2f7; font-family: Consolas, 'Cascadia Mono', monospace; font-size: 12px; line-height: 17px; overflow-wrap: anywhere; max-height: 120px; overflow-y: auto;">{{eDetSafe}}</div>
+                  <button onClick="{{eDetCopySafe}}" style="min-height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid #c6c6c8; background: #ffffff; font-weight: 600; min-height: 36px; font-size: 13px; align-self: flex-start;">Copy as safe text</button>
+                </sc-if>
+                <div style="margin-top: 6px; padding-top: 12px; border-top: 1px solid #e5e5ea; display: flex; flex-direction: column; gap: 6px;">
+                  <span style="font-size: 11px; font-weight: 600; letter-spacing: 0.04em; color: #636366;">WHAT TO DO</span>
+                  <span style="font-size: 13px; line-height: 19px;">{{eTodo}}</span>
+                </div>
+              </div>
+              <div style="flex: none; padding: 12px 20px 16px; border-top: 1px solid #e5e5ea; display: flex; flex-direction: column; gap: 8px;">
+                <div style="display: flex; gap: 8px;">
+                  <button onClick="{{eSave}}" style="flex: 1; min-height: 40px; border-radius: 999px; border: 0; background: #0a6cdb; color: #ffffff; font-weight: 600;">Show in folder</button>
+                  <button onClick="{{eCopy}}" style="flex: 1; min-height: 40px; border-radius: 999px; border: 1px solid #c6c6c8; background: #ffffff; font-weight: 600;">Copy for ticket</button>
+                </div>
+                <sc-if value="{{eCanAddToCase}}" hint-placeholder-val="{{ false }}"><button onClick="{{eAddToCase}}" style="min-height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid #c6c6c8; background: #ffffff; font-weight: 600; min-height: 36px; font-size: 13px;">Add to the open case</button></sc-if>
+                <button onClick="{{eOpenHtml}}" style="align-self: flex-start; border: 0; background: transparent; padding: 0; color: #0a6cdb; font-weight: 600; min-height: 36px; text-align: left; min-height: 28px; font-size: 13px;">Open the HTML report</button>
+                <button onClick="{{eKeys}}" style="align-self: flex-start; border: 0; background: transparent; padding: 0; color: #0a6cdb; font-weight: 600; min-height: 36px; text-align: left; min-height: 28px; font-size: 13px;">Online lookup keys…</button>
+              </div>
+            </aside>
+          </sc-if>
+        </div>
+      </sc-if>
+
+      <!-- ================= UPDATES (app, engines, definitions) – 2-pane workspace ================= -->
+      <sc-if value="{{isUpdates}}" hint-placeholder-val="{{ false }}">
+        <div style="flex: 1; min-height: 0; display: flex; flex-direction: column;">
+          <div style="flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; padding: 18px 24px; background: #ffffff; border-bottom: 1px solid #c6c6c8;">
+            <div style="flex: 1 1 360px; min-width: 0; display: flex; flex-direction: column; gap: 2px;">
+              <h1 style="margin: 0; font-size: 22px; line-height: 28px; font-weight: 700;">Updates</h1>
+              <span style="font-size: 13px; color: #3c3c43;">{{uSummary}}</span>
+            </div>
+            <button onClick="{{uCheck}}" style="min-height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid #c6c6c8; background: #ffffff; font-weight: 600; min-height: 40px;">Check now</button>
+            <button onClick="{{uFromFile}}" style="min-height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid #c6c6c8; background: #ffffff; font-weight: 600; min-height: 40px;">Update from a file…</button>
+            <sc-if value="{{uHasPending}}" hint-placeholder-val="{{ true }}"><button onClick="{{uInstallAll}}" style="min-height: 44px; padding: 0 22px; border-radius: 999px; border: 0; background: #0a6cdb; color: #ffffff; font-weight: 600; min-height: 40px;">{{uInstallAllLabel}}</button></sc-if>
+          </div>
+          <sc-if value="{{uBusy}}" hint-placeholder-val="{{ false }}">
+            <div style="flex: none; display: flex; align-items: center; gap: 14px; padding: 10px 24px; background: #e8f1fc; color: #0858b3; font-size: 13px; border-bottom: 1px solid #e5e5ea;">
+              <span style="font-weight: 600;">{{uBusyText}}</span>
+              <div style="flex: 1; height: 6px; border-radius: 999px; background: #c9dcf5;"><div style="width: {{uPct}}%; height: 6px; border-radius: 999px; background: #0a6cdb;"></div></div>
+              <span>{{uPct}}%</span>
+            </div>
+          </sc-if>
+          <div style="flex: 1; min-height: 0; display: flex;">
+            <section aria-label="Parts" style="flex: 0 1 400px; min-width: 300px; min-height: 0; overflow-y: auto; background: #ffffff; border-right: 1px solid #e5e5ea;">
+              <sc-for list="{{uGroups}}" as="ug" hint-placeholder-count="3">
+                <div style="padding: 12px 18px 6px; font-size: 11px; font-weight: 600; letter-spacing: 0.04em; color: #636366; background: #f7f7fa; border-bottom: 1px solid #e5e5ea;">{{ug.title}}</div>
+                <sc-for list="{{ug.items}}" as="ui" hint-placeholder-count="4">
+                  <button onClick="{{ui.pick}}" aria-pressed="{{ui.sel}}" style="{{ui.style}}">
+                    <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px;">
+                      <span style="font-weight: 600; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">{{ui.name}}</span>
+                      <span style="font-size: 12px; color: #636366; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">{{ui.ver}}</span>
+                    </span>
+                    <span style="{{ui.pill}}">{{ui.state}}</span>
+                  </button>
+                </sc-for>
+              </sc-for>
+            </section>
+            <section aria-label="Details" style="flex: 1; min-width: 0; min-height: 0; overflow-y: auto; padding: 22px 28px; display: flex; flex-direction: column; gap: 14px; background: #ffffff;">
+              <sc-if value="{{uIsGh}}" hint-placeholder-val="{{ false }}">
+                <h2 style="margin: 0; font-size: 22px; line-height: 28px; font-weight: 700;">Private repo access</h2>
+                <span style="font-size: 14px; line-height: 20px; color: #3c3c43; max-width: 680px;">Internal drives get internal-only parts (Sysinternals, internal findings) from the private repo examiner895/tracecore-internal. Each technician signs in once per drive with their own GitHub account. Access is read-only: nobody can change an update from a drive, and every update must still carry Elemental's signature.</span>
+                <sc-if value="{{ghOff}}" hint-placeholder-val="{{ true }}">
+                  <button onClick="{{ghStart}}" style="min-height: 44px; padding: 0 22px; border-radius: 999px; border: 0; background: #0a6cdb; color: #ffffff; font-weight: 600; align-self: flex-start;">Sign in with GitHub</button>
+                </sc-if>
+                <sc-if value="{{ghWait}}" hint-placeholder-val="{{ false }}">
+                  <div style="display: flex; flex-direction: column; gap: 12px; padding: 18px 20px; border-radius: 14px; background: #f2f2f7; max-width: 680px;">
+                    <span style="font-weight: 600;">1. On any phone or computer, open github.com/login/device</span>
+                    <span style="font-weight: 600;">2. Enter this code</span>
+                    <span style="font-family: Consolas, 'Cascadia Mono', monospace; font-size: 34px; font-weight: 700; letter-spacing: 6px;">WDJB-MJHT</span>
+                    <span style="font-size: 13px; color: #3c3c43;">3. Approve "traceCORE Internal". This screen continues by itself. The code expires in 15 minutes.</span>
+                    <div style="display: flex; gap: 10px;"><button onClick="{{ghOpen}}" style="min-height: 44px; padding: 0 22px; border-radius: 999px; border: 0; background: #0a6cdb; color: #ffffff; font-weight: 600;">Open github.com/login/device</button><button onClick="{{ghCancel}}" style="min-height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid #c6c6c8; background: #ffffff; font-weight: 600;">Cancel</button></div>
+                  </div>
+                </sc-if>
+                <sc-if value="{{ghOn}}" hint-placeholder-val="{{ false }}">
+                  <div style="flex: none; display: flex; flex-direction: column; border: 1px solid #e5e5ea; border-radius: 12px; overflow: hidden; max-width: 680px;">
+                    <div style="display: grid; grid-template-columns: 150px 1fr; gap: 12px; padding: 10px 14px; border-bottom: 1px solid #f0f0f3; font-size: 13px;"><span style="color: #636366;">Signed in as</span><span>examiner895</span></div>
+                    <div style="display: grid; grid-template-columns: 150px 1fr; gap: 12px; padding: 10px 14px; border-bottom: 1px solid #f0f0f3; font-size: 13px;"><span style="color: #636366;">Can do</span><span>Read examiner895/tracecore-internal only</span></div>
+                    <div style="display: grid; grid-template-columns: 150px 1fr; gap: 12px; padding: 10px 14px; border-bottom: 1px solid #f0f0f3; font-size: 13px;"><span style="color: #636366;">Sign-in</span><span>Renews itself; ends after 6 months without use</span></div>
+                    <div style="display: grid; grid-template-columns: 150px 1fr; gap: 12px; padding: 10px 14px; font-size: 13px;"><span style="color: #636366;">Kept</span><span>Encrypted on this drive with the drive passphrase; never in logs, reports or cases</span></div>
+                  </div>
+                  <button onClick="{{ghDisconnect}}" style="min-height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid #c6c6c8; background: #ffffff; font-weight: 600; align-self: flex-start; color: #a11b12;">Disconnect this drive</button>
+                </sc-if>
+                <span style="font-size: 12px; line-height: 17px; color: #636366; max-width: 680px;">Lost a drive? Remove its access at github.com › Settings › Applications › traceCORE Internal, or remove the person from the repo to cut off all their drives.</span>
+              </sc-if>
+              <sc-if value="{{uIsPart}}" hint-placeholder-val="{{ true }}">
+              <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                <h2 style="margin: 0; font-size: 22px; line-height: 28px; font-weight: 700;">{{udName}}</h2>
+                <span style="{{udPill}}">{{udState}}</span>
+              </div>
+              <span style="font-size: 14px; line-height: 20px; color: #3c3c43; max-width: 680px;">{{udWhat}}</span>
+              <div style="flex: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; max-width: 680px;">
+                <div style="padding: 12px 14px; border-radius: 12px; background: #f2f2f7; display: flex; flex-direction: column; gap: 2px;"><span style="font-size: 12px; color: #636366;">On this drive</span><span style="font-weight: 700; font-size: 17px;">{{udInstalled}}</span><span style="font-size: 12px; color: #636366;">{{udInstalledWhen}}</span></div>
+                <div style="padding: 12px 14px; border-radius: 12px; background: #f2f2f7; display: flex; flex-direction: column; gap: 2px;"><span style="font-size: 12px; color: #636366;">Newest</span><span style="font-weight: 700; font-size: 17px;">{{udLatest}}</span><span style="font-size: 12px; color: #636366;">{{udLatestWhen}}</span></div>
+              </div>
+              <div style="flex: none; display: flex; flex-direction: column; border: 1px solid #e5e5ea; border-radius: 12px; overflow: hidden; max-width: 680px;">
+                <sc-for list="{{udFacts}}" as="uf" hint-placeholder-count="4">
+                  <div style="display: grid; grid-template-columns: 150px 1fr; gap: 12px; padding: 10px 14px; border-bottom: 1px solid #f0f0f3; font-size: 13px; line-height: 18px;"><span style="color: #636366;">{{uf.k}}</span><span style="overflow-wrap: anywhere;">{{uf.v}}</span></div>
+                </sc-for>
+              </div>
+              <div style="display: flex; flex-direction: column; gap: 6px; max-width: 680px;">
+                <span style="font-size: 11px; font-weight: 600; letter-spacing: 0.04em; color: #636366;">WHAT CHANGED</span>
+                <sc-for list="{{udNotes}}" as="un" hint-placeholder-count="3">
+                  <div style="display: flex; gap: 10px; font-size: 13px; line-height: 19px;"><span style="flex: none; width: 6px; height: 6px; border-radius: 50%; background: #0a6cdb; margin-top: 7px;"></span><span>{{un}}</span></div>
+                </sc-for>
+              </div>
+              <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+                <sc-if value="{{udCanUpdate}}" hint-placeholder-val="{{ true }}"><button onClick="{{udUpdate}}" style="min-height: 44px; padding: 0 22px; border-radius: 999px; border: 0; background: #0a6cdb; color: #ffffff; font-weight: 600;">{{udUpdateLabel}}</button></sc-if>
+                <sc-if value="{{udCanRollback}}" hint-placeholder-val="{{ false }}"><button onClick="{{udRollback}}" style="min-height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid #c6c6c8; background: #ffffff; font-weight: 600;">Roll back to {{udPrev}}</button></sc-if>
+              </div>
+              <span style="font-size: 12px; line-height: 17px; color: #636366; max-width: 680px;">{{uFootnote}}</span>
+              </sc-if>
+            </section>
+          </div>
+        </div>
+      </sc-if>
+
+      <!-- ================= CASES (clients › matters › cases) – 2-pane workspace ================= -->
+      <sc-if value="{{isCases}}" hint-placeholder-val="{{ false }}">
+        <div style="flex: 1; min-height: 0; display: flex;">
+          <section aria-label="Clients, matters and cases" style="flex: 0 1 340px; min-width: 260px; min-height: 0; display: flex; flex-direction: column; background: #ffffff; border-right: 1px solid #c6c6c8;">
+            <div style="flex: none; padding: 16px 16px 12px; display: flex; flex-direction: column; gap: 10px; border-bottom: 1px solid #e5e5ea;">
+              <h1 style="margin: 0; font-size: 20px; line-height: 26px; font-weight: 700;">Cases</h1>
+              <div style="display: flex; gap: 8px;">
+                <button onClick="{{cmNew}}" style="flex: 1; min-height: 36px; border-radius: 999px; border: 0; background: #0a6cdb; color: #ffffff; font-weight: 600; font-size: 13px;">New…</button>
+                <button onClick="{{cmFind}}" style="flex: 1; min-height: 36px; border-radius: 999px; border: 1px solid #c6c6c8; background: #ffffff; font-weight: 600; font-size: 13px;">Search all cases</button>
+              </div>
+            </div>
+            <div style="flex: 1; min-height: 0; overflow-y: auto; padding: 6px 0;">
+              <sc-for list="{{cmTree}}" as="tn" hint-placeholder-count="6">
+                <button onClick="{{tn.pick}}" aria-pressed="{{tn.sel}}" style="{{tn.style}}">
+                  <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="{{tn.iconColor}}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: none;"><path d="{{tn.icon}}"/></svg>
+                  <span style="flex: 1; min-width: 0; display: flex; flex-direction: column;"><span style="{{tn.nameStyle}}">{{tn.name}}</span><span style="font-size: 12px; color: #636366; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">{{tn.sub}}</span></span>
+                </button>
+              </sc-for>
+            </div>
+            <div style="flex: none; padding: 10px 16px; border-top: 1px solid #e5e5ea; font-size: 12px; line-height: 16px; color: #636366;">Data belongs to one case, or to its matter. Nothing is shared between clients.</div>
+          </section>
+
+          <section aria-label="Details" style="flex: 1; min-width: 0; min-height: 0; overflow-y: auto; padding: 22px 28px; display: flex; flex-direction: column; gap: 16px; background: #f2f2f7;">
+            <sc-if value="{{cmEmpty}}" hint-placeholder-val="{{ false }}">
+              <div style="flex: 1; display: flex; align-items: center; justify-content: center;"><div style="max-width: 480px; display: flex; flex-direction: column; gap: 10px; align-items: center; text-align: center;">
+                <span style="font-size: 20px; font-weight: 700;">No clients yet</span>
+                <span style="font-size: 14px; line-height: 20px; color: #3c3c43;">Start with the client, then the matter (what happened, and when), then one case for each computer or mailbox you examine. Data stays inside its case.</span>
+                <button onClick="{{cmNew}}" style="min-height: 44px; padding: 0 22px; border-radius: 999px; border: 0; background: #0a6cdb; color: #ffffff; font-weight: 600;">New…</button>
+              </div></div>
+            </sc-if>
+
+            <sc-if value="{{cmNewChoose}}" hint-placeholder-val="{{ false }}">
+              <h2 style="margin: 0; font-size: 24px; font-weight: 700;">New</h2>
+              <span style="font-size: 13px; color: #3c3c43;">{{cmNewHint}}</span>
+              <div style="flex: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; max-width: 900px;">
+                <button onClick="{{cmPickNewClient}}" style="display: flex; flex-direction: column; gap: 6px; padding: 18px; border-radius: 16px; border: 0; background: #ffffff; text-align: left;"><b style="font-size: 16px;">Client</b><span style="font-size: 13px; line-height: 18px; color: #3c3c43;">A business you work for, with its own IP addresses, banks, vendors and mail domains.</span></button>
+                <button onClick="{{cmPickNewMatter}}" style="display: flex; flex-direction: column; gap: 6px; padding: 18px; border-radius: 16px; border: 0; background: #ffffff; text-align: left;"><b style="font-size: 16px;">Matter</b><span style="font-size: 13px; line-height: 18px; color: #3c3c43;">One incident for a client: what happened, the period and the time zone. Bank logs and statements are imported here.</span></button>
+                <button onClick="{{cmPickNewCase}}" style="display: flex; flex-direction: column; gap: 6px; padding: 18px; border-radius: 16px; border: 0; background: #ffffff; text-align: left;"><b style="font-size: 16px;">Case</b><span style="font-size: 13px; line-height: 18px; color: #3c3c43;">One computer, mailbox or phone in a matter. Runs and email checks are saved in it.</span></button>
+              </div>
+              <span style="font-size: 13px; color: #a11b12;">{{cmErr}}</span>
+              <button onClick="{{cmNewCancel}}" style="min-height: 44px; padding: 0 16px; border-radius: 999px; border: 0; background: transparent; color: #0a6cdb; font-weight: 600; align-self: flex-start;">Cancel</button>
+            </sc-if>
+
+            <sc-if value="{{cmNewClient}}" hint-placeholder-val="{{ false }}">
+              <h2 style="margin: 0; font-size: 24px; font-weight: 700;">New client</h2>
+              <section style="flex: none; background: #ffffff; border-radius: 16px; padding: 20px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 18px; max-width: 900px;">
+                <label style="display: flex; flex-direction: column; gap: 6px; font-weight: 600; grid-column: 1 / -1;">Client name<input value="{{cnName}}" onChange="{{cnSet}}" style="min-height: 44px; border-radius: 10px; border: 1px solid #c6c6c8; padding: 0 12px; background: #ffffff; box-sizing: border-box; font-weight: 400;"></label>
+                <label style="display: flex; flex-direction: column; gap: 6px; font-weight: 600;">Office internet (public IPs)<input value="{{cnOffice}}" onChange="{{cnSetOffice}}" placeholder="203.0.113.30; …" style="min-height: 44px; border-radius: 10px; border: 1px solid #c6c6c8; padding: 0 12px; background: #ffffff; box-sizing: border-box; font-weight: 400;"></label>
+                <label style="display: flex; flex-direction: column; gap: 6px; font-weight: 600;">Home internet of staff (public IPs)<input value="{{cnHome}}" onChange="{{cnSetHome}}" style="min-height: 44px; border-radius: 10px; border: 1px solid #c6c6c8; padding: 0 12px; background: #ffffff; box-sizing: border-box; font-weight: 400;"></label>
+                <label style="display: flex; flex-direction: column; gap: 6px; font-weight: 600;">Banks<input value="{{cnBanks}}" onChange="{{cnSetBanks}}" placeholder="Bank names" style="min-height: 44px; border-radius: 10px; border: 1px solid #c6c6c8; padding: 0 12px; background: #ffffff; box-sizing: border-box; font-weight: 400;"></label>
+                <label style="display: flex; flex-direction: column; gap: 6px; font-weight: 600;">Bank email domains<input value="{{cnBankDomains}}" onChange="{{cnSetBankDomains}}" placeholder="examplebank.com" style="min-height: 44px; border-radius: 10px; border: 1px solid #c6c6c8; padding: 0 12px; background: #ffffff; box-sizing: border-box; font-weight: 400;"></label>
+                <label style="display: flex; flex-direction: column; gap: 6px; font-weight: 600;">Vendors and clients paid regularly<input value="{{cnVendors}}" onChange="{{cnSetVendors}}" style="min-height: 44px; border-radius: 10px; border: 1px solid #c6c6c8; padding: 0 12px; background: #ffffff; box-sizing: border-box; font-weight: 400;"></label>
+                <label style="display: flex; flex-direction: column; gap: 6px; font-weight: 600;">Their email domains<input value="{{cnVendorDomains}}" onChange="{{cnSetVendorDomains}}" style="min-height: 44px; border-radius: 10px; border: 1px solid #c6c6c8; padding: 0 12px; background: #ffffff; box-sizing: border-box; font-weight: 400;"></label>
+                <label style="display: flex; flex-direction: column; gap: 6px; font-weight: 600;">People who may request or approve payments<input value="{{cnApprovers}}" onChange="{{cnSetApprovers}}" style="min-height: 44px; border-radius: 10px; border: 1px solid #c6c6c8; padding: 0 12px; background: #ffffff; box-sizing: border-box; font-weight: 400;"></label>
+                <label style="display: flex; flex-direction: column; gap: 6px; font-weight: 600;">The client's own mail domains<input value="{{cnMail}}" onChange="{{cnSetMail}}" style="min-height: 44px; border-radius: 10px; border: 1px solid #c6c6c8; padding: 0 12px; background: #ffffff; box-sizing: border-box; font-weight: 400;"></label>
+                <span style="grid-column: 1 / -1; font-size: 13px; line-height: 18px; color: #3c3c43;">Separate several with ; – these feed the email checks (look-alike names, payment requests) and the incident trace's search terms for this client only.</span>
+              </section>
+              <span style="font-size: 13px; color: #a11b12;">{{cmErr}}</span>
+              <div style="display: flex; gap: 10px;"><button onClick="{{cmCreateClient}}" style="min-height: 44px; padding: 0 22px; border-radius: 999px; border: 0; background: #0a6cdb; color: #ffffff; font-weight: 600;">Create client</button><button onClick="{{cmNewCancel}}" style="min-height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid #c6c6c8; background: #ffffff; font-weight: 600;">Cancel</button></div>
+            </sc-if>
+
+            <sc-if value="{{cmNewMatter}}" hint-placeholder-val="{{ false }}">
+              <h2 style="margin: 0; font-size: 24px; font-weight: 700;">New matter</h2>
+              <section style="flex: none; background: #ffffff; border-radius: 16px; padding: 20px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 18px; max-width: 900px;">
+                <label style="display: flex; flex-direction: column; gap: 6px; font-weight: 600;">Client<select value="{{mnClient}}" onChange="{{mnSetClient}}" style="min-height: 44px; border-radius: 10px; border: 1px solid #c6c6c8; padding: 0 12px; background: #ffffff; box-sizing: border-box; font-weight: 400;"><sc-for list="{{mnClientOptions}}" as="o" hint-placeholder-count="2"><option value="{{o.id}}">{{o.name}}</option></sc-for></select></label>
+                <label style="display: flex; flex-direction: column; gap: 6px; font-weight: 600;">Matter name<input value="{{mnName}}" onChange="{{mnSetName}}" placeholder="Bank ACH fraud" style="min-height: 44px; border-radius: 10px; border: 1px solid #c6c6c8; padding: 0 12px; background: #ffffff; box-sizing: border-box; font-weight: 400;"></label>
+                <label style="display: flex; flex-direction: column; gap: 6px; font-weight: 600;">Period starts<input type="date" value="{{mnFrom}}" onChange="{{mnSetFrom}}" style="min-height: 44px; border-radius: 10px; border: 1px solid #c6c6c8; padding: 0 12px; background: #ffffff; box-sizing: border-box; font-weight: 400;"></label>
+                <label style="display: flex; flex-direction: column; gap: 6px; font-weight: 600;">Period ends<input type="date" value="{{mnTo}}" onChange="{{mnSetTo}}" style="min-height: 44px; border-radius: 10px; border: 1px solid #c6c6c8; padding: 0 12px; background: #ffffff; box-sizing: border-box; font-weight: 400;"></label>
+                <span style="grid-column: 1 / -1; font-size: 13px; line-height: 18px; color: #3c3c43;">The time zone is this computer's ({{tz}}); change it in Settings › General before creating the matter if the case is elsewhere.</span>
+              </section>
+              <span style="font-size: 13px; color: #a11b12;">{{cmErr}}</span>
+              <div style="display: flex; gap: 10px;"><button onClick="{{cmCreateMatter}}" style="min-height: 44px; padding: 0 22px; border-radius: 999px; border: 0; background: #0a6cdb; color: #ffffff; font-weight: 600;">Create matter</button><button onClick="{{cmNewCancel}}" style="min-height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid #c6c6c8; background: #ffffff; font-weight: 600;">Cancel</button></div>
+            </sc-if>
+
+            <sc-if value="{{cmNewCase}}" hint-placeholder-val="{{ false }}">
+              <h2 style="margin: 0; font-size: 24px; font-weight: 700;">New case</h2>
+              <section style="flex: none; background: #ffffff; border-radius: 16px; padding: 20px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 18px; max-width: 900px;">
+                <label style="display: flex; flex-direction: column; gap: 6px; font-weight: 600; grid-column: 1 / -1;">Matter<select value="{{knMatter}}" onChange="{{knSetMatter}}" style="min-height: 44px; border-radius: 10px; border: 1px solid #c6c6c8; padding: 0 12px; background: #ffffff; box-sizing: border-box; font-weight: 400;"><sc-for list="{{knMatterOptions}}" as="o" hint-placeholder-count="2"><option value="{{o.id}}">{{o.name}}</option></sc-for></select></label>
+                <label style="display: flex; flex-direction: column; gap: 6px; font-weight: 600;">What it covers<select value="{{knKind}}" onChange="{{knSetKind}}" style="min-height: 44px; border-radius: 10px; border: 1px solid #c6c6c8; padding: 0 12px; background: #ffffff; box-sizing: border-box; font-weight: 400;"><option value="Computer">A computer</option><option value="Mailbox">A mailbox</option><option value="Phone">A phone</option><option value="Other">Something else</option></select></label>
+                <label style="display: flex; flex-direction: column; gap: 6px; font-weight: 600;">Case name<input value="{{knName}}" onChange="{{knSetName}}" placeholder="WORKSTATION-01 – incident trace" style="min-height: 44px; border-radius: 10px; border: 1px solid #c6c6c8; padding: 0 12px; background: #ffffff; box-sizing: border-box; font-weight: 400;"></label>
+                <sc-if value="{{knIsMailbox}}" hint-placeholder-val="{{ false }}">
+                  <label style="display: flex; flex-direction: column; gap: 6px; font-weight: 600; grid-column: 1 / -1;">Mailbox address<input value="{{knMailbox}}" onChange="{{knSetMailbox}}" style="min-height: 44px; border-radius: 10px; border: 1px solid #c6c6c8; padding: 0 12px; background: #ffffff; box-sizing: border-box; font-weight: 400;"></label>
+                </sc-if>
+                <label style="display: flex; flex-direction: column; gap: 6px; font-weight: 600;">Computer name<input value="{{knComputer}}" onChange="{{knSetComputer}}" style="min-height: 44px; border-radius: 10px; border: 1px solid #c6c6c8; padding: 0 12px; background: #ffffff; box-sizing: border-box; font-weight: 400;"><span style="font-size: 13px; font-weight: 400; color: #3c3c43;">Runs from any other computer are stopped until you confirm.</span></label>
+                <label style="display: flex; flex-direction: column; gap: 6px; font-weight: 600;">Windows user<input value="{{knUser}}" onChange="{{knSetUser}}" style="min-height: 44px; border-radius: 10px; border: 1px solid #c6c6c8; padding: 0 12px; background: #ffffff; box-sizing: border-box; font-weight: 400;"></label>
+              </section>
+              <span style="font-size: 13px; color: #a11b12;">{{cmErr}}</span>
+              <div style="display: flex; gap: 10px;"><button onClick="{{cmCreateCase}}" style="min-height: 44px; padding: 0 22px; border-radius: 999px; border: 0; background: #0a6cdb; color: #ffffff; font-weight: 600;">Create and open the case</button><button onClick="{{cmNewCancel}}" style="min-height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid #c6c6c8; background: #ffffff; font-weight: 600;">Cancel</button></div>
+            </sc-if>
+
+            <sc-if value="{{cmShowDetail}}" hint-placeholder-val="{{ true }}">
+            <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px;">
+              <div style="flex: 1 1 360px; min-width: 0; display: flex; flex-direction: column; gap: 2px;">
+                <span style="font-size: 12px; font-weight: 600; letter-spacing: 0.04em; color: #636366;">{{cmCrumb}}</span>
+                <h2 style="margin: 0; font-size: 24px; line-height: 30px; font-weight: 700;">{{cmTitle}}</h2>
+                <span style="font-size: 13px; color: #3c3c43;">{{cmSub}}</span>
+              </div>
+              <sc-if value="{{cmIsCase}}" hint-placeholder-val="{{ false }}"><button onClick="{{cmOpenCase}}" style="min-height: 44px; padding: 0 22px; border-radius: 999px; border: 0; background: #0a6cdb; color: #ffffff; font-weight: 600;">{{cmOpenLabel}}</button></sc-if>
+              <sc-if value="{{cmIsMatter}}" hint-placeholder-val="{{ true }}"><button onClick="{{cmMatterTimeline}}" style="min-height: 44px; padding: 0 22px; border-radius: 999px; border: 0; background: #0a6cdb; color: #ffffff; font-weight: 600;">{{cmMatterTlLabel}}</button></sc-if>
+            </div>
+
+            <sc-if value="{{cmIsClient}}" hint-placeholder-val="{{ false }}">
+              <section style="flex: none; background: #ffffff; border-radius: 16px; padding: 6px 0;">
+                <h3 style="margin: 0; padding: 12px 20px 8px; font-size: 13px; font-weight: 600; color: #3c3c43;">CLIENT PROFILE · COPIED INTO EACH NEW CASE FOR THIS CLIENT</h3>
+                <sc-for list="{{cmProfile}}" as="pf" hint-placeholder-count="4">
+                  <div style="display: grid; grid-template-columns: 200px 1fr; gap: 12px; padding: 12px 20px; border-top: 1px solid #f0f0f3; font-size: 14px;"><span style="color: #636366;">{{pf.k}}</span><span>{{pf.v}}</span></div>
+                </sc-for>
+              </section>
+              <span style="font-size: 13px; line-height: 19px; color: #3c3c43; max-width: 760px;">These details also answer the email scan's questions (banks, who may approve payments, vendors), so search terms come from the client – never from the program.</span>
+            </sc-if>
+
+            <sc-if value="{{cmIsUnassigned}}" hint-placeholder-val="{{ false }}">
+              <div style="flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 14px; background: #fff4e5; color: #5c3b00; font-size: 14px;">
+                <span style="flex: 1 1 300px;">This matter was made before 7.3 and belongs to no client yet. Put it under its client:</span>
+                <select value="{{cmAssignPick}}" onChange="{{cmSetAssign}}" style="min-height: 44px; border-radius: 10px; border: 1px solid #c6c6c8; padding: 0 12px; background: #ffffff; box-sizing: border-box; min-width: 220px;"><option value="">Choose the client…</option><sc-for list="{{cmAssignOptions}}" as="o" hint-placeholder-count="2"><option value="{{o.id}}">{{o.name}}</option></sc-for></select>
+                <button onClick="{{cmAssign}}" style="min-height: 44px; padding: 0 22px; border-radius: 999px; border: 0; background: #0a6cdb; color: #ffffff; font-weight: 600;">Assign</button>
+              </div>
+            </sc-if>
+            <sc-if value="{{cmIsMatter}}" hint-placeholder-val="{{ true }}">
+              <section style="flex: none; background: #ffffff; border-radius: 16px; padding: 6px 0;">
+                <h3 style="margin: 0; padding: 12px 20px 8px; font-size: 13px; font-weight: 600; color: #3c3c43;">MATTER INPUTS · IMPORTED ONCE, USED BY THE CASES THAT PICK THEM</h3>
+                <sc-for list="{{cmInputs}}" as="mi" hint-placeholder-count="4">
+                  <div style="display: grid; grid-template-columns: 52px minmax(0, 1fr) 110px 150px 110px; gap: 12px; align-items: center; min-height: 46px; padding: 4px 20px; border-top: 1px solid #f0f0f3; font-size: 13px;">
+                    <span style="font-weight: 700; color: #0a6cdb;">{{mi.id}}</span><span style="font-weight: 600;">{{mi.name}}</span><span style="color: #3c3c43;">{{mi.size}}</span><span style="color: #636366;">Imported {{mi.when}}</span><span style="font-family: Consolas, monospace; font-size: 12px; color: #636366;">{{mi.sha}}</span>
+                  </div>
+                </sc-for>
+                <sc-if value="{{cmNoInputs}}" hint-placeholder-val="{{ false }}"><div style="padding: 12px 20px; border-top: 1px solid #f0f0f3; font-size: 13px; color: #636366;">No matter inputs yet.</div></sc-if>
+                <button onClick="{{cmImport}}" style="align-self: flex-start; border: 0; background: transparent; padding: 0; color: #0a6cdb; font-weight: 600; min-height: 36px; text-align: left; margin: 6px 20px 8px;">Import bank log, phone records or statements…</button>
+              </section>
+              <section style="flex: none; background: #ffffff; border-radius: 16px; padding: 6px 0;">
+                <h3 style="margin: 0; padding: 12px 20px 8px; font-size: 13px; font-weight: 600; color: #3c3c43;">CASES IN THIS MATTER · TICK TO INCLUDE IN THE MATTER TIMELINE</h3>
+                <sc-for list="{{cmMatterCases}}" as="mc" hint-placeholder-count="3">
+                  <div style="display: flex; align-items: center; gap: 14px; min-height: 58px; padding: 6px 20px; border-top: 1px solid #f0f0f3;">
+                    <input type="checkbox" aria-label="Include {{mc.name}} in the matter timeline" checked="{{mc.on}}" onChange="{{mc.toggle}}" style="width: 18px; height: 18px; accent-color: #0a6cdb; flex: none; margin: 1px 0 0;">
+                    <span style="flex: 1; min-width: 0; display: flex; flex-direction: column;"><span style="font-weight: 600;">{{mc.name}}</span><span style="font-size: 12px; color: #636366;">{{mc.sub}}</span></span>
+                    <button onClick="{{mc.open}}" style="min-height: 44px; padding: 0 16px; border-radius: 999px; border: 0; background: transparent; color: #0a6cdb; font-weight: 600; min-height: 36px;">Open</button>
+                  </div>
+                </sc-for>
+                <sc-if value="{{cmNoCases}}" hint-placeholder-val="{{ false }}"><div style="padding: 12px 20px; border-top: 1px solid #f0f0f3; font-size: 13px; color: #636366;">No cases yet. Use New… › Case: one case for each computer, mailbox or phone you examine.</div></sc-if>
+              </section>
+            </sc-if>
+
+            <sc-if value="{{cmIsCase}}" hint-placeholder-val="{{ false }}">
+              <div style="flex: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px;">
+                <div style="background: #ffffff; border-radius: 14px; padding: 14px 16px; display: flex; flex-direction: column; gap: 2px;"><span style="font-size: 12px; color: #636366;">What it covers</span><span style="font-weight: 600;">{{cmCaseWho}}</span></div>
+                <div style="background: #ffffff; border-radius: 14px; padding: 14px 16px; display: flex; flex-direction: column; gap: 2px;"><span style="font-size: 12px; color: #636366;">Period · time zone</span><span style="font-weight: 600;">{{cmCasePeriod}}</span></div>
+                <div style="background: #ffffff; border-radius: 14px; padding: 14px 16px; display: flex; flex-direction: column; gap: 2px;"><span style="font-size: 12px; color: #636366;">Versions (frozen for this case)</span><span style="font-weight: 600; font-size: 13px;">{{cmCaseVersions}}</span></div>
+              </div>
+              <section style="flex: none; background: #ffffff; border-radius: 16px; padding: 6px 0;">
+                <h3 style="margin: 0; padding: 12px 20px 8px; font-size: 13px; font-weight: 600; color: #3c3c43;">COMPARED AGAINST · MATTER INPUTS THIS CASE USES</h3>
+                <sc-for list="{{cmCaseUses}}" as="cu" hint-placeholder-count="4">
+                  <label style="display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 20px; border-top: 1px solid #f0f0f3; font-size: 14px;">
+                    <input type="checkbox" checked="{{cu.on}}" onChange="{{cu.toggle}}" style="width: 18px; height: 18px; accent-color: #0a6cdb; flex: none; margin: 1px 0 0;"><span style="font-weight: 700; color: #0a6cdb; width: 36px;">{{cu.id}}</span><span>{{cu.name}}</span>
+                  </label>
+                </sc-for>
+                <sc-if value="{{cmCaseNoUses}}" hint-placeholder-val="{{ false }}"><div style="padding: 12px 20px; border-top: 1px solid #f0f0f3; font-size: 13px; color: #636366;">This case is not compared with any other data.</div></sc-if>
+              </section>
+              <section style="flex: none; background: #ffffff; border-radius: 16px; padding: 6px 0;">
+                <h3 style="margin: 0; padding: 12px 20px 8px; font-size: 13px; font-weight: 600; color: #3c3c43;">RUNS IN THIS CASE</h3>
+                <sc-for list="{{cmCaseRuns}}" as="cr" hint-placeholder-count="2">
+                  <button onClick="{{cr.open}}" style="width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) 170px 240px; gap: 12px; align-items: center; min-height: 46px; padding: 4px 20px; border: 0; border-top: 1px solid #f0f0f3; background: transparent; text-align: left; font-size: 14px;"><span style="font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">{{cr.what}}</span><span style="color: #3c3c43;">{{cr.when}}</span><span style="color: #636366; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">{{cr.state}}</span></button>
+                </sc-for>
+                <sc-if value="{{cmCaseNoRuns}}" hint-placeholder-val="{{ false }}"><div style="padding: 12px 20px; border-top: 1px solid #f0f0f3; font-size: 13px; color: #636366;">No runs yet. Open the case, then run an incident trace or an email check.</div></sc-if>
+              </section>
+              <div style="flex: none; display: flex; gap: 10px; padding: 12px 14px; border-radius: 12px; background: #e3f6e8; font-size: 13px; line-height: 19px; color: #1c6b31; max-width: 900px;">
+                <svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20" style="flex: none; margin-top: 1px;"><circle cx="10" cy="10" r="10" fill="#1f9d45"/><path d="M5.5 10.5l3 3 6-6.5" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <span>Runs and email checks started while this case is open are saved here. A run from another computer is stopped and you're asked before it's added.</span>
+              </div>
+              <sc-if value="{{cmHasLegacy}}" hint-placeholder-val="{{ false }}">
+                <section style="flex: none; background: #ffffff; border-radius: 16px; padding: 6px 0;">
+                  <h3 style="margin: 0; padding: 12px 20px 8px; font-size: 13px; font-weight: 600; color: #3c3c43;">EARLIER RUNS NOT IN ANY CASE · LINK THE ONES THAT BELONG HERE (NOTHING IS MOVED)</h3>
+                  <sc-for list="{{cmLegacy}}" as="lg" hint-placeholder-count="2">
+                    <div style="display: flex; align-items: center; gap: 12px; min-height: 46px; padding: 4px 20px; border-top: 1px solid #f0f0f3; font-size: 14px;"><span style="flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">{{lg.name}}</span><span style="color: #636366;">{{lg.when}}</span><button onClick="{{lg.link}}" style="min-height: 44px; padding: 0 16px; border-radius: 999px; border: 0; background: transparent; color: #0a6cdb; font-weight: 600; min-height: 36px;">Link</button></div>
+                  </sc-for>
+                </section>
+              </sc-if>
+            </sc-if>
+            </sc-if>
+          </section>
+        </div>
+      </sc-if>
+
       <!-- ================= REPORTS (proposed in-app view of the Reports folder) ================= -->
       <sc-if value="{{isReports}}" hint-placeholder-val="{{ false }}">
         <div style="display: flex; flex-direction: column; gap: 20px;">
@@ -1323,7 +1824,7 @@
 
       <!-- ================= SETTINGS (Settings.ps1, V72-Components.ps1) ================= -->
       <sc-if value="{{isSettings}}" hint-placeholder-val="{{ false }}">
-        <div style="display: flex; flex-direction: column; gap: 20px;">
+        <div style="{{setRootStyle}}">
           <h1 style="margin: 0; font-size: 28px; line-height: 34px; font-weight: 700;">Settings</h1>
           <div role="tablist" aria-label="Settings" style="display: flex; gap: 4px; background: #e3e3e8; border-radius: 999px; padding: 3px; align-self: flex-start;">
             <sc-for list="{{setTabs}}" as="st" hint-placeholder-count="3">
@@ -1443,6 +1944,121 @@
                 <button onClick="{{saveSettings}}" style="min-height: 44px; padding: 0 22px; border-radius: 999px; border: 0; background: #0a6cdb; color: #ffffff; font-weight: 600;">Save</button>
               </div>
             </section>
+          </sc-if>
+
+          <sc-if value="{{stOnline}}" hint-placeholder-val="{{ false }}">
+            <div style="flex: 1; min-height: 0; display: flex; border-radius: 18px; overflow: hidden; background: #ffffff; border: 1px solid #e5e5ea;">
+              <section aria-label="Online lookups" style="flex: none; width: 320px; min-height: 0; overflow-y: auto; border-right: 1px solid #e5e5ea;">
+                <sc-for list="{{olGroups}}" as="og" hint-placeholder-count="3">
+                  <div style="padding: 12px 18px 6px; font-size: 11px; font-weight: 600; letter-spacing: 0.04em; color: #636366;">{{og.title}}</div>
+                  <sc-for list="{{og.items}}" as="oi" hint-placeholder-count="3">
+                    <button onClick="{{oi.pick}}" aria-pressed="{{oi.sel}}" style="{{oi.style}}">
+                      <span style="flex: 1; min-width: 0; display: flex; flex-direction: column;"><span style="font-weight: 600; font-size: 14px;">{{oi.name}}</span><span style="font-size: 12px; color: #636366; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">{{oi.short}}</span></span>
+                      <span style="{{oi.pill}}">{{oi.state}}</span>
+                    </button>
+                  </sc-for>
+                </sc-for>
+              </section>
+
+              <section aria-label="Details" style="flex: 1; min-width: 0; min-height: 0; overflow-y: auto; padding: 24px 28px; display: flex; flex-direction: column; gap: 14px;">
+                <h2 style="margin: 0; font-size: 22px; line-height: 28px; font-weight: 700;">{{olDetName}}</h2>
+                <span style="font-size: 14px; line-height: 20px; color: #3c3c43; max-width: 640px;">{{olDetText}}</span>
+
+                <sc-if value="{{olDetDefs}}" hint-placeholder-val="{{ false }}">
+                  <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center;">
+                    <span style="font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 999px; background: #e3f6e8; color: #1c6b31;">CURRENT</span>
+                    <span style="font-size: 14px;">Version {{defVer}} · {{defAge}}{{defSignedText}}</span>
+                  </div>
+                  <div style="flex: none; border: 1px solid #e5e5ea; border-radius: 12px; overflow: hidden; max-width: 760px;">
+                    <sc-for list="{{defSources}}" as="ds" hint-placeholder-count="5">
+                      <div style="display: grid; grid-template-columns: 180px 1fr 110px 150px; gap: 12px; align-items: center; min-height: 44px; padding: 6px 14px; border-bottom: 1px solid #f0f0f3; font-size: 13px;">
+                        <span style="font-weight: 600;">{{ds.name}}</span><span style="color: #3c3c43;">{{ds.what}}</span><span style="text-align: right;">{{ds.count}}</span><span style="color: #636366;">{{ds.from}}</span>
+                      </div>
+                    </sc-for>
+                  </div>
+                  <span style="font-size: 13px; line-height: 18px; color: #3c3c43; max-width: 760px;">{{defUpdNote}}</span>
+                  <sc-if value="{{defUpdating}}" hint-placeholder-val="{{ false }}">
+                    <div style="height: 8px; border-radius: 999px; background: #e3e3e8; max-width: 760px;"><div style="width: {{defUpd}}%; height: 8px; border-radius: 999px; background: #0a6cdb;"></div></div>
+                  </sc-if>
+                  <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+                    <button onClick="{{defUpdate}}" style="min-height: 44px; padding: 0 22px; border-radius: 999px; border: 0; background: #0a6cdb; color: #ffffff; font-weight: 600;">Update now</button>
+                    <button onClick="{{defFromFile}}" style="min-height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid #c6c6c8; background: #ffffff; font-weight: 600;">Update from a file…</button>
+                  </div>
+                  <sc-if value="{{internal}}" hint-placeholder-val="{{ true }}">
+                  <div style="margin-top: 6px; padding: 14px 16px; border-radius: 12px; background: #f2f2f7; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; max-width: 760px;">
+                    <span style="flex: 1 1 320px; font-size: 13px; line-height: 19px;"><b>{{defLearned}} new findings</b> from cases on this drive (attacker domains, servers, sign-in app IDs) are ready to send to the internal Elemental pack. Client names and addresses are removed first. Nothing goes into the public pack.</span>
+                    <button onClick="{{defPush}}" style="min-height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid #c6c6c8; background: #ffffff; font-weight: 600;">Send to internal pack</button>
+                  </div>
+                  </sc-if>
+                </sc-if>
+
+                <sc-if value="{{olDetWhen}}" hint-placeholder-val="{{ true }}">
+                  <label style="display: flex; align-items: flex-start; gap: 10px; min-height: 44px; padding-top: 10px; box-sizing: border-box;"><input type="checkbox" checked="{{olOffer}}" onChange="{{toggleOlOffer}}" style="width: 18px; height: 18px; accent-color: #0a6cdb; flex: none; margin: 1px 0 0;"><span>Offer online checks in Email check reports</span></label>
+                  <label style="display: flex; align-items: flex-start; gap: 10px; min-height: 44px; padding-top: 10px; box-sizing: border-box;"><input type="checkbox" checked="{{olAsk}}" onChange="{{toggleOlAsk}}" style="width: 18px; height: 18px; accent-color: #0a6cdb; flex: none; margin: 1px 0 0;"><span>Ask before each update (recommended on a computer being examined)</span></label>
+                  <div style="padding: 12px 14px; border-radius: 12px; background: #f2f2f7; font-size: 13px; line-height: 19px; max-width: 640px;"><b>Sent:</b> the sender's domain, server addresses and link addresses. <b>Never sent:</b> the email itself, attachments or who it was sent to.</div>
+                  <div style="padding: 12px 14px; border-radius: 12px; background: #f2f2f7; font-size: 13px; line-height: 19px; max-width: 640px;"><b>How keys are kept.</b> Encrypted in config\online-keys.dat on this drive with your drive passphrase. You unlock them once each time traceCORE starts; the passphrase itself is never saved. Keys never go into reports, logs, diagnostics or case folders, and the public GitHub copy ships without any.</div>
+                  <div style="flex: none; padding: 16px 18px; border-radius: 14px; border: 1px solid #e5e5ea; max-width: 640px; display: flex; flex-direction: column; gap: 10px;">
+                    <div style="display: flex; align-items: center; gap: 10px;"><span style="font-weight: 600; flex: 1;">Drive passphrase</span><span style="{{kpPill}}">{{kpState}}</span></div>
+                    <span style="font-size: 13px; line-height: 18px; color: #3c3c43;">{{kpText}}</span>
+                    <sc-if value="{{kpNeedCreate}}" hint-placeholder-val="{{ false }}">
+                      <input aria-label="New passphrase" type="password" placeholder="New passphrase (12 characters or more)" value="{{kpPass}}" onChange="{{kpSetPass}}" autocomplete="new-password" style="min-height: 44px; border-radius: 10px; border: 1px solid #c6c6c8; padding: 0 12px; background: #ffffff; box-sizing: border-box;">
+                      <input aria-label="Type it again" type="password" placeholder="Type it again" value="{{kpPass2}}" onChange="{{kpSetPass2}}" autocomplete="new-password" style="min-height: 44px; border-radius: 10px; border: 1px solid #c6c6c8; padding: 0 12px; background: #ffffff; box-sizing: border-box;">
+                      <button onClick="{{kpCreate}}" style="min-height: 44px; padding: 0 22px; border-radius: 999px; border: 0; background: #0a6cdb; color: #ffffff; font-weight: 600; align-self: flex-start;">Set passphrase</button>
+                    </sc-if>
+                    <sc-if value="{{kpNeedUnlock}}" hint-placeholder-val="{{ false }}">
+                      <div style="display: flex; gap: 10px;"><input aria-label="Passphrase" type="password" placeholder="Passphrase" value="{{kpPass}}" onChange="{{kpSetPass}}" autocomplete="current-password" style="min-height: 44px; border-radius: 10px; border: 1px solid #c6c6c8; padding: 0 12px; background: #ffffff; box-sizing: border-box; flex: 1;"><button onClick="{{kpUnlock}}" style="min-height: 44px; padding: 0 22px; border-radius: 999px; border: 0; background: #0a6cdb; color: #ffffff; font-weight: 600;">Unlock</button></div>
+                    </sc-if>
+                    <sc-if value="{{kpIsUnlocked}}" hint-placeholder-val="{{ false }}">
+                      <button onClick="{{kpLock}}" style="min-height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid #c6c6c8; background: #ffffff; font-weight: 600; align-self: flex-start;">Lock now</button>
+                    </sc-if>
+                    <span style="font-size: 13px; color: #a11b12;">{{kpErr}}</span>
+                  </div>
+                  <button onClick="{{olForgetAll}}" style="min-height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid #c6c6c8; background: #ffffff; font-weight: 600; align-self: flex-start;">Remove all keys</button>
+                </sc-if>
+
+                <sc-if value="{{olDetFree}}" hint-placeholder-val="{{ false }}">
+                  <div style="display: flex; align-items: center; gap: 10px; font-size: 14px;"><span style="font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 999px; background: #e3f6e8; color: #1c6b31;">ON</span><span>Free – no account or key needed. Used whenever online checks run.</span></div>
+                </sc-if>
+
+                <sc-if value="{{olDetKey}}" hint-placeholder-val="{{ false }}">
+                  <div style="display: flex; align-items: center; gap: 10px;"><span style="{{olDetPill}}">{{olDetState}}</span><span style="font-size: 13px; color: #3c3c43;">{{olDetPlan}}</span></div>
+                  <sc-if value="{{olDetLocked}}" hint-placeholder-val="{{ false }}">
+                    <div style="display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 12px; background: #fff4e5; color: #5c3b00; font-size: 13px; line-height: 18px; max-width: 640px;"><span style="flex: 1;">{{olDetLockedText}}</span><button onClick="{{olGoPass}}" style="min-height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid #c6c6c8; background: #ffffff; font-weight: 600; min-height: 36px;">Passphrase…</button></div>
+                  </sc-if>
+                  <sc-if value="{{olDetEmpty}}" hint-placeholder-val="{{ true }}">
+                    <label style="display: flex; flex-direction: column; gap: 6px; font-weight: 600; max-width: 640px;">API key
+                      <input aria-label="API key" type="password" placeholder="Paste the key from your account page" value="{{olDetDraft}}" onChange="{{olDetSetDraft}}" autocomplete="off" style="min-height: 44px; border-radius: 10px; border: 1px solid #c6c6c8; padding: 0 12px; background: #ffffff; box-sizing: border-box; font-family: Consolas, 'Cascadia Mono', monospace; font-weight: 400;">
+                    </label>
+                    <span style="font-size: 13px; color: #a11b12;">{{olDetErr}}</span>
+                    <div style="display: flex; gap: 10px;">
+                      <button onClick="{{olDetSave}}" style="min-height: 44px; padding: 0 22px; border-radius: 999px; border: 0; background: #0a6cdb; color: #ffffff; font-weight: 600;">Test and save</button>
+                      <button onClick="{{olDetGet}}" style="min-height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid #c6c6c8; background: #ffffff; font-weight: 600;">Get a free key</button>
+                    </div>
+                  </sc-if>
+                  <sc-if value="{{olDetHas}}" hint-placeholder-val="{{ false }}">
+                    <div style="display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 12px; background: #f2f2f7; max-width: 640px;">
+                      <span style="flex: 1; font-family: Consolas, 'Cascadia Mono', monospace;">{{olDetMasked}}</span>
+                      <button onClick="{{olDetTest}}" style="min-height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid #c6c6c8; background: #ffffff; font-weight: 600; min-height: 36px;">Test</button>
+                      <button onClick="{{olDetRemove}}" style="min-height: 44px; padding: 0 16px; border-radius: 999px; border: 0; background: transparent; color: #0a6cdb; font-weight: 600; min-height: 36px; color: #a11b12;">Remove</button>
+                    </div>
+                    <span style="font-size: 13px; color: #3c3c43;">{{olDetUsage}}</span>
+                  </sc-if>
+                  <sc-if value="{{olDetIsMx}}" hint-placeholder-val="{{ false }}">
+                    <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; max-width: 640px;">
+                      <div style="padding: 12px 14px; border-radius: 12px; background: #f2f2f7; display: flex; flex-direction: column; gap: 2px;"><span style="font-size: 12px; color: #636366;">Free account</span><span style="font-weight: 700;">64 DNS a day</span><span style="font-size: 12px; color: #636366;">No blocklist lookups</span></div>
+                      <div style="padding: 12px 14px; border-radius: 12px; background: #f2f2f7; display: flex; flex-direction: column; gap: 2px;"><span style="font-size: 12px; color: #636366;">Per email</span><span style="font-weight: 700;">About 4 lookups</span><span style="font-size: 12px; color: #636366;">≈ 15 emails a day free</span></div>
+                      <div style="padding: 12px 14px; border-radius: 12px; background: #f2f2f7; display: flex; flex-direction: column; gap: 2px;"><span style="font-size: 12px; color: #636366;">When it runs out</span><span style="font-weight: 700;">Free DNS instead</span><span style="font-size: 12px; color: #636366;">Resets 7 PM Eastern</span></div>
+                    </div>
+                  </sc-if>
+                  <sc-if value="{{olDetIsUrlscan}}" hint-placeholder-val="{{ false }}">
+                    <label style="display: flex; align-items: flex-start; gap: 10px; min-height: 44px; padding-top: 10px; box-sizing: border-box;"><input type="checkbox" checked="{{olUsSubmit}}" onChange="{{toggleOlUsSubmit}}" style="width: 18px; height: 18px; accent-color: #0a6cdb; flex: none; margin: 1px 0 0;"><span>Allow new urlscan scans (off: only look up scans that already exist)</span></label>
+                    <sc-if value="{{olUsSubmit}}" hint-placeholder-val="{{ false }}">
+                      <div style="display: flex; gap: 10px; padding: 12px 14px; border-radius: 12px; background: #fff4e5; font-size: 13px; line-height: 19px; color: #5c3b00; max-width: 640px;"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20" style="flex: none; margin-top: 1px;"><path d="M10 1.5L19 18H1z" fill="#f0a400"/><path d="M10 7.5v5" stroke="#000" stroke-width="2" stroke-linecap="round"/><circle cx="10" cy="15.2" r="1.2"/></svg><span><b>A new scan opens the link.</b> urlscan visits the page from its own servers. Your address isn't shown, but the sender can see the link was opened, and a one-time link may stop working. traceCORE asks each time and submits the scan as private.</span></div>
+                    </sc-if>
+                  </sc-if>
+                </sc-if>
+              </section>
+            </div>
           </sc-if>
 
           <sc-if value="{{stLicences}}" hint-placeholder-val="{{ false }}">

@@ -19,10 +19,9 @@ button:disabled,input:disabled{cursor:default}
 button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid #0a6cdb;outline-offset:2px}
 </style>
 </helmet>
-<div style="min-height: 820px; display: flex; flex-direction: column; background: #f2f2f7; color: #000000; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif; font-size: 15px;">
+<div style="height: 100vh; min-height: 640px; overflow: hidden; display: flex; flex-direction: column; background: #f2f2f7; color: #000000; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif; font-size: 15px;">
 
   <header style="height: 40px; display: flex; align-items: center; gap: 10px; padding: 0 0 0 14px; background: #ffffff; border-bottom: 1px solid #c6c6c8;">
-    <div aria-hidden="true" style="width: 18px; height: 18px; border-radius: 4px; background: #000000; color: #ffffff; font-family: Poppins, sans-serif; font-weight: 600; font-size: 9px; display: flex; align-items: center; justify-content: center;">Tc</div>
     <span style="font-size: 12px; flex-grow: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{windowTitle}}</span>
     <sc-if value="{{internal}}" hint-placeholder-val="{{ false }}">
       <span style="font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 999px; background: #ffe5e3; color: #a11b12; margin-right: 8px; white-space: nowrap;">INTERNAL EDITION – NOT FOR DISTRIBUTION</span>
@@ -33,13 +32,22 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       <button aria-label="Close" style="width: 46px; height: 40px; border: 0; background: transparent; display: flex; align-items: center; justify-content: center;"><svg aria-hidden="true" width="10" height="10" viewBox="0 0 10 10"><path d="M0 0l10 10M10 0L0 10" stroke="#000"/></svg></button>
     </div>
   </header>
+  <sc-if value="{{hasOpenCase}}" hint-placeholder-val="{{ false }}">
+    <div style="{{caseBarStyle}}">
+      <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h6l2 2h10v10H3z"/></svg>
+      <span style="flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;"><b>Case open</b> · {{openCaseText}}</span>
+      <button onClick="{{goCases}}" style="border: 0; background: transparent; color: inherit; font-weight: 600; text-decoration: underline; min-height: 28px;">Case details</button>
+      <button onClick="{{closeCase}}" style="border: 0; background: transparent; color: inherit; font-weight: 600; text-decoration: underline; min-height: 28px;">Close case</button>
+    </div>
+  </sc-if>
 
-  <div style="flex: 1; display: flex; flex-wrap: wrap;">
-    <nav aria-label="Main" style="flex: 1 1 240px; max-width: 260px; background: #ffffff; border-right: 1px solid #c6c6c8; padding: 20px 12px; display: flex; flex-direction: column; gap: 4px; box-sizing: border-box;">
+  <div style="flex: 1; min-height: 0; display: flex;">
+    <nav aria-label="Main" style="flex: none; width: 248px; overflow-y: auto; background: #ffffff; border-right: 1px solid #c6c6c8; padding: 20px 12px; display: flex; flex-direction: column; gap: 4px; box-sizing: border-box;">
       <button onClick="{{goHome}}" aria-label="traceCORE home" style="display: flex; align-items: center; gap: 10px; padding: 4px 4px 20px; border: 0; background: transparent; text-align: left;">
-        <div aria-hidden="true" style="width: 48px; height: 48px; border-radius: 9px; background: #000000; position: relative; box-sizing: border-box; border: 2px solid #ffffff; outline: 3px solid #000000; flex: none;">
-          <span style="position: absolute; top: 4px; left: 6px; font-family: Poppins, sans-serif; font-weight: 600; font-size: 9px; color: #ffffff;">7.2</span>
-          <span style="position: absolute; bottom: 5px; left: 0; right: 0; text-align: center; font-family: Poppins, sans-serif; font-weight: 600; font-size: 20px; color: #ffffff; letter-spacing: -0.5px;">Tc</span>
+        <div aria-hidden="true" style="width: 58px; height: 58px; border-radius: 11px; background: #000000; position: relative; box-sizing: border-box; border: 2px solid #ffffff; outline: 3px solid #000000; flex: none;">
+          <span style="position: absolute; top: 4px; left: 6px; font-family: Poppins, sans-serif; font-weight: 600; font-size: 8px; color: #ffffff;">7.3</span>
+          <span style="position: absolute; top: 11px; left: 0; right: 0; text-align: center; font-family: Poppins, sans-serif; font-weight: 600; font-size: 23px; line-height: 23px; color: #ffffff; letter-spacing: -0.5px;">Tc</span>
+          <span style="position: absolute; bottom: 5px; left: 0; right: 0; text-align: center; font-family: Poppins, sans-serif; font-weight: 600; font-size: 5px; line-height: 6px; letter-spacing: 0.5px; color: #ffffff;">ELEMENTAL<br>ENTERPRISE</span>
         </div>
         <div aria-hidden="true" style="display: flex; flex-direction: column; gap: 2px; min-width: 0;">
           <div style="display: flex; align-items: baseline; gap: 2px;">
@@ -64,10 +72,10 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       </sc-for>
     </nav>
 
-    <main style="flex: 999 1 560px; min-width: 0; padding: 28px 32px; box-sizing: border-box; display: flex; flex-direction: column; gap: 24px;">
+    <main data-ws="{{mainWs}}" style="{{mainStyle}}">
 
       <sc-if value="{{toast}}" hint-placeholder-val="{{ false }}">
-        <div role="status" style="display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-radius: 14px; background: #1b2228; color: #ffffff; font-size: 14px;">
+        <div role="status" style="position: fixed; right: 24px; bottom: 24px; z-index: 50; max-width: 560px; box-shadow: 0 8px 24px rgba(0,0,0,0.25); display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-radius: 14px; background: #1b2228; color: #ffffff; font-size: 14px;">
           <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#34c759" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
           <span style="flex: 1;">{{toast}}</span>
           <button onClick="{{closeToast}}" style="border: 0; background: transparent; color: #ffffff; font-weight: 600; min-height: 32px; padding: 0 8px;">Dismiss</button>
@@ -86,6 +94,11 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
               <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#248a3d" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>
               <span>{{homeSigned}}</span>
             </div>
+          </div>
+          <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px;">
+            <button onClick="{{homeNewCase}}" style="display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 0 18px; border-radius: 16px; border: 0; background: #0a6cdb; color: #ffffff; text-align: left;"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span style="display: flex; flex-direction: column;"><b style="font-size: 16px;">New case</b><span style="font-size: 12px; opacity: 0.9;">Pick a client and matter first</span></span></button>
+            <button onClick="{{goCases}}" style="display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 0 18px; border-radius: 16px; border: 0; background: #ffffff; text-align: left;"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0a6cdb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h6l2 2h10v10H3z"/></svg><span style="display: flex; flex-direction: column;"><b style="font-size: 16px;">Open case</b><span style="font-size: 12px; color: #636366;">{{homeCaseCount}}</span></span></button>
+            <button onClick="{{homeQuick}}" style="display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 0 18px; border-radius: 16px; border: 0; background: #ffffff; text-align: left;"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0a6cdb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg><span style="display: flex; flex-direction: column;"><b style="font-size: 16px;">Quick check</b><span style="font-size: 12px; color: #636366;">Email or health check · not linked to a case</span></span></button>
           </div>
           <div data-grid="tiles" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px;">
             <sc-for list="{{tiles}}" as="t" hint-placeholder-count="6">
@@ -116,6 +129,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
               <div style="display: flex; justify-content: space-between;"><span style="color: #3c3c43;">Free space</span><span>{{driveFree}}</span></div>
               <div style="height: 6px; border-radius: 999px; background: #e3e3e8;"><div style="{{driveBar}}"></div></div>
               <div style="display: flex; justify-content: space-between;"><span style="color: #3c3c43;">Sysinternals</span><span>{{sysShort}}</span></div>
+              <div style="display: flex; justify-content: space-between;"><span style="color: #3c3c43;">Updates</span><button onClick="{{goUpdates}}" style="border: 0; background: transparent; padding: 0; color: #0a6cdb; font-weight: 600;">{{homeUpd}}</button></div>
               <button onClick="{{goDiag}}" style="%LINK%">Save diagnostics for support</button>
               <button onClick="{{goSettings}}" style="%LINK%">Settings and third-party components</button>
               <button onClick="{{goUsbHowTo}}" style="%LINK%">Make this a bootable tool USB – how to</button>
@@ -983,6 +997,26 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
                 <span style="font-size: 13px; line-height: 18px; font-weight: 400; color: #3c3c43;">Mailboxes are read where they are and are not changed. Only messages that match these terms or the built-in incident rules (bank, codes and sign-in, remote support, payment changes, share/sign lures, IP-address links, risky attachments) are exported, as .eml files, to the evidence folder. Everything else is counted, not copied.</span>
               </label>
               <label style="%CHK%"><input type="checkbox" checked="{{fMailCopy}}" onChange="{{toggleFMail}}" style="%BOX%"><span>If Outlook has a mailbox file locked, read a temporary copy on this tool drive and delete it afterwards</span></label>
+              <div style="display: flex; flex-direction: column; gap: 12px; padding-top: 14px; border-top: 1px solid #e5e5ea;">
+                <h3 style="%H3%">Email scan – which dates and what to look for</h3>
+                <span style="font-size: 13px; line-height: 18px; color: #3c3c43;">{{fMailScope}}</span>
+                <span style="font-weight: 600;">What is this case about? Pick any.</span>
+                <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+                  <sc-for list="{{fTopicList}}" as="tp" hint-placeholder-count="5"><button aria-pressed="{{tp.on}}" onClick="{{tp.toggle}}" style="{{tp.style}}">{{tp.label}}</button></sc-for>
+                </div>
+                <sc-if value="{{fBankOn}}" hint-placeholder-val="{{ true }}">
+                  <div style="display: flex; flex-direction: column; gap: 12px; padding: 16px; border-radius: 14px; background: #f2f2f7;">
+                    <span style="font-weight: 600;">Banking and wires · 4 quick questions</span>
+                    <label style="%LBL%">Which banks does the business use?<input value="{{fBanks}}" onChange="{{setFBanks}}" style="%INPUT% font-weight: 400;"><span style="font-size: 13px; font-weight: 400; color: #3c3c43;">Look-alikes of these names and domains are flagged; genuine ones are matched to their real senders.</span></label>
+                    <label style="%LBL%">Who may request or approve payments?<input value="{{fApprovers}}" onChange="{{setFApprovers}}" style="%INPUT% font-weight: 400;"><span style="font-size: 13px; font-weight: 400; color: #3c3c43;">Payment requests from anyone else – or "from" these people but sent from outside – are raised.</span></label>
+                    <label style="%LBL%">Vendors or clients paid regularly<input value="{{fPayees}}" onChange="{{setFPayees}}" style="%INPUT% font-weight: 400;"><span style="font-size: 13px; font-weight: 400; color: #3c3c43;">Watches for "new bank details", changed invoices and look-alike domains of these.</span></label>
+                    <div style="display: flex; flex-direction: column; gap: 6px;"><span style="font-weight: 600;">Did anyone ask to change payment details, add a payee or skip a call-back?</span>
+                      <div style="display: flex; gap: 8px;"><sc-for list="{{fPayAsk}}" as="pa" hint-placeholder-count="3"><button onClick="{{pa.pick}}" style="{{pa.style}}">{{pa.label}}</button></sc-for></div>
+                    </div>
+                  </div>
+                </sc-if>
+                <span style="font-size: 13px; line-height: 18px; color: #3c3c43;">Always checked in every message: sender checks, every link unwrapped, Microsoft and Google sign-in traps, real services carrying someone else's message (Google security alerts, recovery-contact requests, DocSend, DocuSign, Adobe, Dropbox), look-alike domains, and inbox rules or forwarding created in the period. Each flagged message gets its own email check report.</span>
+              </div>
             </section>
           </sc-if>
 
@@ -1259,6 +1293,473 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
         </div>
       </sc-if>
 
+      <!-- ================= EMAIL CHECK (one-off .eml / .msg / pasted headers) – 3-pane workspace ================= -->
+      <sc-if value="{{isEmail}}" hint-placeholder-val="{{ false }}">
+        <div style="flex: 1; min-height: 0; display: flex;">
+
+          <!-- left pane: emails -->
+          <section aria-label="Emails" style="flex: 0 1 290px; min-width: 200px; display: flex; flex-direction: column; background: #ffffff; border-right: 1px solid #c6c6c8; min-height: 0;">
+            <div style="flex: none; padding: 16px 16px 12px; display: flex; flex-direction: column; gap: 10px; border-bottom: 1px solid #e5e5ea;">
+              <h1 style="margin: 0; font-size: 20px; line-height: 26px; font-weight: 700;">Email check</h1>
+              <span style="font-size: 12px; color: #636366; margin-top: -6px;">{{eWhere}}</span>
+              <div style="display: flex; gap: 8px;">
+                <button onClick="{{eBrowse}}" style="flex: 1; min-height: 36px; border-radius: 999px; border: 0; background: #0a6cdb; color: #ffffff; font-weight: 600; font-size: 13px;">Add .eml / .msg…</button>
+                <button onClick="{{eSetPaste}}" style="flex: 1; min-height: 36px; border-radius: 999px; border: 1px solid #c6c6c8; background: #ffffff; font-weight: 600; font-size: 13px;">Paste headers</button>
+              </div>
+            </div>
+            <div style="flex: 1; min-height: 0; overflow-y: auto;">
+              <sc-for list="{{eList}}" as="el" hint-placeholder-count="3">
+                <button onClick="{{el.open}}" style="{{el.style}}">
+                  <span style="flex: none; width: 10px; height: 10px; border-radius: 50%; margin-top: 5px; background: {{el.dot}};"></span>
+                  <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px;">
+                    <span style="font-weight: 600; font-size: 14px; line-height: 19px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">{{el.subject}}</span>
+                    <span style="font-size: 12px; color: #3c3c43; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">{{el.from}}</span>
+                    <span style="font-size: 12px; font-weight: 600; color: {{el.stateColor}};">{{el.state}}</span>
+                  </span>
+                </button>
+              </sc-for>
+            </div>
+            <button onClick="{{eOpenSaved}}" style="flex: none; min-height: 40px; border: 0; border-top: 1px solid #e5e5ea; background: #ffffff; color: #0a6cdb; font-weight: 600; font-size: 13px;">Open a saved report…</button>
+            <sc-if value="{{eShowNetToggle}}" hint-placeholder-val="{{ true }}">
+            <div style="flex: none; padding: 10px 16px; border-top: 1px solid #e5e5ea; display: flex; align-items: center; gap: 8px; font-size: 12px; color: #3c3c43;">
+              <span style="flex: 1;">Prototype: this PC</span>
+              <div role="radiogroup" aria-label="Internet" style="display: flex; gap: 2px; background: #e3e3e8; border-radius: 999px; padding: 2px;">
+                <button role="radio" aria-checked="{{eNetOn}}" onClick="{{eSetNetOn}}" style="{{eNetOnStyle}}">Online</button>
+                <button role="radio" aria-checked="{{eNetOff}}" onClick="{{eSetNetOff}}" style="{{eNetOffStyle}}">Offline</button>
+              </div>
+            </div>
+            </sc-if>
+          </section>
+
+          <!-- centre pane -->
+          <section aria-label="Report" style="flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column;">
+
+            <sc-if value="{{ePickEmpty}}" hint-placeholder-val="{{ false }}">
+              <div style="flex: 1; display: flex; align-items: center; justify-content: center; padding: 32px;">
+                <div style="width: 100%; max-width: 520px; padding: 40px 28px; border-radius: 18px; border: 2px dashed #c6c6c8; background: #ffffff; display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center;">
+                  <svg aria-hidden="true" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#0a6cdb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16v12H4zM4 7l8 6 8-6"/></svg>
+                  <span style="font-size: 17px; font-weight: 600;">Drop .eml or .msg files here</span>
+                  <span style="font-size: 13px; line-height: 18px; color: #3c3c43;">Or pick one on the left. In Outlook, drag the message to the desktop first. Sender checks, origin and links are done offline; online checks are offered when there is internet.</span>
+                </div>
+              </div>
+            </sc-if>
+
+            <sc-if value="{{ePasteMode}}" hint-placeholder-val="{{ false }}">
+              <div style="flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 12px; padding: 20px 24px;">
+                <h2 style="margin: 0; font-size: 20px; font-weight: 700;">Paste message headers</h2>
+                <span style="font-size: 13px; line-height: 18px; color: #3c3c43;">Outlook: open the message › File › Properties › copy "Internet headers". New Outlook or web: ⋯ › View › View message source. Links and attachments can't be checked from headers alone.</span>
+                <textarea aria-label="Message headers" value="{{ePasted}}" onChange="{{eSetPasted}}" style="flex: 1; min-height: 0; border-radius: 12px; border: 1px solid #c6c6c8; padding: 12px 14px; font-family: Consolas, 'Cascadia Mono', monospace; font-size: 12px; line-height: 18px; resize: none; background: #ffffff;"></textarea>
+                <div style="display: flex; align-items: center; gap: 12px;">
+                  <button onClick="{{eCheckPasted}}" style="%P%">Check headers</button>
+                  <span style="font-size: 13px; color: #a11b12;">{{ePasteErr}}</span>
+                </div>
+              </div>
+            </sc-if>
+
+            <sc-if value="{{eChecking}}" hint-placeholder-val="{{ false }}">
+              <div style="flex: 1; display: flex; align-items: center; justify-content: center; padding: 32px;">
+                <div style="width: 100%; max-width: 520px; display: flex; flex-direction: column; gap: 12px;">
+                  <span style="font-size: 17px; font-weight: 600;">Checking {{eFile}}</span>
+                  <div style="height: 8px; border-radius: 999px; background: #e3e3e8;"><div style="{{eBar}}"></div></div>
+                  <sc-for list="{{eSteps}}" as="st" hint-placeholder-count="5">
+                    <div style="display: flex; align-items: center; gap: 12px; min-height: 28px; font-size: 14px;"><span style="{{st.dot}}"></span><span style="{{st.style}}">{{st.text}}</span></div>
+                  </sc-for>
+                </div>
+              </div>
+            </sc-if>
+
+            <sc-if value="{{eReport}}" hint-placeholder-val="{{ false }}">
+              <!-- verdict strip -->
+              <div style="{{eVerdictStyle}}">
+                <div style="{{eVerdictIconBox}}"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="{{eVerdictIcon}}"/></svg></div>
+                <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px;">
+                  <span style="{{eVerdictLblStyle}}">{{eVerdictLbl}}</span>
+                  <span style="font-size: 17px; line-height: 22px; font-weight: 700;">{{eHead}}</span>
+                </div>
+              </div>
+              <!-- online bar -->
+              <div style="{{eBannerStyle}}">
+                <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="{{eBannerIcon}}"/></svg>
+                <span style="flex: 1; min-width: 0;">{{eBannerText}}</span>
+                <sc-if value="{{eCanUpdate}}" hint-placeholder-val="{{ false }}"><button onClick="{{eUpdate}}" style="min-height: 30px; padding: 0 14px; border-radius: 999px; border: 0; background: #0a6cdb; color: #ffffff; font-weight: 600; font-size: 13px; white-space: nowrap;">Update online</button></sc-if>
+                <sc-if value="{{eUpdating}}" hint-placeholder-val="{{ false }}"><span style="font-weight: 600;">Looking up… {{eUpdPct}}%</span></sc-if>
+              </div>
+              <!-- tabs -->
+              <div role="tablist" aria-label="Report view" style="flex: none; display: flex; align-items: center; gap: 4px; padding: 0 16px; border-bottom: 1px solid #c6c6c8; background: #ffffff; overflow: hidden; white-space: nowrap; font-size: 12px;">
+                <sc-for list="{{eTabs}}" as="tb" hint-placeholder-count="2">
+                  <button role="tab" aria-selected="{{tb.on}}" onClick="{{tb.go}}" style="{{tb.style}}">{{tb.label}}</button>
+                </sc-for>
+                <div style="flex: none; margin-left: auto; display: flex; align-items: center; gap: 6px;">
+                  <span style="padding: 3px 10px; border-radius: 999px; background: #ffe5e3; color: #a11b12; text-align: center; font-size: 12px;"><b>{{eNBad}}</b> failed</span>
+                  <span style="padding: 3px 10px; border-radius: 999px; background: #fff4e5; color: #8a5a00; text-align: center; font-size: 12px;"><b>{{eNWarn}}</b> check</span>
+                  <span style="padding: 3px 10px; border-radius: 999px; background: #e3f6e8; color: #1c6b31; text-align: center; font-size: 12px;"><b>{{eNOk}}</b> passed</span>
+                  <span style="padding: 3px 10px; border-radius: 999px; background: #f2f2f7; color: #636366; text-align: center; font-size: 12px;"><b>{{eNWait}}</b> online</span>
+                </div>
+              </div>
+              <!-- checks tab: dense list -->
+              <sc-if value="{{eTabChecks}}" hint-placeholder-val="{{ true }}">
+                <div style="flex: 1; min-height: 0; overflow-y: auto; background: #ffffff;">
+                  <sc-for list="{{eSections}}" as="sec" hint-placeholder-count="3">
+                    <div style="padding: 10px 20px 6px; font-size: 11px; font-weight: 600; letter-spacing: 0.04em; color: #636366; background: #f7f7fa; border-bottom: 1px solid #e5e5ea;">{{sec.title}}</div>
+                    <sc-for list="{{sec.rows}}" as="er" hint-placeholder-count="3">
+                      <button onClick="{{er.pick}}" aria-pressed="{{er.sel}}" style="{{er.rowStyle}}">
+                        <span style="flex: none; display: flex;">
+                          <sc-if value="{{er.isOk}}" hint-placeholder-val="{{ true }}"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20"><circle cx="10" cy="10" r="10" fill="#1f9d45"/><path d="M5.5 10.5l3 3 6-6.5" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></sc-if>
+                          <sc-if value="{{er.isWarn}}" hint-placeholder-val="{{ false }}"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20"><path d="M10 1.5L19 18H1z" fill="#f0a400" stroke="#f0a400" stroke-linejoin="round"/><path d="M10 7.5v5" stroke="#000" stroke-width="2" stroke-linecap="round"/><circle cx="10" cy="15.2" r="1.2"/></svg></sc-if>
+                          <sc-if value="{{er.isBad}}" hint-placeholder-val="{{ false }}"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20"><path d="M6 0h8l6 6v8l-6 6H6l-6-6V6z" fill="#d70015"/><path d="M6.5 6.5l7 7M13.5 6.5l-7 7" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg></sc-if>
+                          <sc-if value="{{er.isWait}}" hint-placeholder-val="{{ false }}"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8.5" fill="none" stroke="#8e8e93" stroke-width="2" stroke-dasharray="3 3"/></svg></sc-if>
+                          <sc-if value="{{er.isInfo}}" hint-placeholder-val="{{ false }}"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20"><circle cx="10" cy="10" r="10" fill="#0a6cdb"/><path d="M10 9v5M10 6v.5" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg></sc-if>
+                        </span>
+                        <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px;">
+                          <span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; font-size: 14px;">{{er.title}}</span>
+                          <span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; color: #636366;">{{er.why}}</span>
+                        </span>
+                        <span style="{{er.tagStyle}}">{{er.tag}}</span>
+                      </button>
+                    </sc-for>
+                  </sc-for>
+                </div>
+              </sc-if>
+              <!-- message tab -->
+              <sc-if value="{{eTabMsg}}" hint-placeholder-val="{{ false }}">
+                <div style="flex: 1; min-height: 0; overflow-y: auto; background: #ffffff; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: start;">
+                  <div style="padding: 16px 20px; display: flex; flex-direction: column; gap: 8px; border-right: 1px solid #e5e5ea;">
+                    <span style="font-size: 11px; font-weight: 600; letter-spacing: 0.04em; color: #636366;">THE EMAIL</span>
+                    <sc-for list="{{eMeta}}" as="m" hint-placeholder-count="5">
+                      <div style="display: grid; grid-template-columns: 96px 1fr; gap: 10px; font-size: 13px; line-height: 18px;"><span style="color: #636366;">{{m.k}}</span><span style="overflow-wrap: anywhere;">{{m.v}}</span></div>
+                    </sc-for>
+                  </div>
+                  <div style="padding: 16px 20px; display: flex; flex-direction: column; gap: 8px;">
+                    <span style="font-size: 11px; font-weight: 600; letter-spacing: 0.04em; color: #636366;">WHERE IT STARTED</span>
+                    <sc-for list="{{eOrigin}}" as="m" hint-placeholder-count="4">
+                      <div style="display: grid; grid-template-columns: 96px 1fr; gap: 10px; font-size: 13px; line-height: 18px;"><span style="color: #636366;">{{m.k}}</span><span style="overflow-wrap: anywhere;">{{m.v}}</span></div>
+                    </sc-for>
+                    <span style="font-size: 11px; font-weight: 600; letter-spacing: 0.04em; color: #636366; margin-top: 8px;">PATH</span>
+                    <sc-for list="{{ePath}}" as="hp" hint-placeholder-count="3">
+                      <div style="display: flex; gap: 10px; font-size: 13px; line-height: 18px;"><span style="flex: none; width: 8px; height: 8px; border-radius: 50%; background: #0a6cdb; margin-top: 5px;"></span><span>{{hp}}</span></div>
+                    </sc-for>
+                  </div>
+                </div>
+              </sc-if>
+            </sc-if>
+          </section>
+
+          <!-- right pane: inspector -->
+          <sc-if value="{{eReport}}" hint-placeholder-val="{{ false }}">
+            <aside aria-label="Details" style="flex: 0 1 360px; min-width: 280px; min-height: 0; display: flex; flex-direction: column; background: #ffffff; border-left: 1px solid #c6c6c8;">
+              <div style="flex: 1; min-height: 0; overflow-y: auto; padding: 18px 20px; display: flex; flex-direction: column; gap: 10px;">
+                <span style="{{eDetTagStyle}}">{{eDetTag}}</span>
+                <span style="font-size: 17px; line-height: 22px; font-weight: 700;">{{eDetTitle}}</span>
+                <span style="font-size: 13px; line-height: 19px; color: #3c3c43;">{{eDetWhy}}</span>
+                <sc-if value="{{eDetHasChain}}" hint-placeholder-val="{{ false }}">
+                  <div style="flex: none; display: flex; flex-direction: column; padding: 10px 12px; border-radius: 12px; background: #f2f2f7;">
+                    <sc-for list="{{eDetChain}}" as="hop" hint-placeholder-count="3">
+                      <span style="display: flex; gap: 10px; font-size: 13px; line-height: 18px; padding: 4px 0;"><span style="flex: none; font-weight: 700; color: #0a6cdb; width: 14px;">{{hop.n}}</span><span style="min-width: 0; overflow-wrap: anywhere;"><b>{{hop.host}}</b> {{hop.path}}<br><span style="color: #3c3c43;">{{hop.note}}</span></span></span>
+                    </sc-for>
+                  </div>
+                </sc-if>
+                <sc-if value="{{eDetIsLink}}" hint-placeholder-val="{{ false }}">
+                  <div style="flex: none; display: flex; gap: 10px; padding: 12px; border-radius: 12px; background: #fff4e5; font-size: 13px; line-height: 18px; color: #5c3b00;">
+                    <svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20" style="flex: none; margin-top: 1px;"><path d="M10 1.5L19 18H1z" fill="#f0a400"/><path d="M10 7.5v5" stroke="#000" stroke-width="2" stroke-linecap="round"/><circle cx="10" cy="15.2" r="1.2"/></svg>
+                    <span><b>Don't open this link to check it.</b> It carries a code unique to the recipient. Opening it – even in a "safe" browser – tells the sender the address is real and someone looked, can use up a one-time link you need as evidence, and can sign you in silently. traceCORE only reads the link's text and, online, asks reputation services about it.</span>
+                  </div>
+                  <div style="flex: none; padding: 10px 12px; border-radius: 10px; background: #f2f2f7; font-family: Consolas, 'Cascadia Mono', monospace; font-size: 12px; line-height: 17px; overflow-wrap: anywhere; max-height: 120px; overflow-y: auto;">{{eDetSafe}}</div>
+                  <button onClick="{{eDetCopySafe}}" style="%S% min-height: 36px; font-size: 13px; align-self: flex-start;">Copy as safe text</button>
+                </sc-if>
+                <div style="margin-top: 6px; padding-top: 12px; border-top: 1px solid #e5e5ea; display: flex; flex-direction: column; gap: 6px;">
+                  <span style="font-size: 11px; font-weight: 600; letter-spacing: 0.04em; color: #636366;">WHAT TO DO</span>
+                  <span style="font-size: 13px; line-height: 19px;">{{eTodo}}</span>
+                </div>
+              </div>
+              <div style="flex: none; padding: 12px 20px 16px; border-top: 1px solid #e5e5ea; display: flex; flex-direction: column; gap: 8px;">
+                <div style="display: flex; gap: 8px;">
+                  <button onClick="{{eSave}}" style="flex: 1; min-height: 40px; border-radius: 999px; border: 0; background: #0a6cdb; color: #ffffff; font-weight: 600;">Show in folder</button>
+                  <button onClick="{{eCopy}}" style="flex: 1; min-height: 40px; border-radius: 999px; border: 1px solid #c6c6c8; background: #ffffff; font-weight: 600;">Copy for ticket</button>
+                </div>
+                <sc-if value="{{eCanAddToCase}}" hint-placeholder-val="{{ false }}"><button onClick="{{eAddToCase}}" style="%S% min-height: 36px; font-size: 13px;">Add to the open case</button></sc-if>
+                <button onClick="{{eOpenHtml}}" style="%LINK% min-height: 28px; font-size: 13px;">Open the HTML report</button>
+                <button onClick="{{eKeys}}" style="%LINK% min-height: 28px; font-size: 13px;">Online lookup keys…</button>
+              </div>
+            </aside>
+          </sc-if>
+        </div>
+      </sc-if>
+
+      <!-- ================= UPDATES (app, engines, definitions) – 2-pane workspace ================= -->
+      <sc-if value="{{isUpdates}}" hint-placeholder-val="{{ false }}">
+        <div style="flex: 1; min-height: 0; display: flex; flex-direction: column;">
+          <div style="flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; padding: 18px 24px; background: #ffffff; border-bottom: 1px solid #c6c6c8;">
+            <div style="flex: 1 1 360px; min-width: 0; display: flex; flex-direction: column; gap: 2px;">
+              <h1 style="margin: 0; font-size: 22px; line-height: 28px; font-weight: 700;">Updates</h1>
+              <span style="font-size: 13px; color: #3c3c43;">{{uSummary}}</span>
+            </div>
+            <button onClick="{{uCheck}}" style="%S% min-height: 40px;">Check now</button>
+            <button onClick="{{uFromFile}}" style="%S% min-height: 40px;">Update from a file…</button>
+            <sc-if value="{{uHasPending}}" hint-placeholder-val="{{ true }}"><button onClick="{{uInstallAll}}" style="%P% min-height: 40px;">{{uInstallAllLabel}}</button></sc-if>
+          </div>
+          <sc-if value="{{uBusy}}" hint-placeholder-val="{{ false }}">
+            <div style="flex: none; display: flex; align-items: center; gap: 14px; padding: 10px 24px; background: #e8f1fc; color: #0858b3; font-size: 13px; border-bottom: 1px solid #e5e5ea;">
+              <span style="font-weight: 600;">{{uBusyText}}</span>
+              <div style="flex: 1; height: 6px; border-radius: 999px; background: #c9dcf5;"><div style="width: {{uPct}}%; height: 6px; border-radius: 999px; background: #0a6cdb;"></div></div>
+              <span>{{uPct}}%</span>
+            </div>
+          </sc-if>
+          <div style="flex: 1; min-height: 0; display: flex;">
+            <section aria-label="Parts" style="flex: 0 1 400px; min-width: 300px; min-height: 0; overflow-y: auto; background: #ffffff; border-right: 1px solid #e5e5ea;">
+              <sc-for list="{{uGroups}}" as="ug" hint-placeholder-count="3">
+                <div style="padding: 12px 18px 6px; font-size: 11px; font-weight: 600; letter-spacing: 0.04em; color: #636366; background: #f7f7fa; border-bottom: 1px solid #e5e5ea;">{{ug.title}}</div>
+                <sc-for list="{{ug.items}}" as="ui" hint-placeholder-count="4">
+                  <button onClick="{{ui.pick}}" aria-pressed="{{ui.sel}}" style="{{ui.style}}">
+                    <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px;">
+                      <span style="font-weight: 600; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">{{ui.name}}</span>
+                      <span style="font-size: 12px; color: #636366; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">{{ui.ver}}</span>
+                    </span>
+                    <span style="{{ui.pill}}">{{ui.state}}</span>
+                  </button>
+                </sc-for>
+              </sc-for>
+            </section>
+            <section aria-label="Details" style="flex: 1; min-width: 0; min-height: 0; overflow-y: auto; padding: 22px 28px; display: flex; flex-direction: column; gap: 14px; background: #ffffff;">
+              <sc-if value="{{uIsGh}}" hint-placeholder-val="{{ false }}">
+                <h2 style="margin: 0; font-size: 22px; line-height: 28px; font-weight: 700;">Private repo access</h2>
+                <span style="font-size: 14px; line-height: 20px; color: #3c3c43; max-width: 680px;">Internal drives get internal-only parts (Sysinternals, internal findings) from the private repo examiner895/tracecore-internal. Each technician signs in once per drive with their own GitHub account. Access is read-only: nobody can change an update from a drive, and every update must still carry Elemental's signature.</span>
+                <sc-if value="{{ghOff}}" hint-placeholder-val="{{ true }}">
+                  <button onClick="{{ghStart}}" style="%P% align-self: flex-start;">Sign in with GitHub</button>
+                </sc-if>
+                <sc-if value="{{ghWait}}" hint-placeholder-val="{{ false }}">
+                  <div style="display: flex; flex-direction: column; gap: 12px; padding: 18px 20px; border-radius: 14px; background: #f2f2f7; max-width: 680px;">
+                    <span style="font-weight: 600;">1. On any phone or computer, open github.com/login/device</span>
+                    <span style="font-weight: 600;">2. Enter this code</span>
+                    <span style="font-family: Consolas, 'Cascadia Mono', monospace; font-size: 34px; font-weight: 700; letter-spacing: 6px;">WDJB-MJHT</span>
+                    <span style="font-size: 13px; color: #3c3c43;">3. Approve "traceCORE Internal". This screen continues by itself. The code expires in 15 minutes.</span>
+                    <div style="display: flex; gap: 10px;"><button onClick="{{ghOpen}}" style="%P%">Open github.com/login/device</button><button onClick="{{ghCancel}}" style="%S%">Cancel</button></div>
+                  </div>
+                </sc-if>
+                <sc-if value="{{ghOn}}" hint-placeholder-val="{{ false }}">
+                  <div style="flex: none; display: flex; flex-direction: column; border: 1px solid #e5e5ea; border-radius: 12px; overflow: hidden; max-width: 680px;">
+                    <div style="display: grid; grid-template-columns: 150px 1fr; gap: 12px; padding: 10px 14px; border-bottom: 1px solid #f0f0f3; font-size: 13px;"><span style="color: #636366;">Signed in as</span><span>examiner895</span></div>
+                    <div style="display: grid; grid-template-columns: 150px 1fr; gap: 12px; padding: 10px 14px; border-bottom: 1px solid #f0f0f3; font-size: 13px;"><span style="color: #636366;">Can do</span><span>Read examiner895/tracecore-internal only</span></div>
+                    <div style="display: grid; grid-template-columns: 150px 1fr; gap: 12px; padding: 10px 14px; border-bottom: 1px solid #f0f0f3; font-size: 13px;"><span style="color: #636366;">Sign-in</span><span>Renews itself; ends after 6 months without use</span></div>
+                    <div style="display: grid; grid-template-columns: 150px 1fr; gap: 12px; padding: 10px 14px; font-size: 13px;"><span style="color: #636366;">Kept</span><span>Encrypted on this drive with the drive passphrase; never in logs, reports or cases</span></div>
+                  </div>
+                  <button onClick="{{ghDisconnect}}" style="%S% align-self: flex-start; color: #a11b12;">Disconnect this drive</button>
+                </sc-if>
+                <span style="font-size: 12px; line-height: 17px; color: #636366; max-width: 680px;">Lost a drive? Remove its access at github.com › Settings › Applications › traceCORE Internal, or remove the person from the repo to cut off all their drives.</span>
+              </sc-if>
+              <sc-if value="{{uIsPart}}" hint-placeholder-val="{{ true }}">
+              <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                <h2 style="margin: 0; font-size: 22px; line-height: 28px; font-weight: 700;">{{udName}}</h2>
+                <span style="{{udPill}}">{{udState}}</span>
+              </div>
+              <span style="font-size: 14px; line-height: 20px; color: #3c3c43; max-width: 680px;">{{udWhat}}</span>
+              <div style="flex: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; max-width: 680px;">
+                <div style="padding: 12px 14px; border-radius: 12px; background: #f2f2f7; display: flex; flex-direction: column; gap: 2px;"><span style="font-size: 12px; color: #636366;">On this drive</span><span style="font-weight: 700; font-size: 17px;">{{udInstalled}}</span><span style="font-size: 12px; color: #636366;">{{udInstalledWhen}}</span></div>
+                <div style="padding: 12px 14px; border-radius: 12px; background: #f2f2f7; display: flex; flex-direction: column; gap: 2px;"><span style="font-size: 12px; color: #636366;">Newest</span><span style="font-weight: 700; font-size: 17px;">{{udLatest}}</span><span style="font-size: 12px; color: #636366;">{{udLatestWhen}}</span></div>
+              </div>
+              <div style="flex: none; display: flex; flex-direction: column; border: 1px solid #e5e5ea; border-radius: 12px; overflow: hidden; max-width: 680px;">
+                <sc-for list="{{udFacts}}" as="uf" hint-placeholder-count="4">
+                  <div style="display: grid; grid-template-columns: 150px 1fr; gap: 12px; padding: 10px 14px; border-bottom: 1px solid #f0f0f3; font-size: 13px; line-height: 18px;"><span style="color: #636366;">{{uf.k}}</span><span style="overflow-wrap: anywhere;">{{uf.v}}</span></div>
+                </sc-for>
+              </div>
+              <div style="display: flex; flex-direction: column; gap: 6px; max-width: 680px;">
+                <span style="font-size: 11px; font-weight: 600; letter-spacing: 0.04em; color: #636366;">WHAT CHANGED</span>
+                <sc-for list="{{udNotes}}" as="un" hint-placeholder-count="3">
+                  <div style="display: flex; gap: 10px; font-size: 13px; line-height: 19px;"><span style="flex: none; width: 6px; height: 6px; border-radius: 50%; background: #0a6cdb; margin-top: 7px;"></span><span>{{un}}</span></div>
+                </sc-for>
+              </div>
+              <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+                <sc-if value="{{udCanUpdate}}" hint-placeholder-val="{{ true }}"><button onClick="{{udUpdate}}" style="%P%">{{udUpdateLabel}}</button></sc-if>
+                <sc-if value="{{udCanRollback}}" hint-placeholder-val="{{ false }}"><button onClick="{{udRollback}}" style="%S%">Roll back to {{udPrev}}</button></sc-if>
+              </div>
+              <span style="font-size: 12px; line-height: 17px; color: #636366; max-width: 680px;">{{uFootnote}}</span>
+              </sc-if>
+            </section>
+          </div>
+        </div>
+      </sc-if>
+
+      <!-- ================= CASES (clients › matters › cases) – 2-pane workspace ================= -->
+      <sc-if value="{{isCases}}" hint-placeholder-val="{{ false }}">
+        <div style="flex: 1; min-height: 0; display: flex;">
+          <section aria-label="Clients, matters and cases" style="flex: 0 1 340px; min-width: 260px; min-height: 0; display: flex; flex-direction: column; background: #ffffff; border-right: 1px solid #c6c6c8;">
+            <div style="flex: none; padding: 16px 16px 12px; display: flex; flex-direction: column; gap: 10px; border-bottom: 1px solid #e5e5ea;">
+              <h1 style="margin: 0; font-size: 20px; line-height: 26px; font-weight: 700;">Cases</h1>
+              <div style="display: flex; gap: 8px;">
+                <button onClick="{{cmNew}}" style="flex: 1; min-height: 36px; border-radius: 999px; border: 0; background: #0a6cdb; color: #ffffff; font-weight: 600; font-size: 13px;">New…</button>
+                <button onClick="{{cmFind}}" style="flex: 1; min-height: 36px; border-radius: 999px; border: 1px solid #c6c6c8; background: #ffffff; font-weight: 600; font-size: 13px;">Search all cases</button>
+              </div>
+            </div>
+            <div style="flex: 1; min-height: 0; overflow-y: auto; padding: 6px 0;">
+              <sc-for list="{{cmTree}}" as="tn" hint-placeholder-count="6">
+                <button onClick="{{tn.pick}}" aria-pressed="{{tn.sel}}" style="{{tn.style}}">
+                  <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="{{tn.iconColor}}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: none;"><path d="{{tn.icon}}"/></svg>
+                  <span style="flex: 1; min-width: 0; display: flex; flex-direction: column;"><span style="{{tn.nameStyle}}">{{tn.name}}</span><span style="font-size: 12px; color: #636366; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">{{tn.sub}}</span></span>
+                </button>
+              </sc-for>
+            </div>
+            <div style="flex: none; padding: 10px 16px; border-top: 1px solid #e5e5ea; font-size: 12px; line-height: 16px; color: #636366;">Data belongs to one case, or to its matter. Nothing is shared between clients.</div>
+          </section>
+
+          <section aria-label="Details" style="flex: 1; min-width: 0; min-height: 0; overflow-y: auto; padding: 22px 28px; display: flex; flex-direction: column; gap: 16px; background: #f2f2f7;">
+            <sc-if value="{{cmEmpty}}" hint-placeholder-val="{{ false }}">
+              <div style="flex: 1; display: flex; align-items: center; justify-content: center;"><div style="max-width: 480px; display: flex; flex-direction: column; gap: 10px; align-items: center; text-align: center;">
+                <span style="font-size: 20px; font-weight: 700;">No clients yet</span>
+                <span style="font-size: 14px; line-height: 20px; color: #3c3c43;">Start with the client, then the matter (what happened, and when), then one case for each computer or mailbox you examine. Data stays inside its case.</span>
+                <button onClick="{{cmNew}}" style="%P%">New…</button>
+              </div></div>
+            </sc-if>
+
+            <sc-if value="{{cmNewChoose}}" hint-placeholder-val="{{ false }}">
+              <h2 style="margin: 0; font-size: 24px; font-weight: 700;">New</h2>
+              <span style="font-size: 13px; color: #3c3c43;">{{cmNewHint}}</span>
+              <div style="flex: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; max-width: 900px;">
+                <button onClick="{{cmPickNewClient}}" style="display: flex; flex-direction: column; gap: 6px; padding: 18px; border-radius: 16px; border: 0; background: #ffffff; text-align: left;"><b style="font-size: 16px;">Client</b><span style="font-size: 13px; line-height: 18px; color: #3c3c43;">A business you work for, with its own IP addresses, banks, vendors and mail domains.</span></button>
+                <button onClick="{{cmPickNewMatter}}" style="display: flex; flex-direction: column; gap: 6px; padding: 18px; border-radius: 16px; border: 0; background: #ffffff; text-align: left;"><b style="font-size: 16px;">Matter</b><span style="font-size: 13px; line-height: 18px; color: #3c3c43;">One incident for a client: what happened, the period and the time zone. Bank logs and statements are imported here.</span></button>
+                <button onClick="{{cmPickNewCase}}" style="display: flex; flex-direction: column; gap: 6px; padding: 18px; border-radius: 16px; border: 0; background: #ffffff; text-align: left;"><b style="font-size: 16px;">Case</b><span style="font-size: 13px; line-height: 18px; color: #3c3c43;">One computer, mailbox or phone in a matter. Runs and email checks are saved in it.</span></button>
+              </div>
+              <span style="font-size: 13px; color: #a11b12;">{{cmErr}}</span>
+              <button onClick="{{cmNewCancel}}" style="%T% align-self: flex-start;">Cancel</button>
+            </sc-if>
+
+            <sc-if value="{{cmNewClient}}" hint-placeholder-val="{{ false }}">
+              <h2 style="margin: 0; font-size: 24px; font-weight: 700;">New client</h2>
+              <section style="flex: none; background: #ffffff; border-radius: 16px; padding: 20px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 18px; max-width: 900px;">
+                <label style="%LBL% grid-column: 1 / -1;">Client name<input value="{{cnName}}" onChange="{{cnSet}}" style="%INPUT% font-weight: 400;"></label>
+                <label style="%LBL%">Office internet (public IPs)<input value="{{cnOffice}}" onChange="{{cnSetOffice}}" placeholder="203.0.113.30; …" style="%INPUT% font-weight: 400;"></label>
+                <label style="%LBL%">Home internet of staff (public IPs)<input value="{{cnHome}}" onChange="{{cnSetHome}}" style="%INPUT% font-weight: 400;"></label>
+                <label style="%LBL%">Banks<input value="{{cnBanks}}" onChange="{{cnSetBanks}}" placeholder="Bank names" style="%INPUT% font-weight: 400;"></label>
+                <label style="%LBL%">Bank email domains<input value="{{cnBankDomains}}" onChange="{{cnSetBankDomains}}" placeholder="examplebank.com" style="%INPUT% font-weight: 400;"></label>
+                <label style="%LBL%">Vendors and clients paid regularly<input value="{{cnVendors}}" onChange="{{cnSetVendors}}" style="%INPUT% font-weight: 400;"></label>
+                <label style="%LBL%">Their email domains<input value="{{cnVendorDomains}}" onChange="{{cnSetVendorDomains}}" style="%INPUT% font-weight: 400;"></label>
+                <label style="%LBL%">People who may request or approve payments<input value="{{cnApprovers}}" onChange="{{cnSetApprovers}}" style="%INPUT% font-weight: 400;"></label>
+                <label style="%LBL%">The client's own mail domains<input value="{{cnMail}}" onChange="{{cnSetMail}}" style="%INPUT% font-weight: 400;"></label>
+                <span style="grid-column: 1 / -1; font-size: 13px; line-height: 18px; color: #3c3c43;">Separate several with ; – these feed the email checks (look-alike names, payment requests) and the incident trace's search terms for this client only.</span>
+              </section>
+              <span style="font-size: 13px; color: #a11b12;">{{cmErr}}</span>
+              <div style="display: flex; gap: 10px;"><button onClick="{{cmCreateClient}}" style="%P%">Create client</button><button onClick="{{cmNewCancel}}" style="%S%">Cancel</button></div>
+            </sc-if>
+
+            <sc-if value="{{cmNewMatter}}" hint-placeholder-val="{{ false }}">
+              <h2 style="margin: 0; font-size: 24px; font-weight: 700;">New matter</h2>
+              <section style="flex: none; background: #ffffff; border-radius: 16px; padding: 20px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 18px; max-width: 900px;">
+                <label style="%LBL%">Client<select value="{{mnClient}}" onChange="{{mnSetClient}}" style="%INPUT% font-weight: 400;"><sc-for list="{{mnClientOptions}}" as="o" hint-placeholder-count="2"><option value="{{o.id}}">{{o.name}}</option></sc-for></select></label>
+                <label style="%LBL%">Matter name<input value="{{mnName}}" onChange="{{mnSetName}}" placeholder="Bank ACH fraud" style="%INPUT% font-weight: 400;"></label>
+                <label style="%LBL%">Period starts<input type="date" value="{{mnFrom}}" onChange="{{mnSetFrom}}" style="%INPUT% font-weight: 400;"></label>
+                <label style="%LBL%">Period ends<input type="date" value="{{mnTo}}" onChange="{{mnSetTo}}" style="%INPUT% font-weight: 400;"></label>
+                <span style="grid-column: 1 / -1; font-size: 13px; line-height: 18px; color: #3c3c43;">The time zone is this computer's ({{tz}}); change it in Settings › General before creating the matter if the case is elsewhere.</span>
+              </section>
+              <span style="font-size: 13px; color: #a11b12;">{{cmErr}}</span>
+              <div style="display: flex; gap: 10px;"><button onClick="{{cmCreateMatter}}" style="%P%">Create matter</button><button onClick="{{cmNewCancel}}" style="%S%">Cancel</button></div>
+            </sc-if>
+
+            <sc-if value="{{cmNewCase}}" hint-placeholder-val="{{ false }}">
+              <h2 style="margin: 0; font-size: 24px; font-weight: 700;">New case</h2>
+              <section style="flex: none; background: #ffffff; border-radius: 16px; padding: 20px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 18px; max-width: 900px;">
+                <label style="%LBL% grid-column: 1 / -1;">Matter<select value="{{knMatter}}" onChange="{{knSetMatter}}" style="%INPUT% font-weight: 400;"><sc-for list="{{knMatterOptions}}" as="o" hint-placeholder-count="2"><option value="{{o.id}}">{{o.name}}</option></sc-for></select></label>
+                <label style="%LBL%">What it covers<select value="{{knKind}}" onChange="{{knSetKind}}" style="%INPUT% font-weight: 400;"><option value="Computer">A computer</option><option value="Mailbox">A mailbox</option><option value="Phone">A phone</option><option value="Other">Something else</option></select></label>
+                <label style="%LBL%">Case name<input value="{{knName}}" onChange="{{knSetName}}" placeholder="WORKSTATION-01 – incident trace" style="%INPUT% font-weight: 400;"></label>
+                <sc-if value="{{knIsMailbox}}" hint-placeholder-val="{{ false }}">
+                  <label style="%LBL% grid-column: 1 / -1;">Mailbox address<input value="{{knMailbox}}" onChange="{{knSetMailbox}}" style="%INPUT% font-weight: 400;"></label>
+                </sc-if>
+                <label style="%LBL%">Computer name<input value="{{knComputer}}" onChange="{{knSetComputer}}" style="%INPUT% font-weight: 400;"><span style="font-size: 13px; font-weight: 400; color: #3c3c43;">Runs from any other computer are stopped until you confirm.</span></label>
+                <label style="%LBL%">Windows user<input value="{{knUser}}" onChange="{{knSetUser}}" style="%INPUT% font-weight: 400;"></label>
+              </section>
+              <span style="font-size: 13px; color: #a11b12;">{{cmErr}}</span>
+              <div style="display: flex; gap: 10px;"><button onClick="{{cmCreateCase}}" style="%P%">Create and open the case</button><button onClick="{{cmNewCancel}}" style="%S%">Cancel</button></div>
+            </sc-if>
+
+            <sc-if value="{{cmShowDetail}}" hint-placeholder-val="{{ true }}">
+            <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px;">
+              <div style="flex: 1 1 360px; min-width: 0; display: flex; flex-direction: column; gap: 2px;">
+                <span style="font-size: 12px; font-weight: 600; letter-spacing: 0.04em; color: #636366;">{{cmCrumb}}</span>
+                <h2 style="margin: 0; font-size: 24px; line-height: 30px; font-weight: 700;">{{cmTitle}}</h2>
+                <span style="font-size: 13px; color: #3c3c43;">{{cmSub}}</span>
+              </div>
+              <sc-if value="{{cmIsCase}}" hint-placeholder-val="{{ false }}"><button onClick="{{cmOpenCase}}" style="%P%">{{cmOpenLabel}}</button></sc-if>
+              <sc-if value="{{cmIsMatter}}" hint-placeholder-val="{{ true }}"><button onClick="{{cmMatterTimeline}}" style="%P%">{{cmMatterTlLabel}}</button></sc-if>
+            </div>
+
+            <sc-if value="{{cmIsClient}}" hint-placeholder-val="{{ false }}">
+              <section style="flex: none; background: #ffffff; border-radius: 16px; padding: 6px 0;">
+                <h3 style="margin: 0; padding: 12px 20px 8px; font-size: 13px; font-weight: 600; color: #3c3c43;">CLIENT PROFILE · COPIED INTO EACH NEW CASE FOR THIS CLIENT</h3>
+                <sc-for list="{{cmProfile}}" as="pf" hint-placeholder-count="4">
+                  <div style="display: grid; grid-template-columns: 200px 1fr; gap: 12px; padding: 12px 20px; border-top: 1px solid #f0f0f3; font-size: 14px;"><span style="color: #636366;">{{pf.k}}</span><span>{{pf.v}}</span></div>
+                </sc-for>
+              </section>
+              <span style="font-size: 13px; line-height: 19px; color: #3c3c43; max-width: 760px;">These details also answer the email scan's questions (banks, who may approve payments, vendors), so search terms come from the client – never from the program.</span>
+            </sc-if>
+
+            <sc-if value="{{cmIsUnassigned}}" hint-placeholder-val="{{ false }}">
+              <div style="flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 14px; background: #fff4e5; color: #5c3b00; font-size: 14px;">
+                <span style="flex: 1 1 300px;">This matter was made before 7.3 and belongs to no client yet. Put it under its client:</span>
+                <select value="{{cmAssignPick}}" onChange="{{cmSetAssign}}" style="%INPUT% min-width: 220px;"><option value="">Choose the client…</option><sc-for list="{{cmAssignOptions}}" as="o" hint-placeholder-count="2"><option value="{{o.id}}">{{o.name}}</option></sc-for></select>
+                <button onClick="{{cmAssign}}" style="%P%">Assign</button>
+              </div>
+            </sc-if>
+            <sc-if value="{{cmIsMatter}}" hint-placeholder-val="{{ true }}">
+              <section style="flex: none; background: #ffffff; border-radius: 16px; padding: 6px 0;">
+                <h3 style="margin: 0; padding: 12px 20px 8px; font-size: 13px; font-weight: 600; color: #3c3c43;">MATTER INPUTS · IMPORTED ONCE, USED BY THE CASES THAT PICK THEM</h3>
+                <sc-for list="{{cmInputs}}" as="mi" hint-placeholder-count="4">
+                  <div style="display: grid; grid-template-columns: 52px minmax(0, 1fr) 110px 150px 110px; gap: 12px; align-items: center; min-height: 46px; padding: 4px 20px; border-top: 1px solid #f0f0f3; font-size: 13px;">
+                    <span style="font-weight: 700; color: #0a6cdb;">{{mi.id}}</span><span style="font-weight: 600;">{{mi.name}}</span><span style="color: #3c3c43;">{{mi.size}}</span><span style="color: #636366;">Imported {{mi.when}}</span><span style="font-family: Consolas, monospace; font-size: 12px; color: #636366;">{{mi.sha}}</span>
+                  </div>
+                </sc-for>
+                <sc-if value="{{cmNoInputs}}" hint-placeholder-val="{{ false }}"><div style="padding: 12px 20px; border-top: 1px solid #f0f0f3; font-size: 13px; color: #636366;">No matter inputs yet.</div></sc-if>
+                <button onClick="{{cmImport}}" style="%LINK% margin: 6px 20px 8px;">Import bank log, phone records or statements…</button>
+              </section>
+              <section style="flex: none; background: #ffffff; border-radius: 16px; padding: 6px 0;">
+                <h3 style="margin: 0; padding: 12px 20px 8px; font-size: 13px; font-weight: 600; color: #3c3c43;">CASES IN THIS MATTER · TICK TO INCLUDE IN THE MATTER TIMELINE</h3>
+                <sc-for list="{{cmMatterCases}}" as="mc" hint-placeholder-count="3">
+                  <div style="display: flex; align-items: center; gap: 14px; min-height: 58px; padding: 6px 20px; border-top: 1px solid #f0f0f3;">
+                    <input type="checkbox" aria-label="Include {{mc.name}} in the matter timeline" checked="{{mc.on}}" onChange="{{mc.toggle}}" style="%BOX%">
+                    <span style="flex: 1; min-width: 0; display: flex; flex-direction: column;"><span style="font-weight: 600;">{{mc.name}}</span><span style="font-size: 12px; color: #636366;">{{mc.sub}}</span></span>
+                    <button onClick="{{mc.open}}" style="%T% min-height: 36px;">Open</button>
+                  </div>
+                </sc-for>
+                <sc-if value="{{cmNoCases}}" hint-placeholder-val="{{ false }}"><div style="padding: 12px 20px; border-top: 1px solid #f0f0f3; font-size: 13px; color: #636366;">No cases yet. Use New… › Case: one case for each computer, mailbox or phone you examine.</div></sc-if>
+              </section>
+            </sc-if>
+
+            <sc-if value="{{cmIsCase}}" hint-placeholder-val="{{ false }}">
+              <div style="flex: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px;">
+                <div style="background: #ffffff; border-radius: 14px; padding: 14px 16px; display: flex; flex-direction: column; gap: 2px;"><span style="font-size: 12px; color: #636366;">What it covers</span><span style="font-weight: 600;">{{cmCaseWho}}</span></div>
+                <div style="background: #ffffff; border-radius: 14px; padding: 14px 16px; display: flex; flex-direction: column; gap: 2px;"><span style="font-size: 12px; color: #636366;">Period · time zone</span><span style="font-weight: 600;">{{cmCasePeriod}}</span></div>
+                <div style="background: #ffffff; border-radius: 14px; padding: 14px 16px; display: flex; flex-direction: column; gap: 2px;"><span style="font-size: 12px; color: #636366;">Versions (frozen for this case)</span><span style="font-weight: 600; font-size: 13px;">{{cmCaseVersions}}</span></div>
+              </div>
+              <section style="flex: none; background: #ffffff; border-radius: 16px; padding: 6px 0;">
+                <h3 style="margin: 0; padding: 12px 20px 8px; font-size: 13px; font-weight: 600; color: #3c3c43;">COMPARED AGAINST · MATTER INPUTS THIS CASE USES</h3>
+                <sc-for list="{{cmCaseUses}}" as="cu" hint-placeholder-count="4">
+                  <label style="display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 20px; border-top: 1px solid #f0f0f3; font-size: 14px;">
+                    <input type="checkbox" checked="{{cu.on}}" onChange="{{cu.toggle}}" style="%BOX%"><span style="font-weight: 700; color: #0a6cdb; width: 36px;">{{cu.id}}</span><span>{{cu.name}}</span>
+                  </label>
+                </sc-for>
+                <sc-if value="{{cmCaseNoUses}}" hint-placeholder-val="{{ false }}"><div style="padding: 12px 20px; border-top: 1px solid #f0f0f3; font-size: 13px; color: #636366;">This case is not compared with any other data.</div></sc-if>
+              </section>
+              <section style="flex: none; background: #ffffff; border-radius: 16px; padding: 6px 0;">
+                <h3 style="margin: 0; padding: 12px 20px 8px; font-size: 13px; font-weight: 600; color: #3c3c43;">RUNS IN THIS CASE</h3>
+                <sc-for list="{{cmCaseRuns}}" as="cr" hint-placeholder-count="2">
+                  <button onClick="{{cr.open}}" style="width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) 170px 240px; gap: 12px; align-items: center; min-height: 46px; padding: 4px 20px; border: 0; border-top: 1px solid #f0f0f3; background: transparent; text-align: left; font-size: 14px;"><span style="font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">{{cr.what}}</span><span style="color: #3c3c43;">{{cr.when}}</span><span style="color: #636366; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">{{cr.state}}</span></button>
+                </sc-for>
+                <sc-if value="{{cmCaseNoRuns}}" hint-placeholder-val="{{ false }}"><div style="padding: 12px 20px; border-top: 1px solid #f0f0f3; font-size: 13px; color: #636366;">No runs yet. Open the case, then run an incident trace or an email check.</div></sc-if>
+              </section>
+              <div style="flex: none; display: flex; gap: 10px; padding: 12px 14px; border-radius: 12px; background: #e3f6e8; font-size: 13px; line-height: 19px; color: #1c6b31; max-width: 900px;">
+                <svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20" style="flex: none; margin-top: 1px;"><circle cx="10" cy="10" r="10" fill="#1f9d45"/><path d="M5.5 10.5l3 3 6-6.5" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <span>Runs and email checks started while this case is open are saved here. A run from another computer is stopped and you're asked before it's added.</span>
+              </div>
+              <sc-if value="{{cmHasLegacy}}" hint-placeholder-val="{{ false }}">
+                <section style="flex: none; background: #ffffff; border-radius: 16px; padding: 6px 0;">
+                  <h3 style="margin: 0; padding: 12px 20px 8px; font-size: 13px; font-weight: 600; color: #3c3c43;">EARLIER RUNS NOT IN ANY CASE · LINK THE ONES THAT BELONG HERE (NOTHING IS MOVED)</h3>
+                  <sc-for list="{{cmLegacy}}" as="lg" hint-placeholder-count="2">
+                    <div style="display: flex; align-items: center; gap: 12px; min-height: 46px; padding: 4px 20px; border-top: 1px solid #f0f0f3; font-size: 14px;"><span style="flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">{{lg.name}}</span><span style="color: #636366;">{{lg.when}}</span><button onClick="{{lg.link}}" style="%T% min-height: 36px;">Link</button></div>
+                  </sc-for>
+                </section>
+              </sc-if>
+            </sc-if>
+            </sc-if>
+          </section>
+        </div>
+      </sc-if>
+
       <!-- ================= REPORTS (proposed in-app view of the Reports folder) ================= -->
       <sc-if value="{{isReports}}" hint-placeholder-val="{{ false }}">
         <div style="display: flex; flex-direction: column; gap: 20px;">
@@ -1332,7 +1833,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 
       <!-- ================= SETTINGS (Settings.ps1, V72-Components.ps1) ================= -->
       <sc-if value="{{isSettings}}" hint-placeholder-val="{{ false }}">
-        <div style="display: flex; flex-direction: column; gap: 20px;">
+        <div style="{{setRootStyle}}">
           <h1 style="%H1%">Settings</h1>
           <div role="tablist" aria-label="Settings" style="%SEGBAR%">
             <sc-for list="{{setTabs}}" as="st" hint-placeholder-count="3">
@@ -1454,6 +1955,121 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
             </section>
           </sc-if>
 
+          <sc-if value="{{stOnline}}" hint-placeholder-val="{{ false }}">
+            <div style="flex: 1; min-height: 0; display: flex; border-radius: 18px; overflow: hidden; background: #ffffff; border: 1px solid #e5e5ea;">
+              <section aria-label="Online lookups" style="flex: none; width: 320px; min-height: 0; overflow-y: auto; border-right: 1px solid #e5e5ea;">
+                <sc-for list="{{olGroups}}" as="og" hint-placeholder-count="3">
+                  <div style="padding: 12px 18px 6px; font-size: 11px; font-weight: 600; letter-spacing: 0.04em; color: #636366;">{{og.title}}</div>
+                  <sc-for list="{{og.items}}" as="oi" hint-placeholder-count="3">
+                    <button onClick="{{oi.pick}}" aria-pressed="{{oi.sel}}" style="{{oi.style}}">
+                      <span style="flex: 1; min-width: 0; display: flex; flex-direction: column;"><span style="font-weight: 600; font-size: 14px;">{{oi.name}}</span><span style="font-size: 12px; color: #636366; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">{{oi.short}}</span></span>
+                      <span style="{{oi.pill}}">{{oi.state}}</span>
+                    </button>
+                  </sc-for>
+                </sc-for>
+              </section>
+
+              <section aria-label="Details" style="flex: 1; min-width: 0; min-height: 0; overflow-y: auto; padding: 24px 28px; display: flex; flex-direction: column; gap: 14px;">
+                <h2 style="margin: 0; font-size: 22px; line-height: 28px; font-weight: 700;">{{olDetName}}</h2>
+                <span style="font-size: 14px; line-height: 20px; color: #3c3c43; max-width: 640px;">{{olDetText}}</span>
+
+                <sc-if value="{{olDetDefs}}" hint-placeholder-val="{{ false }}">
+                  <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center;">
+                    <span style="font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 999px; background: #e3f6e8; color: #1c6b31;">CURRENT</span>
+                    <span style="font-size: 14px;">Version {{defVer}} · {{defAge}}{{defSignedText}}</span>
+                  </div>
+                  <div style="flex: none; border: 1px solid #e5e5ea; border-radius: 12px; overflow: hidden; max-width: 760px;">
+                    <sc-for list="{{defSources}}" as="ds" hint-placeholder-count="5">
+                      <div style="display: grid; grid-template-columns: 180px 1fr 110px 150px; gap: 12px; align-items: center; min-height: 44px; padding: 6px 14px; border-bottom: 1px solid #f0f0f3; font-size: 13px;">
+                        <span style="font-weight: 600;">{{ds.name}}</span><span style="color: #3c3c43;">{{ds.what}}</span><span style="text-align: right;">{{ds.count}}</span><span style="color: #636366;">{{ds.from}}</span>
+                      </div>
+                    </sc-for>
+                  </div>
+                  <span style="font-size: 13px; line-height: 18px; color: #3c3c43; max-width: 760px;">{{defUpdNote}}</span>
+                  <sc-if value="{{defUpdating}}" hint-placeholder-val="{{ false }}">
+                    <div style="height: 8px; border-radius: 999px; background: #e3e3e8; max-width: 760px;"><div style="width: {{defUpd}}%; height: 8px; border-radius: 999px; background: #0a6cdb;"></div></div>
+                  </sc-if>
+                  <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+                    <button onClick="{{defUpdate}}" style="%P%">Update now</button>
+                    <button onClick="{{defFromFile}}" style="%S%">Update from a file…</button>
+                  </div>
+                  <sc-if value="{{internal}}" hint-placeholder-val="{{ true }}">
+                  <div style="margin-top: 6px; padding: 14px 16px; border-radius: 12px; background: #f2f2f7; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; max-width: 760px;">
+                    <span style="flex: 1 1 320px; font-size: 13px; line-height: 19px;"><b>{{defLearned}} new findings</b> from cases on this drive (attacker domains, servers, sign-in app IDs) are ready to send to the internal Elemental pack. Client names and addresses are removed first. Nothing goes into the public pack.</span>
+                    <button onClick="{{defPush}}" style="%S%">Send to internal pack</button>
+                  </div>
+                  </sc-if>
+                </sc-if>
+
+                <sc-if value="{{olDetWhen}}" hint-placeholder-val="{{ true }}">
+                  <label style="%CHK%"><input type="checkbox" checked="{{olOffer}}" onChange="{{toggleOlOffer}}" style="%BOX%"><span>Offer online checks in Email check reports</span></label>
+                  <label style="%CHK%"><input type="checkbox" checked="{{olAsk}}" onChange="{{toggleOlAsk}}" style="%BOX%"><span>Ask before each update (recommended on a computer being examined)</span></label>
+                  <div style="padding: 12px 14px; border-radius: 12px; background: #f2f2f7; font-size: 13px; line-height: 19px; max-width: 640px;"><b>Sent:</b> the sender's domain, server addresses and link addresses. <b>Never sent:</b> the email itself, attachments or who it was sent to.</div>
+                  <div style="padding: 12px 14px; border-radius: 12px; background: #f2f2f7; font-size: 13px; line-height: 19px; max-width: 640px;"><b>How keys are kept.</b> Encrypted in config\online-keys.dat on this drive with your drive passphrase. You unlock them once each time traceCORE starts; the passphrase itself is never saved. Keys never go into reports, logs, diagnostics or case folders, and the public GitHub copy ships without any.</div>
+                  <div style="flex: none; padding: 16px 18px; border-radius: 14px; border: 1px solid #e5e5ea; max-width: 640px; display: flex; flex-direction: column; gap: 10px;">
+                    <div style="display: flex; align-items: center; gap: 10px;"><span style="font-weight: 600; flex: 1;">Drive passphrase</span><span style="{{kpPill}}">{{kpState}}</span></div>
+                    <span style="font-size: 13px; line-height: 18px; color: #3c3c43;">{{kpText}}</span>
+                    <sc-if value="{{kpNeedCreate}}" hint-placeholder-val="{{ false }}">
+                      <input aria-label="New passphrase" type="password" placeholder="New passphrase (12 characters or more)" value="{{kpPass}}" onChange="{{kpSetPass}}" autocomplete="new-password" style="%INPUT%">
+                      <input aria-label="Type it again" type="password" placeholder="Type it again" value="{{kpPass2}}" onChange="{{kpSetPass2}}" autocomplete="new-password" style="%INPUT%">
+                      <button onClick="{{kpCreate}}" style="%P% align-self: flex-start;">Set passphrase</button>
+                    </sc-if>
+                    <sc-if value="{{kpNeedUnlock}}" hint-placeholder-val="{{ false }}">
+                      <div style="display: flex; gap: 10px;"><input aria-label="Passphrase" type="password" placeholder="Passphrase" value="{{kpPass}}" onChange="{{kpSetPass}}" autocomplete="current-password" style="%INPUT% flex: 1;"><button onClick="{{kpUnlock}}" style="%P%">Unlock</button></div>
+                    </sc-if>
+                    <sc-if value="{{kpIsUnlocked}}" hint-placeholder-val="{{ false }}">
+                      <button onClick="{{kpLock}}" style="%S% align-self: flex-start;">Lock now</button>
+                    </sc-if>
+                    <span style="font-size: 13px; color: #a11b12;">{{kpErr}}</span>
+                  </div>
+                  <button onClick="{{olForgetAll}}" style="%S% align-self: flex-start;">Remove all keys</button>
+                </sc-if>
+
+                <sc-if value="{{olDetFree}}" hint-placeholder-val="{{ false }}">
+                  <div style="display: flex; align-items: center; gap: 10px; font-size: 14px;"><span style="font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 999px; background: #e3f6e8; color: #1c6b31;">ON</span><span>Free – no account or key needed. Used whenever online checks run.</span></div>
+                </sc-if>
+
+                <sc-if value="{{olDetKey}}" hint-placeholder-val="{{ false }}">
+                  <div style="display: flex; align-items: center; gap: 10px;"><span style="{{olDetPill}}">{{olDetState}}</span><span style="font-size: 13px; color: #3c3c43;">{{olDetPlan}}</span></div>
+                  <sc-if value="{{olDetLocked}}" hint-placeholder-val="{{ false }}">
+                    <div style="display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 12px; background: #fff4e5; color: #5c3b00; font-size: 13px; line-height: 18px; max-width: 640px;"><span style="flex: 1;">{{olDetLockedText}}</span><button onClick="{{olGoPass}}" style="%S% min-height: 36px;">Passphrase…</button></div>
+                  </sc-if>
+                  <sc-if value="{{olDetEmpty}}" hint-placeholder-val="{{ true }}">
+                    <label style="%LBL% max-width: 640px;">API key
+                      <input aria-label="API key" type="password" placeholder="Paste the key from your account page" value="{{olDetDraft}}" onChange="{{olDetSetDraft}}" autocomplete="off" style="%INPUT% font-family: Consolas, 'Cascadia Mono', monospace; font-weight: 400;">
+                    </label>
+                    <span style="font-size: 13px; color: #a11b12;">{{olDetErr}}</span>
+                    <div style="display: flex; gap: 10px;">
+                      <button onClick="{{olDetSave}}" style="%P%">Test and save</button>
+                      <button onClick="{{olDetGet}}" style="%S%">Get a free key</button>
+                    </div>
+                  </sc-if>
+                  <sc-if value="{{olDetHas}}" hint-placeholder-val="{{ false }}">
+                    <div style="display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 12px; background: #f2f2f7; max-width: 640px;">
+                      <span style="flex: 1; font-family: Consolas, 'Cascadia Mono', monospace;">{{olDetMasked}}</span>
+                      <button onClick="{{olDetTest}}" style="%S% min-height: 36px;">Test</button>
+                      <button onClick="{{olDetRemove}}" style="%T% min-height: 36px; color: #a11b12;">Remove</button>
+                    </div>
+                    <span style="font-size: 13px; color: #3c3c43;">{{olDetUsage}}</span>
+                  </sc-if>
+                  <sc-if value="{{olDetIsMx}}" hint-placeholder-val="{{ false }}">
+                    <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; max-width: 640px;">
+                      <div style="padding: 12px 14px; border-radius: 12px; background: #f2f2f7; display: flex; flex-direction: column; gap: 2px;"><span style="font-size: 12px; color: #636366;">Free account</span><span style="font-weight: 700;">64 DNS a day</span><span style="font-size: 12px; color: #636366;">No blocklist lookups</span></div>
+                      <div style="padding: 12px 14px; border-radius: 12px; background: #f2f2f7; display: flex; flex-direction: column; gap: 2px;"><span style="font-size: 12px; color: #636366;">Per email</span><span style="font-weight: 700;">About 4 lookups</span><span style="font-size: 12px; color: #636366;">≈ 15 emails a day free</span></div>
+                      <div style="padding: 12px 14px; border-radius: 12px; background: #f2f2f7; display: flex; flex-direction: column; gap: 2px;"><span style="font-size: 12px; color: #636366;">When it runs out</span><span style="font-weight: 700;">Free DNS instead</span><span style="font-size: 12px; color: #636366;">Resets 7 PM Eastern</span></div>
+                    </div>
+                  </sc-if>
+                  <sc-if value="{{olDetIsUrlscan}}" hint-placeholder-val="{{ false }}">
+                    <label style="%CHK%"><input type="checkbox" checked="{{olUsSubmit}}" onChange="{{toggleOlUsSubmit}}" style="%BOX%"><span>Allow new urlscan scans (off: only look up scans that already exist)</span></label>
+                    <sc-if value="{{olUsSubmit}}" hint-placeholder-val="{{ false }}">
+                      <div style="display: flex; gap: 10px; padding: 12px 14px; border-radius: 12px; background: #fff4e5; font-size: 13px; line-height: 19px; color: #5c3b00; max-width: 640px;"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20" style="flex: none; margin-top: 1px;"><path d="M10 1.5L19 18H1z" fill="#f0a400"/><path d="M10 7.5v5" stroke="#000" stroke-width="2" stroke-linecap="round"/><circle cx="10" cy="15.2" r="1.2"/></svg><span><b>A new scan opens the link.</b> urlscan visits the page from its own servers. Your address isn't shown, but the sender can see the link was opened, and a one-time link may stop working. traceCORE asks each time and submits the scan as private.</span></div>
+                    </sc-if>
+                  </sc-if>
+                </sc-if>
+              </section>
+            </div>
+          </sc-if>
+
           <sc-if value="{{stLicences}}" hint-placeholder-val="{{ false }}">
             <section aria-label="Licences" style="%CARD% max-width: 820px;">
               <sc-if value="{{internal}}" hint-placeholder-val="{{ false }}">
@@ -1488,7 +2104,10 @@ var ICONS = {
   offline: 'M5 4h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM8 20h8M12 16v4',
   checks: 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M12 11v6M12 7.5v.5',
   reports: 'M3 7h18M3 12h18M3 17h12',
+  cases: 'M3 7h6l2 2h10v10H3z',
+  upd: 'M21 12a9 9 0 1 1-3-6.7M21 4v5h-5M12 8v5l3 2',
   diag: 'M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z',
+  email: 'M4 6h16v12H4zM4 7l8 6 8-6',
   settings: 'M12 9a3 3 0 1 0 0 6a3 3 0 1 0 0-6M19 12h2M3 12h2M12 3v2M12 19v2M17 7l1.4-1.4M5.6 18.4L7 17M17 17l1.4 1.4M5.6 5.6L7 7'
 };
 var PILL = {
@@ -1756,6 +2375,96 @@ var O_DRIVES = [
 var O_STEPS = ['Finding Windows on the drive', 'Copying event logs and registry hives', 'Searching for files deleted in the period (read-only)', 'Listing security software from the registry and folders', 'Copying app usage, Prefetch and tasks', 'Copying browser history files', 'Running the offline IT health check', 'Writing the HTML and PDF report'];
 
 // ---------- What it checks (WHAT-IT-CHECKS.html) ----------
+// ----- email check: sample reports made by the real engine (mail/tcmail.py) from test messages, names changed
+var E_STEPS = ['Reading the message and its fingerprint', 'Reading the sender checks the receiving server recorded', 'Tracing the servers it passed through', 'Unwrapping every link and encoded address', 'Looking for known tricks and look-alike names'];
+var E_DATA = {"phish": {"off": {"Engine": "1.0.0", "Definitions": "base-2026.11.27", "CheckedOffline": "2026-11-27T16:54:12+00:00", "Computer": "WORKSTATION-01", "File": {"Name": "SAMPLE – 2026_Base_Salary_Adjustment___Annual_Compensation_Update.eml", "Kind": "eml", "Bytes": 25285, "SHA256": "db66f0a72b680e816a678b27c7b090b888f6591666ebafee2d70a87a6f44aeb7"}, "Message": {"Subject": "2026 Base Salary Adjustment ñ Annual Compensation Update", "From": "AdobeSign via Northwind <sam@northwind-shelters.com>", "FromName": "AdobeSign via Northwind", "FromAddress": "sam@northwind-shelters.com", "FromDomain": "northwind-shelters.com", "To": "sam@northwind-shelters.com", "Date": "Thu, 26 Nov 2026 21:15:37 +0000"}, "Verdict": {"Level": "bad", "Label": "PHISHING – DO NOT CLICK OR SIGN IN", "Head": "This email did not come from AdobeSign via Northwind. It is a sign-in trap.", "Text": "It uses sam@northwind-shelters.com as the sender, but it was sent from 192-210-194-21-host.colocrossing.com, which is not allowed to send for northwind-shelters.com. A link opens a real sign-in page set up to hand a sign-in to an outside app."}, "Sections": [{"id": "sender", "title": "DID IT REALLY COME FROM WHO IT SAYS?", "rows": [{"status": "bad", "title": "Sending server not allowed (SPF)", "why": "northwind-shelters.com does not list 192.210.194.21 as a server that may send its mail."}, {"status": "bad", "title": "No digital signature (DKIM)", "why": "The message is not signed, so nothing proves it came from northwind-shelters.com."}, {"status": "bad", "title": "Domain policy check (DMARC)", "why": "Fails: neither SPF nor DKIM line up with the From address sam@northwind-shelters.com."}, {"status": "warn", "title": "Microsoft delivered it anyway", "why": "Microsoft's overall result says \"pass\" (compauth reason 702) even though the checks failed. That is why it reached the inbox. Set the domain's DMARC policy to reject."}, {"status": "warn", "title": "Sent to itself", "why": "From and To are both sam@northwind-shelters.com. Spoofers do this to hide the real recipient list."}, {"status": "warn", "title": "Name borrows a brand", "why": "Display name is \"AdobeSign via Northwind\", but the address is sam@northwind-shelters.com – not AdobeSign."}, {"status": "warn", "title": "Started on a rented server", "why": "192-210-194-21-host.colocrossing.com (ColoCrossing), not a mail service."}]}, {"id": "links", "title": "WHERE THE LINKS REALLY GO", "rows": [{"status": "bad", "title": "\"Review and Sign Document\" → sign-in used as a doorway", "why": "A real login.microsoftonline.com sign-in page – that is why link scanners pass it – set up to hand a sign-in to an app your organisation does not own.", "chain": [{"host": "login.microsoftonline.com", "path": "/common/oauth2/v2.0/authorize", "note": "Sign-in for app 56160fa0-533d-4422-af2d-e94c127445a0; prompt=none: signs in silently, no password box if already signed in; state decodes to sam@northwind-shelters.com; Carries another address in uri="}, {"host": "developer.salesforce.com", "path": "/dashboard/session/user/verify/step1", "note": "Address as written"}], "link": "https://login.microsoftonline.com/common/oauth2/v2.0/authorize?state=Y29ydG5leUBlbGVtZW50YWxzaGVsdGVycy5jb20=&scope=openid&prompt=none&client_id=56160fa0-533d-4422-af2d-e94c127445a0&uri=https%253A%252F%252Fdeveloper.salesforce.com%252Fdashboard%252Fsession%252Fuser%252Fverify%252Fstep1&%255Ca3edq%250C+2e4c%250D%250A%2593bb66f835%2509%258C2979X%25BCint+Builder.Decode%250A%2509Context+%253A%253D+FlowEmail+%255B+OffsetStream+%253A=%2520Token%2509Data%2520%257C%2520Email%257Dfor%2520Stream%253A%253DPayloadBuilder+;+ValueContext+%257D+Trace%250A%2509Decode+.+SignalVector+%257B%2520Offset%257D%250Aa78c998ef06b569e%2597%25E9%252A%25CBa93627d06a07eba872664f4a92c74eae25f60308d1cad09a16e7beef0b79c03d8bd7528c4a7efc8bdb3fc053evar%252BVector-Secret%25250A%252509Decode%252B%25253B%252BBuffer%25250A%252509Encode%252B-%252BSession%25250A%252509Decode%252B%25255D%252BPayload%25250A%252509Offset%252B%25252B%252BBuilder%25250A%252509Builder%252B%252528%252BToken%25250A%252509Encode%252B.%252BKey%25250A%252509Context%252B%25257B%252BToken%25250A%25257D%25250Aelse%252BDecode%25252CBuilder%25250A%252509Stream%252B%25253A%25253D%252BHeader%25250A%252509Vector%252B%252526%252BVector%25250A%252509Payload%252B%25253D%252BBuilder%25250A%252509Value%252B%25257C%252BPayload%25250A%252509Secret%252B%25253D%252BBuffer%25250A%25257D%25250Aswitch%252BPayload%25252CSession%25250A%252509Payload%252B%252529%252BToken%25250A%252509Payload%252B%252526%252BBuilder%25250A%252509Data%252B%25257C%252BDecode%25250A%252509Secret%252B%25255B%252BStream%25250A%25257D%25250Astring%252BBody%252529Session%25250A%252509Session%252B%252528%252BTrace%25250A%252509Buffer%252B%25257B%252BSession%25250A%252509Vector%252B%25252A%252BVector%25250A%252509Context%252B%25253B%252BToken%25250A%252509Value%252B%25252A%252BData%25250A%252509Encode%252B%25253B%252BFlow%25250A%252509Trace%252B%252529%252BTrace%25250A%25257D%25250Aint%252BToken%25257CSignal%25250A%252509Header%252B%25255D%252BFlow%25250A%252509Body%252B.%252BKey%25250A%252509Vector%252B%252528%252BSignal%25250A%252509Session%252B%25252C%252BData%25250A%25257D%25250Ac2FuZGVlcEBmdmNvbS5hZQ==", "safe": "hxxps://login[.]microsoftonline[.]com/common/oauth2/v2.0/authorize?state=Y29ydG5leUBlbGVtZW50YWxzaGVsdGVycy5jb20=&scope=openid&prompt=none&client_id=56160fa0-533d-4422-af2d-e94c127445a0&uri=https%253A%252F%252Fdeveloper.salesforce.com%252Fdashboard%252Fsession%252Fuser%252Fverify%252Fstep1&%255Ca3edq%250C+2e4c%250D%250A%2593bb66f835%2509%258C2979X%25BCint+Builder.Decode%250A%2509Context+%253A%253D+FlowEmail+%255B+OffsetStream+%253A=%2520Token%2509Data%2520%257C%2520Email%257Dfor%2520Stream%253A%253DPayloadBuilder+;+ValueContext+%257D+Trace%250A%2509Decode+.+SignalVector+%257B%2520Offset%257D%250Aa78c998ef06b569e%2597%25E9%252A%25CBa93627d06a07eba872664f4a92c74eae25f60308d1cad09a16e7beef0b79c03d8bd7528c4a7efc8bdb3fc053evar%252BVector-Secret%25250A%252509Decode%252B%25253B%252BBuffer%25250A%252509Encode%252B-%252BSession%25250A%252509Decode%252B%25255D%252BPayload%25250A%252509Offset%252B%25252B%252BBuilder%25250A%252509Builder%252B%252528%252BToken%25250A%252509Encode%252B.%252BKey%25250A%252509Context%252B%25257B%252BToken%25250A%25257D%25250Aelse%252BDecode%25252CBuilder%25250A%252509Stream%252B%25253A%25253D%252BHeader%25250A%252509Vector%252B%252526%252BVector%25250A%252509Payload%252B%25253D%252BBuilder%25250A%252509Value%252B%25257C%252BPayload%25250A%252509Secret%252B%25253D%252BBuffer%25250A%25257D%25250Aswitch%252BPayload%25252CSession%25250A%252509Payload%252B%252529%252BToken%25250A%252509Payload%252B%252526%252BBuilder%25250A%252509Data%252B%25257C%252BDecode%25250A%252509Secret%252B%25255B%252BStream%25250A%25257D%25250Astring%252BBody%252529Session%25250A%252509Session%252B%252528%252BTrace%25250A%252509Buffer%252B%25257B%252BSession%25250A%252509Vector%252B%25252A%252BVector%25250A%252509Context%252B%25253B%252BToken%25250A%252509Value%252B%25252A%252BData%25250A%252509Encode%252B%25253B%252BFlow%25250A%252509Trace%252B%252529%252BTrace%25250A%25257D%25250Aint%252BToken%25257CSignal%25250A%252509Header%252B%25255D%252BFlow%25250A%252509Body%252B.%252BKey%25250A%252509Vector%252B%252528%252BSignal%25250A%252509Session%252B%25252C%252BData%25250A%25257D%25250Ac2FuZGVlcEBmdmNvbS5hZQ=="}, {"status": "ok", "title": "No attachments", "why": "Nothing to open or scan."}]}, {"id": "content", "title": "WHAT IT ASKS FOR", "rows": [{"status": "warn", "title": "Pressure to act fast", "why": "Urgent wording is a common push to act before checking."}]}, {"id": "online", "title": "ONLINE CHECKS", "online": true, "rows": [{"status": "wait", "title": "Sending server owner and blocklists", "why": "Public blocklists and the registry record for 192.210.194.21."}, {"status": "wait", "title": "Today's mail records for northwind-shelters.com", "why": "Shows whether the DMARC policy is none, quarantine or reject."}, {"status": "wait", "title": "Age and reputation of the linked domains", "why": "salesforce.com"}]}], "Meta": [["Subject", "2026 Base Salary Adjustment ñ Annual Compensation Update"], ["From", "AdobeSign via Northwind <sam@northwind-shelters.com>"], ["To", "sam@northwind-shelters.com"], ["Return-Path", "northwind-shelters.com"], ["Sent", "Thu, 26 Nov 2026 21:15:37 +0000"], ["Message-ID", "<aa306125-68ae-44a6-b3a8-fa698903005d@MWH0EPF000C6187.namprd02.prod.outlook.com>"]], "Origin": [["First server", "192.210.194.21"], ["Its name", "[192.210.194.21]"], ["Name in DNS", "192-210-194-21-host.colocrossing.com"], ["Country", "US (Microsoft's lookup)"], ["Kind", "Rented hosting server (ColoCrossing) – not a mail service"]], "OriginIp": "192.210.194.21", "Path": ["192.210.194.21 → MWH0EPF000C6187.mail.protection.outlook.com", "MWH0EPF000C6187.namprd02.prod.outlook.com [2603:10b6:a03:33a:cafe::92] → SJ0PR03CA0026.outlook.office365.com", "SJ0PR03CA0026.namprd03.prod.outlook.com [2603:10b6:a03:33a::31] → PH7P220MB1253.NAMP220.PROD.OUTLOOK.COM", "PH7P220MB1253.NAMP220.PROD.OUTLOOK.COM [2603:10b6:510:318::10] → LV8P220MB1507.NAMP220.PROD.OUTLOOK.COM"], "Todo": "Delete it, and check whether anyone clicked: search Entra ID sign-in logs for app 56160fa0-533d-4422-af2d-e94c127445a0. If anyone did, revoke their sessions and remove the app's consent. Set the DMARC policy for northwind-shelters.com to quarantine, then reject, so mail like this is refused.", "Auth": {"spf": "fail", "dkim": "none", "dmarc": "fail", "compauth": "pass", "reason": "702", "mailfrom": "northwind-shelters.com", "dkim_d": ""}, "LinkDomains": ["salesforce.com"], "Online": null}, "on": {"Engine": "1.0.0", "Definitions": "base-2026.11.27", "CheckedOffline": "2026-11-27T16:54:12+00:00", "Computer": "WORKSTATION-01", "File": {"Name": "SAMPLE – 2026_Base_Salary_Adjustment___Annual_Compensation_Update.eml", "Kind": "eml", "Bytes": 25285, "SHA256": "db66f0a72b680e816a678b27c7b090b888f6591666ebafee2d70a87a6f44aeb7"}, "Message": {"Subject": "2026 Base Salary Adjustment ñ Annual Compensation Update", "From": "AdobeSign via Northwind <sam@northwind-shelters.com>", "FromName": "AdobeSign via Northwind", "FromAddress": "sam@northwind-shelters.com", "FromDomain": "northwind-shelters.com", "To": "sam@northwind-shelters.com", "Date": "Thu, 26 Nov 2026 21:15:37 +0000"}, "Verdict": {"Level": "bad", "Label": "PHISHING – DO NOT CLICK OR SIGN IN", "Head": "This email did not come from AdobeSign via Northwind. It is a sign-in trap.", "Text": "It uses sam@northwind-shelters.com as the sender, but it was sent from 192-210-194-21-host.colocrossing.com, which is not allowed to send for northwind-shelters.com. A link opens a real sign-in page set up to hand a sign-in to an outside app."}, "Sections": [{"id": "sender", "title": "DID IT REALLY COME FROM WHO IT SAYS?", "rows": [{"status": "bad", "title": "Sending server not allowed (SPF)", "why": "northwind-shelters.com does not list 192.210.194.21 as a server that may send its mail."}, {"status": "bad", "title": "No digital signature (DKIM)", "why": "The message is not signed, so nothing proves it came from northwind-shelters.com."}, {"status": "bad", "title": "Domain policy check (DMARC)", "why": "Fails: neither SPF nor DKIM line up with the From address sam@northwind-shelters.com."}, {"status": "warn", "title": "Microsoft delivered it anyway", "why": "Microsoft's overall result says \"pass\" (compauth reason 702) even though the checks failed. That is why it reached the inbox. Set the domain's DMARC policy to reject."}, {"status": "warn", "title": "Sent to itself", "why": "From and To are both sam@northwind-shelters.com. Spoofers do this to hide the real recipient list."}, {"status": "warn", "title": "Name borrows a brand", "why": "Display name is \"AdobeSign via Northwind\", but the address is sam@northwind-shelters.com – not AdobeSign."}, {"status": "warn", "title": "Started on a rented server", "why": "192-210-194-21-host.colocrossing.com (ColoCrossing), not a mail service."}]}, {"id": "links", "title": "WHERE THE LINKS REALLY GO", "rows": [{"status": "bad", "title": "\"Review and Sign Document\" → sign-in used as a doorway", "why": "A real login.microsoftonline.com sign-in page – that is why link scanners pass it – set up to hand a sign-in to an app your organisation does not own.", "chain": [{"host": "login.microsoftonline.com", "path": "/common/oauth2/v2.0/authorize", "note": "Sign-in for app 56160fa0-533d-4422-af2d-e94c127445a0; prompt=none: signs in silently, no password box if already signed in; state decodes to sam@northwind-shelters.com; Carries another address in uri="}, {"host": "developer.salesforce.com", "path": "/dashboard/session/user/verify/step1", "note": "Address as written"}], "link": "https://login.microsoftonline.com/common/oauth2/v2.0/authorize?state=Y29ydG5leUBlbGVtZW50YWxzaGVsdGVycy5jb20=&scope=openid&prompt=none&client_id=56160fa0-533d-4422-af2d-e94c127445a0&uri=https%253A%252F%252Fdeveloper.salesforce.com%252Fdashboard%252Fsession%252Fuser%252Fverify%252Fstep1&%255Ca3edq%250C+2e4c%250D%250A%2593bb66f835%2509%258C2979X%25BCint+Builder.Decode%250A%2509Context+%253A%253D+FlowEmail+%255B+OffsetStream+%253A=%2520Token%2509Data%2520%257C%2520Email%257Dfor%2520Stream%253A%253DPayloadBuilder+;+ValueContext+%257D+Trace%250A%2509Decode+.+SignalVector+%257B%2520Offset%257D%250Aa78c998ef06b569e%2597%25E9%252A%25CBa93627d06a07eba872664f4a92c74eae25f60308d1cad09a16e7beef0b79c03d8bd7528c4a7efc8bdb3fc053evar%252BVector-Secret%25250A%252509Decode%252B%25253B%252BBuffer%25250A%252509Encode%252B-%252BSession%25250A%252509Decode%252B%25255D%252BPayload%25250A%252509Offset%252B%25252B%252BBuilder%25250A%252509Builder%252B%252528%252BToken%25250A%252509Encode%252B.%252BKey%25250A%252509Context%252B%25257B%252BToken%25250A%25257D%25250Aelse%252BDecode%25252CBuilder%25250A%252509Stream%252B%25253A%25253D%252BHeader%25250A%252509Vector%252B%252526%252BVector%25250A%252509Payload%252B%25253D%252BBuilder%25250A%252509Value%252B%25257C%252BPayload%25250A%252509Secret%252B%25253D%252BBuffer%25250A%25257D%25250Aswitch%252BPayload%25252CSession%25250A%252509Payload%252B%252529%252BToken%25250A%252509Payload%252B%252526%252BBuilder%25250A%252509Data%252B%25257C%252BDecode%25250A%252509Secret%252B%25255B%252BStream%25250A%25257D%25250Astring%252BBody%252529Session%25250A%252509Session%252B%252528%252BTrace%25250A%252509Buffer%252B%25257B%252BSession%25250A%252509Vector%252B%25252A%252BVector%25250A%252509Context%252B%25253B%252BToken%25250A%252509Value%252B%25252A%252BData%25250A%252509Encode%252B%25253B%252BFlow%25250A%252509Trace%252B%252529%252BTrace%25250A%25257D%25250Aint%252BToken%25257CSignal%25250A%252509Header%252B%25255D%252BFlow%25250A%252509Body%252B.%252BKey%25250A%252509Vector%252B%252528%252BSignal%25250A%252509Session%252B%25252C%252BData%25250A%25257D%25250Ac2FuZGVlcEBmdmNvbS5hZQ==", "safe": "hxxps://login[.]microsoftonline[.]com/common/oauth2/v2.0/authorize?state=Y29ydG5leUBlbGVtZW50YWxzaGVsdGVycy5jb20=&scope=openid&prompt=none&client_id=56160fa0-533d-4422-af2d-e94c127445a0&uri=https%253A%252F%252Fdeveloper.salesforce.com%252Fdashboard%252Fsession%252Fuser%252Fverify%252Fstep1&%255Ca3edq%250C+2e4c%250D%250A%2593bb66f835%2509%258C2979X%25BCint+Builder.Decode%250A%2509Context+%253A%253D+FlowEmail+%255B+OffsetStream+%253A=%2520Token%2509Data%2520%257C%2520Email%257Dfor%2520Stream%253A%253DPayloadBuilder+;+ValueContext+%257D+Trace%250A%2509Decode+.+SignalVector+%257B%2520Offset%257D%250Aa78c998ef06b569e%2597%25E9%252A%25CBa93627d06a07eba872664f4a92c74eae25f60308d1cad09a16e7beef0b79c03d8bd7528c4a7efc8bdb3fc053evar%252BVector-Secret%25250A%252509Decode%252B%25253B%252BBuffer%25250A%252509Encode%252B-%252BSession%25250A%252509Decode%252B%25255D%252BPayload%25250A%252509Offset%252B%25252B%252BBuilder%25250A%252509Builder%252B%252528%252BToken%25250A%252509Encode%252B.%252BKey%25250A%252509Context%252B%25257B%252BToken%25250A%25257D%25250Aelse%252BDecode%25252CBuilder%25250A%252509Stream%252B%25253A%25253D%252BHeader%25250A%252509Vector%252B%252526%252BVector%25250A%252509Payload%252B%25253D%252BBuilder%25250A%252509Value%252B%25257C%252BPayload%25250A%252509Secret%252B%25253D%252BBuffer%25250A%25257D%25250Aswitch%252BPayload%25252CSession%25250A%252509Payload%252B%252529%252BToken%25250A%252509Payload%252B%252526%252BBuilder%25250A%252509Data%252B%25257C%252BDecode%25250A%252509Secret%252B%25255B%252BStream%25250A%25257D%25250Astring%252BBody%252529Session%25250A%252509Session%252B%252528%252BTrace%25250A%252509Buffer%252B%25257B%252BSession%25250A%252509Vector%252B%25252A%252BVector%25250A%252509Context%252B%25253B%252BToken%25250A%252509Value%252B%25252A%252BData%25250A%252509Encode%252B%25253B%252BFlow%25250A%252509Trace%252B%252529%252BTrace%25250A%25257D%25250Aint%252BToken%25257CSignal%25250A%252509Header%252B%25255D%252BFlow%25250A%252509Body%252B.%252BKey%25250A%252509Vector%252B%252528%252BSignal%25250A%252509Session%252B%25252C%252BData%25250A%25257D%25250Ac2FuZGVlcEBmdmNvbS5hZQ=="}, {"status": "ok", "title": "No attachments", "why": "Nothing to open or scan."}]}, {"id": "content", "title": "WHAT IT ASKS FOR", "rows": [{"status": "warn", "title": "Pressure to act fast", "why": "Urgent wording is a common push to act before checking."}]}, {"id": "online", "title": "ONLINE CHECKS · LOOKED UP 27 NOV 11:54", "online": true, "rows": [{"status": "bad", "title": "Sending server is blocklisted", "why": "Listed on Spamhaus ZEN and SpamCop. Owner: NETTECH-COLOCROSSING.", "when": "ONLINE 11:54"}, {"status": "warn", "title": "DMARC policy for northwind-shelters.com is \"none\"", "why": "Mail that fails the checks is still delivered. Change it to quarantine, then reject.", "when": "ONLINE 11:54"}, {"status": "ok", "title": "SPF record for northwind-shelters.com", "why": "v=spf1 include:spf.protection.outlook.com ip4:130.131.20.250 -all", "when": "ONLINE 11:54"}, {"status": "ok", "title": "northwind-shelters.com registered 2018-03-09", "why": "8 years old.", "when": "ONLINE 11:54"}, {"status": "ok", "title": "salesforce.com registered 1998-12-02", "why": "28 years old.", "when": "ONLINE 11:54"}]}], "Meta": [["Subject", "2026 Base Salary Adjustment ñ Annual Compensation Update"], ["From", "AdobeSign via Northwind <sam@northwind-shelters.com>"], ["To", "sam@northwind-shelters.com"], ["Return-Path", "northwind-shelters.com"], ["Sent", "Thu, 26 Nov 2026 21:15:37 +0000"], ["Message-ID", "<aa306125-68ae-44a6-b3a8-fa698903005d@MWH0EPF000C6187.namprd02.prod.outlook.com>"]], "Origin": [["First server", "192.210.194.21"], ["Its name", "[192.210.194.21]"], ["Name in DNS", "192-210-194-21-host.colocrossing.com"], ["Country", "US (Microsoft's lookup)"], ["Kind", "Rented hosting server (ColoCrossing) – not a mail service"]], "OriginIp": "192.210.194.21", "Path": ["192.210.194.21 → MWH0EPF000C6187.mail.protection.outlook.com", "MWH0EPF000C6187.namprd02.prod.outlook.com [2603:10b6:a03:33a:cafe::92] → SJ0PR03CA0026.outlook.office365.com", "SJ0PR03CA0026.namprd03.prod.outlook.com [2603:10b6:a03:33a::31] → PH7P220MB1253.NAMP220.PROD.OUTLOOK.COM", "PH7P220MB1253.NAMP220.PROD.OUTLOOK.COM [2603:10b6:510:318::10] → LV8P220MB1507.NAMP220.PROD.OUTLOOK.COM"], "Todo": "Delete it, and check whether anyone clicked: search Entra ID sign-in logs for app 56160fa0-533d-4422-af2d-e94c127445a0. If anyone did, revoke their sessions and remove the app's consent. Set the DMARC policy for northwind-shelters.com to quarantine, then reject, so mail like this is refused.", "Auth": {"spf": "fail", "dkim": "none", "dmarc": "fail", "compauth": "pass", "reason": "702", "mailfrom": "northwind-shelters.com", "dkim_d": ""}, "LinkDomains": ["salesforce.com"], "Online": {"When": "2026-11-27T16:54:12+00:00", "Computer": "WORKSTATION-01", "Errors": [], "Keys": []}}}, "genuine": {"off": {"Engine": "1.0.0", "Definitions": "base-2026.11.27", "CheckedOffline": "2026-11-27T16:54:14+00:00", "Computer": "WORKSTATION-01", "File": {"Name": "SAMPLE – Dual_Control_for_Wires-_Northwind_Entities.eml", "Kind": "eml", "Bytes": 22016, "SHA256": "1b97616ddd845f48706e5189e31a1a6e1a950de864ebc7a4864d4bf3d088d582"}, "Message": {"Subject": "Dual Control for Wires- Northwind Entities", "From": "\"Lee, Jordan\" <leej@examplebank.com>", "FromName": "Lee, Jordan", "FromAddress": "leej@examplebank.com", "FromDomain": "examplebank.com", "To": "Alex Rivera <arivera@northwind-shelters.com>", "Date": "Tue, 17 Nov 2026 16:20:37 +0000"}, "Verdict": {"Level": "ok", "Label": "GENUINE SENDER – ONE THING TO CONFIRM", "Head": "This really came from examplebank.com.", "Text": "Every sender check passes and lines up with examplebank.com. Payment emails are the ones fraudsters copy most. Confirm any change by phone on a number you already have – not one from the email. The sender is your bank's real domain; a genuine mailbox can still be taken over."}, "Sections": [{"id": "sender", "title": "DID IT REALLY COME FROM WHO IT SAYS?", "rows": [{"status": "ok", "title": "Sending server allowed (SPF)", "why": "examplebank.com lists 2603:10b6:510:43e::17 as allowed to send its mail."}, {"status": "ok", "title": "Signed by examplebank.com (DKIM)", "why": "The signature matches and the message was not changed after it was sent."}, {"status": "ok", "title": "Domain policy check (DMARC)", "why": "From, signature and sending domain line up with examplebank.com."}]}, {"id": "links", "title": "WHERE THE LINKS REALLY GO", "rows": [{"status": "ok", "title": "No links", "why": "Nothing to click."}, {"status": "ok", "title": "No attachments", "why": "Nothing to open or scan."}]}, {"id": "content", "title": "WHAT IT ASKS FOR", "rows": [{"status": "warn", "title": "About money or payment details", "why": "Payment emails are the ones fraudsters copy most. Confirm any change by phone on a number you already have – not one from the email. The sender is your bank's real domain; a genuine mailbox can still be taken over."}]}, {"id": "online", "title": "ONLINE CHECKS", "online": true, "rows": [{"status": "wait", "title": "Sending server owner and blocklists", "why": "Public blocklists and the registry record for 2603:10b6:510:43e::17."}, {"status": "wait", "title": "Today's mail records for examplebank.com", "why": "Shows whether the DMARC policy is none, quarantine or reject."}]}], "Meta": [["Subject", "Dual Control for Wires- Northwind Entities"], ["From", "\"Lee, Jordan\" <leej@examplebank.com>"], ["To", "Alex Rivera <arivera@northwind-shelters.com>"], ["Cc", "Chris Lane <clane@northwind-group.com>, Sam Patel <sam@northwind-group.com>"], ["Return-Path", "examplebank.com"], ["Sent", "Tue, 17 Nov 2026 16:20:37 +0000"], ["Message-ID", "<PH0PR13MB99775369EA9A6B54700E7A5ABEAE7B2@PH0PR13MB997753.namprd13.prod.outlook.com>"]], "Origin": [["First server", "2603:10b6:510:43e::17"], ["Its name", "PH0PR13MB997753.namprd13.prod.outlook.com"], ["Handed to Microsoft by", "2a01:111:f403:c001::2 · mail-westusazlp170120002.outbound.protection.outlook.com"], ["Kind", "Mail service: Microsoft 365"]], "OriginIp": "2603:10b6:510:43e::17", "Path": ["PH0PR13MB997753.namprd13.prod.outlook.com → PH0PR13MB997753.namprd13.prod.outlook.com", "PH0PR13MB997753.namprd13.prod.outlook.com [2603:10b6:510:43e::17] → SJ0PR13MB5547.namprd13.prod.outlook.com", "SJ2PR03CU001.outbound.protection.outlook.com [2a01:111:f403:c001::2] → PH7PEPF00000006.mail.protection.outlook.com", "PH7PEPF00000006.namprd04.prod.outlook.com [2603:10b6:510:323:cafe::31] → PH7PR17CA0032.outlook.office365.com", "PH7PR17CA0032.namprd17.prod.outlook.com [2603:10b6:510:323::22] → DSVP220MB768010.NAMP220.PROD.OUTLOOK.COM", "DSVP220MB768010.NAMP220.PROD.OUTLOOK.COM [2603:10b6:8:37c::20] → IA4P220MB569257.NAMP220.PROD.OUTLOOK.COM"], "Todo": "Before changing any payment setting, call the sender on a number from a statement or contract – not one from the email.", "Auth": {"spf": "pass", "dkim": "pass", "dmarc": "pass", "compauth": "pass", "reason": "100", "mailfrom": "examplebank.com", "dkim_d": "examplebank.com"}, "LinkDomains": [], "Online": null}, "on": {"Engine": "1.0.0", "Definitions": "base-2026.11.27", "CheckedOffline": "2026-11-27T16:54:14+00:00", "Computer": "WORKSTATION-01", "File": {"Name": "SAMPLE – Dual_Control_for_Wires-_Northwind_Entities.eml", "Kind": "eml", "Bytes": 22016, "SHA256": "1b97616ddd845f48706e5189e31a1a6e1a950de864ebc7a4864d4bf3d088d582"}, "Message": {"Subject": "Dual Control for Wires- Northwind Entities", "From": "\"Lee, Jordan\" <leej@examplebank.com>", "FromName": "Lee, Jordan", "FromAddress": "leej@examplebank.com", "FromDomain": "examplebank.com", "To": "Alex Rivera <arivera@northwind-shelters.com>", "Date": "Tue, 17 Nov 2026 16:20:37 +0000"}, "Verdict": {"Level": "ok", "Label": "GENUINE SENDER – ONE THING TO CONFIRM", "Head": "This really came from examplebank.com.", "Text": "Every sender check passes and lines up with examplebank.com. Payment emails are the ones fraudsters copy most. Confirm any change by phone on a number you already have – not one from the email. The sender is your bank's real domain; a genuine mailbox can still be taken over."}, "Sections": [{"id": "sender", "title": "DID IT REALLY COME FROM WHO IT SAYS?", "rows": [{"status": "ok", "title": "Sending server allowed (SPF)", "why": "examplebank.com lists 2603:10b6:510:43e::17 as allowed to send its mail."}, {"status": "ok", "title": "Signed by examplebank.com (DKIM)", "why": "The signature matches and the message was not changed after it was sent."}, {"status": "ok", "title": "Domain policy check (DMARC)", "why": "From, signature and sending domain line up with examplebank.com."}]}, {"id": "links", "title": "WHERE THE LINKS REALLY GO", "rows": [{"status": "ok", "title": "No links", "why": "Nothing to click."}, {"status": "ok", "title": "No attachments", "why": "Nothing to open or scan."}]}, {"id": "content", "title": "WHAT IT ASKS FOR", "rows": [{"status": "warn", "title": "About money or payment details", "why": "Payment emails are the ones fraudsters copy most. Confirm any change by phone on a number you already have – not one from the email. The sender is your bank's real domain; a genuine mailbox can still be taken over."}]}, {"id": "online", "title": "ONLINE CHECKS · LOOKED UP 27 NOV 11:54", "online": true, "rows": [{"status": "ok", "title": "Sending server not blocklisted", "why": "Not listed on the 12 blocklists that answered. Owner: Microsoft Corporation.", "when": "ONLINE 11:54"}, {"status": "ok", "title": "DMARC policy for examplebank.com is reject", "why": "Look-alike mail from this exact domain is refused.", "when": "ONLINE 11:54"}, {"status": "ok", "title": "SPF record for examplebank.com", "why": "v=spf1 include:_spf2.examplebank.com include:_spf3.examplebank.com include:_spf4.examplebank.com exists:%{i}._spf.mta.salesforce.com include:spf.protection.outlook.com -all", "when": "ONLINE 11:54"}, {"status": "ok", "title": "examplebank.com registered 1996-02-28", "why": "30 years old.", "when": "ONLINE 11:54"}]}], "Meta": [["Subject", "Dual Control for Wires- Northwind Entities"], ["From", "\"Lee, Jordan\" <leej@examplebank.com>"], ["To", "Alex Rivera <arivera@northwind-shelters.com>"], ["Cc", "Chris Lane <clane@northwind-group.com>, Sam Patel <sam@northwind-group.com>"], ["Return-Path", "examplebank.com"], ["Sent", "Tue, 17 Nov 2026 16:20:37 +0000"], ["Message-ID", "<PH0PR13MB99775369EA9A6B54700E7A5ABEAE7B2@PH0PR13MB997753.namprd13.prod.outlook.com>"]], "Origin": [["First server", "2603:10b6:510:43e::17"], ["Its name", "PH0PR13MB997753.namprd13.prod.outlook.com"], ["Handed to Microsoft by", "2a01:111:f403:c001::2 · mail-westusazlp170120002.outbound.protection.outlook.com"], ["Kind", "Mail service: Microsoft 365"]], "OriginIp": "2603:10b6:510:43e::17", "Path": ["PH0PR13MB997753.namprd13.prod.outlook.com → PH0PR13MB997753.namprd13.prod.outlook.com", "PH0PR13MB997753.namprd13.prod.outlook.com [2603:10b6:510:43e::17] → SJ0PR13MB5547.namprd13.prod.outlook.com", "SJ2PR03CU001.outbound.protection.outlook.com [2a01:111:f403:c001::2] → PH7PEPF00000006.mail.protection.outlook.com", "PH7PEPF00000006.namprd04.prod.outlook.com [2603:10b6:510:323:cafe::31] → PH7PR17CA0032.outlook.office365.com", "PH7PR17CA0032.namprd17.prod.outlook.com [2603:10b6:510:323::22] → DSVP220MB768010.NAMP220.PROD.OUTLOOK.COM", "DSVP220MB768010.NAMP220.PROD.OUTLOOK.COM [2603:10b6:8:37c::20] → IA4P220MB569257.NAMP220.PROD.OUTLOOK.COM"], "Todo": "Before changing any payment setting, call the sender on a number from a statement or contract – not one from the email.", "Auth": {"spf": "pass", "dkim": "pass", "dmarc": "pass", "compauth": "pass", "reason": "100", "mailfrom": "examplebank.com", "dkim_d": "examplebank.com"}, "LinkDomains": [], "Online": {"When": "2026-11-27T16:54:14+00:00", "Computer": "WORKSTATION-01", "Errors": ["registry lookup for 2603:10b6:510:43e::17: HTTP Error 400: Bad Request"], "Keys": []}}}, "platform": {"off": {"Engine": "1.0.0", "Definitions": "base-2026.11.27", "CheckedOffline": "2026-11-27T16:54:15+00:00", "Computer": "WORKSTATION-01", "File": {"Name": "SAMPLE – Jordan_Rivera_shared_____with_you.eml", "Kind": "eml", "Bytes": 30896, "SHA256": "a49236b21ed27374626a1eac337b456d456f834abd45860b79c909ddfed8a796"}, "Message": {"Subject": "Jordan Rivera shared \",\" with you", "From": "DocSend <no-reply@docsend.com>", "FromName": "DocSend", "FromAddress": "no-reply@docsend.com", "FromDomain": "docsend.com", "To": "pat@northwind-shelters.com", "Date": "Wed, 04 Nov 2026 17:03:17 +0000"}, "Verdict": {"Level": "warn", "Label": "REAL SERVICE, UNTRUSTED MESSAGE", "Head": "DocSend really sent this, but someone else wrote it.", "Text": "Anyone can make a free account and have the real service email you. Sender checks pass because the service is genuine, so judge who is behind it and where it leads instead."}, "Sections": [{"id": "sender", "title": "DID IT REALLY COME FROM WHO IT SAYS?", "rows": [{"status": "ok", "title": "Sending server allowed (SPF)", "why": "pm-bounces.docsend.com lists 104.245.209.216 as allowed to send its mail."}, {"status": "ok", "title": "Signed by docsend.com (DKIM)", "why": "The signature matches and the message was not changed after it was sent."}, {"status": "ok", "title": "Domain policy check (DMARC)", "why": "From, signature and sending domain line up with docsend.com."}, {"status": "warn", "title": "Replies go to a different domain", "why": "Reply-To is jdr@partner-eng.example – not docsend.com."}, {"status": "warn", "title": "First contact", "why": "Microsoft added \"You don't often get email from …\": nobody in this mailbox has written to this sender before."}]}, {"id": "platform", "title": "WHO IS REALLY BEHIND IT", "rows": [{"status": "info", "title": "Real DocSend message", "why": "Sent by DocSend itself. That proves the service, not the person behind it – anyone can make a free account."}, {"status": "warn", "title": "The shared file has no name", "why": "The subject reads: Jordan Rivera shared \",\" with you. Real shares carry a document title."}]}, {"id": "links", "title": "WHERE THE LINKS REALLY GO", "rows": [{"status": "ok", "title": "6 other links look normal", "why": "Go to aka.ms, track.pstmrk.it, assets.docsend.com, ea.pstmrk.it."}, {"status": "ok", "title": "No attachments", "why": "Nothing to open or scan."}]}, {"id": "online", "title": "ONLINE CHECKS", "online": true, "rows": [{"status": "wait", "title": "Sending server owner and blocklists", "why": "Public blocklists and the registry record for 104.245.209.216."}, {"status": "wait", "title": "Today's mail records for docsend.com", "why": "Shows whether the DMARC policy is none, quarantine or reject."}, {"status": "wait", "title": "Age and reputation of the linked domains", "why": "docsend.com, pstmrk.it"}]}], "Meta": [["Subject", "Jordan Rivera shared \",\" with you"], ["From", "DocSend <no-reply@docsend.com>"], ["To", "pat@northwind-shelters.com"], ["Reply-To", "jdr@partner-eng.example"], ["Return-Path", "pm-bounces.docsend.com"], ["Sent", "Wed, 04 Nov 2026 17:03:17 +0000"], ["Message-ID", "<7807acb9-c41e-4190-bd2e-375f078065f8@docsend.com>"]], "Origin": [["First server", "104.245.209.216"], ["Its name", "mta216a-ord.mtasv.net"], ["Name in DNS", "mta216a-ord.mtasv.net"], ["Country", "US (Microsoft's lookup)"], ["Kind", "Mail service: Postmark"]], "OriginIp": "104.245.209.216", "Path": ["ip-172-26-33-238.us-east-2.compute.internal → production-pmta-useast2.internal.postmarkapp.com", "mta216a-ord.mtasv.net [104.245.209.216] → BN2PEPF000044A5.mail.protection.outlook.com", "BN2PEPF000044A5.namprd04.prod.outlook.com [2603:10b6:208:238:cafe::a4] → MN2PR22CA0025.outlook.office365.com", "MN2PR22CA0025.namprd22.prod.outlook.com [2603:10b6:208:238::30] → LV8P220MB1218.NAMP220.PROD.OUTLOOK.COM", "LV8P220MB1218.NAMP220.PROD.OUTLOOK.COM [2603:10b6:408:1bf::5] → PH7P220MB1422.NAMP220.PROD.OUTLOOK.COM"], "Todo": "Ask the recipient whether they know the person behind it, using a number you already have. Don't reply to the email.", "Auth": {"spf": "pass", "dkim": "pass", "dmarc": "pass", "compauth": "pass", "reason": "100", "mailfrom": "pm-bounces.docsend.com", "dkim_d": "docsend.com"}, "LinkDomains": ["docsend.com", "pstmrk.it"], "Online": null}, "on": {"Engine": "1.0.0", "Definitions": "base-2026.11.27", "CheckedOffline": "2026-11-27T16:54:15+00:00", "Computer": "WORKSTATION-01", "File": {"Name": "SAMPLE – Jordan_Rivera_shared_____with_you.eml", "Kind": "eml", "Bytes": 30896, "SHA256": "a49236b21ed27374626a1eac337b456d456f834abd45860b79c909ddfed8a796"}, "Message": {"Subject": "Jordan Rivera shared \",\" with you", "From": "DocSend <no-reply@docsend.com>", "FromName": "DocSend", "FromAddress": "no-reply@docsend.com", "FromDomain": "docsend.com", "To": "pat@northwind-shelters.com", "Date": "Wed, 04 Nov 2026 17:03:17 +0000"}, "Verdict": {"Level": "warn", "Label": "REAL SERVICE, UNTRUSTED MESSAGE", "Head": "DocSend really sent this, but someone else wrote it.", "Text": "Anyone can make a free account and have the real service email you. Sender checks pass because the service is genuine, so judge who is behind it and where it leads instead."}, "Sections": [{"id": "sender", "title": "DID IT REALLY COME FROM WHO IT SAYS?", "rows": [{"status": "ok", "title": "Sending server allowed (SPF)", "why": "pm-bounces.docsend.com lists 104.245.209.216 as allowed to send its mail."}, {"status": "ok", "title": "Signed by docsend.com (DKIM)", "why": "The signature matches and the message was not changed after it was sent."}, {"status": "ok", "title": "Domain policy check (DMARC)", "why": "From, signature and sending domain line up with docsend.com."}, {"status": "warn", "title": "Replies go to a different domain", "why": "Reply-To is jdr@partner-eng.example – not docsend.com."}, {"status": "warn", "title": "First contact", "why": "Microsoft added \"You don't often get email from …\": nobody in this mailbox has written to this sender before."}]}, {"id": "platform", "title": "WHO IS REALLY BEHIND IT", "rows": [{"status": "info", "title": "Real DocSend message", "why": "Sent by DocSend itself. That proves the service, not the person behind it – anyone can make a free account."}, {"status": "warn", "title": "The shared file has no name", "why": "The subject reads: Jordan Rivera shared \",\" with you. Real shares carry a document title."}]}, {"id": "links", "title": "WHERE THE LINKS REALLY GO", "rows": [{"status": "ok", "title": "6 other links look normal", "why": "Go to aka.ms, track.pstmrk.it, assets.docsend.com, ea.pstmrk.it."}, {"status": "ok", "title": "No attachments", "why": "Nothing to open or scan."}]}, {"id": "online", "title": "ONLINE CHECKS · LOOKED UP 27 NOV 11:54", "online": true, "rows": [{"status": "ok", "title": "Sending server not blocklisted", "why": "Not listed on the 12 blocklists that answered. Owner: Postmark (ActiveCampaign).", "when": "ONLINE 11:54"}, {"status": "ok", "title": "DMARC policy for docsend.com is reject", "why": "Look-alike mail from this exact domain is refused.", "when": "ONLINE 11:54"}, {"status": "ok", "title": "SPF record for docsend.com", "why": "v=spf1 include:_spf.google.com include:mail.zendesk.com include:sendgrid.net include:6191183.spf06.hubspotemail.net include:spf-001ed902.pphosted.com include:mktomail.com ~all", "when": "ONLINE 11:54"}, {"status": "ok", "title": "docsend.com registered 2012-07-18", "why": "14 years old.", "when": "ONLINE 11:54"}]}], "Meta": [["Subject", "Jordan Rivera shared \",\" with you"], ["From", "DocSend <no-reply@docsend.com>"], ["To", "pat@northwind-shelters.com"], ["Reply-To", "jdr@partner-eng.example"], ["Return-Path", "pm-bounces.docsend.com"], ["Sent", "Wed, 04 Nov 2026 17:03:17 +0000"], ["Message-ID", "<7807acb9-c41e-4190-bd2e-375f078065f8@docsend.com>"]], "Origin": [["First server", "104.245.209.216"], ["Its name", "mta216a-ord.mtasv.net"], ["Name in DNS", "mta216a-ord.mtasv.net"], ["Country", "US (Microsoft's lookup)"], ["Kind", "Mail service: Postmark"]], "OriginIp": "104.245.209.216", "Path": ["ip-172-26-33-238.us-east-2.compute.internal → production-pmta-useast2.internal.postmarkapp.com", "mta216a-ord.mtasv.net [104.245.209.216] → BN2PEPF000044A5.mail.protection.outlook.com", "BN2PEPF000044A5.namprd04.prod.outlook.com [2603:10b6:208:238:cafe::a4] → MN2PR22CA0025.outlook.office365.com", "MN2PR22CA0025.namprd22.prod.outlook.com [2603:10b6:208:238::30] → LV8P220MB1218.NAMP220.PROD.OUTLOOK.COM", "LV8P220MB1218.NAMP220.PROD.OUTLOOK.COM [2603:10b6:408:1bf::5] → PH7P220MB1422.NAMP220.PROD.OUTLOOK.COM"], "Todo": "Ask the recipient whether they know the person behind it, using a number you already have. Don't reply to the email.", "Auth": {"spf": "pass", "dkim": "pass", "dmarc": "pass", "compauth": "pass", "reason": "100", "mailfrom": "pm-bounces.docsend.com", "dkim_d": "docsend.com"}, "LinkDomains": ["docsend.com", "pstmrk.it"], "Online": {"When": "2026-11-27T16:54:15+00:00", "Computer": "WORKSTATION-01", "Errors": ["registry for pstmrk.it: HTTP Error 404: Not Found"], "Keys": []}}}, "pasted": {"off": {"Engine": "1.0.0", "Definitions": "base-2026.11.27", "CheckedOffline": "2026-11-27T16:54:38+00:00", "Computer": "WORKSTATION-01", "File": {"Name": "pasted-headers.txt", "Kind": "headers", "Bytes": 7320, "SHA256": "185fbe1f8a5676272ca9bb0f810dc36a24ca06f786dd1586c75725f69576e5ea"}, "Message": {"Subject": "2026 Base Salary Adjustment ñ Annual Compensation Update", "From": "AdobeSign via Northwind <sam@northwind-shelters.com>", "FromName": "AdobeSign via Northwind", "FromAddress": "sam@northwind-shelters.com", "FromDomain": "northwind-shelters.com", "To": "sam@northwind-shelters.com", "Date": "Thu, 26 Nov 2026 21:15:37 +0000"}, "Verdict": {"Level": "bad", "Label": "FORGED SENDER – DO NOT TRUST", "Head": "This email did not come from northwind-shelters.com.", "Text": "The sender checks fail: 192-210-194-21-host.colocrossing.com is not allowed to send for northwind-shelters.com."}, "Sections": [{"id": "sender", "title": "DID IT REALLY COME FROM WHO IT SAYS?", "rows": [{"status": "bad", "title": "Sending server not allowed (SPF)", "why": "northwind-shelters.com does not list 192.210.194.21 as a server that may send its mail."}, {"status": "bad", "title": "No digital signature (DKIM)", "why": "The message is not signed, so nothing proves it came from northwind-shelters.com."}, {"status": "bad", "title": "Domain policy check (DMARC)", "why": "Fails: neither SPF nor DKIM line up with the From address sam@northwind-shelters.com."}, {"status": "warn", "title": "Microsoft delivered it anyway", "why": "Microsoft's overall result says \"pass\" (compauth reason 702) even though the checks failed. That is why it reached the inbox. Set the domain's DMARC policy to reject."}, {"status": "warn", "title": "Sent to itself", "why": "From and To are both sam@northwind-shelters.com. Spoofers do this to hide the real recipient list."}, {"status": "warn", "title": "Name borrows a brand", "why": "Display name is \"AdobeSign via Northwind\", but the address is sam@northwind-shelters.com – not AdobeSign."}, {"status": "warn", "title": "Started on a rented server", "why": "192-210-194-21-host.colocrossing.com (ColoCrossing), not a mail service."}]}, {"id": "links", "title": "WHERE THE LINKS REALLY GO", "rows": [{"status": "wait", "title": "Links and attachments", "why": "Only headers were pasted. Check the whole .eml or .msg file to unwrap links and look at attachments."}]}, {"id": "online", "title": "ONLINE CHECKS", "online": true, "rows": [{"status": "wait", "title": "Sending server owner and blocklists", "why": "Public blocklists and the registry record for 192.210.194.21."}, {"status": "wait", "title": "Today's mail records for northwind-shelters.com", "why": "Shows whether the DMARC policy is none, quarantine or reject."}]}], "Meta": [["Subject", "2026 Base Salary Adjustment ñ Annual Compensation Update"], ["From", "AdobeSign via Northwind <sam@northwind-shelters.com>"], ["To", "sam@northwind-shelters.com"], ["Return-Path", "northwind-shelters.com"], ["Sent", "Thu, 26 Nov 2026 21:15:37 +0000"], ["Message-ID", "<aa306125-68ae-44a6-b3a8-fa698903005d@MWH0EPF000C6187.namprd02.prod.outlook.com>"]], "Origin": [["First server", "192.210.194.21"], ["Its name", "[192.210.194.21]"], ["Name in DNS", "192-210-194-21-host.colocrossing.com"], ["Country", "US (Microsoft's lookup)"], ["Kind", "Rented hosting server (ColoCrossing) – not a mail service"]], "OriginIp": "192.210.194.21", "Path": ["192.210.194.21 → MWH0EPF000C6187.mail.protection.outlook.com", "MWH0EPF000C6187.namprd02.prod.outlook.com [2603:10b6:a03:33a:cafe::92] → SJ0PR03CA0026.outlook.office365.com", "SJ0PR03CA0026.namprd03.prod.outlook.com [2603:10b6:a03:33a::31] → PH7P220MB1253.NAMP220.PROD.OUTLOOK.COM", "PH7P220MB1253.NAMP220.PROD.OUTLOOK.COM [2603:10b6:510:318::10] → LV8P220MB1507.NAMP220.PROD.OUTLOOK.COM"], "Todo": "Set the DMARC policy for northwind-shelters.com to quarantine, then reject, so mail like this is refused.", "Auth": {"spf": "fail", "dkim": "none", "dmarc": "fail", "compauth": "pass", "reason": "702", "mailfrom": "northwind-shelters.com", "dkim_d": ""}, "LinkDomains": [], "Online": null}, "on": {"Engine": "1.0.0", "Definitions": "base-2026.11.27", "CheckedOffline": "2026-11-27T16:54:38+00:00", "Computer": "WORKSTATION-01", "File": {"Name": "pasted-headers.txt", "Kind": "headers", "Bytes": 7320, "SHA256": "185fbe1f8a5676272ca9bb0f810dc36a24ca06f786dd1586c75725f69576e5ea"}, "Message": {"Subject": "2026 Base Salary Adjustment ñ Annual Compensation Update", "From": "AdobeSign via Northwind <sam@northwind-shelters.com>", "FromName": "AdobeSign via Northwind", "FromAddress": "sam@northwind-shelters.com", "FromDomain": "northwind-shelters.com", "To": "sam@northwind-shelters.com", "Date": "Thu, 26 Nov 2026 21:15:37 +0000"}, "Verdict": {"Level": "bad", "Label": "FORGED SENDER – DO NOT TRUST", "Head": "This email did not come from northwind-shelters.com.", "Text": "The sender checks fail: 192-210-194-21-host.colocrossing.com is not allowed to send for northwind-shelters.com."}, "Sections": [{"id": "sender", "title": "DID IT REALLY COME FROM WHO IT SAYS?", "rows": [{"status": "bad", "title": "Sending server not allowed (SPF)", "why": "northwind-shelters.com does not list 192.210.194.21 as a server that may send its mail."}, {"status": "bad", "title": "No digital signature (DKIM)", "why": "The message is not signed, so nothing proves it came from northwind-shelters.com."}, {"status": "bad", "title": "Domain policy check (DMARC)", "why": "Fails: neither SPF nor DKIM line up with the From address sam@northwind-shelters.com."}, {"status": "warn", "title": "Microsoft delivered it anyway", "why": "Microsoft's overall result says \"pass\" (compauth reason 702) even though the checks failed. That is why it reached the inbox. Set the domain's DMARC policy to reject."}, {"status": "warn", "title": "Sent to itself", "why": "From and To are both sam@northwind-shelters.com. Spoofers do this to hide the real recipient list."}, {"status": "warn", "title": "Name borrows a brand", "why": "Display name is \"AdobeSign via Northwind\", but the address is sam@northwind-shelters.com – not AdobeSign."}, {"status": "warn", "title": "Started on a rented server", "why": "192-210-194-21-host.colocrossing.com (ColoCrossing), not a mail service."}]}, {"id": "links", "title": "WHERE THE LINKS REALLY GO", "rows": [{"status": "wait", "title": "Links and attachments", "why": "Only headers were pasted. Check the whole .eml or .msg file to unwrap links and look at attachments."}]}, {"id": "online", "title": "ONLINE CHECKS · LOOKED UP 27 NOV 11:54", "online": true, "rows": [{"status": "bad", "title": "Sending server is blocklisted", "why": "Listed on Spamhaus ZEN and SpamCop. Owner: NETTECH-COLOCROSSING.", "when": "ONLINE 11:54"}, {"status": "warn", "title": "DMARC policy for northwind-shelters.com is \"none\"", "why": "Mail that fails the checks is still delivered. Change it to quarantine, then reject.", "when": "ONLINE 11:54"}, {"status": "ok", "title": "SPF record for northwind-shelters.com", "why": "v=spf1 include:spf.protection.outlook.com ip4:130.131.20.250 -all", "when": "ONLINE 11:54"}, {"status": "ok", "title": "northwind-shelters.com registered 2018-03-09", "why": "8 years old.", "when": "ONLINE 11:54"}]}], "Meta": [["Subject", "2026 Base Salary Adjustment ñ Annual Compensation Update"], ["From", "AdobeSign via Northwind <sam@northwind-shelters.com>"], ["To", "sam@northwind-shelters.com"], ["Return-Path", "northwind-shelters.com"], ["Sent", "Thu, 26 Nov 2026 21:15:37 +0000"], ["Message-ID", "<aa306125-68ae-44a6-b3a8-fa698903005d@MWH0EPF000C6187.namprd02.prod.outlook.com>"]], "Origin": [["First server", "192.210.194.21"], ["Its name", "[192.210.194.21]"], ["Name in DNS", "192-210-194-21-host.colocrossing.com"], ["Country", "US (Microsoft's lookup)"], ["Kind", "Rented hosting server (ColoCrossing) – not a mail service"]], "OriginIp": "192.210.194.21", "Path": ["192.210.194.21 → MWH0EPF000C6187.mail.protection.outlook.com", "MWH0EPF000C6187.namprd02.prod.outlook.com [2603:10b6:a03:33a:cafe::92] → SJ0PR03CA0026.outlook.office365.com", "SJ0PR03CA0026.namprd03.prod.outlook.com [2603:10b6:a03:33a::31] → PH7P220MB1253.NAMP220.PROD.OUTLOOK.COM", "PH7P220MB1253.NAMP220.PROD.OUTLOOK.COM [2603:10b6:510:318::10] → LV8P220MB1507.NAMP220.PROD.OUTLOOK.COM"], "Todo": "Set the DMARC policy for northwind-shelters.com to quarantine, then reject, so mail like this is refused.", "Auth": {"spf": "fail", "dkim": "none", "dmarc": "fail", "compauth": "pass", "reason": "702", "mailfrom": "northwind-shelters.com", "dkim_d": ""}, "LinkDomains": [], "Online": {"When": "2026-11-27T16:54:38+00:00", "Computer": "WORKSTATION-01", "Errors": [], "Keys": []}}}};
+var E_SAMPLE_IDS = ['phish', 'genuine', 'platform'];
+var E_PASTE_SAMPLE = "Received: from PH7P220MB1253.NAMP220.PROD.OUTLOOK.COM (2603:10b6:510:318::10)\n by LV8P220MB1507.NAMP220.PROD.OUTLOOK.COM with HTTPS; Thu, 26 Nov 2026\n 21:15:41 +0000\nReceived: from SJ0PR03CA0026.namprd03.prod.outlook.com (2603:10b6:a03:33a::31)\n by PH7P220MB1253.NAMP220.PROD.OUTLOOK.COM (2603:10b6:510:318::10) with\n Microsoft SMTP Server (version=TLS1_2,\n cipher=TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384) id 15.21.662.7; Thu, 26 Nov\n 2026 21:15:39 +0000\nReceived: from MWH0EPF000C6187.namprd02.prod.outlook.com\n (2603:10b6:a03:33a:cafe::92) by SJ0PR03CA0026.outlook.office365.com\n (2603:10b6:a03:33a::31) with Microsoft SMTP Server (version=TLS1_3,\n cipher=TLS_AES_256_GCM_SHA384) id 15.21.592.13 via Frontend Transport; Thu,\n 26 Nov 2026 21:15:37 +0000\nAuthentication-Results: mx.microsoft.com 1; spf=fail (sender IP is\n 192.210.194.21) smtp.mailfrom=northwind-shelters.com; dkim=none (message not\n signed) header.d=none;dmarc=fail action=none\n header.from=northwind-shelters.com;compauth=pass reason=702\nReceived: from [192.210.194.21] (192.210.194.21) by\n MWH0EPF000C6187.mail.protection.outlook.com (10.167.249.119) with Microsoft\n SMTP Server id 15.21.688.5 via Frontend Transport; Thu, 26 Nov 2026 21:15:37\n +0000\nSubject: 2026 Base Salary Adjustment \u00f1 Annual Compensation Update\nTo: <sam@northwind-shelters.com>\nFrom: AdobeSign via Northwind <sam@northwind-shelters.com>\nDate: Thu, 26 Nov 2026 21:15:37 +0000\nReturn-Path: sam@northwind-shelters.com\nX-MS-Exchange-Organization-AuthAs: Anonymous\nX-Forefront-Antispam-Report: CIP:192.210.194.21;CTRY:US;LANG:en;SCL:1;SRV:;IPV:NLI;SFV:NSPM;H:[192.210.194.21];PTR:192-210-194-21-host.colocrossing.com;CAT:NONE;SFS:(13230040)(20260210001799006)(704160111799003)(704161311799003)(202602250001799009)(7149299003)(260918215300599003)(260918224100599003)(27102699006)(19002099009)(18002099003)(4076899003)(8096899003)(261120114016399006)(55112099003)(56012099006)(5063699009)(261026140227099003)(261022105027099003)(261028144727099003)(261009223027099003)(261021123027099003)(261021135927099003)(10067099003)(261026121527099003)(3760100006);DIR:INB;";
+var E_TAG = { ok: ['PASS', '#1c6b31'], warn: ['CHECK', '#8a5a00'], bad: ['FAIL', '#a11b12'], wait: ['ONLINE', '#8e8e93'], info: ['INFO', '#0858b3'] };
+var E_VCOL = { bad: ['#d70015', 'M7 7l10 10M17 7L7 17', '#a11b12'], warn: ['#f0a400', 'M12 7v6M12 16.5v.5', '#8a5a00'], ok: ['#1f9d45', 'M6 12.5l4 4 8-9', '#1c6b31'], info: ['#0a6cdb', 'M12 10v6M12 7v.5', '#0858b3'] };
+// Turns one Email check report (the engine's report.json) into what the screen shows. Used by the prototype and the app.
+function eView(rep, o) {
+  var s = o.s, self = o.self;
+  var count = { ok: 0, warn: 0, bad: 0, wait: 0, info: 0 }; var first = '';
+  var sections = (rep.Sections || []).map(function (sec, si) {
+    return { title: sec.title, rows: (sec.rows || []).map(function (r, ri) {
+      var st = E_TAG[r.status] ? r.status : 'info'; count[st]++;
+      var key = si + '-' + ri; if (!first && (st === 'bad' || (st === 'warn' && !first))) { first = key; }
+      var on = key === (s.eRowSel || '');
+      return { key: key, isOk: st === 'ok', isWarn: st === 'warn', isBad: st === 'bad', isWait: st === 'wait', isInfo: st === 'info', title: r.title, why: r.why, when: r.when || '',
+        tag: E_TAG[st][0], tagStyle: 'flex: none; font-size: 12px; font-weight: 600; white-space: nowrap; color: ' + E_TAG[st][1] + ';',
+        hasChain: !!(r.chain && r.chain.length), chain: (r.chain || []).map(function (h, hi) { return { n: hi + 1, host: h.host, path: h.path, note: h.note }; }),
+        isLink: !!r.safe, safe: r.safe || '',
+        copySafe: function () { o.copy(r.safe || ''); },
+        pick: function () { self.setState({ eRowSel: key }); } };
+    }) };
+  });
+  var selKey = s.eRowSel || first || '0-0'; var det = null;
+  sections.forEach(function (sec) { sec.rows.forEach(function (r) { var on = r.key === selKey; if (on) { det = r; } r.sel = on;
+    r.rowStyle = 'width: 100%; display: flex; align-items: center; gap: 12px; min-height: 54px; padding: 6px 20px; border: 0; border-bottom: 1px solid #f0f0f3; text-align: left; ' + (on ? 'background: #e8f1fc; box-shadow: inset 3px 0 0 #0a6cdb;' : 'background: transparent;'); }); });
+  det = det || (sections[0] && sections[0].rows[0]) || { tag: '', tagStyle: '', title: '', why: '', hasChain: false, chain: [], isLink: false, copySafe: function () {} };
+  var lv = (rep.Verdict && rep.Verdict.Level) || 'info'; var vc = E_VCOL[lv] || E_VCOL.info;
+  var onl = rep.Online; var hm = function (t) { var d = new Date(t); return isNaN(d) ? '' : d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }); };
+  var ban = onl ? ['#e3f6e8', '#1c6b31', 'M6 12.5l4 4 8-9', 'Offline checks ' + hm(rep.CheckedOffline) + ' · updated online ' + hm(onl.When) + (onl.Computer ? ' on ' + onl.Computer : '') + (onl.Errors && onl.Errors.length ? ' · ' + onl.Errors.length + ' lookup(s) did not answer' : '')]
+    : o.updating ? ['#e8f1fc', '#0a6cdb', 'M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0', 'Looking up blocklists, mail records and reputation · links are not opened']
+    : o.net ? ['#e8f1fc', '#0a6cdb', 'M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0', 'Offline checks done (definitions ' + (rep.Definitions || '') + ') · internet found, ' + count.wait + ' online checks available']
+    : ['#e3e3e8', '#3c3c43', 'M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0M3 3l18 18', 'Offline checks done (definitions ' + (rep.Definitions || '') + ') · no internet here. Save the report and update it on a connected computer.'];
+  var kv = function (a) { return (a || []).map(function (m) { return { k: m[0], v: m[1] }; }); };
+  var file = rep.File || {};
+  return {
+    eSections: sections, eDetTag: det.tag, eDetTagStyle: det.tagStyle, eDetTitle: det.title, eDetWhy: det.why, eDetHasChain: det.hasChain, eDetChain: det.chain, eDetIsLink: det.isLink, eDetCopySafe: det.copySafe, eDetSafe: det.safe || '',
+    eNBad: count.bad, eNWarn: count.warn, eNOk: count.ok, eNWait: count.wait,
+    eBannerStyle: 'flex: none; display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 4px 20px; box-sizing: border-box; font-size: 13px; line-height: 18px; border-bottom: 1px solid #e5e5ea; background: ' + ban[0] + '; color: ' + ban[1] + ';',
+    eBannerIcon: ban[2], eBannerText: ban[3], eCanUpdate: !!o.net && !onl && !o.updating, eUpdating: !!o.updating, eUpdPct: o.updPct || 0,
+    eVerdictStyle: 'flex: none; display: flex; align-items: center; gap: 14px; padding: 14px 20px; background: #ffffff; border-bottom: 1px solid #e5e5ea; box-shadow: inset 5px 0 0 ' + vc[0] + ';',
+    eVerdictIconBox: 'flex: none; width: 42px; height: 42px; display: flex; align-items: center; justify-content: center; background: ' + vc[0] + '; ' + (lv === 'bad' ? 'clip-path: polygon(30% 0, 70% 0, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0 70%, 0 30%);' : lv === 'warn' ? 'clip-path: polygon(50% 4%, 100% 96%, 0 96%); padding-top: 8px; box-sizing: border-box;' : 'border-radius: 50%;'),
+    eVerdictIcon: vc[1], eVerdictLbl: (rep.Verdict && rep.Verdict.Label) || '', eVerdictLblStyle: 'font-size: 13px; font-weight: 600; letter-spacing: 0.02em; color: ' + vc[2] + ';',
+    eHead: (rep.Verdict && rep.Verdict.Head) || '', eText: (rep.Verdict && rep.Verdict.Text) || '',
+    eMeta: kv(rep.Meta).concat([{ k: 'File', v: (file.Name || '') + ' · ' + (file.Bytes || 0) + ' bytes · SHA-256 ' + (file.SHA256 || '') }]), eOrigin: kv(rep.Origin), ePath: rep.Path || [], eTodo: rep.Todo || '',
+    eSummary: ((rep.Verdict && rep.Verdict.Label) || '') + ' – ' + ((rep.Message && rep.Message.Subject) || '') + ' (' + count.bad + ' failed, ' + count.warn + ' need attention)'
+  };
+}
+function eListRow(subject, from, level, label, cur, open) {
+  var col = { bad: '#d70015', warn: '#f0a400', ok: '#1f9d45', info: '#0a6cdb' }[level] || '#c6c6c8';
+  return { subject: subject || '(no subject)', from: from, dot: col, state: label || 'Not checked yet', stateColor: { bad: '#a11b12', warn: '#8a5a00', ok: '#1c6b31', info: '#0858b3' }[level] || '#8e8e93', open: open,
+    style: 'width: 100%; display: flex; gap: 10px; align-items: flex-start; padding: 12px 16px; border: 0; border-bottom: 1px solid #f0f0f3; text-align: left; ' + (cur ? 'background: #e8f1fc; box-shadow: inset 3px 0 0 #0a6cdb;' : 'background: transparent;') };
+}
+// ----- updates: [id, group, name, installed, latest, source, what, notes[], cases, auto]
+var UPD = [
+  ['app', 'APP', 'traceCORE', '7.2.2', '7.2.3', 'github.com/examiner895/tracecore · Releases', 'The program, its scripts and this interface.', ['Email check with offline and online sender checks', 'Full-window layout with side-by-side panes', 'Updates screen, version freeze per case', 'Fix: stop button on the progress page responds immediately'], '', false],
+  ['velo', 'ENGINES', 'Velociraptor', '0.77.3', '0.77.3', 'Velocidex · GitHub release, maker signature checked', 'Collects and reads Windows evidence: event logs, registry, browser and file-system records.', ['No change'], '', false],
+  ['ez', 'ENGINES', 'EZ Tools (EvtxECmd, RECmd, MFTECmd…)', '2026.10.30', '2026.11.21', 'Eric Zimmerman · maker signature checked', 'Parses event logs, registry hives and the NTFS file table into timelines.', ['EvtxECmd: faster on large Security logs', 'MFTECmd: reads $LogFile records from newer Windows 11 builds'], 'Used by 1 case: CASE-2026-0001', false],
+  ['hind', 'ENGINES', 'Hindsight', '2025.07', '2025.07', 'obsidianforensics · GitHub release', 'Reads Chrome and Edge history, downloads, cookies and sessions.', ['No change'], '', false],
+  ['yara', 'ENGINES', 'YARA', '4.5.4', '4.5.4', 'VirusTotal · GitHub release', 'Matches files against malware rules.', ['No change'], '', false],
+  ['sys', 'ENGINES', 'Sysinternals tools', '2026.10.08', '2026.11.17', 'Microsoft · download.sysinternals.com, Microsoft signature checked', 'Start-up items, file signatures, connections and more. Not shipped with the public edition; fetched from Microsoft.', ['Autoruns 14.2: new scheduled-task locations', 'Sigcheck 2.92: catalog-signed driver fix'], '', false],
+  ['mail', 'DEFINITIONS', 'Mail Intel', '2026.11.27', '2026.11.27', 'Elemental pack (GitHub) + URLhaus, Spamhaus DROP, iptoasn, Tranco', 'What Email check knows offline: phishing links, criminal servers, real mail services, look-alikes and known tricks.', ['+612 phishing links, −1,040 expired', '+2 rules: Google app-password alert abuse, recovery-contact request'], 'Previous 2026.11.25 kept: used by 1 email report', true],
+  ['sigma', 'DEFINITIONS', 'Sigma rules (event logs)', 'r2026-11-24', 'r2026-11-24', 'SigmaHQ · Detection Rule License 1.1', 'Community rules that spot attacker activity in Windows event logs.', ['+14 rules, including 3 for remote-support tool installs'], 'Previous r2026-11-10 kept: used by 1 case', true],
+  ['maps', 'DEFINITIONS', 'Event log maps', '2026-11-20', '2026-11-20', 'EvtxECmd maps · MIT', 'How each Windows and Microsoft app event ID is laid out, so fields land in the right timeline columns.', ['+6 maps: Windows 11 24H2 sign-in events, Defender ASR'], '', true],
+  ['kape', 'DEFINITIONS', 'Artifact locations (KAPE targets)', '2026-11-12', '2026-11-12', 'KapeFiles · MIT', 'Where each app keeps its logs and history, so collections stay current as apps change.', ['No change'], '', true],
+  ['rmm', 'DEFINITIONS', 'Remote-access tools (LOLRMM)', '2026-11-25', '2026-11-25', 'lolrmm.io · Apache-2.0', 'Every known remote-support tool with its files, services and network signs – for "did someone remote in?".', ['+3 tools added'], 'Previous 2026-11-02 kept: used by 1 case', true],
+  ['yrules', 'DEFINITIONS', 'YARA rules (signature-base)', '2026-11-19', '2026-11-19', 'Neo23x0 · Detection Rule License 1.1', 'Malware and hacking-tool rules for file scans.', ['No change'], '', true],
+  ['m365', 'DEFINITIONS', 'Microsoft 365 and Entra log maps', '2026.11', '2026.11', 'Microsoft Learn schemas · Elemental', 'How to read exported Microsoft 365 audit logs and Entra sign-in logs.', ['New sign-in fields: token protection, session ID', 'Audit log: MailItemsAccessed for standard licences'], '', true],
+  ['bank', 'DEFINITIONS', 'Bank log import profiles', '3 banks', '3 banks', 'Elemental', 'Column layouts for bank session and ACH exports (Example Bank, PNC, Chase).', ['No change'], '', true]
+];
+// ----- clients › matters › cases (each piece of data belongs to exactly one place)
+var CM_CLIENTS = [
+  { id: 'els', name: 'Northwind Shelters', profile: [['Office internet', '203.0.113.30 · Corp Office'], ['Home internet', '198.51.100.28 · Sam (home)'], ['Banks', 'Example Bank'], ['May approve payments', 'Approver A, Approver B'], ['Mail domains', 'northwind-shelters.com, elementalenterprise.com']],
+    matters: [
+      { id: 'dbach', name: 'Example Bank ACH fraud', period: '2 Nov – 5 Nov 2026', tz: 'Eastern', color: '#0a6cdb',
+        inputs: [['B01', 'Example Bank emails', '14 messages', '9 Nov · examiner', '4be1…9c02'], ['B02', 'Bank sign-in log (from screenshots)', '129 rows', '9 Nov · examiner', 'a7d3…11fe'], ['B03', 'ACH notices', '3 PDFs', '9 Nov · examiner', '52c9…e7a0'], ['C01', 'AT&T call records', '61 rows', '12 Nov · examiner', 'f018…3b6d'], ['S01', 'Statements (daily log, bank contact)', '18 rows', '9 Nov · examiner', '0e7a…d415']],
+        cases: [
+          { id: 'c1', name: 'WORKSTATION-01 – incident trace', kind: 'Computer', who: 'Windows user user1', runs: [['Incident trace', '25 Nov 1:49 PM', 'Done · 48 min'], ['Incident trace', '24 Nov 9:12 AM', 'Stopped by examiner']], uses: ['B01', 'B02', 'B03', 'C01', 'S01'], versions: 'App 7.2.2 · Engines 2026.10 · Definitions 2026.11.25', inMatter: true },
+          { id: 'c2', name: 'OS-ENTERPRISE – usage timeline', kind: 'Computer', who: 'Windows user user2', runs: [['Usage timeline', '12 Nov 3:05 PM', 'Done']], uses: ['S01'], versions: 'App 7.2.0 · Engines 2026.10 · Definitions 2026.11.10', inMatter: true },
+          { id: 'c3', name: 'Mailbox – sam@northwind-shelters.com', kind: 'Email', who: 'Microsoft 365 mailbox export', runs: [['Email scan', '26 Nov 10:40 AM', 'Done · 41 flagged of 1,140']], uses: ['B01'], versions: 'App 7.2.2 · Definitions 2026.11.25', inMatter: false }
+        ] }
+    ] },
+  { id: 'psh', name: 'Client B', profile: [['Banks', 'Not set'], ['Mail domains', 'clientb.example, clientc.example']],
+    matters: [
+      { id: 'tnv', name: 'Handbook phishing lure', period: '10 Nov 2026', tz: 'Eastern', color: '#8944ab',
+        inputs: [],
+        cases: [{ id: 'c4', name: 'Email check – Employee Handbook lure', kind: 'Email', who: 'Added later from a Quick check (27 Nov)', runs: [['Email check', '27 Nov 9:14 AM', 'Phishing']], uses: [], versions: 'App 7.2.2 · Definitions 2026.11.25', inMatter: false }] }
+    ] }
+];
 var GUIDE = [
   { title: 'Five ways to use one drive', items: ['IT health check: performance, security, updates and software, hardware and network for one computer. Findings with what to do, a checklist, a timeline and a PDF. Typical run: 2–8 minutes.', 'Computer usage timeline: one user and a period, when the computer was used, programs and websites, how each page was opened, and a check against a claimed schedule.', 'Evidence timeline and Case timeline: records from outside the computer, checked and compared with the computer, reviewed row by row and published.', 'Incident trace: trace what happened on one computer in a set period, one master PDF and sealed evidence for authorities.', 'Offline examination: a Windows drive that is not running, including from the bootable tool USB.'] },
   { title: 'IT health check', items: ['Reads Windows event logs for the chosen period (7, 30, 90 days or set dates) and the computer\'s current settings.', 'Hardware & network is one choice in the window and produces two report areas.', 'Security software: every antivirus, anti-spyware and firewall product Windows Security Center lists (Defender, Malwarebytes and others, one or several), whether each is on and up to date, its program signature, and every time one was switched off, paused or changed in the period.', 'Advanced options add the Sysinternals programs you linked, Windows tools (battery report, quick network test, Windows Update and winget checks) and the Fix-it script.'] },
@@ -1861,6 +2570,9 @@ class Component extends DCLogic {
       oEvid: true, oBrowser: true, oWu: false, oDel: true, oHealth: true, oDays: '30', oCase: '', oMsg: '', oMsgKind: '', oProgress: 0,
       // other screens
       guideOpen: 'Five ways to use one drive', repFilter: 'all', diagFilter: 'all',
+      cmSel: 'm:dbach', cmNew: '', cmErr: '', eQuick: false, cmOpen: 'c1', cmIn: { c1: true, c2: true, c3: false, c4: false }, cmUses: {}, ghState: 'off', uInst: {}, uSel: 'app', uPct: 0, uBusy: '', uPrev: {}, defVer: '2026.11.25', defAge: '2 days old', defAgeDays: 2, defLearned: 37, defMsg: '', defUpd: -1, eFrom: 'file', eStage: 'pick', eTab: 'checks', eRowSel: '', eChecked: {}, olSel: 'when', kpExists: false, kpUnlocked: false, kpPass: '', kpPass2: '', kpErr: '', eSel: 'phish', ePasted2: false, ePct: 0, eNet: true, eUpdated: {}, eUpdating: false, eUpdPct: 0, eWhy: {}, ePasted: E_PASTE_SAMPLE, ePasteErr: '',
+      fTopics: { bank: true }, fBanks: 'Example Bank', fApprovers: 'Approver A, Approver B', fPayees: 'Vendor A, Vendor B', fPayChange: '',
+      olOffer: true, olAsk: true, olUsSubmit: false, olKeys: { vt: '', us: '', mx: '' }, olDraft: { vt: '', us: '', mx: '' }, olErr: {},
       setTab: 'components', comp: 'sysinternals', accepted: false, linked: { sysinternals: false, velociraptor: false, libpff: false, bulk_extractor: false }, dl: -1, dlFor: ''
     };
   }
@@ -2006,6 +2718,48 @@ class Component extends DCLogic {
     this.setState({ oUnlocked: u, oUnlockOpen: false, oSecret: '', oUnlockErr: '', oShow: false, toast: s.oSel + ': unlocked. The key was not saved or logged.' });
   }
 
+  // ----- email check
+  eOpen(id, pasted) {
+    var self = this;
+    var ck = copy(this.state.eChecked); ck[pasted ? 'pasted' : id] = true;
+    this.setState({ screen: 'email', eStage: 'checking', eSel: id, ePasted2: !!pasted, ePct: 0, eWhy: {}, eUpdating: false, eTab: 'checks', eRowSel: '', eChecked: ck, toast: '' });
+    this.tick('email', 60, function () {
+      var p = Math.min(100, self.state.ePct + 4);
+      self.setState(p >= 100 ? { ePct: 100, eStage: 'report' } : { ePct: p });
+      return p < 100;
+    });
+  }
+  eUpdate() {
+    var self = this; var id = this.state.eSel;
+    this.setState({ eUpdating: true, eUpdPct: 0 });
+    this.tick('emailOnline', 70, function () {
+      var p = Math.min(100, self.state.eUpdPct + 5);
+      if (p >= 100) { var u = copy(self.state.eUpdated); u[self.state.ePasted2 ? 'pasted' : id] = true; self.setState({ eUpdating: false, eUpdPct: 100, eUpdated: u, toast: 'Online checks added. Each result shows when it was looked up.' }); return false; }
+      self.setState({ eUpdPct: p }); return true;
+    });
+  }
+
+  // ----- clients › matters › cases (prototype behaviour on CM_CLIENTS; the app overrides these with the engine)
+  cmUsesOf(k) { return this.state.cmUses[k.id] || k.uses; }
+  cmInOf(k) { return !!this.state.cmIn[k.id]; }
+  cmToggleIn(m, k) { var o = copy(this.state.cmIn); o[k.id] = !o[k.id]; this.setState({ cmIn: o }); }
+  cmToggleUse(m, k, code) { var u = this.cmUsesOf(k).slice(); var at = u.indexOf(code); if (at >= 0) { u.splice(at, 1); } else { u.push(code); } var o = copy(this.state.cmUses); o[k.id] = u; this.setState({ cmUses: o }); }
+  cmOpenCase(m, k) { this.setState({ cmOpen: k.id, toast: 'Case open: ' + k.name + '. New runs and email checks go into this case only.' }); }
+  cmCloseCase() { this.setState({ cmOpen: '', toast: 'Case closed. New runs and email checks are not linked to any case until you open one.' }); }
+  cmImport(m) { this.say(OTHER_NOTE + 'a file picker. The file is copied into the matter with its fingerprint, original name, who imported it and when.'); }
+  cmMatterTimeline(m) { this.go('case', { caseTab: 'review' }); }
+  cmCreate(kind) { this.setState({ cmNew: '', toast: (kind === 'client' ? 'Client' : kind === 'matter' ? 'Matter' : 'Case') + ' created (prototype).' }); }
+  cmAssign(m, cid) { this.say('Matter assigned (prototype).'); }
+  cmLegacy() { return []; }
+  cmLink(m, k, p) {}
+  cmOpenRun(r) { this.say(OTHER_NOTE + 'the run folder in File Explorer.'); }
+  cmThisComputer() { return 'WORKSTATION-01'; }
+  eAddToCase(x) { this.setState({ eQuick: false, toast: 'Added to ' + x.k.name + ', marked "added later from a Quick check" with fingerprints.' }); }
+
+  // ----- drive passphrase for online-lookup keys (prototype; the app calls the engine)
+  kpCreate() { var s = this.state; if ((s.kpPass || '').length < 12) { this.setState({ kpErr: 'Use 12 characters or more (a short sentence works well).' }); return; } if (s.kpPass !== s.kpPass2) { this.setState({ kpErr: 'The two passphrases are different.' }); return; } this.setState({ kpExists: true, kpUnlocked: true, kpPass: '', kpPass2: '', kpErr: '', toast: 'Passphrase set. Add your keys now.' }); }
+  kpUnlock() { if ((this.state.kpPass || '').length < 12) { this.setState({ kpErr: 'Wrong passphrase.' }); return; } this.setState({ kpUnlocked: true, kpPass: '', kpErr: '', toast: 'Keys unlocked until traceCORE closes.' }); }
+
   // ----- settings
   setLinked(id, val, extra) { var l = copy(this.state.linked); l[id] = val; var st = { linked: l }; if (extra) { for (var k in extra) { st[k] = extra[k]; } } this.setState(st); }
   startDownload() {
@@ -2035,15 +2789,15 @@ class Component extends DCLogic {
       };
     }
     var navMain = [
-      navItem('Home', 'home', 'home'), navItem('IT health check', 'health', 'health'), navItem('Usage timeline', 'usage', 'usage'),
+      navItem('Home', 'home', 'home'), navItem('Cases', 'cases', 'cases'), navItem('IT health check', 'health', 'health'), navItem('Usage timeline', 'usage', 'usage'),
       navItem('Evidence timeline', 'evidence', 'evidence'), navItem('Case timeline', 'caseT', 'case'), navItem('Incident trace', 'fraud', 'fraud'),
-      navItem('Offline examination', 'offline', 'offline')
+      navItem('Offline examination', 'offline', 'offline'), navItem('Email check', 'email', 'email')
     ];
-    var navMore = [navItem('What it checks', 'checks', 'checks'), navItem('Reports', 'reports', 'reports'), navItem('Diagnostics', 'diag', 'diag'), navItem('Settings', 'settings', 'settings')];
+    var navMore = [navItem('What it checks', 'checks', 'checks'), navItem('Reports', 'reports', 'reports'), navItem('Updates', 'upd', 'upd'), navItem('Diagnostics', 'diag', 'diag'), navItem('Settings', 'settings', 'settings')];
     var titles = {
-      home: 'traceCORE 7.2', health: 'IT health check - traceCORE 7.2', usage: 'traceCORE 7.2 | Computer usage timeline', evidence: 'Evidence timeline - traceCORE 7.2',
-      case: 'Case timeline - Example Bank ACH Matter', fraud: 'traceCORE 7.2 | Incident trace', offline: 'Offline examination - traceCORE 7.2',
-      checks: 'What this tool checks - traceCORE', reports: 'Reports - traceCORE', diag: 'Diagnostics - traceCORE', settings: 'traceCORE - Settings'
+      home: 'traceCORE 7.3', health: 'IT health check - traceCORE 7.3', usage: 'traceCORE 7.3 | Computer usage timeline', evidence: 'Evidence timeline - traceCORE 7.3',
+      case: 'Case timeline - Example Bank ACH Matter', fraud: 'traceCORE 7.3 | Incident trace', offline: 'Offline examination - traceCORE 7.3',
+      checks: 'What this tool checks - traceCORE', reports: 'Reports - traceCORE', diag: 'Diagnostics - traceCORE', cases: 'Cases - traceCORE', upd: 'Updates - traceCORE', settings: 'traceCORE - Settings', email: 'Email check - traceCORE 7.3'
     };
 
     // ===== home
@@ -2061,11 +2815,13 @@ class Component extends DCLogic {
       tile('Evidence timeline', 'Bring in sign-in logs, phone records, known IPs/numbers and statements (files or screenshots); check them; build one timeline that compares them.', 'evidence', 'evidence'),
       tile('Case timeline (review and publish)', 'One case folder: add evidence and collection runs, let the tool compare them and draft the timeline, then review every row.', 'caseT', 'case', true),
       tile('Incident trace', 'Trace what happened on one computer in a set period: remote-access tools, sign-ins, browser and email traces, deleted files, security software and malware, compared with bank or provider records. Sealed with chain of custody.', 'fraud', 'fraud'),
-      tile('Offline examination (disk from another computer)', 'Unlock BitLocker, copy evidence and run the offline health check on a Windows drive that is not running. Booting from this USB opens this automatically.', 'offline', 'offline')
+      tile('Offline examination (disk from another computer)', 'Unlock BitLocker, copy evidence and run the offline health check on a Windows drive that is not running. Booting from this USB opens this automatically.', 'offline', 'offline'),
+      tile('Email check', 'Is this email really from who it says? Drop in an .eml or .msg, or paste headers: sender checks, where it started, links unwrapped, green, yellow and red at a glance. Works offline.', 'email', 'email', true)
     ];
     var pendingCount = ROWS.filter(function (r) { return self.needsReview(r.id); }).length;
     var recent = [
       { title: 'Example Bank ACH Matter', sub: 'Case timeline · 129 rows · ' + (pendingCount ? pendingCount + ' need review' : 'all reviewed'), when: 'Today 8:43 PM', dot: dot(pendingCount ? '#ff9500' : '#34c759'), go: function () { self.go('case', { caseTab: 'review' }); } },
+      { title: 'Email check · 2026 Base Salary Adjustment', sub: 'Phishing · Microsoft sign-in trap · checked offline', when: 'Today 9:14 AM', dot: dot('#ff3b30'), go: function () { self.eOpen('phish', false); } },
       { title: 'IT health check · WORKSTATION-01', sub: 'Score 74 · 1 act now · 1 fix soon · 1 plan to fix', when: s.ranNow ? 'Today' : 'Nov 21', dot: dot('#34c759'), go: function () { self.go('health', { health: 'results' }); } },
       { title: 'Usage timeline · user2', sub: 'Nov 1 – Nov 12 · executive summary ready', when: 'Nov 12', dot: dot('#34c759'), go: function () { self.go('usage', { uStage: 'results', uTab: 'summary' }); } }
     ];
@@ -2389,7 +3145,7 @@ class Component extends DCLogic {
     var env = [['Windows', '11 Pro 24H2 · 26100.2605'], ['Administrator', 'Yes'], ['PowerShell', '5.1 · FullLanguage'], ['Execution policy', 'Process Bypass'], ['Defender', 'Real-time on'], ['Smart App Control', 'Evaluation'], ['Code signature', 'Valid · Elemental Enterprise'], ['Edition', internal ? 'Internal' : 'Public'], ['Started by', 'traceCORE.exe (signed launcher)'], ['Tool drive', 'E:\\ · exFAT · 212 GB free']].map(function (e) { return { k: e[0], v: e[1] }; });
 
     // ===== settings
-    var setTabs = [['components', 'Components'], ['general', 'General'], ['licences', 'Licences']].map(function (t) { return { label: t[1], on: s.setTab === t[0], style: seg(s.setTab === t[0]), go: function () { self.setState({ setTab: t[0] }); } }; });
+    var setTabs = [['components', 'Components'], ['general', 'General'], ['online', 'Online lookups'], ['licences', 'Licences']].map(function (t) { return { label: t[1], on: s.setTab === t[0], style: seg(s.setTab === t[0]), go: function () { self.setState({ setTab: t[0] }); } }; });
     function compState(c) {
       if (c.group === 'get') {
         if (internal) { return { text: 'INCLUDED (INTERNAL)', kind: 'blue' }; }
@@ -2419,10 +3175,232 @@ class Component extends DCLogic {
     var dlEnabled = s.accepted && !downloading && s.allowDl;
     var notices = COMPONENTS.filter(function (c) { return c.group === 'inc' || (c.group === 'get' && internal); }).map(function (c) { return { name: c.name, maker: c.maker, licence: c.licence }; });
 
-    return Object.assign({
+    // ===== email check (prototype: the engine's sample reports)
+    var eKey = s.ePasted2 ? 'pasted' : s.eSel;
+    var eRep = (E_DATA[eKey] || E_DATA.phish)[s.eUpdated[eKey] ? 'on' : 'off'];
+    var eSmallSeg = function (on) { return 'min-height: 26px; padding: 0 10px; border-radius: 999px; border: 0; font-size: 12px; font-weight: 600; ' + (on ? 'background: #ffffff; box-shadow: 0 1px 2px rgba(0,0,0,0.12);' : 'background: transparent; color: #3c3c43;'); };
+    var eVals = Object.assign(eView(eRep, { s: s, self: self, net: !!s.eNet, updating: !!s.eUpdating, updPct: s.eUpdPct, copy: function (t) { self.say('Copied as safe text (it can\'t be clicked): ' + t.slice(0, 120) + (t.length > 120 ? '…' : '')); } }), {
+      isEmail: s.screen === 'email', eChecking: s.eStage === 'checking', eReport: s.eStage === 'report',
+      eSetPaste: function () { self.setState({ eStage: 'paste' }); },
+      ePickEmpty: s.eStage === 'pick', ePasteMode: s.eStage === 'paste',
+      eList: E_SAMPLE_IDS.map(function (id) { var r = E_DATA[id][s.eUpdated[id] ? 'on' : 'off']; var done = !!s.eChecked[id];
+        return eListRow(r.Message.Subject, r.Message.FromAddress + ' · ' + r.File.Name, done ? r.Verdict.Level : '', done ? r.Verdict.Label : '', s.eStage === 'report' && s.eSel === id && !s.ePasted2, function () { self.eOpen(id, false); }); }),
+      eTabs: [['checks', 'Checks'], ['msg', 'Message']].map(function (t) { var on = s.eTab === t[0]; return { label: t[1], on: on, go: function () { self.setState({ eTab: t[0] }); }, style: 'min-height: 40px; padding: 0 14px; border: 0; background: transparent; font-weight: 600; font-size: 14px; ' + (on ? 'color: #0a6cdb; box-shadow: inset 0 -2px 0 #0a6cdb;' : 'color: #3c3c43;') }; }),
+      eTabChecks: s.eTab === 'checks', eTabMsg: s.eTab === 'msg',
+      eNetOn: !!s.eNet, eNetOff: !s.eNet, eNetOnStyle: eSmallSeg(!!s.eNet), eNetOffStyle: eSmallSeg(!s.eNet), eShowNetToggle: true,
+      eSetNetOn: function () { self.setState({ eNet: true }); }, eSetNetOff: function () { self.setState({ eNet: false }); },
+      eBrowse: function () { self.say(OTHER_NOTE + 'a file picker for .eml and .msg files.'); },
+      eOpenSaved: function () { self.say(OTHER_NOTE + 'a folder picker for a saved Email check report.'); },
+      ePasted: s.ePasted, eSetPasted: set('ePasted'), ePasteErr: s.ePasteErr,
+      eCheckPasted: function () { if (!/Received:|Authentication-Results:/i.test(self.state.ePasted)) { self.setState({ ePasteErr: 'These don\'t look like email headers – they need at least a Received or Authentication-Results line.' }); return; } self.setState({ ePasteErr: '' }); self.eOpen('pasted', true); },
+      eFile: s.ePasted2 ? 'pasted headers' : eRep.File.Name, eBar: 'width: ' + s.ePct + '%; height: 8px; border-radius: 999px; background: #0a6cdb;',
+      eSteps: E_STEPS.map(function (t, i) { var at = Math.floor(s.ePct / 20); var st = i < at ? 'done' : i === at ? 'now' : 'next';
+        return { text: t, dot: dot(st === 'done' ? '#34c759' : st === 'now' ? '#0a6cdb' : '#c6c6c8'), style: st === 'next' ? 'color: #8e8e93;' : st === 'now' ? 'font-weight: 600;' : '' }; }),
+      eBack: function () { self.setState({ eStage: 'pick' }); },
+      eUpdate: function () { self.eUpdate(); },
+      eSave: function () { self.say('Saved in Reports\\Email: report.html (opens in any browser), report.json and the original message.'); },
+      eOpenHtml: function () { self.say(OTHER_NOTE + 'report.html in the browser.'); },
+      eCopy: function () { self.say('Copied for a ticket: ' + eView(eRep, { s: s, self: self, copy: function () {} }).eSummary); },
+      eKeys: function () { self.go('settings', { setTab: 'online' }); }
+    });
+
+    // ===== incident trace: email scope and case context
+    var mailFrom = (function () { var d = Date.parse(s.fFrom); if (isNaN(d)) { return ''; } return new Date(d - 14 * 86400000).toISOString().slice(0, 10); })();
+    var F_TOPICS = [['phish', 'Phishing', true], ['ato', 'Account takeover', true], ['bank', 'Banking and wires'], ['vendor', 'Vendor invoices'], ['payroll', 'Payroll and HR'], ['legal', 'Legal or subpoena'], ['escrow', 'Real estate or escrow']];
+    var fVals = {
+      fMailScope: mailFrom ? 'Email scan reads ' + fmtDate(mailFrom) + ' through ' + fmtDate(s.fTo) + ': the 2 weeks before the start date catch the set-up emails. Messages outside those dates are skipped and never copied.' : 'Set the dates first.',
+      fTopicList: F_TOPICS.map(function (t) { var on = t[2] || !!s.fTopics[t[0]];
+        return { label: t[1] + (t[2] ? ' · always on' : ''), on: on, toggle: function () { if (t[2]) { return; } var o = copy(self.state.fTopics); o[t[0]] = !o[t[0]]; self.setState({ fTopics: o }); },
+          style: 'min-height: 36px; padding: 0 14px; border-radius: 999px; font-size: 13px; ' + (t[2] ? 'border: 0; background: #e3e3e8; color: #3c3c43;' : on ? 'border: 0; background: #0a6cdb; color: #ffffff; font-weight: 600;' : 'border: 1px solid #c6c6c8; background: #ffffff;') }; }),
+      fBankOn: !!s.fTopics.bank, fBanks: s.fBanks, setFBanks: set('fBanks'), fApprovers: s.fApprovers, setFApprovers: set('fApprovers'), fPayees: s.fPayees, setFPayees: set('fPayees'),
+      fPayAsk: ['Yes', 'No', 'Not sure'].map(function (v) { var on = s.fPayChange === v; return { label: v, pick: function () { self.setState({ fPayChange: v }); },
+        style: 'min-height: 36px; padding: 0 16px; border-radius: 999px; ' + (on ? 'border: 0; background: #0a6cdb; color: #ffffff; font-weight: 600;' : 'border: 1px solid #c6c6c8; background: #ffffff;') }; })
+    };
+
+    // ===== settings: online lookups
+    var OL_KEYS = [['vt', 'VirusTotal', 'Free key · 500 lookups a day', 'https://www.virustotal.com/gui/join-us', 'Reputation for links, domains and server addresses from about 90 security services. Only the address is sent – never the email or attachments.'],
+      ['us', 'urlscan.io', 'Free key', 'https://urlscan.io/user/signup', 'Shows what a link\'s page looked like when someone else already scanned it – for example a fake Microsoft sign-in form – without traceCORE opening it.'],
+      ['mx', 'MXToolbox', 'Free account · 64 DNS lookups a day', 'https://mxtoolbox.com/c/products/mxtoolboxapi', 'The same DNS checks you run by hand on mxtoolbox.com (SPF, DKIM, DMARC, MX), added to the report automatically. A free account allows 64 DNS lookups a day and no blocklist lookups – blocklists need a paid plan, so the free blocklist check is used instead. One email uses about 4 lookups, so roughly 15 emails a day. The count resets at midnight UTC (7 PM Eastern).']];
+    var DEF_SOURCES = [['Elemental pack', 'Rules for tricks, known-good senders, Microsoft and Google app IDs', '1,240 rules', 'GitHub Releases · signed'],
+      ['Phishing links', 'Recent phishing and malware links', '48,310', 'URLhaus (abuse.ch)'], ['Criminal server ranges', 'Networks run by criminals', '1,412', 'Spamhaus DROP'],
+      ['Server owners', 'Address → hosting company', '512,000 ranges', 'iptoasn.com'], ['Popular domains', 'For look-alike checks', 'top 100,000', 'Tranco list'],
+      ['Learned on this drive', 'Online lookups and case findings, kept so offline checks know them', '214', 'This drive']];
+    // ===== clients › matters › cases (prototype: CM_CLIENTS; the app supplies the real tree through cmModel())
+    var CMX = this.cmModel ? this.cmModel() : CM_CLIENTS;
+    var cmAll = []; CMX.forEach(function (c) { c.matters.forEach(function (m) { m.cases.forEach(function (k) { cmAll.push({ c: c, m: m, k: k }); }); }); });
+    var cmOpenX = cmAll.filter(function (x) { return x.k.id === s.cmOpen; })[0];
+    var cmSelKind = s.cmSel.split(':')[0], cmSelId = s.cmSel.slice(2);
+    var cmC = null, cmM = null, cmK = null;
+    CMX.forEach(function (c) { if (cmSelKind === 'c' && c.id === cmSelId) { cmC = c; } c.matters.forEach(function (m) { if (cmSelKind === 'm' && m.id === cmSelId) { cmC = c; cmM = m; } m.cases.forEach(function (k) { if (cmSelKind === 'k' && k.id === cmSelId) { cmC = c; cmM = m; cmK = k; } }); }); });
+    if (!cmC && CMX.length) { cmC = CMX[0]; cmSelKind = 'c'; }
+    var cmEmpty = !CMX.length;
+    var cmTree = [];
+    function tnode(key, depth, name, sub, icon) { var sel = s.cmSel === key || (cmSelKind === 'c' && cmC && key === 'c:' + cmC.id && !s.cmNew); var open = key === 'k:' + s.cmOpen;
+      cmTree.push({ name: name, sub: sub, icon: ICONS[icon] || icon, iconColor: sel ? '#0a6cdb' : '#636366', sel: sel, pick: function () { self.setState({ cmSel: key, cmNew: '' }); },
+        nameStyle: 'font-size: ' + (depth === 0 ? '15px; font-weight: 700;' : '14px; font-weight: 600;') + ' overflow: hidden; text-overflow: ellipsis; white-space: nowrap;' + (open ? ' color: #0a6cdb;' : ''),
+        style: 'width: 100%; display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 4px 16px 4px ' + (16 + depth * 20) + 'px; border: 0; text-align: left; ' + (sel && !s.cmNew ? 'background: #e8f1fc; box-shadow: inset 3px 0 0 #0a6cdb;' : 'background: transparent;') }); }
+    CMX.forEach(function (c) { tnode('c:' + c.id, 0, c.name, c.matters.length + ' matter' + (c.matters.length === 1 ? '' : 's'), 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 7a4 4 0 1 0 0 .01M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8');
+      c.matters.forEach(function (m) { tnode('m:' + m.id, 1, m.name, (m.period || 'no period set') + ' · ' + m.cases.length + ' case' + (m.cases.length === 1 ? '' : 's'), 'cases');
+        m.cases.forEach(function (k) { tnode('k:' + k.id, 2, k.name, (k.id === s.cmOpen ? 'OPEN · ' : '') + k.kind + ' · ' + k.runs.length + ' run' + (k.runs.length === 1 ? '' : 's'), k.kind === 'Mailbox' || k.kind === 'Email' ? 'email' : 'offline'); }); }); });
+    var nIn = cmM ? cmM.cases.filter(function (k) { return self.cmInOf(k); }).length : 0;
+    var cmNewKind = s.cmNew || '';
+    var cmVals = {
+      isCases: s.screen === 'cases', cmTree: cmTree, cmEmpty: cmEmpty && !cmNewKind, cmShowDetail: !cmEmpty && !cmNewKind,
+      cmIsClient: !cmNewKind && cmSelKind === 'c' && !!cmC, cmIsMatter: !cmNewKind && cmSelKind === 'm', cmIsCase: !cmNewKind && cmSelKind === 'k',
+      cmIsUnassigned: !cmNewKind && cmSelKind === 'm' && !!cmC && cmC.id === '_none',
+      cmCrumb: !cmC ? '' : cmSelKind === 'c' ? 'CLIENT' : cmSelKind === 'm' ? 'MATTER · ' + cmC.name.toUpperCase() : 'CASE · ' + cmC.name.toUpperCase() + ' › ' + cmM.name.toUpperCase(),
+      cmTitle: cmK ? cmK.name : cmM ? cmM.name : cmC ? cmC.name : '',
+      cmSub: cmK ? (cmK.id === s.cmOpen ? 'Open now – new runs and email checks are saved here' : 'Not open') : cmM ? (cmM.period || 'No period set') + (cmM.tz ? ' · ' + cmM.tz : '') + ' · ' + cmM.inputs.length + ' matter inputs · ' + cmM.cases.length + ' cases' : cmC ? cmC.matters.length + ' matter(s)' : '',
+      cmProfile: cmC ? cmC.profile.map(function (p) { return { k: p[0], v: p[1] }; }) : [],
+      cmInputs: cmM ? cmM.inputs.map(function (i) { return { id: i[0], name: i[1], size: i[2], when: i[3], sha: i[4] }; }) : [], cmNoInputs: !!cmM && cmM.inputs.length === 0,
+      cmMatterCases: cmM ? cmM.cases.map(function (k) { return { name: k.name, sub: k.who + ' · ' + k.runs.length + ' run(s)', on: self.cmInOf(k), toggle: function () { self.cmToggleIn(cmM, k); }, open: function () { self.setState({ cmSel: 'k:' + k.id }); } }; }) : [],
+      cmNoCases: !!cmM && cmM.cases.length === 0,
+      cmMatterTlLabel: 'Matter timeline · ' + nIn + ' case' + (nIn === 1 ? '' : 's'),
+      cmMatterTimeline: function () { self.cmMatterTimeline(cmM); },
+      cmImport: function () { if (cmM) { self.cmImport(cmM); } },
+      cmCaseWho: cmK ? cmK.who : '', cmCasePeriod: cmM ? (cmM.period || 'No period set') + (cmM.tz ? ' · ' + cmM.tz : '') : '', cmCaseVersions: cmK ? cmK.versions : '',
+      cmCaseUses: cmK && cmM ? cmM.inputs.map(function (i) { var on = self.cmUsesOf(cmK).indexOf(i[0]) >= 0; return { id: i[0], name: i[1], on: on, toggle: function () { self.cmToggleUse(cmM, cmK, i[0]); } }; }) : [],
+      cmCaseNoUses: !!cmK && (!cmM.inputs.length || self.cmUsesOf(cmK).length === 0),
+      cmCaseRuns: cmK ? cmK.runs.map(function (r) { return { what: r[0], when: r[1], state: r[2], open: function () { self.cmOpenRun(r); } }; }) : [], cmCaseNoRuns: !!cmK && !cmK.runs.length,
+      cmOpenLabel: cmK && cmK.id === s.cmOpen ? 'Open now' : 'Open this case', cmOpenCase: function () { if (cmK && cmK.id !== s.cmOpen) { self.cmOpenCase(cmM, cmK); } },
+      cmLegacy: cmK ? self.cmLegacy().map(function (l) { return { name: l.Name, when: l.When, link: function () { self.cmLink(cmM, cmK, l.Path); } }; }) : [],
+      cmHasLegacy: !!cmK && self.cmLegacy().length > 0,
+      cmAssignOptions: CMX.filter(function (c) { return c.id !== '_none'; }).map(function (c) { return { id: c.id, name: c.name }; }),
+      cmAssignPick: s.cmAssignTo || '', cmSetAssign: set('cmAssignTo'), cmAssign: function () { if (cmM) { self.cmAssign(cmM, s.cmAssignTo || ''); } },
+      // New client / matter / case
+      cmNew: function () { self.setState({ cmNew: 'choose' }); }, cmNewChoose: cmNewKind === 'choose', cmNewClient: cmNewKind === 'client', cmNewMatter: cmNewKind === 'matter', cmNewCase: cmNewKind === 'case',
+      cmNewCancel: function () { self.setState({ cmNew: '', cmErr: '' }); }, cmErr: s.cmErr || '',
+      cmPickNewClient: function () { self.setState({ cmNew: 'client', cmErr: '' }); },
+      cmPickNewMatter: function () { if (!CMX.filter(function (c) { return c.id !== '_none'; }).length) { self.setState({ cmErr: 'Add a client first.' }); return; } self.setState({ cmNew: 'matter', cmErr: '', mnClient: (cmC && cmC.id !== '_none' ? cmC.id : CMX.filter(function (c) { return c.id !== '_none'; })[0].id) }); },
+      cmPickNewCase: function () { var ms = []; CMX.forEach(function (c) { c.matters.forEach(function (m) { ms.push(m); }); }); if (!ms.length) { self.setState({ cmErr: 'Add a matter first.' }); return; } self.setState({ cmNew: 'case', cmErr: '', knMatter: cmM ? cmM.id : ms[0].id, knComputer: s.knComputer || self.cmThisComputer() }); },
+      cmNewHint: cmM ? 'New case goes into ' + cmM.name + '.' : (cmC ? 'New matter goes under ' + cmC.name + '.' : ''),
+      cnName: s.cnName || '', cnSet: set('cnName'), cnOffice: s.cnOffice || '', cnSetOffice: set('cnOffice'), cnHome: s.cnHome || '', cnSetHome: set('cnHome'), cnBanks: s.cnBanks || '', cnSetBanks: set('cnBanks'),
+      cnBankDomains: s.cnBankDomains || '', cnSetBankDomains: set('cnBankDomains'), cnVendors: s.cnVendors || '', cnSetVendors: set('cnVendors'), cnVendorDomains: s.cnVendorDomains || '', cnSetVendorDomains: set('cnVendorDomains'),
+      cnApprovers: s.cnApprovers || '', cnSetApprovers: set('cnApprovers'), cnMail: s.cnMail || '', cnSetMail: set('cnMail'),
+      mnClientOptions: CMX.filter(function (c) { return c.id !== '_none'; }).map(function (c) { return { id: c.id, name: c.name }; }), mnClient: s.mnClient || '', mnSetClient: set('mnClient'),
+      mnName: s.mnName || '', mnSetName: set('mnName'), mnFrom: s.mnFrom || '', mnSetFrom: set('mnFrom'), mnTo: s.mnTo || '', mnSetTo: set('mnTo'),
+      knMatterOptions: (function () { var o = []; CMX.forEach(function (c) { c.matters.forEach(function (m) { o.push({ id: m.id, name: c.name + ' › ' + m.name }); }); }); return o; })(), knMatter: s.knMatter || '', knSetMatter: set('knMatter'),
+      knName: s.knName || '', knSetName: set('knName'), knKind: s.knKind || 'Computer', knSetKind: set('knKind'), knComputer: s.knComputer || '', knSetComputer: set('knComputer'),
+      knUser: s.knUser || '', knSetUser: set('knUser'), knMailbox: s.knMailbox || '', knSetMailbox: set('knMailbox'), knIsMailbox: (s.knKind || 'Computer') === 'Mailbox',
+      cmCreateClient: function () { self.cmCreate('client'); }, cmCreateMatter: function () { self.cmCreate('matter'); }, cmCreateCase: function () { self.cmCreate('case'); },
+      cmFind: function () { self.say('Search all cases is the next step: an IP, domain, phone or account across every case, read-only, listed by case.'); },
+      hasOpenCase: !!cmOpenX && s.screen !== 'cases' && s.screen !== 'upd' && s.screen !== 'settings',
+      openCaseText: cmOpenX ? cmOpenX.c.name + ' › ' + cmOpenX.m.name + ' › ' + cmOpenX.k.name : '',
+      caseBarStyle: 'display: flex; align-items: center; gap: 12px; min-height: 34px; padding: 0 16px; font-size: 13px; color: #ffffff; background: ' + (cmOpenX ? (cmOpenX.m.color || '#0a6cdb') : '#636366') + ';',
+      goCases: function () { self.go('cases', { cmSel: cmOpenX ? 'k:' + cmOpenX.k.id : (CMX.length ? 'c:' + CMX[0].id : 'c:'), cmNew: '' }); }, closeCase: function () { self.cmCloseCase(); },
+      homeNewCase: function () { self.go('cases', { cmNew: 'choose' }); }, homeQuick: function () { self.go('email', { eStage: 'pick', eQuick: true }); },
+      homeCaseCount: CMX.filter(function (c) { return c.id !== '_none'; }).length + ' clients · ' + cmAll.length + ' cases' + (cmOpenX ? ' · 1 open' : ''),
+      eWhere: s.eQuick || !cmOpenX ? 'Quick check · not linked to a case' : 'Saving to case: ' + cmOpenX.k.name,
+      eCanAddToCase: !!cmOpenX && !!s.eQuick && s.eStage === 'report', eAddToCase: function () { self.eAddToCase(cmOpenX); }
+    };
+
+    // ===== updates (prototype: UPDX; the app supplies the real list through updModel())
+    var UPDX = self.updModel ? self.updModel() : UPD;
+    function uInstalled(u) { return s.uInst[u[0]] || u[3]; }
+    function uPending(u) { return uInstalled(u) !== u[4]; }
+    function uAutoToday(u) { return u[9] && u[7][0] !== 'No change'; }
+    var uPendingList = UPDX.filter(uPending);
+    var uSelU = UPDX.filter(function (u) { return u[0] === s.uSel; })[0] || UPDX[0];
+    function uStateOf(u) { return uPending(u) ? ['UPDATE', '#e8f1fc', '#0858b3'] : s.uPrev[u[0]] ? ['UPDATED', '#e3f6e8', '#1c6b31'] : uAutoToday(u) ? ['UPDATED TODAY', '#e3f6e8', '#1c6b31'] : ['CURRENT', '#f2f2f7', '#636366']; }
+    function uRun(ids, label) {
+      self.setState({ uBusy: label, uPct: 0 });
+      var steps = ['Downloading', 'Checking the signature', 'Checking fingerprints', 'Testing on the sample case', 'Ready'];
+      self.tick('upd', 70, function () { var p = self.state.uPct + 4;
+        if (p >= 100) { var inst = copy(self.state.uInst); var prev = copy(self.state.uPrev);
+          ids.forEach(function (id) { var u = UPDX.filter(function (x) { return x[0] === id; })[0]; prev[id] = inst[id] || u[3]; inst[id] = u[4]; });
+          self.setState({ uBusy: '', uPct: 0, uInst: inst, uPrev: prev, toast: (ids.indexOf('app') >= 0 ? 'Installed and tested. The new traceCORE starts the next time you open it; ' : 'Installed and tested; ') + 'previous versions are kept for rollback and existing cases.' }); return false; }
+        self.setState({ uPct: p, uBusy: label + ' · ' + steps[Math.min(4, Math.floor(p / 20))] + '…' }); return true; });
+    }
+    var uVals = {
+      uFootnote: 'Every download is checked against the signed list of fingerprints before it is used, then tested on the built-in sample case. The previous version stays on the drive for rollback and for cases that used it. Nothing is installed on this computer, and nothing changes while a run is in progress.',
+      isUpdates: s.screen === 'upd', uIsGh: s.uSel === 'gh' && internal, uIsPart: !(s.uSel === 'gh' && internal),
+      ghOff: s.ghState === 'off', ghWait: s.ghState === 'wait', ghOn: s.ghState === 'on',
+      ghStart: function () { self.setState({ ghState: 'wait' }); },
+      ghOpen: function () { self.say(OTHER_NOTE + 'github.com/login/device in the browser. Enter the code there and approve "traceCORE Internal".'); setTimeout(function () { if (self.state.ghState === 'wait') { self.setState({ ghState: 'on', toast: 'Signed in as examiner895. This drive can now read examiner895/tracecore-internal; the sign-in is saved encrypted on the drive.' }); } }, 2500); },
+      ghCancel: function () { self.setState({ ghState: 'off' }); },
+      ghDisconnect: function () { self.setState({ ghState: 'off', toast: 'This drive is disconnected and its saved sign-in was erased. To cut it off from another computer, revoke "traceCORE Internal" at github.com › Settings › Applications.' }); },
+      uSummary: 'Running traceCORE ' + uInstalled(UPDX[0]) + (uPending(UPDX[0]) ? ' · ' + UPDX[0][4] + ' available' : ' · newest') + ' · checked today 10:58 · ' + UPDX.filter(uAutoToday).length + ' definitions updated automatically at start',
+      uHasPending: uPendingList.length > 0, uInstallAllLabel: 'Install ' + uPendingList.length + ' update' + (uPendingList.length === 1 ? '' : 's'),
+      uInstallAll: function () { if (self.updInstall) { self.updInstall(uPendingList.map(function (u) { return u[0]; })); return; } uRun(uPendingList.map(function (u) { return u[0]; }), 'Installing ' + uPendingList.length + ' updates'); },
+      uCheck: function () { if (self.updCheck) { self.updCheck(); return; } self.say('Checked github.com/examiner895/tracecore: the signed update list is valid. ' + uPendingList.length + ' updates available.'); },
+      uFromFile: function () { if (self.updFromFile) { self.updFromFile(); return; } self.say(OTHER_NOTE + 'a file picker for a signed .tcupdate file, for drives that are never online.'); },
+      uBusy: !!s.uBusy, uBusyText: s.uBusy, uPct: s.uPct,
+      uGroups: (internal ? [{ title: 'INTERNAL UPDATES', items: [{ name: 'Private repo access', ver: s.ghState === 'on' ? 'Signed in as examiner895 · read-only' : 'examiner895/tracecore-internal', state: s.ghState === 'on' ? 'CONNECTED' : 'SIGN IN', sel: s.uSel === 'gh', pick: function () { self.setState({ uSel: 'gh' }); },
+        pill: 'flex: none; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; ' + (s.ghState === 'on' ? 'background: #e3f6e8; color: #1c6b31;' : 'background: #fff4e5; color: #8a5a00;'),
+        style: 'width: 100%; display: flex; align-items: center; gap: 10px; min-height: 54px; padding: 6px 18px; border: 0; border-bottom: 1px solid #f0f0f3; text-align: left; ' + (s.uSel === 'gh' ? 'background: #e8f1fc; box-shadow: inset 3px 0 0 #0a6cdb;' : 'background: transparent;') }] }] : []).concat(['APP', 'ENGINES', 'DEFINITIONS'].map(function (g) { return { title: g + (g === 'DEFINITIONS' ? ' · INSTALL AUTOMATICALLY' : ' · ASK BEFORE INSTALLING'), items: UPDX.filter(function (u) { return u[1] === g; }).map(function (u) {
+        var st = uStateOf(u); var sel = u[0] === s.uSel;
+        return { name: u[2], ver: uPending(u) ? uInstalled(u) + ' → ' + u[4] : uInstalled(u), state: st[0], sel: sel, pick: function () { self.setState({ uSel: u[0] }); },
+          pill: 'flex: none; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: ' + st[1] + '; color: ' + st[2] + ';',
+          style: 'width: 100%; display: flex; align-items: center; gap: 10px; min-height: 54px; padding: 6px 18px; border: 0; border-bottom: 1px solid #f0f0f3; text-align: left; ' + (sel ? 'background: #e8f1fc; box-shadow: inset 3px 0 0 #0a6cdb;' : 'background: transparent;') }; }) }; })),
+      udName: uSelU[2], udWhat: uSelU[6], udState: uStateOf(uSelU)[0], udPill: 'font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 999px; background: ' + uStateOf(uSelU)[1] + '; color: ' + uStateOf(uSelU)[2] + ';',
+      udInstalled: uInstalled(uSelU), udInstalledWhen: uPending(uSelU) ? 'Installed 30 Oct' : (uAutoToday(uSelU) || s.uPrev[uSelU[0]] ? 'Installed today' : 'Installed 19 Nov'), udLatest: uSelU[4], udLatestWhen: 'Released ' + (uPending(uSelU) || uAutoToday(uSelU) ? '25 Nov' : '19 Nov'),
+      udFacts: [['Source', uSelU[5]], ['Signature', 'Signed list from Elemental Enterprise · valid'], ['Fingerprint', 'SHA-256 ' + ['4f1c', '9a07', 'b3e2', '0d5f', '7c18', 'e6a9'][uSelU[2].length % 6] + '…' + ['21ab', '8f30', 'c4d7', '5e92', 'a0b1', '3d6c'][uSelU[0].length % 6] + ' · matches'], ['Kept for cases', uSelU[8] || 'No older versions needed']].map(function (f) { return { k: f[0], v: f[1] }; }),
+      udNotes: uSelU[7], udCanUpdate: uPending(uSelU) && !s.uBusy, udUpdateLabel: uSelU[0] === 'app' ? 'Install traceCORE ' + uSelU[4] : 'Update to ' + uSelU[4],
+      udUpdate: function () { if (self.updInstall) { self.updInstall([uSelU[0]]); return; } uRun([uSelU[0]], 'Installing ' + uSelU[2] + ' ' + uSelU[4]); },
+      udCanRollback: !!s.uPrev[uSelU[0]] || uAutoToday(uSelU), udPrev: s.uPrev[uSelU[0]] || (uSelU[8].match(/Previous (\S+)/) || [0, 'previous'])[1],
+      udRollback: function () { var inst = copy(self.state.uInst); var prev = copy(self.state.uPrev); var to = prev[uSelU[0]]; if (to) { inst[uSelU[0]] = to; delete prev[uSelU[0]]; } self.setState({ uInst: inst, uPrev: prev, toast: uSelU[2] + ' rolled back. The newer version stays on the drive in case you want it again.' }); }
+    };
+    var OL_USAGE = { vt: '3 of 500 lookups used.', us: '2 of 1,000 searches used.', mx: '12 of 64 DNS lookups used · blocklists: paid plans only · resets 7 PM Eastern.' };
+    var OL_FREE = [['dns', 'Mail records', 'SPF, DKIM, DMARC, MX', 'Today\'s SPF, DKIM, DMARC and MX records for the sender\'s domain, from public DNS over HTTPS (Cloudflare, Google). Shows whether the domain\'s policy is none, quarantine or reject.'],
+      ['rdap', 'Owner and domain age', 'RDAP registry lookup', 'Who owns a server address or domain, and when the domain was registered, from RDAP – the official registry lookup that replaced WHOIS. New domains are a strong warning sign.'],
+      ['rbl', 'Blocklists', '12 public lists', 'Spamhaus, SpamCop, Barracuda and 9 other public DNS blocklists, asked through this computer\'s own DNS. Some networks block these lookups; the report then says they could not be checked.'],
+      ['geo', 'Server location', 'Offline map on the drive', 'Country and city of a server address from the DB-IP Lite map kept on the drive, so it works offline. Refreshed once a month when online.']];
+    var olK = OL_KEYS.filter(function (k) { return k[0] === s.olSel; })[0]; var olF = OL_FREE.filter(function (f) { return f[0] === s.olSel; })[0] || OL_FREE[0];
+    var olVals = {
+      olOffer: s.olOffer, toggleOlOffer: flip('olOffer'), olAsk: s.olAsk, toggleOlAsk: flip('olAsk'), olUsSubmit: s.olUsSubmit, toggleOlUsSubmit: flip('olUsSubmit'),
+      olFree: [['Mail records (SPF, DKIM, DMARC, MX)', 'Public DNS over HTTPS (Cloudflare, Google)'], ['Who owns a server or domain, and domain age', 'RDAP – the official registry lookup'],
+        ['Blocklists', 'About 24 public DNS blocklists (Spamhaus, Barracuda, SpamCop…) · Spamhaus limits free use, so heavy users should add MXToolbox'], ['Location of a server', 'Offline map on the drive (DB-IP Lite), refreshed online once a month']].map(function (f) { return { name: f[0], sub: f[1] }; }),
+      olKeys: OL_KEYS.map(function (k) { var id = k[0]; var v = s.olKeys[id];
+        return { name: k[1], sub: k[2], empty: !v, has: !!v, isUrlscan: id === 'us', draft: s.olDraft[id], err: s.olErr[id] || '',
+          state: v ? 'ADDED' : 'NOT ADDED', pill: 'font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 999px; ' + (v ? 'background: #e3f6e8; color: #1c6b31;' : 'background: #e3e3e8; color: #3c3c43;'),
+          masked: v ? '•••• •••• •••• ' + v.slice(-4) : '',
+          setDraft: function (e) { var d = copy(self.state.olDraft); d[id] = e.target.value; self.setState({ olDraft: d }); },
+          save: function () { var t = (self.state.olDraft[id] || '').trim(); var er = copy(self.state.olErr);
+            if (t.length < 20 || (id === 'mx' && !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(t))) { er[id] = (id === 'mx' ? 'An MXToolbox key looks like 8-4-4-4-12 letters and numbers (xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx). Copy it from MXToolbox › API.' : 'That doesn\'t look like a ' + k[1] + ' key. Copy the whole key from your ' + k[1] + ' account page.'); self.setState({ olErr: er }); return; }
+            var ks = copy(self.state.olKeys); ks[id] = t; var d = copy(self.state.olDraft); d[id] = ''; er[id] = '';
+            self.setState({ olKeys: ks, olDraft: d, olErr: er, toast: k[1] + ' key works and is saved, encrypted, on this drive.' }); },
+          test: function () { self.say(k[1] + ' key works. Today: ' + OL_USAGE[id]); },
+          remove: function () { var ks = copy(self.state.olKeys); ks[id] = ''; self.setState({ olKeys: ks, toast: k[1] + ' key removed from this drive.' }); },
+          get: function () { self.say(OTHER_NOTE + k[3] + ' in the browser.'); } }; }),
+      olGroups: (function () {
+        var it = function (id, name, short, state, on) { var sel = s.olSel === id; return { name: name, short: short, state: state, sel: sel, pick: function () { self.setState({ olSel: id }); },
+          pill: 'flex: none; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; ' + (on ? 'background: #e3f6e8; color: #1c6b31;' : 'background: #e3e3e8; color: #3c3c43;'),
+          style: 'width: 100%; display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 6px 18px; border: 0; text-align: left; ' + (sel ? 'background: #e8f1fc; box-shadow: inset 3px 0 0 #0a6cdb;' : 'background: transparent;') }; };
+        return [{ title: 'GENERAL', items: [it('when', 'When internet is found', s.olOffer ? (s.olAsk ? 'Offer, ask first' : 'Offer, no prompt') : 'Off', s.olOffer ? 'ON' : 'OFF', s.olOffer)] },
+          { title: 'OFFLINE DEFINITIONS', items: [it('defs', 'Mail Intel definitions', 'Version ' + s.defVer + ' · ' + s.defAge, s.defAgeDays > 7 ? 'OLD' : 'CURRENT', s.defAgeDays <= 7)] },
+          { title: 'FREE · NO KEY', items: OL_FREE.map(function (f) { return it(f[0], f[1], f[2], 'ON', true); }) },
+          { title: 'OPTIONAL KEYS', items: OL_KEYS.map(function (k) { return it(k[0], k[1], k[2], s.olKeys[k[0]] ? 'ADDED' : 'NOT ADDED', !!s.olKeys[k[0]]); }) }];
+      })(),
+      defSignedText: ' · signed by Elemental Enterprise', defUpdNote: 'Updates check the Elemental pack first, then the public feeds directly. Reports warn when definitions are more than 7 days old and flag them red after 30.',
+      olDetWhen: s.olSel === 'when', olDetDefs: s.olSel === 'defs', defVer: s.defVer, defAge: s.defAge, defLearned: s.defLearned, defMsg: s.defMsg, defUpdating: s.defUpd >= 0, defUpd: s.defUpd,
+      defSources: (self.defsModel ? self.defsModel() : DEF_SOURCES).map(function (d) { return { name: d[0], what: d[1], count: d[2], from: d[3] }; }),
+      defUpdate: function () { if (self.defsUpdate) { self.defsUpdate(); return; } self.setState({ defUpd: 0 }); self.tick('defs', 60, function () { var p = self.state.defUpd + 5; if (p >= 100) { self.setState({ defUpd: -1, defVer: '2026.11.27', defAge: 'updated today', defAgeDays: 0, toast: 'Definitions updated: Elemental pack 2026.11.27 and 4 public feeds. Signature checked.' }); return false; } self.setState({ defUpd: p }); return true; }); },
+      defFromFile: function () { self.say(OTHER_NOTE + 'a file picker for a signed .tcdefs pack – for computers that never go online.'); },
+      defPush: function () { self.setState({ defLearned: 0, toast: '37 items sent to the internal Elemental pack. Client names and addresses were removed first; only attacker domains, servers and app IDs were sent.' }); }, olDetFree: OL_FREE.some(function (f) { return f[0] === s.olSel; }), olDetKey: !!olK,
+      olDetName: s.olSel === 'defs' ? 'Mail Intel definitions' : s.olSel === 'when' ? 'When internet is found' : olK ? olK[1] : olF[1], olDetText: s.olSel === 'defs' ? 'Like antivirus definitions for email: what traceCORE knows offline about phishing links, criminal servers, real mail services and known tricks. Every email report names the definitions version it used.' : s.olSel === 'when' ? 'Email check does everything it can offline. When this computer has internet, the report offers the online checks below.' : olK ? olK[4] : olF[3],
+      olDetState: olK && s.olKeys[olK[0]] ? 'ADDED' : 'NOT ADDED', olDetPill: 'font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 999px; ' + (olK && s.olKeys[olK[0]] ? 'background: #e3f6e8; color: #1c6b31;' : 'background: #e3e3e8; color: #3c3c43;'), olDetPlan: olK ? olK[2] : '',
+      olDetEmpty: !!olK && !s.olKeys[olK[0]] && !!s.kpUnlocked, olDetHas: !!olK && !!s.olKeys[olK[0]], olDetIsUrlscan: s.olSel === 'us',
+      olDetUsage: olK ? 'Today: ' + OL_USAGE[olK[0]] : '', olDetIsMx: s.olSel === 'mx', olDetDraft: olK ? s.olDraft[olK[0]] : '', olDetErr: olK ? (s.olErr[olK[0]] || '') : '', olDetMasked: olK && s.olKeys[olK[0]] ? '•••• •••• •••• ' + s.olKeys[olK[0]].slice(-4) : '',
+      kpState: s.kpUnlocked ? 'UNLOCKED' : (s.kpExists ? 'LOCKED' : 'NOT SET'),
+      kpPill: 'font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; ' + (s.kpUnlocked ? 'background: #e3f6e8; color: #1c6b31;' : (s.kpExists ? 'background: #fff4e5; color: #8a5a00;' : 'background: #e3e3e8; color: #3c3c43;')),
+      kpText: s.kpUnlocked ? 'Keys can be used and changed until traceCORE closes or you lock them.' : (s.kpExists ? 'Your keys are saved on this drive, encrypted. Unlock them to use them in online checks.' : 'Keys are saved encrypted with a passphrase you choose. It is never saved anywhere; if you forget it, remove the keys and add them again.'),
+      kpNeedCreate: !s.kpExists, kpNeedUnlock: s.kpExists && !s.kpUnlocked, kpIsUnlocked: !!s.kpUnlocked, kpErr: s.kpErr,
+      kpPass: s.kpPass, kpPass2: s.kpPass2, kpSetPass: set('kpPass'), kpSetPass2: set('kpPass2'),
+      kpCreate: function () { self.kpCreate(); }, kpUnlock: function () { self.kpUnlock(); }, kpLock: function () { self.setState({ kpUnlocked: false, kpPass: '', kpSession: '', toast: 'Keys locked.' }); },
+      olDetLocked: !!olK && !s.kpUnlocked, olDetLockedText: s.kpExists ? 'Unlock the drive passphrase to add or use keys.' : 'Set a drive passphrase first; keys are saved encrypted with it.',
+      olGoPass: function () { self.setState({ olSel: 'when' }); },
+      olForgetAll: function () { self.setState({ olKeys: { vt: '', us: '', mx: '' }, toast: 'All online lookup keys removed from this drive.' }); }
+    };
+    var olKv = olK ? olVals.olKeys.filter(function (x, i) { return OL_KEYS[i][0] === olK[0]; })[0] : null;
+    olVals.olDetSetDraft = olKv ? olKv.setDraft : null; olVals.olDetSave = olKv ? olKv.save : null; olVals.olDetGet = olKv ? olKv.get : null; olVals.olDetTest = olKv ? olKv.test : null; olVals.olDetRemove = olKv ? olKv.remove : null;
+    var ws = s.screen === 'email' || s.screen === 'upd' || s.screen === 'cases' || (s.screen === 'settings' && s.setTab === 'online');
+    var shellVals = { mainWs: ws ? 'yes' : 'no', mainStyle: 'flex: 1; min-width: 0; min-height: 0; box-sizing: border-box; display: flex; flex-direction: column; ' + (ws ? 'overflow: hidden; padding: 0; gap: 0;' : 'overflow-y: auto; padding: 28px 32px; gap: 24px;'),
+      setRootStyle: s.setTab === 'online' ? 'flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 16px; padding: 24px 28px; box-sizing: border-box;' : 'display: flex; flex-direction: column; gap: 20px;' };
+    return Object.assign(eVals, fVals, olVals, shellVals, uVals, cmVals, {
       internal: internal, windowTitle: titles[s.screen] + (internal ? ' - Internal edition' : ''),
       toast: s.toast, closeToast: function () { self.setState({ toast: '' }); },
       navMain: navMain, navMore: navMore,
+      goUpdates: function () { self.go('upd'); }, homeUpd: (function () { var n = UPD.filter(function (u) { return (s.uInst[u[0]] || u[3]) !== u[4]; }).length; return n ? n + ' ready to install' : 'Up to date'; })(),
       goHome: function () { self.go('home'); }, goDiag: function () { self.go('diag'); }, goSettings: function () { self.go('settings', { setTab: 'components' }); },
       goComponents: function () { self.go('settings', { setTab: 'components', comp: 'sysinternals' }); },
       goUsbHowTo: function () { self.go('checks', { guideOpen: 'Setting up the dedicated flash drive' }); },
@@ -2433,7 +3411,7 @@ class Component extends DCLogic {
       repIntro: 'Everything is saved in the Reports and Cases folders on this drive. 7.2 opens the folder in File Explorer; this is a proposed in-app list.',
       homeSub: 'WORKSTATION-01 · everything runs from this drive; results are saved in its Reports folder', homeSigned: 'Signed by Elemental Enterprise · 58 files verified', driveFree: '112 GB of 128 GB', driveBar: 'width: 12%; height: 6px; border-radius: 999px; background: #0a6cdb;',
       fKitText: 'Forensic toolkit found in tools\\Forensic-Bundle. Its files are integrity-checked at the start of every run.', fFreeText: 'Free space on this drive: 112 GB · Administrator rights: yes.',
-      tiles: tiles, recent: recent, versionText: internal ? '7.2 · internal edition' : '7.2 · public edition',
+      tiles: tiles, recent: recent, versionText: internal ? '7.3 · internal edition' : '7.3 · public edition',
       sysShort: internal ? 'Included (internal)' : (s.linked.sysinternals ? 'Linked · 8 of 8' : 'Not linked'),
 
       // health
@@ -2610,7 +3588,7 @@ class Component extends DCLogic {
       saveDiag: function () { self.say('Saved Diagnostics_WORKSTATION-01_20261123-2148.zip to Reports\\_logs. It holds logs only, never evidence or reports.'); },
 
       // settings
-      setTabs: setTabs, stComponents: s.setTab === 'components', stGeneral: s.setTab === 'general', stLicences: s.setTab === 'licences',
+      setTabs: setTabs, stComponents: s.setTab === 'components', stGeneral: s.setTab === 'general', stLicences: s.setTab === 'licences', stOnline: s.setTab === 'online',
       compGroups: compGroups, comp: comp, compHasPage: !!cSel.page,
       sysSelected: cSel.group === 'get', otherSelected: cSel.group !== 'get',
       sysNeedsLink: !(internal || s.linked[cSel.id]), sysLinked: (cSel.group === 'get') && (internal || !!s.linked[cSel.id]), canUnlink: !internal,

@@ -8,7 +8,7 @@ src = open(os.path.join(ROOT, 'src/ui/Prototype.tpl.html'), encoding='utf-8').re
 R = {'%H1%':"margin: 0; font-size: 28px; line-height: 34px; font-weight: 700;",'%H2%':"margin: 0; font-size: 17px; font-weight: 600;",'%H3%':"margin: 0; font-size: 15px; font-weight: 600;",'%CARD%':"background: #ffffff; border-radius: 18px; padding: 24px; display: flex; flex-direction: column; gap: 16px; box-sizing: border-box;",'%P%':"min-height: 44px; padding: 0 22px; border-radius: 999px; border: 0; background: #0a6cdb; color: #ffffff; font-weight: 600;",'%S%':"min-height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid #c6c6c8; background: #ffffff; font-weight: 600;",'%T%':"min-height: 44px; padding: 0 16px; border-radius: 999px; border: 0; background: transparent; color: #0a6cdb; font-weight: 600;",'%LINK%':"align-self: flex-start; border: 0; background: transparent; padding: 0; color: #0a6cdb; font-weight: 600; min-height: 36px; text-align: left;",'%INPUT%':"min-height: 44px; border-radius: 10px; border: 1px solid #c6c6c8; padding: 0 12px; background: #ffffff; box-sizing: border-box;",'%LBL%':"display: flex; flex-direction: column; gap: 6px; font-weight: 600;",'%CHK%':"display: flex; align-items: flex-start; gap: 10px; min-height: 44px; padding-top: 10px; box-sizing: border-box;",'%BOX%':"width: 18px; height: 18px; accent-color: #0a6cdb; flex: none; margin: 1px 0 0;",'%SEGBAR%':"display: flex; gap: 4px; background: #e3e3e8; border-radius: 999px; padding: 3px; align-self: flex-start;"}
 for k, v in R.items():
     src = src.replace(k, v)
-assert not re.findall(r'%[A-Z0-9]+%', src), 'unknown style token in the template'
+assert not re.findall(r'%[A-Z][A-Z0-9]*%', src), 'unknown style token in the template'
 out = os.path.join(ROOT, 'app/ui')
 os.makedirs(os.path.join(out, 'fonts'), exist_ok=True)
 helmet = src[src.index('<helmet>') + 8:src.index('</helmet>')]
@@ -35,6 +35,10 @@ button:disabled{cursor:default;opacity:.55}
 #app>div>div:nth-of-type(1){flex-wrap:nowrap!important}
 nav[aria-label="Main"]{flex:0 0 232px!important;max-width:232px!important;position:sticky;top:0;align-self:flex-start;height:calc(100vh - 41px);overflow-y:auto}
 main{flex:1 1 auto!important;padding:22px 26px!important;gap:18px!important}
+main[data-ws="yes"]{padding:0!important;gap:0!important;overflow:hidden!important}
+main>div[role="status"]{width:auto!important;max-width:560px!important;margin:0!important}
+main[data-ws="yes"]>div{max-width:none!important}
+main[data-ws="yes"] section{border-radius:0!important}
 @media (max-width:1180px){
   nav[aria-label="Main"]{flex:0 0 68px!important;max-width:68px!important;padding:14px 8px!important;align-items:center}
   nav[aria-label="Main"] button>span,nav[aria-label="Main"] button>div[aria-hidden="true"]:not(:first-child){display:none!important}

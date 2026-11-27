@@ -35,6 +35,12 @@
   var KIND_PILL = { 'INCIDENT TRACE': 'orange', HEALTH: 'blue', USAGE: 'blue', EVIDENCE: 'gray', OFFLINE: 'gray', DIAGNOSTICS: 'gray', FOLDER: 'gray' };
   var KIND_TYPE = { 'INCIDENT TRACE': 'fraud', HEALTH: 'health', USAGE: 'usage', EVIDENCE: 'evidence', OFFLINE: 'evidence', DIAGNOSTICS: 'logs', FOLDER: 'logs' };
 
+  function copyText(t) {
+    try { if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(t); return; } } catch (x) {}
+    var a = document.createElement('textarea'); a.value = t; a.style.position = 'fixed'; a.style.opacity = '0'; document.body.appendChild(a); a.select();
+    try { document.execCommand('copy'); } catch (x) {} document.body.removeChild(a);
+  }
+  function b64(buf) { var b = new Uint8Array(buf), out = '', i, chunk = 0x8000; for (i = 0; i < b.length; i += chunk) { out += String.fromCharCode.apply(null, b.subarray(i, i + chunk)); } return btoa(out); }
   function iso(d) { var z = function (n) { return (n < 10 ? '0' : '') + n; }; return d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate()); }
   function msg(kind) { return 'font-size: 14px; ' + (kind === 'err' ? 'color: #c41e1e;' : (kind === 'ok' ? 'color: #1c6b31;' : 'color: #3c3c43;')); }
 
@@ -47,10 +53,34 @@
         fStep: 0, fMax: 0, fCase: '', fNotes: '', examiner: '', fUsers: {}, appUserPaths: {}, fBank: '', fStm: '',
         fFrom: iso(weekAgo), fTo: iso(today), fFromT: '00:00', fToT: '23:59', fWhole: true, fTimes: '', fTerms: '', fMailCopy: true,
         fChecks: {}, fScanFolder: '', fLimit: '30', fKeepPage: false, fSaveTo: '', fOpenPdf: true, fMsg: '', fMsgKind: '',
-        fPre: '', appPre: null, appPreRes: null, appRun: null, appProg: null, appOpened: false
+        fPre: '', appPre: null, appPreRes: null, appRun: null, appProg: null, appOpened: false,
+        appEmailRep: null, appEmailFolder: '', appEmailItems: [], appNet: null, eStage: 'pick', eNet: false,
+        appKeys: { Exists: false, Last4: {} }, kpSession: '', olKeys: { vt: '', us: '', mx: '' }, olUsage: {},
+        defVer: 'base-2026.11.27', defAge: 'built in', defAgeDays: 0,
+        appCases: null, appLegacy: [], cmSel: 'c:', cmOpen: '', cmNew: '',
+        appUpd: null, appRel: null, uSel: 'app'
       });
     }
-    componentDidMount() { var self = this; this.refresh(); window.addEventListener('resize', function () { self.setState({}); }); setInterval(function () { if (self.state.fStep === 4 && self.state.appRun) { self.setState({}); } }, 1000); }
+    componentDidMount() {
+      var self = this;
+      // Files dropped on the window: Email check reads them (anywhere else the window ignores drops instead of opening the file).
+      window.addEventListener('dragover', function (e) { e.preventDefault(); if (e.dataTransfer) { e.dataTransfer.dropEffect = self.state.screen === 'email' ? 'copy' : 'none'; } });
+      window.addEventListener('drop', function (e) {
+        e.preventDefault(); var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]; if (!f) { return; }
+        if (self.state.screen !== 'email') { self.say('Drop email files on the Email check screen.'); return; }
+        if (!/\.(eml|msg|txt)$/i.test(f.name)) { self.say('Drop an .eml or .msg file (Outlook: drag the message to the desktop first).'); return; }
+        var r = new FileReader(); r.onload = function () { self.eRun({ Name: f.name, B64: b64(r.result) }, f.name); }; r.readAsArrayBuffer(f);
+      });
+      this.mounted2();
+    }
+    mounted2() {
+      var self = this; this.refresh(); this.loadCases(); this.loadUpd();
+      // definitions update by themselves at start when there is internet and they are more than a day old
+      call('netCheck').then(function (n) {
+        self.setState({ appNet: !!n.Online, eNet: !!n.Online });
+        if (!n.Online) { return; }
+        call('defsStatus').then(function (d) { if (!d.Version || d.AgeDays >= 1) { self.defsUpdate(true); } }).catch(function () {});
+      }).catch(function () {}); window.addEventListener('resize', function () { self.setState({}); }); setInterval(function () { if (self.state.fStep === 4 && self.state.appRun) { self.setState({}); } }, 1000); }
     refresh() {
       var self = this;
       call('info').then(function (i) { self.setState({ appInfo: i }); }).catch(function (e) { self.say(e.message); });
@@ -68,7 +98,7 @@
         (t.Users || []).forEach(function (u) { users[u.Name] = true; paths[u.Name] = u.Path; });
         var on = {}; ((t.Presets && t.Presets.Bank) || []).forEach(function (k) { on[k] = true; });
         (t.Checks || []).forEach(function (c) { if (!c.Ready) { on[c.Id] = false; } });
-        self.setState({ appSetup: t, fUsers: users, appUserPaths: paths, fChecks: on, fScanFolder: t.ScanFolder || '', fSaveTo: t.SaveTo || '', fBank: t.BankDefault || '', fStm: t.StatementsDefault || '' });
+        self.setState({ appSetup: t, fUsers: users, appUserPaths: paths, fChecks: on, fScanFolder: t.ScanFolder || '', fSaveTo: t.SaveTo || '', fBank: t.BankDefault || '', fStm: t.StatementsDefault || '', fTerms: t.Terms || '', fCase: t.Case || self.state.fCase });
       }).catch(function (e) { self.say('Could not read this computer: ' + e.message); });
     }
     go(screen, extra) {
@@ -79,7 +109,10 @@
       }
       if (screen === 'diag') { this.saveDiagnostics(); return; }
       super.go(screen, extra);
-      if (screen === 'settings') { this.loadComponents(); this.loadSettings(); }
+      if (screen === 'settings') { this.loadComponents(); this.loadSettings(); this.loadKeys(); }
+      if (screen === 'email') { this.loadEmailList(); this.checkNet(); if (!extra || !extra.eQuick) { this.setState({ eQuick: false }); } }
+      if (screen === 'cases') { this.loadCases(); }
+      if (screen === 'upd') { this.loadUpd(); }
       if (screen === 'reports' || screen === 'home') { var me = this; call('reports').then(function (r) { me.setState({ appReports: r.Items || [] }); }).catch(function () {}); }
     }
     // ----- settings: components (7.2.2) and general
@@ -113,6 +146,179 @@
     pick(kind, key) {
       var self = this;
       call(kind === 'folder' ? 'pickFolder' : 'pickFile', { Filter: 'CSV files (*.csv)|*.csv' }).then(function (p) { if (p) { var o = {}; o[key] = p; self.setState(o); } }).catch(function (e) { self.say(e.message); });
+    }
+
+    // ----- email check (7.3)
+    loadEmailList() { var self = this; call('emailList').then(function (r) { self.setState({ appEmailItems: r.Items || [] }); }).catch(function () {}); }
+    checkNet() { var self = this; call('netCheck').then(function (r) { self.setState({ appNet: !!r.Online, eNet: !!r.Online }); }).catch(function () { self.setState({ appNet: false, eNet: false }); }); }
+    eRun(args, label) {
+      var self = this;
+      if (this.state.eStage === 'checking') { return; }
+      this.setState({ screen: 'email', eStage: 'checking', ePct: 5, eFileLabel: label || 'the email', toast: '' });
+      this.tick('emailRun', 120, function () { var p = Math.min(92, self.state.ePct + 3); self.setState({ ePct: p }); return self.state.eStage === 'checking'; });
+      if (this.state.eQuick) { args.Quick = true; }
+      call('emailCheck', args).then(function (r) {
+        self.stop('emailRun');
+        try { JSON.parse(r.Json); } catch (x) { throw new Error('The email check returned no report.'); }
+        self.setState({ appEmailRep: JSON.parse(r.Json), appEmailFolder: r.Folder, eStage: 'report', ePct: 100, eRowSel: '', eTab: 'checks', ePasteMode2: false });
+        self.loadEmailList();
+      }).catch(function (e) { self.stop('emailRun'); var pm = !!self.state.ePasteMode2; self.setState({ eStage: pm ? 'paste' : 'pick', ePasteErr: pm ? e.message : '', ePasteMode2: false }); if (!pm) { self.say(e.message); } });
+    }
+    eShow(folder) {
+      var self = this;
+      call('emailReport', { Folder: folder }).then(function (r) { self.setState({ screen: 'email', appEmailRep: JSON.parse(r.Json), appEmailFolder: r.Folder, eStage: 'report', eRowSel: '', eTab: 'checks' }); }, function (e) { self.say(e.message); });
+    }
+    eUpdate() {
+      var self = this, s = this.state;
+      if (!s.appEmailFolder || s.eUpdating) { return; }
+      var locked = s.appKeys && s.appKeys.Exists && !s.kpSession;
+      this.setState({ eUpdating: true, eUpdPct: 0 });
+      this.tick('emailOnline', 300, function () { self.setState({ eUpdPct: Math.min(95, self.state.eUpdPct + 2) }); return !!self.state.eUpdating; });
+      call('emailOnline', { Folder: s.appEmailFolder, Passphrase: s.kpSession || '' }).then(function (r) {
+        self.stop('emailOnline');
+        self.setState({ eUpdating: false, appEmailRep: JSON.parse(r.Json), eRowSel: '' });
+        self.say('Online checks added' + (locked ? '. Your API keys were locked, so only the free lookups ran – unlock them in Settings › Online lookups.' : '.'));
+        self.loadEmailList();
+      }, function (e) { self.stop('emailOnline'); self.setState({ eUpdating: false }); self.say('Online checks could not run: ' + e.message); });
+    }
+    // ----- clients › matters › cases (7.3)
+    loadCases() { var self = this; call('casesTree').then(function (r) { self.applyCases(r); }).catch(function (e) { self.say('Could not read the cases: ' + e.message); }); call('caseLegacy').then(function (r) { self.setState({ appLegacy: r.Items || [] }); }).catch(function () {}); }
+    applyCases(r) {
+      var t = JSON.parse(r.Json); var open = t.Open ? t.Open.Matter + '/' + t.Open.Case : '';
+      var st = { appCases: t, cmOpen: open }; var self = this;
+      if (this.state.appCases && open !== this.state.cmOpen) { setTimeout(function () { self.refresh(); }, 0); }
+      if (this.state.cmSel === 'c:' || !this.state.cmSel) { st.cmSel = open ? 'k:' + open : (t.Clients && t.Clients.length ? 'c:' + t.Clients[0].Id : 'c:'); }
+      this.setState(st);
+    }
+    cmModel() {
+      var t = this.state.appCases; if (!t) { return []; }
+      var list = function (a) { return a ? (Array.isArray(a) ? a : [a]) : []; };
+      var fmtSize = function (n) { return n > 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB'; };
+      var matter = function (m) {
+        return { id: m.Slug, name: m.Name, period: m.PeriodStart ? m.PeriodStart + (m.PeriodEnd ? ' – ' + m.PeriodEnd : '') : '', tz: m.TimeZone || '', color: '#0a6cdb', raw: m,
+          inputs: list(m.Inputs).map(function (i) { return [i.Code, i.Description || i.File, i.Records ? i.Records + ' rows' : fmtSize(i.Bytes || 0), (i.Added || '').slice(0, 16) + (i.By ? ' · ' + i.By.split('\\').pop() : ''), (i.SHA256 || '').slice(0, 4).toLowerCase() + '…' + (i.SHA256 || '').slice(-4).toLowerCase()]; }),
+          cases: list(m.Cases).map(function (k) {
+            var who = k.Kind === 'Mailbox' ? (k.Mailbox || 'Mailbox') : ((k.Computer ? 'Computer ' + k.Computer : 'Any computer') + (k.WinUser ? ' · Windows user ' + k.WinUser : ''));
+            var v = k.Versions || {};
+            return { id: m.Slug + '/' + k.Id, caseId: k.Id, name: k.Name, kind: k.Kind, who: who, uses: list(k.Uses), inMatter: !!k.InMatterTimeline, computer: k.Computer || '', path: k.Path,
+              versions: 'App ' + (v.App || '?') + ' · Email engine ' + (v.MailEngine || '?') + ' · Definitions ' + (v.Definitions || '?'),
+              runs: list(k.Runs).map(function (r) { return [r.Kind + (r.Linked ? ' (linked)' : '') + ' · ' + r.Name, r.When, r.Status || '', r.Path]; }) };
+          }) };
+      };
+      var out = list(t.Clients).map(function (c) {
+        var p = c.Profile || {}; var j = function (a) { return list(a).join(', ') || '–'; };
+        return { id: c.Id, name: c.Name, profile: [['Office internet', j(p.OfficeIPs)], ['Home internet', j(p.HomeIPs)], ['Banks', j(p.Banks)], ['Bank email domains', j(p.BankDomains)], ['Vendors', j(p.Vendors)], ['Vendor email domains', j(p.VendorDomains)], ['May approve payments', j(p.Approvers)], ['Own mail domains', j(p.MailDomains)]],
+          matters: list(t.Matters).filter(function (m) { return m.ClientId === c.Id; }).map(matter) };
+      });
+      var loose = list(t.Matters).filter(function (m) { return !m.ClientId || !list(t.Clients).some(function (c) { return c.Id === m.ClientId; }); });
+      if (loose.length) { out.push({ id: '_none', name: 'Not assigned to a client', profile: [], matters: loose.map(matter) }); }
+      return out;
+    }
+    cmCall(cmd, args, okText) { var self = this; return call(cmd, args).then(function (r) { self.applyCases(r); if (okText) { self.say(okText); } return r; }, function (e) { self.setState({ cmErr: e.message }); self.say(e.message); throw e; }); }
+    cmUsesOf(k) { return k.uses; }
+    cmInOf(k) { return !!k.inMatter; }
+    cmToggleIn(m, k) { this.cmCall('caseSet', { Matter: m.id, Case: k.caseId, InMatterTimeline: !k.inMatter }); }
+    cmToggleUse(m, k, code) { var u = k.uses.slice(); var at = u.indexOf(code); if (at >= 0) { u.splice(at, 1); } else { u.push(code); } this.cmCall('caseSet', { Matter: m.id, Case: k.caseId, Uses: u }); }
+    cmOpenCase(m, k) { this.cmCall('caseOpen', { Matter: m.id, Case: k.caseId }, 'Case open: ' + k.name + '. New runs and email checks are saved in it.'); }
+    cmCloseCase() { this.cmCall('caseClose', {}, 'Case closed. New runs and email checks are not linked to any case until you open one.'); }
+    cmImport(m) {
+      var self = this;
+      call('pickFile', { Filter: 'Records (*.csv;*.xlsx;*.pdf;*.png;*.jpg;*.txt)|*.csv;*.xlsx;*.pdf;*.png;*.jpg;*.txt|All files (*.*)|*.*', Start: 'last' }).then(function (p) {
+        if (!p) { return; }
+        var low = p.toLowerCase(); var type = /statement/.test(low) ? 'Statement' : (/call|phone|att|verizon|tmobile/.test(low) ? 'Call' : (/session|sign|login/.test(low) ? 'SignIn' : 'Event'));
+        self.cmCall('caseImport', { Matter: m.id, Path: p, Type: type }, 'Imported into ' + m.name + ' with its fingerprint (' + type + '). Set its type and columns in Case timeline.');
+      }).catch(function (e) { self.say(e.message); });
+    }
+    cmMatterTimeline(m) { call('classic', { Script: 'Case-Timeline.ps1' }).then(function () {}, function () {}); this.say('The matter timeline opens in the Case timeline window for ' + m.name + '.'); }
+    cmCreate(kind) {
+      var s = this.state, self = this;
+      if (kind === 'client') { this.cmCall('caseNewClient', { Name: s.cnName || '', Profile: { OfficeIPs: s.cnOffice || '', HomeIPs: s.cnHome || '', Banks: s.cnBanks || '', BankDomains: s.cnBankDomains || '', Vendors: s.cnVendors || '', VendorDomains: s.cnVendorDomains || '', Approvers: s.cnApprovers || '', MailDomains: s.cnMail || '' } }, 'Client created.').then(function () { self.setState({ cmNew: '', cmErr: '', cmSel: 'c:' + (s.cnName || '').replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, ''), cnName: '' }); }, function () {}); }
+      if (kind === 'matter') { this.cmCall('caseNewMatter', { ClientId: s.mnClient, Name: s.mnName || '', PeriodStart: s.mnFrom || '', PeriodEnd: s.mnTo || '' }, 'Matter created.').then(function () { self.setState({ cmNew: '', cmErr: '', mnName: '' }); }, function () {}); }
+      if (kind === 'case') { this.cmCall('caseNewCase', { Matter: s.knMatter, Name: s.knName || '', Kind: s.knKind || 'Computer', Computer: s.knComputer || '', WinUser: s.knUser || '', Mailbox: s.knMailbox || '', Open: true }, 'Case created and opened.').then(function (r) { var t = JSON.parse(r.Json); self.setState({ cmNew: '', cmErr: '', knName: '', cmSel: t.Open ? 'k:' + t.Open.Matter + '/' + t.Open.Case : self.state.cmSel }); }, function () {}); }
+    }
+    cmAssign(m, cid) { if (!cid) { this.say('Choose the client first.'); return; } this.cmCall('caseAssign', { Matter: m.id, ClientId: cid }, m.name + ' is now under its client.'); }
+    cmLegacy() { return this.state.appLegacy || []; }
+    cmLink(m, k, p) { var self = this; this.cmCall('caseLink', { Matter: m.id, Case: k.caseId, Path: p }, 'Linked. The run stays where it is; its file list fingerprint is recorded in the case.').then(function () { self.loadCases(); }, function () {}); }
+    cmOpenRun(r) { if (r[3]) { this.open(r[3]); } }
+    cmThisComputer() { return (this.state.appInfo && this.state.appInfo.Computer) || ''; }
+    eAddToCase(x) { var self = this; if (!this.state.appEmailFolder) { return; } call('caseAddQuick', { Matter: x.m.id, Case: x.k.caseId, Folder: this.state.appEmailFolder }).then(function (r) { self.applyCases(r); self.setState({ eQuick: false }); self.say('Added to ' + x.k.name + ', marked "added later from a Quick check" with fingerprints.'); }, function (e) { self.say(e.message); }); }
+
+    // ----- definitions and updates (7.3)
+    loadUpd() { var self = this; call('updStatus').then(function (u) { self.applyDefs(u.Definitions); self.setState({ appUpd: u }); }).catch(function () {}); }
+    applyDefs(d) {
+      if (!d) { return; }
+      var age = typeof d.AgeDays === 'number' ? d.AgeDays : -1;
+      this.setState({ appDefs: d, defVer: d.Version || 'not downloaded yet', defAge: age < 0 ? 'never updated' : (age === 0 ? 'updated today' : age + ' day' + (age === 1 ? '' : 's') + ' old'), defAgeDays: age < 0 ? 99 : age });
+    }
+    defsUpdate(quiet) {
+      var self = this; if (this.state.defUpd >= 0) { return; }
+      this.setState({ defUpd: 5 });
+      this.tick('defs', 400, function () { self.setState({ defUpd: Math.min(95, self.state.defUpd + 3) }); return self.state.defUpd >= 0; });
+      call('defsUpdate').then(function (d) { self.stop('defs'); self.applyDefs(d); self.setState({ defUpd: -1 }); var e = (d.Errors || []).length;
+        self.say((quiet ? 'Definitions updated automatically: ' : 'Definitions updated: ') + 'Mail Intel ' + d.Version + (e ? ' (' + e + ' source(s) did not answer; their previous lists are kept)' : '') + '.'); self.loadUpd(); },
+        function (e) { self.stop('defs'); self.setState({ defUpd: -1 }); if (!quiet) { self.say('Definitions could not be updated: ' + e.message); } });
+    }
+    defsModel() {
+      var d = this.state.appDefs; var src = d && d.Sources ? (Array.isArray(d.Sources) ? d.Sources : [d.Sources]) : [];
+      var rows = src.map(function (x) { return [x.What, x.Name, typeof x.Count === 'number' ? x.Count.toLocaleString() : String(x.Count), x.Licence + ' · ' + String(x.Updated || '').slice(0, 10)]; });
+      rows.unshift(['Built-in rules', 'Tricks, real mail services, Microsoft sign-in app IDs, brands', (d && d.Base) || 'base', 'Ships with traceCORE']);
+      return rows;
+    }
+    updModel() {
+      var u = this.state.appUpd || {}, r = this.state.appRel && this.state.appRel.Public, d = u.Definitions || {};
+      var latest = r && r.Ok ? String(r.Tag || '').replace(/^v/i, '').replace(/-.*$/, '') : (u.App || '7.3.0');
+      var notes = r && r.Ok ? String(r.Notes || '').split(/\r?\n/).map(function (l) { return l.replace(/^[-*#\s]+/, ''); }).filter(function (l) { return l; }).slice(0, 6) : [r && r.Message ? r.Message : 'Press Check now to look for a newer release.'];
+      var list = [['app', 'APP', 'traceCORE', u.App || '7.3.0', latest || u.App, 'github.com/examiner895/traceCORE · Releases', 'The program, its scripts and this interface.', notes.length ? notes : ['No notes.'], '', false],
+        ['defs', 'DEFINITIONS', 'Mail Intel definitions', d.Version || 'not downloaded', d.Version || 'not downloaded', 'Spamhaus DROP, OpenPhish, Phishing.Database, iptoasn, LOLRMM', 'What Email check knows offline: phishing links and domains, criminal server ranges, who runs each server, remote-access tools.', (d.Errors && d.Errors.length ? d.Errors : ['Updated automatically when traceCORE starts with internet and they are more than a day old.']), '', d.AgeDays === 0],
+        ['mailengine', 'ENGINES', 'Email check engine', d.Engine || '1.0.0', d.Engine || '1.0.0', 'Ships with traceCORE', 'Reads .eml, .msg and headers and makes the report.', ['Updated with the program.'], '', false]];
+      (u.Components || []).forEach(function (c) { list.push(['c:' + c.Id, 'ENGINES', c.Name, c.Status, c.Status, c.Maker, c.Policy === 'GetAndLink' ? 'Not shipped with traceCORE; get it from the maker in Settings › Components.' : 'Ships with traceCORE.', ['Status: ' + c.Status], '', false]); });
+      return list;
+    }
+    updCheck() { var self = this; this.say('Checking GitHub for a newer release …'); call('updCheck').then(function (r) { self.setState({ appRel: r }); var p = r.Public || {}; self.say(p.Ok ? 'Newest release: ' + p.Tag + ' (' + String(p.Published || '').slice(0, 10) + ').' : 'No newer release found: ' + (p.Message || '')); }, function (e) { self.say(e.message); }); }
+    updInstall(ids) {
+      var self = this, r = this.state.appRel && this.state.appRel.Public;
+      if (ids.indexOf('defs') >= 0) { this.defsUpdate(false); }
+      if (ids.indexOf('app') >= 0) {
+        if (r && r.Ok && r.Url) { call('openUrl', { Url: r.Url }).catch(function () {}); self.say('The release page opens in your browser. Download the ZIP and copy it to the drive; signed one-click installs come in the next update.'); }
+        else { this.updCheck(); }
+      }
+      if (ids.some(function (i) { return i.indexOf('c:') === 0; })) { this.go('settings', { setTab: 'components' }); }
+    }
+    updFromFile() { this.say('Signed .tcupdate files come with signed updates in the next step. For now copy the release ZIP to the drive.'); }
+
+    // ----- online lookup keys (7.3)
+    loadKeys() {
+      var self = this;
+      call('keysStatus').then(function (k) { self.applyKeys(k); }).catch(function () {});
+    }
+    applyKeys(k) {
+      var l = (k && k.Last4) || {}; var ks = {};
+      ['vt', 'us', 'mx'].forEach(function (id) { ks[id] = l[id] ? '••••' + l[id] : ''; });
+      this.setState({ appKeys: k || { Exists: false, Last4: {} }, kpExists: !!(k && k.Exists), olKeys: ks });
+    }
+    kpCreate() {
+      var self = this, s = this.state;
+      if ((s.kpPass || '').length < 12) { this.setState({ kpErr: 'Use 12 characters or more (a short sentence works well).' }); return; }
+      if (s.kpPass !== s.kpPass2) { this.setState({ kpErr: 'The two passphrases are different.' }); return; }
+      var p = s.kpPass;
+      call('keysCreate', { Passphrase: p }).then(function (k) { self.applyKeys(k); self.setState({ kpUnlocked: true, kpSession: p, kpPass: '', kpPass2: '', kpErr: '' }); self.say('Passphrase set. Add your keys now.'); },
+        function (e) { self.setState({ kpErr: e.message }); });
+    }
+    kpUnlock() {
+      var self = this, p = this.state.kpPass || '';
+      call('keysUnlock', { Passphrase: p }).then(function (k) { self.applyKeys(k); self.setState({ kpUnlocked: true, kpSession: p, kpPass: '', kpErr: '' }); self.say('Keys unlocked until traceCORE closes.'); },
+        function (e) { self.setState({ kpErr: e.message, kpPass: '' }); });
+    }
+    keyAction(cmd, id, extra, okText) {
+      var self = this, s = this.state;
+      var a = Object.assign({ Id: id, Passphrase: s.kpSession }, extra || {});
+      this.setState({ olBusy: true });
+      return call(cmd, a).then(function (r) {
+        var st = r && r.Status ? r.Status : r; if (st && st.Last4 !== undefined) { self.applyKeys(st); }
+        var u = copy(self.state.olUsage); if (r && r.Usage) { u[id] = r.Usage; }
+        var d = copy(self.state.olDraft || {}); d[id] = ''; var er = copy(self.state.olErr || {}); er[id] = '';
+        self.setState({ olBusy: false, olUsage: u, olDraft: d, olErr: er }); self.say(okText + (r && r.Usage ? ' ' + r.Usage : ''));
+      }, function (e) { var er = copy(self.state.olErr || {}); er[id] = e.message; self.setState({ olBusy: false, olErr: er }); });
     }
 
     // ----- incident trace
@@ -175,10 +381,14 @@
       if (this.state.fStarting) { return; }
       if (this.state.fPre !== 'done') { this.setState({ fMsg: 'Running the preflight first …', fMsgKind: '' }); this.fRunPreflight('run'); return; }
       this.setState({ fMsg: 'Starting …', fMsgKind: '', fStarting: true });
-      call('traceStart', this.traceArgs()).then(function (r) {
+      var ta = this.traceArgs(); if (this.state.fConfirmMismatch) { ta.ConfirmMismatch = true; }
+      call('traceStart', ta).then(function (r) {
         self.setState({ appRun: r, appProg: null, fStep: 4, fMax: 4, fMsg: '', appOpened: false, appStarted: Date.now(), fStarting: false, fStopAsk: false, fStopping: false });
         self.pollRun();
-      }, function (e) { self.setState({ fMsg: e.message, fMsgKind: 'err', fStarting: false }); });
+      }, function (e) {
+        if (/^CASE MISMATCH/.test(e.message)) { self.setState({ fMsg: e.message.replace(/^CASE MISMATCH: /, '') + ' Click "Run incident trace" again to confirm.', fMsgKind: 'err', fStarting: false, fConfirmMismatch: true }); return; }
+        self.setState({ fMsg: e.message, fMsgKind: 'err', fStarting: false });
+      });
     }
     fStop() {
       var self = this, run = this.state.appRun; if (!run || this.state.fStopping) { return; }
@@ -212,7 +422,7 @@
       // window and home
       v.internal = internal;
       v.windowTitle = (v.windowTitle || 'traceCORE').replace(/ - Internal edition$/, '') + (internal ? ' - Internal edition' : '');
-      v.versionText = '7.2 · ' + (internal ? 'internal' : 'public') + ' edition';
+      v.versionText = '7.3 · ' + (internal ? 'internal' : 'public') + ' edition';
       v.homeSub = (info.Computer || 'This computer') + ' · everything runs from this drive; results are saved in its Reports folder' + (info.Admin === false ? ' · NOT running as administrator (limited coverage)' : '');
       v.homeSigned = info.Verified ? info.Verified : 'Checking the tool files …';
       v.driveFree = info.SizeGB ? (info.FreeGB + ' GB free of ' + info.SizeGB + ' GB' + (info.DriveFormat ? ' · ' + info.DriveFormat : '')) : '…';
@@ -302,7 +512,7 @@
       v.fNewCase = function () { self.__polling = false; self.setState({ fStep: 0, fMax: 0, fPre: '', appPreRes: null, appRun: null, appProg: null, fStopAsk: false, fStopping: false }); };
       // ----- settings > components, from the engine (7.2.2)
       var cs = s.appComps;
-      if (cs && cs.Items) {
+      if (cs && cs.Items && cs.Items.length) {
         var groupOf = function (c) { return c.Policy === 'GetAndLink' ? 'get' : (c.Policy === 'Included' ? 'inc' : (c.Policy === 'Windows' ? 'win' : 'build')); };
         var pillOf = function (c) {
           var st = c.Status;
@@ -342,6 +552,55 @@
         v.openLicence = function () { call('openUrl', { Url: sel.Terms || sel.Page }).catch(function (e) { self.say(e.message); }); };
         v.notices = cs.Items.filter(function (c) { return c.Policy === 'Included' || (c.Policy === 'GetAndLink' && internal && c.Status === 'Ready'); }).map(function (c) { return { name: c.Name, maker: c.Maker, licence: c.Licence }; });
       }
+      // ----- email check (7.3): the real engine
+      var er = s.appEmailRep;
+      if (er) { Object.assign(v, eView(er, { s: s, self: self, net: !!s.appNet, updating: !!s.eUpdating, updPct: s.eUpdPct, copy: function (t) { copyText(t); self.say('Copied as safe text. It can\'t be clicked.'); } })); }
+      v.eShowNetToggle = false;
+      v.eFile = s.eFileLabel || 'the email';
+      v.eList = (s.appEmailItems || []).map(function (it) { return eListRow(it.Subject, (it.From || '') + ' · ' + it.When, it.Level, it.Label, s.eStage === 'report' && it.Folder === s.appEmailFolder, function () { self.eShow(it.Folder); }); });
+      if (!v.eList.length) { v.eList = [eListRow('No emails checked yet', 'Drop an .eml or .msg file here, or use the buttons above', '', ' ', false, function () {})]; }
+      v.eBrowse = function () { call('pickFile', { Filter: 'Email (*.eml;*.msg)|*.eml;*.msg|Headers as text (*.txt)|*.txt|All files (*.*)|*.*', Start: 'last' }).then(function (p) { if (p) { self.eRun({ Path: p }, p.split('\\').pop()); } }).catch(function (e) { self.say(e.message); }); };
+      v.eOpenSaved = function () { call('pickFolder').then(function (p) { if (p) { self.eShow(p); } }).catch(function (e) { self.say(e.message); }); };
+      v.eSetPaste = function () { self.setState({ eStage: 'paste', ePasted: '', ePasteErr: '' }); };
+      v.eCheckPasted = function () {
+        var t = s.ePasted || ''; if (!/^(Received|Authentication-Results|From|Return-Path|Subject|X-[\w-]+):/im.test(t)) { self.setState({ ePasteErr: 'These don\'t look like email headers. Paste the whole header block (it starts with lines like Received: or From:).' }); return; }
+        self.setState({ ePasteErr: '', ePasteMode2: true }); self.eRun({ Headers: t }, 'pasted headers');
+      };
+      v.eUpdate = function () { self.eUpdate(); };
+      v.eSave = function () { if (s.appEmailFolder) { self.open(s.appEmailFolder); } };
+      v.eOpenHtml = function () { if (s.appEmailFolder) { self.open(s.appEmailFolder + '\\report.html'); } };
+      v.eCopy = function () { if (!er) { return; } var vv = eView(er, { s: s, self: self, copy: function () {} }); copyText(vv.eSummary + '\nChecked by traceCORE Email check. Report: ' + s.appEmailFolder); self.say('Summary copied for a ticket.'); };
+      // ----- updates (7.3)
+      var um = this.updModel(); var pend = um.filter(function (x) { return x[3] !== x[4] && x[0] === 'app'; }).length;
+      v.uSummary = 'Running traceCORE ' + ((s.appUpd && s.appUpd.App) || '7.3.0') + ' · definitions ' + (s.defVer || '–') + ' (' + (s.defAge || '') + ')' + (s.appRel ? ' · checked ' + s.appRel.Checked : ' · not checked yet');
+      v.homeUpd = pend ? 'New release available' : ('Definitions ' + (s.defAge || '–'));
+      v.udCanRollback = false;
+      v.uFootnote = 'Definitions download straight from their public sources and replace the old files only when the download is complete. Program updates come from the GitHub release ZIP for now; signed one-click installs, rollback and per-case versions come next. Nothing is installed on this computer.';
+      v.defSignedText = ''; v.defUpdNote = 'Downloaded straight from each public source when traceCORE starts with internet and they are more than a day old, or when you press Update now. Each email report names the definitions version it used.';
+      var su = um.filter(function (x) { return x[0] === (s.uSel || 'app'); })[0] || um[0];
+      var rr = s.appRel && s.appRel.Public;
+      v.udFacts = [{ k: 'Source', v: su[5] }, { k: 'Checked', v: su[0] === 'app' ? (s.appRel ? s.appRel.Checked : 'Not yet – press Check now') : (su[0] === 'defs' ? 'Every start with internet' : 'With the program') }];
+      if (su[0] === 'app' && rr && rr.Ok) { v.udFacts.push({ k: 'Release page', v: rr.Url }); }
+      v.udInstalledWhen = su[0] === 'defs' ? (s.defAge || '') : 'On this drive'; v.udLatestWhen = su[0] === 'app' ? (rr && rr.Ok ? 'Released ' + String(rr.Published || '').slice(0, 10) : 'Press Check now') : '';
+      v.udUpdateLabel = su[0] === 'app' ? 'Get traceCORE ' + su[4] : (su[0] === 'defs' ? 'Update now' : 'Open Components');
+      v.udCanUpdate = su[0] === 'defs' || (su[0] === 'app' && su[3] !== su[4]) || su[0].indexOf('c:') === 0;
+      v.udUpdate = function () { self.updInstall([su[0]]); };
+      v.uGroups = (v.uGroups || []).filter(function (g) { return g.title !== 'INTERNAL UPDATES'; });
+      v.uHasPending = pend > 0; v.uInstallAllLabel = 'Get the new release';
+      // ----- settings > online lookups (7.3)
+      var oid = s.olSel;
+      if (['vt', 'us', 'mx'].indexOf(oid) >= 0) {
+        var urls = { vt: 'https://www.virustotal.com/gui/join-us', us: 'https://urlscan.io/user/signup', mx: 'https://mxtoolbox.com/c/products/mxtoolboxapi' };
+        var names = { vt: 'VirusTotal', us: 'urlscan.io', mx: 'MXToolbox' };
+        v.olDetSetDraft = function (e) { var d = copy(self.state.olDraft || {}); d[oid] = e.target.value; self.setState({ olDraft: d }); };
+        v.olDetSave = function () { if (!s.olBusy) { self.keyAction('keysSave', oid, { Key: (s.olDraft || {})[oid] || '' }, names[oid] + ' key works and is saved, encrypted, on this drive.'); } };
+        v.olDetTest = function () { self.keyAction('keysTest', oid, null, names[oid] + ':'); };
+        v.olDetRemove = function () { self.keyAction('keysRemove', oid, null, names[oid] + ' key removed from this drive.'); };
+        v.olDetGet = function () { call('openUrl', { Url: urls[oid] }).catch(function (e) { self.say(e.message); }); };
+        v.olDetUsage = s.olUsage[oid] ? s.olUsage[oid] : 'Press Test to see today\'s usage.';
+      }
+      v.olForgetAll = function () { call('keysForget').then(function (k) { self.applyKeys(k); self.setState({ kpUnlocked: false, kpSession: '' }); self.say('All online lookup keys removed from this drive.'); }, function (e) { self.say(e.message); }); };
+      v.kpLock = function () { self.setState({ kpUnlocked: false, kpSession: '', kpPass: '' }); self.say('Keys locked.'); };
       v.saveSettings = function () {
         call('settingsSave', { Organization: s.org, Examiner: s.examiner, CaseTimeZone: s.tz, HealthDays: parseInt(s.healthDaysSetting, 10) || 30, LogDays: parseInt(s.logDays, 10) || 60, OpenReportWhenDone: !!s.openWhenDone, AllowDownloads: !!s.allowDl })
           .then(function () { self.say('Settings saved to settings.json on this drive.'); }, function (e) { self.say(e.message); });

@@ -13,6 +13,9 @@ $script:UiHere=[IO.Path]::GetDirectoryName($PSCommandPath)
 . (Join-Path $script:UiHere 'V72-Components.ps1')
 . (Join-Path $script:UiHere 'V72-Pack.ps1')
 . (Join-Path $script:UiHere 'V72-Exceptions.ps1')
+. (Join-Path $script:UiHere 'V72-Mail.ps1')
+. (Join-Path $script:UiHere 'V72-Cases.ps1')
+. (Join-Path $script:UiHere 'V72-Updates.ps1')
 
 function Get-UiDataRoot {
     # Where Reports, Cases and the case inputs live: the drive root next to traceCORE.exe (RAR_DATA), or the app folder.
@@ -47,7 +50,7 @@ function Get-UiInfo {
     $sys='Not linked';try{$s=@(Get-TcComponentStatus | Where-Object {$_.Id -eq 'sysinternals'});if($s.Count){$sys=[string]$s[0].Status}}catch{}
     $recent=@(Get-UiReports | Select-Object -First 4);if($recent.Count -eq 1){$recent=,$recent[0]}
     [pscustomobject]@{
-        Computer=$env:COMPUTERNAME;User=($env:USERDOMAIN+'\'+$env:USERNAME);Admin=(Test-UiAdmin);Edition=$ed;Version='7.2'
+        Computer=$env:COMPUTERNAME;User=($env:USERDOMAIN+'\'+$env:USERNAME);Admin=(Test-UiAdmin);Edition=$ed;Version='7.3'
         DriveFormat=$(if($di){[string]$di.DriveFormat}else{''});FreeGB=$(if($di){[math]::Round($di.AvailableFreeSpace/1GB,1)}else{0});SizeGB=$(if($di){[math]::Round($di.TotalSize/1GB,1)}else{0})
         DataRoot=$root;AppRoot=$script:UiHere;Sysinternals=$sys;Verified=[string]$env:RAR_VERIFIED;Recent=$recent;Host=[bool]$env:RAR_HOST_EXE
     }
@@ -108,11 +111,25 @@ function Get-UiTraceChecks {
 }
 function Get-UiTraceSetup {
     $admin=Test-UiAdmin;$free=Get-TcFreeBytes (Get-UiDataRoot)
+    # 7.3: inputs come from the open case's matter, never from a shared folder; no case = nothing pre-filled.
+    $oc=$null;try{$oc=Get-TcOpenCase}catch{}
+    $bank='';$stm='';$terms='';$saveTo=Join-Path (Get-UiDataRoot) 'Reports';$caseName='';$mismatch=''
+    if($null -ne $oc){
+        $saveTo=Join-Path $oc.CaseObj.Path 'runs';$caseName=[string]$oc.CaseObj.Name;$mismatch=Test-TcRunMatchesCase $oc
+        $uses=@(Get-TcCaseProp $oc.CaseObj 'Uses' @())
+        foreach($src in @(Get-TcSources $oc.MatterObj.Path)){
+            if($uses -notcontains [string]$src.Code){continue}
+            $f=Join-Path (Join-Path $oc.MatterObj.Path 'sources') ([string]$src.File)
+            if(-not $bank -and [string]$src.Type -eq 'SignIn' -and $f -like '*.csv'){$bank=$f}
+            if(-not $stm -and [string]$src.Type -eq 'Statement' -and $f -like '*.csv'){$stm=$f}
+        }
+        if($null -ne $oc.Client){$p=$oc.Client.Profile;$terms=(@($p.Banks)+@($p.BankDomains)+@($p.Vendors)+@($p.VendorDomains)+@($p.Approvers) | Where-Object {$_}) -join '; '}
+    }
     [pscustomobject]@{
+        Case=$caseName;CaseMismatch=$mismatch;Terms=$terms
         Users=@(Get-UiProfiles);Checks=@(Get-UiTraceChecks);Admin=$admin;FreeGB=[math]::Round($free/1GB,1)
-        SaveTo=(Join-Path (Get-UiDataRoot) 'Reports');ScanFolder=$(if($env:USERPROFILE){Join-Path $env:USERPROFILE 'Downloads'}else{''})
-        BankDefault=$(if(Test-Path -LiteralPath (Join-Path (Get-UiDataRoot) 'case\bank-sessions.csv')){Join-Path (Get-UiDataRoot) 'case\bank-sessions.csv'}else{''})
-        StatementsDefault=$(if(Test-Path -LiteralPath (Join-Path (Get-UiDataRoot) 'case\statements.csv')){Join-Path (Get-UiDataRoot) 'case\statements.csv'}else{''})
+        SaveTo=$saveTo;ScanFolder=$(if($env:USERPROFILE){Join-Path $env:USERPROFILE 'Downloads'}else{''})
+        BankDefault=$bank;StatementsDefault=$stm
         Kit=(Test-Path -LiteralPath (Join-Path $script:UiHere 'tools\Forensic-Bundle\Payload-SHA256.json'))
         Presets=@{Quick=@('Addons','Evtx','Package');Bank=@('Addons','Deep','RawNtfs','MftTimeline','SrumCheck','Hindsight','SqliteCarve','SqleParse','CacheDecode','Communications','Evtx','Package');Full=@('Addons','Deep','RawNtfs','MftTimeline','SrumCheck','Hindsight','SqliteCarve','SqleParse','CacheDecode','Communications','MemoryRemnants','Defender','Yara','Evtx','Package')}
     }
@@ -172,7 +189,10 @@ function Start-UiTrace {
     $o=Resolve-UiTraceOptions $A
     $v5=[pscustomobject]@{Modules=@($o.Mods);Profiles=@($o.Users);StatementsPath=$o.Statements;FocusTimes=([string](Get-UiProp $A 'Times' '')).Trim();ToolTimeoutMinutes=[int](Get-UiProp $A 'Limit' 30);KeepPagefileCopy=[bool](Get-UiProp $A 'KeepPage' $false);MailTerms=([string](Get-UiProp $A 'Terms' '')).Trim();MailTempCopy=[bool](Get-UiProp $A 'MailCopy' $true)}
     $case=[pscustomobject]@{CaseNumber=[string](Get-UiProp $A 'Case' '');Examiner=[string](Get-UiProp $A 'Examiner' '');Notes=[string](Get-UiProp $A 'Notes' '');RunAddons=$o.On.Contains('Addons');DeepCollection=($o.On.Contains('Addons') -and $o.On.Contains('Deep'));CreatePackage=$o.On.Contains('Package');BankSessionsPath=$o.Bank;V5=$v5;Preset=[string](Get-UiProp $A 'Preset' 'Custom')}
-    $saveTo=[string](Get-UiProp $A 'SaveTo' '');if(-not $saveTo){$saveTo=Join-Path (Get-UiDataRoot) 'Reports'};[void](New-Item -ItemType Directory -Force -Path $saveTo)
+    # 7.3: a run that does not fit the open case is stopped until the examiner confirms it.
+    $oc=$null;try{$oc=Get-TcOpenCase}catch{}
+    if($null -ne $oc -and -not [bool](Get-UiProp $A 'ConfirmMismatch' $false)){$why=Test-TcRunMatchesCase $oc;if($why){throw ('CASE MISMATCH: '+$why+' Open the right case, or confirm that this run belongs to it.')}}
+    $saveTo=[string](Get-UiProp $A 'SaveTo' '');if(-not $saveTo){$saveTo=$(if($null -ne $oc){Join-Path $oc.CaseObj.Path 'runs'}else{Join-Path (Get-UiDataRoot) 'Reports'})};[void](New-Item -ItemType Directory -Force -Path $saveTo)
     $job=New-GuiJob $o.Window $saveTo $o.On.Contains('Evtx') 10000 1500 $o.On.Contains('Defender') $o.On.Contains('Yara') $o.Scan 15 $case
     $pre=[string](Get-UiProp $A 'PreflightResult' '');if($pre -and (Test-Path -LiteralPath $pre)){try{Copy-Item -LiteralPath $pre -Destination (Join-Path $job.Folder 'preflight.json') -Force}catch{}}
     $p=Start-UiWorker 'Run-Collection.ps1' @('-RequestPath',$job.RequestPath)
@@ -326,8 +346,15 @@ $script:UiCommands=@{
     traceStart={param($a) Start-UiTrace $a};traceProgress={param($a) Get-UiTraceProgress $a};traceStop={param($a) Stop-UiTrace $a};traceActive={Get-UiActiveTrace}
     open={param($a) Open-UiPath $a};classic={param($a) Open-UiClassic $a};diagnostics={Save-UiDiagnostics}
     components={Get-UiComponents};componentDownload={param($a) Invoke-UiComponentDownload $a};componentLink={param($a) Invoke-UiComponentLink $a};componentUnlink={param($a) Remove-TcComponent -Id ([string]$a.Id);Get-UiComponents}
+    emailCheck={param($a) Invoke-UiEmailCheck $a};emailOnline={param($a) Invoke-UiEmailOnline $a};emailReport={param($a) Get-UiEmailReport $a};emailList={Get-UiEmailList};netCheck={Test-UiInternet}
+    casesTree={Get-UiCasesJson};caseNewClient={param($a) [void](Invoke-UiCaseNewClient $a);Get-UiCasesJson};caseSaveProfile={param($a) [void](Invoke-UiCaseSaveProfile $a);Get-UiCasesJson};caseNewMatter={param($a) [void](Invoke-UiCaseNewMatter $a);Get-UiCasesJson}
+    caseAssign={param($a) [void](Invoke-UiCaseAssign $a);Get-UiCasesJson};caseImport={param($a) [void](Invoke-UiCaseImport $a);Get-UiCasesJson};caseNewCase={param($a) [void](Invoke-UiCaseNewCase $a);Get-UiCasesJson};caseSet={param($a) [void](Invoke-UiCaseSet $a);Get-UiCasesJson}
+    caseOpen={param($a) [void](Invoke-UiCaseOpen $a);Get-UiCasesJson};caseClose={[void](Invoke-UiCaseClose);Get-UiCasesJson};caseLink={param($a) [void](Invoke-UiCaseLink $a);Get-UiCasesJson};caseAddQuick={param($a) [void](Invoke-UiCaseAddQuick $a);Get-UiCasesJson};caseLegacy={Get-UiCaseLegacy}
+    defsStatus={Get-UiDefsStatus};defsUpdate={Invoke-UiDefsUpdate};updStatus={Get-UiUpdStatus};updCheck={Invoke-UiUpdCheck}
+    keysStatus={Get-UiKeysStatus};keysCreate={param($a) Invoke-UiKeysCreate $a};keysUnlock={param($a) Invoke-UiKeysUnlock $a};keysSave={param($a) Invoke-UiKeysSave $a};keysTest={param($a) Invoke-UiKeysTest $a};keysRemove={param($a) Invoke-UiKeysRemove $a};keysForget={Invoke-UiKeysForget}
     openUrl={param($a) $u=[string]$a.Url;if($u -notmatch '^https://[A-Za-z0-9.-]+(/|$)'){throw 'Only https web addresses can be opened.'};Start-Process $u;$true};settingsGet={Get-TcSettings};settingsSave={param($a) $cur=Get-TcSettings;foreach($k in @('Organization','Examiner','CaseTimeZone','HealthDays','LogDays','OpenReportWhenDone','AllowDownloads')){if($a.PSObject.Properties[$k]){$cur.$k=$a.$k}};Save-TcSettings $cur;$cur}
 }
+function Get-UiCasesJson {return [pscustomobject]@{Json=(ConvertTo-Json -InputObject (Get-UiCasesTree) -Depth 12 -Compress)}}
 function Invoke-UiCommand {
     # Called by traceCORE.exe for every message from the window. Always returns JSON: {ok, value} or {ok:false, error}.
     param([string]$Name,[string]$ArgsJson='{}')

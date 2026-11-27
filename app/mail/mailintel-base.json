@@ -1,0 +1,576 @@
+{
+ "Version": "base-2026.11.27",
+ "Note": "traceCORE Mail Intel base rules. Shipped with the program; the Mail Intel definitions pack adds to this.",
+ "Services": [
+  {
+   "Name": "Microsoft 365",
+   "Hosts": [
+    "outbound.protection.outlook.com",
+    "prod.outlook.com",
+    "protection.outlook.com"
+   ],
+   "Domains": [
+    "microsoft.com",
+    "microsoftonline.com",
+    "office.com",
+    "office365.com",
+    "sharepoint.com",
+    "sharepointonline.com"
+   ],
+   "Notifications": true
+  },
+  {
+   "Name": "Google",
+   "Hosts": [
+    "google.com",
+    "googlemail.com",
+    "1e100.net"
+   ],
+   "Domains": [
+    "google.com",
+    "googlemail.com",
+    "gmail.com",
+    "youtube.com"
+   ],
+   "Notifications": true
+  },
+  {
+   "Name": "DocSend",
+   "Hosts": [],
+   "Domains": [
+    "docsend.com"
+   ],
+   "Notifications": true
+  },
+  {
+   "Name": "DocuSign",
+   "Hosts": [
+    "docusign.net"
+   ],
+   "Domains": [
+    "docusign.net",
+    "docusign.com"
+   ],
+   "Notifications": true
+  },
+  {
+   "Name": "Adobe Acrobat Sign",
+   "Hosts": [],
+   "Domains": [
+    "adobesign.com",
+    "echosign.com",
+    "adobe.com"
+   ],
+   "Notifications": true
+  },
+  {
+   "Name": "Dropbox",
+   "Hosts": [
+    "dropbox.com"
+   ],
+   "Domains": [
+    "dropbox.com",
+    "dropboxmail.com"
+   ],
+   "Notifications": true
+  },
+  {
+   "Name": "Box",
+   "Hosts": [],
+   "Domains": [
+    "box.com"
+   ],
+   "Notifications": true
+  },
+  {
+   "Name": "PayPal",
+   "Hosts": [
+    "paypal.com"
+   ],
+   "Domains": [
+    "paypal.com"
+   ],
+   "Notifications": true
+  },
+  {
+   "Name": "Intuit QuickBooks",
+   "Hosts": [],
+   "Domains": [
+    "intuit.com"
+   ],
+   "Notifications": true
+  },
+  {
+   "Name": "Amazon SES",
+   "Hosts": [
+    "amazonses.com"
+   ],
+   "Domains": [],
+   "Notifications": false
+  },
+  {
+   "Name": "Mailgun",
+   "Hosts": [
+    "mailgun.net",
+    "mailgun.org"
+   ],
+   "Domains": [],
+   "Notifications": false
+  },
+  {
+   "Name": "Postmark",
+   "Hosts": [
+    "mtasv.net",
+    "postmarkapp.com",
+    "pstmrk.it"
+   ],
+   "Domains": [],
+   "Notifications": false
+  },
+  {
+   "Name": "SendGrid",
+   "Hosts": [
+    "sendgrid.net"
+   ],
+   "Domains": [],
+   "Notifications": false
+  },
+  {
+   "Name": "Mailchimp",
+   "Hosts": [
+    "mcsv.net",
+    "mcdlv.net",
+    "mandrillapp.com",
+    "rsgsv.net"
+   ],
+   "Domains": [],
+   "Notifications": false
+  },
+  {
+   "Name": "SparkPost",
+   "Hosts": [
+    "sparkpostmail.com"
+   ],
+   "Domains": [],
+   "Notifications": false
+  },
+  {
+   "Name": "Marketo",
+   "Hosts": [
+    "mktomail.com",
+    "marketo"
+   ],
+   "Domains": [],
+   "Notifications": false
+  },
+  {
+   "Name": "Salesforce",
+   "Hosts": [
+    "exacttarget.com",
+    "salesforce.com"
+   ],
+   "Domains": [],
+   "Notifications": false
+  },
+  {
+   "Name": "HubSpot",
+   "Hosts": [
+    "hubspotemail.net",
+    "hubspot"
+   ],
+   "Domains": [],
+   "Notifications": false
+  },
+  {
+   "Name": "Yahoo Mail",
+   "Hosts": [
+    "yahoo.com",
+    "yahoodns.net"
+   ],
+   "Domains": [],
+   "Notifications": false
+  }
+ ],
+ "Hosting": [
+  {
+   "Match": "colocrossing",
+   "Name": "ColoCrossing"
+  },
+  {
+   "Match": "ovh",
+   "Name": "OVH"
+  },
+  {
+   "Match": "contabo",
+   "Name": "Contabo"
+  },
+  {
+   "Match": "digitalocean",
+   "Name": "DigitalOcean"
+  },
+  {
+   "Match": "linode",
+   "Name": "Linode / Akamai"
+  },
+  {
+   "Match": "vultr",
+   "Name": "Vultr"
+  },
+  {
+   "Match": "choopa",
+   "Name": "Vultr (Choopa)"
+  },
+  {
+   "Match": "hetzner",
+   "Name": "Hetzner"
+  },
+  {
+   "Match": "hostwinds",
+   "Name": "Hostwinds"
+  },
+  {
+   "Match": "hostinger",
+   "Name": "Hostinger"
+  },
+  {
+   "Match": "leaseweb",
+   "Name": "Leaseweb"
+  },
+  {
+   "Match": "m247",
+   "Name": "M247"
+  },
+  {
+   "Match": "psychz",
+   "Name": "Psychz"
+  },
+  {
+   "Match": "servermania",
+   "Name": "ServerMania"
+  },
+  {
+   "Match": "quadranet",
+   "Name": "QuadraNet"
+  },
+  {
+   "Match": "nforce",
+   "Name": "NForce"
+  },
+  {
+   "Match": "racknerd",
+   "Name": "RackNerd"
+  },
+  {
+   "Match": "cloudvider",
+   "Name": "Cloudvider"
+  },
+  {
+   "Match": "frantech",
+   "Name": "FranTech / BuyVM"
+  },
+  {
+   "Match": "aeza",
+   "Name": "Aeza"
+  },
+  {
+   "Match": "stark-industries",
+   "Name": "Stark Industries"
+  },
+  {
+   "Match": "pq.hosting",
+   "Name": "PQ Hosting"
+  },
+  {
+   "Match": "ip-volume",
+   "Name": "IP Volume"
+  },
+  {
+   "Match": "host-",
+   "Name": "hosting provider (name pattern)"
+  }
+ ],
+ "Brands": [
+  {
+   "Word": "AdobeSign",
+   "Domains": [
+    "adobe.com",
+    "adobesign.com",
+    "echosign.com"
+   ]
+  },
+  {
+   "Word": "Adobe",
+   "Domains": [
+    "adobe.com",
+    "adobesign.com",
+    "echosign.com"
+   ]
+  },
+  {
+   "Word": "DocuSign",
+   "Domains": [
+    "docusign.com",
+    "docusign.net"
+   ]
+  },
+  {
+   "Word": "Microsoft",
+   "Domains": [
+    "microsoft.com",
+    "office.com",
+    "office365.com",
+    "microsoftonline.com",
+    "sharepoint.com",
+    "sharepointonline.com",
+    "outlook.com"
+   ]
+  },
+  {
+   "Word": "Office 365",
+   "Domains": [
+    "microsoft.com",
+    "office.com",
+    "office365.com"
+   ]
+  },
+  {
+   "Word": "Teams",
+   "Domains": [
+    "microsoft.com",
+    "teams.microsoft.com",
+    "office.com"
+   ]
+  },
+  {
+   "Word": "SharePoint",
+   "Domains": [
+    "microsoft.com",
+    "sharepoint.com",
+    "sharepointonline.com"
+   ]
+  },
+  {
+   "Word": "OneDrive",
+   "Domains": [
+    "microsoft.com",
+    "onedrive.com",
+    "sharepoint.com"
+   ]
+  },
+  {
+   "Word": "Outlook",
+   "Domains": [
+    "microsoft.com",
+    "outlook.com"
+   ]
+  },
+  {
+   "Word": "Google",
+   "Domains": [
+    "google.com",
+    "gmail.com"
+   ]
+  },
+  {
+   "Word": "Dropbox",
+   "Domains": [
+    "dropbox.com",
+    "dropboxmail.com"
+   ]
+  },
+  {
+   "Word": "PayPal",
+   "Domains": [
+    "paypal.com"
+   ]
+  },
+  {
+   "Word": "Amazon",
+   "Domains": [
+    "amazon.com",
+    "amazonses.com"
+   ]
+  },
+  {
+   "Word": "Apple",
+   "Domains": [
+    "apple.com",
+    "icloud.com"
+   ]
+  },
+  {
+   "Word": "QuickBooks",
+   "Domains": [
+    "intuit.com"
+   ]
+  },
+  {
+   "Word": "Intuit",
+   "Domains": [
+    "intuit.com"
+   ]
+  },
+  {
+   "Word": "Zoom",
+   "Domains": [
+    "zoom.us"
+   ]
+  },
+  {
+   "Word": "FedEx",
+   "Domains": [
+    "fedex.com"
+   ]
+  },
+  {
+   "Word": "UPS",
+   "Domains": [
+    "ups.com"
+   ]
+  },
+  {
+   "Word": "DHL",
+   "Domains": [
+    "dhl.com"
+   ]
+  },
+  {
+   "Word": "McAfee",
+   "Domains": [
+    "mcafee.com"
+   ]
+  },
+  {
+   "Word": "Norton",
+   "Domains": [
+    "norton.com",
+    "nortonlifelock.com"
+   ]
+  },
+  {
+   "Word": "Geek Squad",
+   "Domains": [
+    "bestbuy.com"
+   ]
+  },
+  {
+   "Word": "DocSend",
+   "Domains": [
+    "docsend.com"
+   ]
+  }
+ ],
+ "MicrosoftFirstParty": {
+  "d3590ed6-52b3-4102-aeff-aad2292ab01c": "Microsoft Office",
+  "1fec8e78-bce4-4aaf-ab1b-5451cc387264": "Microsoft Teams",
+  "5e3ce6c0-2b1f-4285-8d4b-75ee78787346": "Microsoft Teams (web)",
+  "27922004-5251-4030-b22d-91ecd9a37ea4": "Outlook Mobile",
+  "04b07795-8ddb-461a-bbee-02f9e1bf7b46": "Microsoft Azure CLI",
+  "1950a258-227b-4e31-a9cf-717495945fc2": "Microsoft Azure PowerShell",
+  "29d9ed98-a469-4536-ade2-f981bc1d605e": "Microsoft Authentication Broker",
+  "9ba1a5c7-f17a-4de9-a1f1-6178c8d51223": "Microsoft Intune Company Portal",
+  "4765445b-32c6-49b0-83e6-1d93765276ca": "OfficeHome",
+  "ab9b8c07-8f02-4f72-87fa-80105867a763": "OneDrive Sync",
+  "0ec893e0-5785-4de6-99da-4ed124e5296c": "Office UWP PWA",
+  "89bee1f7-5e6e-4d8a-9f3d-ecd601259da7": "Office 365 Shell",
+  "00000002-0000-0ff1-ce00-000000000000": "Exchange Online",
+  "00000003-0000-0ff1-ce00-000000000000": "SharePoint Online",
+  "00b41c95-dab0-4487-9791-b9d2c32c80f2": "Office 365 Management"
+ },
+ "RiskyExtensions": [
+  ".exe",
+  ".scr",
+  ".js",
+  ".jse",
+  ".vbs",
+  ".vbe",
+  ".wsf",
+  ".hta",
+  ".bat",
+  ".cmd",
+  ".ps1",
+  ".lnk",
+  ".iso",
+  ".img",
+  ".vhd",
+  ".vhdx",
+  ".msi",
+  ".jar",
+  ".one",
+  ".cab",
+  ".reg",
+  ".cpl",
+  ".xll",
+  ".appx",
+  ".msix",
+  ".url",
+  ".library-ms",
+  ".scf",
+  ".chm",
+  ".com",
+  ".pif",
+  ".dll"
+ ],
+ "Trackers": [
+  {
+   "Domain": "pstmrk.it",
+   "Name": "Postmark"
+  },
+  {
+   "Domain": "sendgrid.net",
+   "Name": "SendGrid"
+  },
+  {
+   "Domain": "list-manage.com",
+   "Name": "Mailchimp"
+  },
+  {
+   "Domain": "mailchimp.com",
+   "Name": "Mailchimp"
+  },
+  {
+   "Domain": "mailgun.org",
+   "Name": "Mailgun"
+  },
+  {
+   "Domain": "hubspotlinks.com",
+   "Name": "HubSpot"
+  },
+  {
+   "Domain": "hs-sites.com",
+   "Name": "HubSpot"
+  },
+  {
+   "Domain": "mktoweb.com",
+   "Name": "Marketo"
+  },
+  {
+   "Domain": "mkto-",
+   "Name": "Marketo"
+  },
+  {
+   "Domain": "safelinks.protection.outlook.com",
+   "Name": "Microsoft Safe Links"
+  },
+  {
+   "Domain": "exct.net",
+   "Name": "Salesforce Marketing Cloud"
+  },
+  {
+   "Domain": "constantcontact.com",
+   "Name": "Constant Contact"
+  },
+  {
+   "Domain": "rs6.net",
+   "Name": "Constant Contact"
+  },
+  {
+   "Domain": "awstrack.me",
+   "Name": "Amazon SES"
+  },
+  {
+   "Domain": "aka.ms",
+   "Name": "Microsoft"
+  }
+ ]
+}
