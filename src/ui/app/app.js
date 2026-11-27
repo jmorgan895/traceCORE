@@ -206,7 +206,7 @@
             var consent = co && co.Custodian && co.Basis ? { custodian: co.Custodian, owner: co.Owner || '–', basis: co.Basis, note: co.Note || '–' } : null;
             var custody = list(cu.Entries).map(function (e) { return [String(e.TimeLocal || '').slice(0, 16), String(e.Who || '').split('\\').pop(), e.Action, (e.Item || '') + (e.Reason ? ' – ' + e.Reason : ''), String(e.Hash || '').slice(0, 4) + '…' + String(e.Hash || '').slice(-4)]; }).reverse();
             return { id: m.Slug + '/' + k.Id, caseId: k.Id, name: k.Name, kind: k.Kind, who: who, uses: list(k.Uses), inMatter: !!k.InMatterTimeline, computer: k.Computer || '', path: k.Path,
-              consent: consent, rawConsent: co, custody: custody, chainOk: cu.Ok !== false, chainCount: cu.Count, chainProblem: cu.Problem || '', block: k.Block || '',
+              consent: consent, rawConsent: co, findingsCount: k.FindingsCount || 0, custody: custody, chainOk: cu.Ok !== false, chainCount: cu.Count, chainProblem: cu.Problem || '', block: k.Block || '',
               versions: 'App ' + (v.App || '?') + ' · Email engine ' + (v.MailEngine || '?') + ' · Definitions ' + (v.Definitions || '?'),
               runs: list(k.Runs).map(function (r) { return [r.Kind + (r.Linked ? ' (linked)' : '') + ' · ' + r.Name, r.When, r.Status || '', r.Path]; }) };
           }) };
@@ -255,6 +255,52 @@
         if (m) { self.cmCall('caseAttachAuth', { Matter: m.id, Path: p }, 'Proof of authority copied into the matter and fingerprinted.').then(function (r) { var t = JSON.parse(r.Json); var mm = (t.Matters || []).filter(function (x) { return x.Slug === m.id; })[0]; var d = mm && mm.Authority && mm.Authority.Doc; self.setState({ mnAuthDoc: d ? d.Name + ' · SHA-256 ' + String(d.SHA256).slice(0, 4).toLowerCase() + '…' : '' }); }, function () {}); return; }
         self.setState({ mnAuthDocPath: p, mnAuthDoc: p.split('\\').pop() + ' · copied and fingerprinted when the matter is created' });
       }).catch(function (e) { self.say(e.message); });
+    }
+    // ----- findings (Phase 2)
+    fdModel() {
+      var t = this.state.appFindings; if (!t) { return { findings: [], recs: {}, caseName: '', me: '' }; }
+      var list = function (a) { return a ? (Array.isArray(a) ? a : [a]) : []; };
+      var recs = {};
+      var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      var fmtWhen = function (w) { var m = /^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/.exec(String(w || '')); if (!m) { return String(w || ''); } var h = +m[4];
+        return (+m[3]) + ' ' + MON[+m[2] - 1] + ' ' + m[1] + ' ' + (h % 12 || 12) + ':' + m[5] + ' ' + (h < 12 ? 'AM' : 'PM'); };
+      var out = list(t.Findings).map(function (f) {
+        list(f.Records).forEach(function (r) { recs[r.Ref] = { when: fmtWhen(r.When), source: r.Source, what: r.What, rows: list(r.Raw).map(function (kv) { return [kv.K, kv.V]; }).concat([['Linked', r.Linked], ['Snapshot hash', r.Hash]]) }; });
+        var vs = list(f.Versions); var rv = f.Review;
+        var reviewed = rv ? (rv.Decision === 'Agree' ? 'Reviewed' : 'Review: disagreed') + ' ' + String(rv.When || '').slice(0, 16) + ' by ' + String(rv.By || '').split('\\').pop() + (rv.Self ? ' (self-review)' : '') + ' · v' + rv.OfVersion : (f.Origin === 'tool' && vs.length === 1 ? 'Suggested by the tool · needs your decision' : 'Not reviewed');
+        return { id: f.Id, no: f.Id, status: String(f.Status || 'Hypothesis').toLowerCase(), origin: f.Origin, rule: f.Rule || '', text: f.Statement, why: f.Why || (f.Status === 'Hypothesis' ? 'Not decided yet.' : ''), alt: f.Alt || 'None recorded yet.',
+          for: list(f.For), against: list(f.Against), reviewed: reviewed, raw: f,
+          history: vs.map(function (v) { return ['v' + v.V, String(v.When || '').slice(0, 16), (v.Change || '') + ' · ' + v.Status + ' · by ' + String(v.Who || '').split('\\').pop()]; }).concat(rv ? [['✓', String(rv.When || '').slice(0, 16), rv.Decision + ' by ' + String(rv.By || '').split('\\').pop() + (rv.Self ? ' (self-review)' : '') + (rv.Comment ? ': ' + rv.Comment : '')]] : []) };
+      });
+      return { findings: out, recs: recs, caseName: t.CaseName || '', me: String(t.Me || '').split('\\').pop() };
+    }
+    fdWhen(w) { var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']; var m = /^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/.exec(String(w || '')); if (!m) { return String(w || ''); } var h = +m[4]; return (+m[3]) + ' ' + MON[+m[2] - 1] + ' ' + m[1] + ' ' + (h % 12 || 12) + ':' + m[5] + ' ' + (h < 12 ? 'AM' : 'PM'); }
+    fdApply(r) { var t = JSON.parse(r.Json); var st = { appFindings: t }; if (!this.state.fdSel && t.Findings && t.Findings.length) { st.fdSel = (Array.isArray(t.Findings) ? t.Findings : [t.Findings])[0].Id; } this.setState(st); return t; }
+    fdOpen(m, k) {
+      var self = this; if (!m || !k) { return; }
+      this.setState({ fdCase: { Matter: m.id, Case: k.caseId }, appFindings: null, fdSel: '', fdRec: '', fdFilter: 'all', fdEdit: '', fdPick: '', fdReviewing: false });
+      call('findings', { Matter: m.id, Case: k.caseId }).then(function (r) { self.fdApply(r); self.go('findings'); self.loadCases(); }, function (e) { self.say(e.message); });
+    }
+    fdCall(cmd, args, ok) { var self = this, c = this.state.fdCase || {}; return call(cmd, Object.assign({ Matter: c.Matter, Case: c.Case }, args)).then(function (r) { self.fdApply(r); self.setState({ fdEdit: '', fdReviewing: false, fdPick: '', fdErr: '' }); if (ok) { self.say(ok); } self.loadCases(); return r; }, function (e) { self.setState({ fdErr: e.message }); self.say(e.message); throw e; }); }
+    fdSave(f) {
+      var s = this.state, self = this;
+      if (s.fdEdit === 'new') { this.fdCall('findingSave', { Statement: s.fdStmtIn || '', Status: 'Hypothesis', Why: s.fdWhyIn || '', Alt: s.fdAltIn || '' }, 'Finding written. Now link the records behind it.').then(function () { var t = self.state.appFindings; var l = Array.isArray(t.Findings) ? t.Findings : [t.Findings]; self.setState({ fdSel: l[l.length - 1].Id }); }, function () {}); return; }
+      if (!f) { return; }
+      var st = s.fdEditStatus.charAt(0).toUpperCase() + s.fdEditStatus.slice(1);
+      this.fdCall('findingSave', { Id: f.id, Status: st, Why: s.fdWhyIn || '', Alt: s.fdAltIn || '', Reason: s.fdReasonIn || '' }, f.no + ' saved as a new version.').then(function () {}, function () {});
+    }
+    fdSaveReview(f) { var s = this.state; if (!f) { return; } this.fdCall('findingReview', { Id: f.id, Decision: s.fdDecision || 'Agree', Comment: s.fdCommentIn || '' }, 'Review signed for ' + f.no + '.').then(function () {}, function () {}); }
+    fdStartPick(side) { this.setState({ fdPick: side, fdSearch: '', fdEdit: '', fdReviewing: false, fdCands: [] }); this.fdSearchRecords(''); }
+    fdSearchRecords(q) {
+      var self = this, c = this.state.fdCase || {};
+      call('findingRecords', { Matter: c.Matter, Case: c.Case, Search: q || '' }).then(function (r) { var t = JSON.parse(r.Json); var l = t.Items ? (Array.isArray(t.Items) ? t.Items : [t.Items]) : [];
+        self.setState({ fdCands: l.map(function (x) { return { ref: x.Ref, kind: x.Kind, when: self.fdWhen(x.When), source: x.Source, what: x.What }; }) }); }, function (e) { self.say(e.message); });
+    }
+    fdLink(f, side, c) {
+      if (!f) { return; } var raw = f.raw; var arr = (side === 'against' ? f.against : f.for).concat([c.ref]);
+      var args = { Id: f.id, Reason: 'Linked ' + c.source + (c.when ? ' (' + c.when + ')' : '') + (side === 'against' ? ' as speaking against it' : ' as support') };
+      if (side === 'against') { args.Against = arr; } else { args.For = arr; }
+      this.fdCall('findingSave', args, 'Record linked to ' + f.no + ' as a new version.').then(function () {}, function () {});
     }
     cmAssign(m, cid) { if (!cid) { this.say('Choose the client first.'); return; } this.cmCall('caseAssign', { Matter: m.id, ClientId: cid }, m.name + ' is now under its client.'); }
     cmLegacy() { return this.state.appLegacy || []; }

@@ -2,6 +2,13 @@
 
 ## Unreleased (7.4 work)
 
+- **Findings**: a new Findings screen per case. Each finding is one statement with a status (hypothesis, supported,
+  contradicted, inconclusive), why it has that status, other explanations considered, and the records for and against
+  it, linked from the matter timeline, the case's incident-trace runs and its email checks. A linked record is kept
+  as a snapshot with its source, place in the source and a hash. Supported needs a supporting record and contradicted
+  needs one against it. Every change is a new version with a reason; old versions are kept. A reviewer signs as
+  themselves (a self-review is shown as one). What the incident trace flags is added as hypotheses for the examiner to
+  decide on, never marked supported by the program. Every change goes into the custody log.
 - **Authority, scope and consent**: a matter records who authorised the work, how, when, the proof (copied into the
   matter with its SHA-256) and what is in and out of scope; a case records the custodian, who owns the device and the
   basis for examining it. Incident traces and email checks saved into a case are refused until both are filled in.

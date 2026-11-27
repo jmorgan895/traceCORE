@@ -10,6 +10,7 @@ Set-StrictMode -Version 2.0
 $script:TcCasesHere=[IO.Path]::GetDirectoryName($PSCommandPath)
 if(-not (Get-Command New-RcCase -ErrorAction SilentlyContinue)){. (Join-Path $script:TcCasesHere 'V72-Case.ps1')}
 . (Join-Path $script:TcCasesHere 'V74-Custody.ps1')
+. (Join-Path $script:TcCasesHere 'V74-Findings.ps1')
 
 function Get-TcCasesRoot {
     $r=$(if($env:RAR_DATA -and (Test-Path -LiteralPath $env:RAR_DATA)){$env:RAR_DATA.TrimEnd('\','/')}else{$script:TcCasesHere})
@@ -242,7 +243,7 @@ function Get-UiCasesTree {
             $c=Read-TcJsonFile (Join-Path $k.FullName 'case.json');if($null -eq $c){continue};$c | Add-Member -NotePropertyName Path -NotePropertyValue $k.FullName -Force
             $cu=Read-TcCustody $k.FullName;$tail=@($cu.Entries | Select-Object -Last 200)
             $cases.Add([pscustomobject]@{Id=[string]$c.Id;Name=[string]$c.Name;Kind=[string]$c.Kind;Computer=[string]$c.Computer;WinUser=[string]$c.WinUser;Mailbox=[string]$c.Mailbox;Uses=@(Get-TcCaseProp $c 'Uses' @());InMatterTimeline=[bool](Get-TcCaseProp $c 'InMatterTimeline' $true);Versions=(Get-TcCaseProp $c 'Versions' $null);Runs=@(Get-TcCaseRuns $c);Path=$k.FullName
-                Consent=(Get-TcConsent $c);Block=(Get-TcCollectBlock $m $c);Custody=[pscustomobject]@{Ok=$cu.Ok;Count=$cu.Count;Problem=$cu.Problem;Entries=$tail}})
+                Consent=(Get-TcConsent $c);Block=(Get-TcCollectBlock $m $c);FindingsCount=@(Get-ChildItem -LiteralPath (Join-Path $k.FullName 'findings') -Filter 'F-*.json' -File -ErrorAction SilentlyContinue).Count;Custody=[pscustomobject]@{Ok=$cu.Ok;Count=$cu.Count;Problem=$cu.Problem;Entries=$tail}})
         }}
         $matters.Add([pscustomobject]@{Slug=$d.Name;Name=[string]$m.Name;ClientId=[string](Get-TcCaseProp $m 'ClientId' '');Organization=[string](Get-TcCaseProp $m 'Organization' '');PeriodStart=[string](Get-TcCaseProp $m 'PeriodStart' '');PeriodEnd=[string](Get-TcCaseProp $m 'PeriodEnd' '');TimeZone=[string](Get-TcCaseProp $m 'TimeZone' '');Inputs=$inputs;Cases=$cases.ToArray();Path=$d.FullName;Authority=(Get-TcAuthority $m);AuthOk=(Test-TcAuthorityComplete (Get-TcAuthority $m))})
     }

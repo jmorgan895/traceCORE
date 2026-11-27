@@ -1570,6 +1570,114 @@
       </sc-if>
 
       <!-- ================= CASES (clients › matters › cases) – 2-pane workspace ================= -->
+      <sc-if value="{{isFindings}}" hint-placeholder-val="{{ false }}">
+        <div style="flex: 1; min-height: 0; display: flex;">
+          <section aria-label="Findings" style="flex: 0 1 320px; min-width: 240px; min-height: 0; display: flex; flex-direction: column; background: #ffffff; border-right: 1px solid #c6c6c8;">
+            <div style="flex: none; padding: 16px 16px 12px; display: flex; flex-direction: column; gap: 10px; border-bottom: 1px solid #e5e5ea;">
+              <button onClick="{{fdBack}}" style="align-self: flex-start; border: 0; background: transparent; padding: 0; color: #0a6cdb; font-size: 13px; font-weight: 600;">‹ {{fdCaseName}}</button>
+              <h1 style="margin: 0; font-size: 20px; line-height: 26px; font-weight: 700;">Findings</h1>
+              <div style="display: flex; flex-wrap: wrap; gap: 6px;"><sc-for list="{{fdFilters}}" as="ff" hint-placeholder-count="5"><button onClick="{{ff.pick}}" style="{{ff.style}}">{{ff.label}}</button></sc-for></div>
+              <button onClick="{{fdNew}}" style="min-height: 36px; border-radius: 999px; border: 0; background: #0a6cdb; color: #ffffff; font-weight: 600; font-size: 13px;">New finding</button>
+            </div>
+            <div style="flex: 1; min-height: 0; overflow-y: auto;">
+              <sc-for list="{{fdList}}" as="fl" hint-placeholder-count="4">
+                <button onClick="{{fl.open}}" style="{{fl.style}}">
+                  <span style="display: flex; align-items: center; gap: 8px;"><span style="{{fl.chip}}">{{fl.status}}</span><span style="font-size: 12px; color: #636366;">{{fl.meta}}</span></span>
+                  <span style="font-size: 14px; line-height: 19px; font-weight: 600; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;">{{fl.text}}</span>
+                  <span style="font-size: 12px; color: {{fl.reviewColor}};">{{fl.review}}</span>
+                </button>
+              </sc-for>
+            </div>
+            <div style="flex: none; padding: 10px 16px; border-top: 1px solid #e5e5ea; font-size: 12px; line-height: 17px; color: #636366;">Findings are statements you make about the evidence. Each one links to the records behind it and keeps every version.</div>
+          </section>
+
+          <section aria-label="Finding" style="flex: 1 1 560px; min-width: 0; min-height: 0; overflow-y: auto; padding: 24px 28px; display: flex; flex-direction: column; gap: 18px; background: #f2f2f7;">
+            <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px;">
+              <span style="font-size: 12px; font-weight: 600; letter-spacing: 0.04em; color: #636366;">{{fdNo}}</span>
+              <span style="{{fdOrigin.style}}">{{fdOrigin.text}}</span>
+            </div>
+            <h2 style="margin: -10px 0 0; font-size: 22px; line-height: 29px; font-weight: 700;">{{fdText}}</h2>
+            <div role="radiogroup" aria-label="Status" style="display: flex; flex-wrap: wrap; gap: 6px;"><sc-for list="{{fdStatuses}}" as="fs" hint-placeholder-count="4"><button role="radio" aria-checked="{{fs.on}}" onClick="{{fs.pick}}" style="{{fs.style}}">{{fs.label}}</button></sc-for></div>
+            <sc-if value="{{fdEditing}}" hint-placeholder-val="{{ false }}">
+              <section style="flex: none; background: #ffffff; border-radius: 16px; padding: 18px 20px; display: flex; flex-direction: column; gap: 12px; box-shadow: inset 0 0 0 2px #0a6cdb;">
+                <h3 style="margin: 0; font-size: 15px; font-weight: 700;">{{fdEditTitle}}</h3>
+                <sc-if value="{{fdEditNew}}" hint-placeholder-val="{{ false }}"><label style="display: flex; flex-direction: column; gap: 6px; font-weight: 600;">The finding, as one statement<textarea value="{{fdStmtIn}}" onChange="{{fdSetStmt}}" rows="2" placeholder="Someone outside the company controlled the computer through a remote tool on 3 Nov." style="min-height: 44px; border-radius: 10px; border: 1px solid #c6c6c8; padding: 0 12px; background: #ffffff; box-sizing: border-box; font-weight: 400; min-height: 64px; padding-top: 8px; resize: vertical;"></textarea></label></sc-if>
+                <label style="display: flex; flex-direction: column; gap: 6px; font-weight: 600;">Why it has this status<textarea value="{{fdWhyIn}}" onChange="{{fdSetWhy}}" rows="3" style="min-height: 44px; border-radius: 10px; border: 1px solid #c6c6c8; padding: 0 12px; background: #ffffff; box-sizing: border-box; font-weight: 400; min-height: 64px; padding-top: 8px; resize: vertical;"></textarea></label>
+                <label style="display: flex; flex-direction: column; gap: 6px; font-weight: 600;">Other explanations considered<textarea value="{{fdAltIn}}" onChange="{{fdSetAlt}}" rows="2" style="min-height: 44px; border-radius: 10px; border: 1px solid #c6c6c8; padding: 0 12px; background: #ffffff; box-sizing: border-box; font-weight: 400; min-height: 64px; padding-top: 8px; resize: vertical;"></textarea></label>
+                <sc-if value="{{fdEditNeedsReason}}" hint-placeholder-val="{{ true }}"><label style="display: flex; flex-direction: column; gap: 6px; font-weight: 600;">What changed and why<input value="{{fdReasonIn}}" onChange="{{fdSetReason}}" placeholder="Bank log row linked; same address within a minute" style="min-height: 44px; border-radius: 10px; border: 1px solid #c6c6c8; padding: 0 12px; background: #ffffff; box-sizing: border-box; font-weight: 400;"></label></sc-if>
+                <span style="font-size: 13px; color: #a11b12;">{{fdErr}}</span>
+                <div style="display: flex; gap: 10px;"><button onClick="{{fdSave}}" style="min-height: 44px; padding: 0 22px; border-radius: 999px; border: 0; background: #0a6cdb; color: #ffffff; font-weight: 600;">Save as a new version</button><button onClick="{{fdCancel}}" style="min-height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid #c6c6c8; background: #ffffff; font-weight: 600;">Cancel</button></div>
+              </section>
+            </sc-if>
+            <sc-if value="{{fdReviewing}}" hint-placeholder-val="{{ false }}">
+              <section style="flex: none; background: #ffffff; border-radius: 16px; padding: 18px 20px; display: flex; flex-direction: column; gap: 12px; box-shadow: inset 0 0 0 2px #0a6cdb;">
+                <h3 style="margin: 0; font-size: 15px; font-weight: 700;">Review {{fdNo}} · {{fdReviewWho}}</h3>
+                <div role="radiogroup" aria-label="Decision" style="display: flex; gap: 6px;"><sc-for list="{{fdDecisions}}" as="dd" hint-placeholder-count="2"><button role="radio" aria-checked="{{dd.on}}" onClick="{{dd.pick}}" style="{{dd.style}}">{{dd.label}}</button></sc-for></div>
+                <label style="display: flex; flex-direction: column; gap: 6px; font-weight: 600;">Comment<textarea value="{{fdCommentIn}}" onChange="{{fdSetComment}}" rows="2" style="min-height: 44px; border-radius: 10px; border: 1px solid #c6c6c8; padding: 0 12px; background: #ffffff; box-sizing: border-box; font-weight: 400; min-height: 64px; padding-top: 8px; resize: vertical;"></textarea></label>
+                <span style="font-size: 13px; color: #a11b12;">{{fdErr}}</span>
+                <div style="display: flex; gap: 10px;"><button onClick="{{fdSaveReview}}" style="min-height: 44px; padding: 0 22px; border-radius: 999px; border: 0; background: #0a6cdb; color: #ffffff; font-weight: 600;">Sign the review</button><button onClick="{{fdCancel}}" style="min-height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid #c6c6c8; background: #ffffff; font-weight: 600;">Cancel</button></div>
+              </section>
+            </sc-if>
+            <section style="flex: none; background: #ffffff; border-radius: 16px; padding: 14px 20px; display: flex; flex-direction: column; gap: 6px;">
+              <h3 style="margin: 0; font-size: 13px; font-weight: 600; color: #3c3c43;">WHY THIS STATUS</h3>
+              <span style="font-size: 14px; line-height: 21px;">{{fdWhy}}</span>
+            </section>
+            <section style="flex: none; background: #ffffff; border-radius: 16px; padding: 6px 0;">
+              <div style="display: flex; align-items: center; gap: 10px; padding: 12px 20px 8px;"><h3 style="flex: 1; margin: 0; font-size: 13px; font-weight: 600; color: #1c6b31;">SUPPORTS IT · {{fdForCount}}</h3><button onClick="{{fdAddFor}}" style="min-height: 44px; padding: 0 16px; border-radius: 999px; border: 0; background: transparent; color: #0a6cdb; font-weight: 600;">Add record…</button></div>
+              <sc-for list="{{fdFor}}" as="fr" hint-placeholder-count="3">
+                <button onClick="{{fr.pick}}" style="{{fr.style}}"><span style="color: #3c3c43;">{{fr.when}}</span><span style="font-weight: 600;">{{fr.source}}</span><span style="min-width: 0;">{{fr.what}}</span></button>
+              </sc-for>
+              <sc-if value="{{fdNoFor}}" hint-placeholder-val="{{ false }}"><div style="padding: 12px 20px; border-top: 1px solid #f0f0f3; font-size: 13px; color: #636366;">No records linked yet. A finding with nothing behind it stays a hypothesis.</div></sc-if>
+            </section>
+            <section style="flex: none; background: #ffffff; border-radius: 16px; padding: 6px 0;">
+              <div style="display: flex; align-items: center; gap: 10px; padding: 12px 20px 8px;"><h3 style="flex: 1; margin: 0; font-size: 13px; font-weight: 600; color: #a11b12;">SPEAKS AGAINST IT · {{fdAgainstCount}}</h3><button onClick="{{fdAddAgainst}}" style="min-height: 44px; padding: 0 16px; border-radius: 999px; border: 0; background: transparent; color: #0a6cdb; font-weight: 600;">Add record…</button></div>
+              <sc-for list="{{fdAgainst}}" as="fa" hint-placeholder-count="1">
+                <button onClick="{{fa.pick}}" style="{{fa.style}}"><span style="color: #3c3c43;">{{fa.when}}</span><span style="font-weight: 600;">{{fa.source}}</span><span style="min-width: 0;">{{fa.what}}</span></button>
+              </sc-for>
+              <sc-if value="{{fdNoAgainst}}" hint-placeholder-val="{{ false }}"><div style="padding: 12px 20px; border-top: 1px solid #f0f0f3; font-size: 13px; color: #636366;">Nothing found against it so far. Record what you looked for in the explanation, so a reviewer knows it was checked.</div></sc-if>
+            </section>
+            <section style="flex: none; background: #ffffff; border-radius: 16px; padding: 14px 20px; display: flex; flex-direction: column; gap: 6px;">
+              <h3 style="margin: 0; font-size: 13px; font-weight: 600; color: #3c3c43;">OTHER EXPLANATIONS CONSIDERED</h3>
+              <span style="font-size: 14px; line-height: 21px;">{{fdAlt}}</span>
+            </section>
+            <section style="flex: none; background: #ffffff; border-radius: 16px; padding: 6px 0;">
+              <div style="display: flex; align-items: center; gap: 10px; padding: 12px 20px 8px;"><h3 style="flex: 1; margin: 0; font-size: 13px; font-weight: 600; color: #3c3c43;">REVIEW AND VERSIONS</h3><button onClick="{{fdReview}}" style="min-height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid #c6c6c8; background: #ffffff; font-weight: 600;">{{fdReviewLabel}}</button></div>
+              <sc-for list="{{fdHistory}}" as="fh" hint-placeholder-count="2">
+                <div style="display: grid; grid-template-columns: 40px 150px 1fr; gap: 12px; padding: 10px 20px; border-top: 1px solid #f0f0f3; font-size: 13px;"><span style="font-weight: 700; color: #0a6cdb;">{{fh.v}}</span><span style="color: #3c3c43;">{{fh.when}}</span><span>{{fh.text}}</span></div>
+              </sc-for>
+            </section>
+          </section>
+
+          <section aria-label="Record" style="flex: 0 1 340px; min-width: 260px; min-height: 0; overflow-y: auto; background: #ffffff; border-left: 1px solid #c6c6c8; display: flex; flex-direction: column;">
+            <sc-if value="{{fdPicking}}" hint-placeholder-val="{{ false }}">
+              <div style="flex: none; padding: 16px 18px 12px; border-bottom: 1px solid #e5e5ea; display: flex; flex-direction: column; gap: 8px;">
+                <span style="font-size: 12px; font-weight: 600; letter-spacing: 0.04em; color: #636366;">{{fdPickHead}}</span>
+                <input value="{{fdSearch}}" onChange="{{fdSetSearch}}" placeholder="Search time, source, address, words…" style="min-height: 44px; border-radius: 10px; border: 1px solid #c6c6c8; padding: 0 12px; background: #ffffff; box-sizing: border-box;">
+                <button onClick="{{fdCancel}}" style="min-height: 44px; padding: 0 16px; border-radius: 999px; border: 0; background: transparent; color: #0a6cdb; font-weight: 600; align-self: flex-start;">Cancel</button>
+              </div>
+              <sc-for list="{{fdCands}}" as="cd" hint-placeholder-count="4">
+                <button onClick="{{cd.link}}" style="width: 100%; display: flex; flex-direction: column; gap: 2px; padding: 10px 18px; border: 0; border-bottom: 1px solid #f0f0f3; background: #ffffff; text-align: left; font-size: 13px; line-height: 18px;"><span style="color: #3c3c43;">{{cd.when}} · {{cd.kind}}</span><span style="font-weight: 600;">{{cd.source}}</span><span>{{cd.what}}</span></button>
+              </sc-for>
+              <sc-if value="{{fdNoCands}}" hint-placeholder-val="{{ false }}"><div style="padding: 14px 18px; font-size: 13px; color: #636366;">No records match. Records come from the matter timeline rows this case uses, its incident-trace runs and its email checks.</div></sc-if>
+            </sc-if>
+            <sc-if value="{{fdNotPicking}}" hint-placeholder-val="{{ true }}">
+            <div style="flex: none; padding: 16px 18px 12px; border-bottom: 1px solid #e5e5ea; display: flex; flex-direction: column; gap: 4px;">
+              <span style="font-size: 12px; font-weight: 600; letter-spacing: 0.04em; color: #636366;">THE RECORD, AS THE SOURCE HAS IT</span>
+              <span style="font-size: 16px; font-weight: 700;">{{fdRecTitle}}</span>
+              <span style="{{fdRecSide.style}}">{{fdRecSide.text}}</span>
+            </div>
+            <sc-for list="{{fdRecRows}}" as="rr" hint-placeholder-count="6">
+              <div style="display: flex; flex-direction: column; gap: 2px; padding: 10px 18px; border-bottom: 1px solid #f0f0f3;"><span style="font-size: 12px; color: #636366;">{{rr.k}}</span><span style="font-size: 13px; line-height: 18px; overflow-wrap: anywhere; {{rr.style}}">{{rr.v}}</span></div>
+            </sc-for>
+            <div style="flex: none; padding: 12px 18px; display: flex; flex-direction: column; gap: 8px;">
+              <button onClick="{{fdOpenSource}}" style="min-height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid #c6c6c8; background: #ffffff; font-weight: 600;">Open the source file</button>
+              <span style="font-size: 12px; line-height: 17px; color: #636366;">{{fdRecNote}}</span>
+            </div>
+            </sc-if>
+          </section>
+        </div>
+      </sc-if>
+
       <sc-if value="{{isCases}}" hint-placeholder-val="{{ false }}">
         <div style="flex: 1; min-height: 0; display: flex;">
           <section aria-label="Clients, matters and cases" style="flex: 0 1 340px; min-width: 260px; min-height: 0; display: flex; flex-direction: column; background: #ffffff; border-right: 1px solid #c6c6c8;">
@@ -1713,7 +1821,7 @@
                 <h2 style="margin: 0; font-size: 24px; line-height: 30px; font-weight: 700;">{{cmTitle}}</h2>
                 <span style="font-size: 13px; color: #3c3c43;">{{cmSub}}</span>
               </div>
-              <sc-if value="{{cmIsCase}}" hint-placeholder-val="{{ false }}"><button onClick="{{cmOpenCase}}" style="min-height: 44px; padding: 0 22px; border-radius: 999px; border: 0; background: #0a6cdb; color: #ffffff; font-weight: 600;">{{cmOpenLabel}}</button></sc-if>
+              <sc-if value="{{cmIsCase}}" hint-placeholder-val="{{ false }}"><button onClick="{{cmFindings}}" style="min-height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid #c6c6c8; background: #ffffff; font-weight: 600;">{{cmFindingsLabel}}</button><button onClick="{{cmOpenCase}}" style="min-height: 44px; padding: 0 22px; border-radius: 999px; border: 0; background: #0a6cdb; color: #ffffff; font-weight: 600;">{{cmOpenLabel}}</button></sc-if>
               <sc-if value="{{cmIsMatter}}" hint-placeholder-val="{{ true }}"><button onClick="{{cmMatterTimeline}}" style="min-height: 44px; padding: 0 22px; border-radius: 999px; border: 0; background: #0a6cdb; color: #ffffff; font-weight: 600;">{{cmMatterTlLabel}}</button></sc-if>
             </div>
 

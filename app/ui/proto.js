@@ -378,6 +378,47 @@ var CM_CLIENTS = [
         cases: [{ id: 'c4', name: 'Email check – Employee Handbook lure', kind: 'Email', who: 'Added later from a Quick check (27 Nov)', runs: [['Email check', '27 Nov 9:14 AM', 'Phishing']], uses: [], versions: 'App 7.2.2 · Definitions 2026.11.25', inMatter: false }] }
     ] }
 ];
+var FD_RECS = {
+  r1: { when: '3 Nov 9:41:07 AM', source: 'Application log', what: 'ScreenConnect: operator "support" connected from 203.0.113.248', side: 'for',
+    rows: [['Source file', 'runs\\20261125-1349\\evtx\\Application.evtx (copy of the computer\'s log)'], ['File SHA-256', '9c1e…40ab, matches the run\'s hash list'], ['Record number', '48211'], ['Provider · event', 'ScreenConnect Client (5f2c…) · event 0'], ['Time as recorded', '2026-11-03 14:41:07 UTC (event logs store UTC)'], ['In case time', '3 Nov 2026 9:41:07 AM Eastern'], ['Message', 'Cloud Account Administrator Connected (support) 203.0.113.248'], ['Read by', 'EvtxECmd 1.5 · traceCORE 7.4']] },
+  r2: { when: '3 Nov 9:42 AM', source: 'Bank sign-in log', what: 'Wire template edited, same address 203.0.113.248', side: 'for',
+    rows: [['Source', 'Matter input B02 · Bank sign-in log (from screenshots)'], ['Row', '77 of 129 · screenshot 6, line 4'], ['Time as recorded', '11/03/2026 9:42 AM, bank shows Eastern'], ['In case time', '3 Nov 2026 9:42 AM Eastern · precision: minute'], ['Action', 'Wire template edited'], ['Address', '203.0.113.248'], ['Checked', 'Row checked against its screenshot by examiner, 24 Nov']] },
+  r3: { when: '3 Nov 9:00–10:00 AM', source: 'App usage (SRUM)', what: 'ScreenConnect.ClientService.exe sent 41 MB', side: 'for',
+    rows: [['Source file', 'runs\\20261125-1349\\srum\\SRUDB.dat (copy)'], ['Table', 'Network data usage, one-hour slot'], ['Program', 'ScreenConnect.ClientService.exe'], ['Bytes sent · received', '41.2 MB · 3.1 MB'], ['Time as recorded', '2026-11-03 14:00 UTC, one-hour slot'], ['Note', 'SRUM records whole hours, so this places the traffic in the hour, not the minute']] },
+  r4: { when: '2 Nov 4:12 PM', source: 'Amcache', what: 'ScreenConnect.ClientSetup.exe first seen, in Downloads', side: 'for',
+    rows: [['Source file', 'runs\\20261125-1349\\registry\\Amcache.hve (copy)'], ['Program path', 'C:\\Users\\user1\\Downloads\\ScreenConnect.ClientSetup.exe'], ['First seen', '2026-11-02 21:12:40 UTC'], ['SHA-1', 'b7d4…9e21'], ['Note', 'Amcache shows the file was present; with Prefetch it shows it ran']] },
+  r5: { when: '2 Nov 4:11 PM', source: 'Download origin', what: 'Downloaded from hxxps://support-portal[.]example/ClientSetup', side: 'for',
+    rows: [['Source', 'Zone.Identifier stream of the installer (Mark of the Web)'], ['HostUrl', 'hxxps://support-portal[.]example/ClientSetup.exe'], ['ReferrerUrl', 'hxxps://mail.example/…'], ['Zone', '3 (Internet)']] },
+  r6: { when: '3 Nov ~9:30–11:00 AM', source: 'Statement S01', what: 'Custodian: "I was at my desk the whole morning"', side: 'for',
+    rows: [['Source', 'Matter input S01 · Statements, row 4'], ['Person', 'The custodian'], ['Time', 'Morning of 3 Nov, approximate (the person\'s estimate)'], ['Statement', 'I was at my desk the whole morning and did not leave the computer.']] },
+  r7: { when: '3 Nov 9:38:52 AM', source: 'Security log', what: 'Workstation locked (4800)', side: 'against',
+    rows: [['Source file', 'runs\\20261125-1349\\evtx\\Security.evtx (copy)'], ['Record number', '1180442'], ['Event', '4800 · The workstation was locked'], ['Time as recorded', '2026-11-03 14:38:52 UTC'], ['Account', 'WORKSTATION-01\\user1'], ['Unlocked', 'Next unlock (4801) at 10:07:15 AM']] },
+  r8: { when: '3 Nov 9:38–10:07 AM', source: 'App usage (SRUM)', what: 'No keyboard or mouse input for 29 minutes', side: 'against',
+    rows: [['Source file', 'runs\\20261125-1349\\srum\\SRUDB.dat (copy)'], ['Table', 'App timeline, foreground input'], ['Finding', 'No input recorded between the lock and the unlock'], ['Note', 'Input counts are per minute; absence of input fits the locked screen']] },
+  r9: { when: '3 Nov 9:36 AM', source: 'Defender log', what: 'Real-time protection turned off (5001)', side: 'for',
+    rows: [['Source file', 'runs\\20261125-1349\\evtx\\Microsoft-Windows-Windows Defender%4Operational.evtx (copy)'], ['Record number', '22917'], ['Event', '5001 · Real-time protection is disabled'], ['Time as recorded', '2026-11-03 14:36:10 UTC'], ['Note', 'Does not say who turned it off; look for 5007 and the account active at that moment']] }
+};
+var FD_SAMPLE = [
+  { id: 'f1', no: 'F-1', status: 'supported', origin: 'examiner', text: 'Someone outside the company controlled the computer through ScreenConnect on 3 Nov from 9:41 AM, during the bank session that changed the wire template.',
+    why: 'Three independent sources agree within two minutes: the ScreenConnect connection, the bank\'s own sign-in log from the same address, and 41 MB of ScreenConnect traffic in that hour.', for: ['r1', 'r2', 'r3'], against: [],
+    alt: 'An authorised IT technician: the client confirmed in writing (24 Nov) that no IT provider uses ScreenConnect. The custodian using it themselves: the screen was locked at 9:38 (see F-3).',
+    history: [['v1', '25 Nov 2:52 PM', 'Created as a hypothesis from the incident trace rule "Remote operator join recorded".'], ['v2', '26 Nov 10:15 AM', 'Status set to Supported after linking the bank log row (B02 row 77). Reason: same address within one minute.'], ['v3', '26 Nov 4:40 PM', 'Reviewed by a second examiner: agreed. Comment: add the SRUM hour as a third source (done).']], reviewed: 'Reviewed 26 Nov by a second examiner' },
+  { id: 'f2', no: 'F-2', status: 'hypothesis', origin: 'tool', rule: 'Remote tool installed from a download', text: 'ScreenConnect was installed from a file downloaded on 2 Nov at 4:11 PM.',
+    why: 'Amcache and the download\'s Mark of the Web point to it. Not yet supported: Prefetch for the installer has not been checked, and the email that linked to the download is not identified.', for: ['r4', 'r5'], against: [],
+    alt: 'Installed by someone with the custodian\'s password over another remote session: no other remote tool was found, but the sign-in records for 2 Nov have not been reviewed.',
+    history: [['v1', '25 Nov 2:52 PM', 'Suggested by the incident trace. Waiting for the examiner.']], reviewed: 'Not reviewed' },
+  { id: 'f3', no: 'F-3', status: 'contradicted', origin: 'examiner', text: 'The custodian was using the computer when the wire template was changed.',
+    why: 'The custodian\'s statement says so, but the screen was locked from 9:38 to 10:07 AM and no keyboard or mouse input was recorded in that time.', for: ['r6'], against: ['r7', 'r8'],
+    alt: 'The custodian may remember a different morning. A locked screen does not stop a remote tool that runs as a service.',
+    history: [['v1', '26 Nov 9:05 AM', 'Created from the statement S01 row 4.'], ['v2', '26 Nov 11:30 AM', 'Status set to Contradicted. Reason: lock event and no input during the bank session.']], reviewed: 'Waiting for review' },
+  { id: 'f4', no: 'F-4', status: 'inconclusive', origin: 'examiner', text: 'Files were copied off the computer during the remote session.',
+    why: 'ScreenConnect sent 41 MB in that hour, which is more than screen sharing alone usually needs, but nothing shows which files, if any, left.', for: ['r3'], against: [],
+    alt: 'Screen sharing at high resolution for 25 minutes can send this much.', history: [['v1', '26 Nov 4:55 PM', 'Created as Inconclusive.']], reviewed: 'Not reviewed' },
+  { id: 'f5', no: 'F-5', status: 'hypothesis', origin: 'tool', rule: 'Defender protection turned off', text: 'Defender real-time protection was turned off shortly before the remote session.',
+    why: 'Event 5001 at 9:36 AM, five minutes before the connection. Who turned it off is not shown yet.', for: ['r9'], against: [], alt: 'A Windows or Defender update can turn it off briefly; check 5007 and update history.',
+    history: [['v1', '25 Nov 2:52 PM', 'Suggested by the incident trace. Waiting for the examiner.']], reviewed: 'Not reviewed' }
+];
+var FD_STATUS = { hypothesis: ['Hypothesis', '#5c3b00', '#fff4e5'], supported: ['Supported', '#1c6b31', '#e3f6e8'], contradicted: ['Contradicted', '#a11b12', '#fdecea'], inconclusive: ['Inconclusive', '#3c3c43', '#e5e5ea'] };
 var GUIDE = [
   { title: 'Five ways to use one drive', items: ['IT health check: performance, security, updates and software, hardware and network for one computer. Findings with what to do, a checklist, a timeline and a PDF. Typical run: 2–8 minutes.', 'Computer usage timeline: one user and a period, when the computer was used, programs and websites, how each page was opened, and a check against a claimed schedule.', 'Evidence timeline and Case timeline: records from outside the computer, checked and compared with the computer, reviewed row by row and published.', 'Incident trace: trace what happened on one computer in a set period, one master PDF and sealed evidence for authorities.', 'Offline examination: a Windows drive that is not running, including from the bootable tool USB.'] },
   { title: 'IT health check', items: ['Reads Windows event logs for the chosen period (7, 30, 90 days or set dates) and the computer\'s current settings.', 'Hardware & network is one choice in the window and produces two report areas.', 'Security software: every antivirus, anti-spyware and firewall product Windows Security Center lists (Defender, Malwarebytes and others, one or several), whether each is on and up to date, its program signature, and every time one was switched off, paused or changed in the period.', 'Advanced options add the Sysinternals programs you linked, Windows tools (battery report, quick network test, Windows Update and winget checks) and the Fix-it script.'] },
@@ -483,7 +524,7 @@ class Component extends DCLogic {
       oEvid: true, oBrowser: true, oWu: false, oDel: true, oHealth: true, oDays: '30', oCase: '', oMsg: '', oMsgKind: '', oProgress: 0,
       // other screens
       guideOpen: 'Five ways to use one drive', repFilter: 'all', diagFilter: 'all',
-      cmSel: 'm:dbach', cmNew: '', cmErr: '', cmCustody: false, eQuick: false, cmOpen: 'c1', cmIn: { c1: true, c2: true, c3: false, c4: false }, cmUses: {}, ghState: 'off', uInst: {}, uSel: 'app', uPct: 0, uBusy: '', uPrev: {}, defVer: '2026.11.25', defAge: '2 days old', defAgeDays: 2, defLearned: 37, defMsg: '', defUpd: -1, eFrom: 'file', eStage: 'pick', eTab: 'checks', eRowSel: '', eChecked: {}, olSel: 'when', kpExists: false, kpUnlocked: false, kpPass: '', kpPass2: '', kpErr: '', eSel: 'phish', ePasted2: false, ePct: 0, eNet: true, eUpdated: {}, eUpdating: false, eUpdPct: 0, eWhy: {}, ePasted: E_PASTE_SAMPLE, ePasteErr: '',
+      cmSel: 'm:dbach', cmNew: '', cmErr: '', cmCustody: false, fdSel: 'f1', fdFilter: 'all', fdRec: '', fdStatusX: {}, eQuick: false, cmOpen: 'c1', cmIn: { c1: true, c2: true, c3: false, c4: false }, cmUses: {}, ghState: 'off', uInst: {}, uSel: 'app', uPct: 0, uBusy: '', uPrev: {}, defVer: '2026.11.25', defAge: '2 days old', defAgeDays: 2, defLearned: 37, defMsg: '', defUpd: -1, eFrom: 'file', eStage: 'pick', eTab: 'checks', eRowSel: '', eChecked: {}, olSel: 'when', kpExists: false, kpUnlocked: false, kpPass: '', kpPass2: '', kpErr: '', eSel: 'phish', ePasted2: false, ePct: 0, eNet: true, eUpdated: {}, eUpdating: false, eUpdPct: 0, eWhy: {}, ePasted: E_PASTE_SAMPLE, ePasteErr: '',
       fTopics: { bank: true }, fBanks: 'Example Bank', fApprovers: 'Approver A, Approver B', fPayees: 'Vendor A, Vendor B', fPayChange: '',
       olOffer: true, olAsk: true, olUsSubmit: false, olKeys: { vt: '', us: '', mx: '' }, olDraft: { vt: '', us: '', mx: '' }, olErr: {},
       setTab: 'components', comp: 'sysinternals', accepted: false, linked: { sysinternals: false, velociraptor: false, libpff: false, bulk_extractor: false }, dl: -1, dlFor: ''
@@ -666,6 +707,12 @@ class Component extends DCLogic {
     if (k) { var c = k.consent || {}; this.setState({ cmNew: 'consent', cmErr: '', cmReason: '', knCustodian: c.custodian || '', knOwner: c.owner || '', knConsent: c.basis || '', knConsentNote: c.note || '' }); return; }
     var a = (m && m.auth) || {}; this.setState({ cmNew: 'auth', cmErr: '', cmReason: '', mnAuthBy: a.by || '', mnAuthRole: a.role || '', mnAuthHow: a.how || '', mnAuthDate: a.dateIso || '', mnScope: a.scope || '', mnNotScope: a.notScope || '', mnAuthDoc: a.doc || '' });
   }
+  fdOpen(m, k) { this.go('findings', { fdSel: '', fdRec: '', fdFilter: 'all', fdEdit: '', fdPick: '', fdReviewing: false }); }
+  fdSave(f) { var s = this.state; if (s.fdEdit === 'status') { var x = Object.assign({}, s.fdStatusX); x[f.id] = s.fdEditStatus; this.setState({ fdStatusX: x }); } this.setState({ fdEdit: '', toast: 'Saved as a new version and written to the custody log (prototype).' }); }
+  fdSaveReview(f) { this.setState({ fdReviewing: false, toast: 'Review signed (prototype).' }); }
+  fdStartPick(side) { var r = FD_RECS; this.setState({ fdPick: side, fdSearch: '', fdEdit: '', fdReviewing: false, fdCands: Object.keys(r).map(function (k) { return { ref: k, kind: 'Timeline', when: r[k].when, source: r[k].source, what: r[k].what }; }) }); }
+  fdSearchRecords(q) { }
+  fdLink(f, side, c) { this.setState({ fdPick: '', toast: 'Linked ' + c.source + ' to ' + f.no + ' as a new version (prototype).' }); }
   cmSaveAuth(m) { this.setState({ cmNew: '', toast: 'Authority saved and written to the custody log (prototype).' }); }
   cmSaveConsent(m, k) { this.setState({ cmNew: '', toast: 'Custodian and consent saved and written to the custody log (prototype).' }); }
   mnAttach(m) { this.setState({ mnAuthDoc: 'Engagement-letter-signed.pdf · 184 KB · SHA-256 3f1a…c9e2' }); }
@@ -701,7 +748,7 @@ class Component extends DCLogic {
 
     // ===== navigation
     function navItem(label, icon, key) {
-      var on = s.screen === key;
+      var on = s.screen === key || (key === 'cases' && s.screen === 'findings');
       return {
         label: label, icon: ICONS[icon],
         style: 'display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px; border-radius: 999px; border: 0; text-align: left; width: 100%; ' + (on ? 'background: #0a6cdb; color: #ffffff; font-weight: 600;' : 'background: transparent; color: #000000;'),
@@ -717,7 +764,7 @@ class Component extends DCLogic {
     var titles = {
       home: 'traceCORE 7.3', health: 'IT health check - traceCORE 7.3', usage: 'traceCORE 7.3 | Computer usage timeline', evidence: 'Evidence timeline - traceCORE 7.3',
       case: 'Case timeline - Example Bank ACH Matter', fraud: 'traceCORE 7.3 | Incident trace', offline: 'Offline examination - traceCORE 7.3',
-      checks: 'What this tool checks - traceCORE', reports: 'Reports - traceCORE', diag: 'Diagnostics - traceCORE', cases: 'Cases - traceCORE', upd: 'Updates - traceCORE', settings: 'traceCORE - Settings', email: 'Email check - traceCORE 7.3'
+      checks: 'What this tool checks - traceCORE', reports: 'Reports - traceCORE', diag: 'Diagnostics - traceCORE', cases: 'Cases - traceCORE', findings: 'Findings - traceCORE', upd: 'Updates - traceCORE', settings: 'traceCORE - Settings', email: 'Email check - traceCORE 7.3'
     };
 
     // ===== home
@@ -1239,6 +1286,54 @@ class Component extends DCLogic {
       eCanAddToCase: !!cmOpenX && !!s.eQuick && s.eStage === 'report', eAddToCase: function () { self.eAddToCase(cmOpenX); }
     };
 
+
+    // ===== findings (prototype: FD_SAMPLE; the app supplies the real ones through fdModel())
+    var FDX = self.fdModel ? self.fdModel() : { findings: FD_SAMPLE, recs: FD_RECS, caseName: 'WORKSTATION-01 – incident trace' };
+    var fdAll = FDX.findings.map(function (f) { var st = s.fdStatusX[f.id] || f.status; return Object.assign({}, f, { status: st }); });
+    var fdCur = fdAll.filter(function (f) { return f.id === s.fdSel; })[0] || fdAll[0] || null;
+    var fdChip = function (st) { var c = FD_STATUS[st] || FD_STATUS.hypothesis; return 'font-size: 12px; font-weight: 700; padding: 2px 9px; border-radius: 999px; color: ' + c[1] + '; background: ' + c[2] + ';'; };
+    var recRow = function (id, sel) { var r = FDX.recs[id] || { when: '', source: id, what: '' }; return { when: r.when, source: r.source, what: r.what, pick: function () { self.setState({ fdRec: id }); },
+      style: 'width: 100%; display: grid; grid-template-columns: 150px 150px minmax(0, 1fr); gap: 12px; align-items: baseline; padding: 10px 20px; border: 0; border-top: 1px solid #f0f0f3; text-align: left; font-size: 13px; line-height: 18px; ' + (sel === id ? 'background: #e8f1fc; box-shadow: inset 3px 0 0 #0a6cdb;' : 'background: transparent;') }; };
+    var fdRecId = s.fdRec || (fdCur ? (fdCur.for[0] || fdCur.against[0] || '') : '');
+    var fdR = FDX.recs[fdRecId];
+    var counts = { all: fdAll.length }; fdAll.forEach(function (f) { counts[f.status] = (counts[f.status] || 0) + 1; });
+    var fdVals = {
+      isFindings: s.screen === 'findings', fdCaseName: FDX.caseName, fdBack: function () { self.go('cases'); },
+      fdFilters: [['all', 'All'], ['supported', 'Supported'], ['hypothesis', 'Hypothesis'], ['contradicted', 'Contradicted'], ['inconclusive', 'Inconclusive']].map(function (x) { var on = s.fdFilter === x[0];
+        return { label: x[1] + ' ' + (counts[x[0]] || 0), pick: function () { self.setState({ fdFilter: x[0] }); }, style: 'min-height: 30px; padding: 0 11px; border-radius: 999px; font-size: 12px; ' + (on ? 'border: 0; background: #0a6cdb; color: #ffffff; font-weight: 600;' : 'border: 1px solid #c6c6c8; background: #ffffff;') }; }),
+      fdList: fdAll.filter(function (f) { return s.fdFilter === 'all' || f.status === s.fdFilter; }).map(function (f) { var sel = fdCur && f.id === fdCur.id;
+        return { status: (FD_STATUS[f.status] || FD_STATUS.hypothesis)[0], chip: fdChip(f.status), text: f.text, meta: f.no + ' · ' + f.for.length + ' for · ' + f.against.length + ' against',
+          review: f.origin === 'tool' && f.history.length === 1 ? 'Suggested by the tool · needs your decision' : f.reviewed, reviewColor: /^Reviewed/.test(f.reviewed) ? '#1c6b31' : '#636366',
+          open: function () { self.setState({ fdSel: f.id, fdRec: '' }); },
+          style: 'width: 100%; display: flex; flex-direction: column; gap: 6px; padding: 12px 16px; border: 0; border-bottom: 1px solid #f0f0f3; text-align: left; ' + (sel ? 'background: #e8f1fc; box-shadow: inset 3px 0 0 #0a6cdb;' : 'background: #ffffff;') }; }),
+      fdNew: function () { self.setState({ fdEdit: 'new', fdEditStatus: 'hypothesis', fdStmtIn: '', fdWhyIn: '', fdAltIn: '', fdReasonIn: '', fdErr: '', fdReviewing: false, fdPick: '' }); },
+      fdEditing: !!s.fdEdit, fdEditNew: s.fdEdit === 'new', fdEditNeedsReason: s.fdEdit === 'status',
+      fdEditTitle: s.fdEdit === 'new' ? 'New finding · starts as a hypothesis' : (fdCur ? fdCur.no + ': set to ' + (FD_STATUS[s.fdEditStatus] || FD_STATUS.hypothesis)[0] : ''),
+      fdStmtIn: s.fdStmtIn || '', fdSetStmt: set('fdStmtIn'), fdWhyIn: s.fdWhyIn || '', fdSetWhy: set('fdWhyIn'), fdAltIn: s.fdAltIn || '', fdSetAlt: set('fdAltIn'), fdReasonIn: s.fdReasonIn || '', fdSetReason: set('fdReasonIn'), fdErr: s.fdErr || '',
+      fdSave: function () { self.fdSave(fdCur); }, fdCancel: function () { self.setState({ fdEdit: '', fdReviewing: false, fdPick: '', fdErr: '' }); },
+      fdReviewing: !!s.fdReviewing, fdReviewWho: 'signed as you, ' + (FDX.me || 'this Windows user'), fdCommentIn: s.fdCommentIn || '', fdSetComment: set('fdCommentIn'),
+      fdDecisions: ['Agree', 'Disagree'].map(function (d) { var on = (s.fdDecision || 'Agree') === d; return { label: d, on: on, pick: function () { self.setState({ fdDecision: d }); }, style: 'min-height: 34px; padding: 0 16px; border-radius: 999px; font-size: 13px; font-weight: 600; ' + (on ? 'border: 0; background: #0a6cdb; color: #ffffff;' : 'border: 1px solid #c6c6c8; background: #ffffff;') }; }),
+      fdSaveReview: function () { self.fdSaveReview(fdCur); },
+      fdPicking: !!s.fdPick, fdNotPicking: !s.fdPick, fdPickHead: fdCur ? 'LINK A RECORD THAT ' + (s.fdPick === 'against' ? 'SPEAKS AGAINST ' : 'SUPPORTS ') + fdCur.no : '',
+      fdSearch: s.fdSearch || '', fdSetSearch: function (e) { var v = e && e.target ? e.target.value : e; self.setState({ fdSearch: v }); self.fdSearchRecords(v); },
+      fdCands: (s.fdCands || []).filter(function (c) { return !fdCur || (fdCur.for.indexOf(c.ref) < 0 && fdCur.against.indexOf(c.ref) < 0); }).map(function (c) { return { when: c.when || 'no time', kind: c.kind, source: c.source, what: c.what, link: function () { self.fdLink(fdCur, s.fdPick, c); } }; }),
+      fdNoCands: !!s.fdPick && !(s.fdCands || []).length,
+      fdNo: fdCur ? fdCur.no : '', fdText: fdCur ? fdCur.text : 'No findings yet',
+      fdOrigin: fdCur && fdCur.origin === 'tool' ? { text: 'Suggested by the incident trace · rule: ' + fdCur.rule, style: 'font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 999px; background: #e8f1fc; color: #0a4fa3;' } : { text: 'Written by the examiner', style: 'font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 999px; background: #e5e5ea; color: #3c3c43;' },
+      fdStatuses: ['hypothesis', 'supported', 'contradicted', 'inconclusive'].map(function (st) { var on = s.fdEdit === 'status' ? s.fdEditStatus === st : fdCur && fdCur.status === st; var c = FD_STATUS[st];
+        return { label: c[0], on: !!on, pick: function () { if (!fdCur) { return; } self.setState({ fdEdit: 'status', fdEditStatus: st, fdWhyIn: fdCur.why, fdAltIn: fdCur.alt, fdReasonIn: '', fdErr: '', fdReviewing: false, fdPick: '' }); }, style: 'min-height: 34px; padding: 0 14px; border-radius: 999px; font-size: 13px; font-weight: 600; ' + (on ? 'border: 0; background: ' + c[2] + '; color: ' + c[1] + '; box-shadow: inset 0 0 0 2px ' + c[1] + ';' : 'border: 1px solid #c6c6c8; background: #ffffff; color: #3c3c43;') }; }),
+      fdWhy: fdCur ? fdCur.why : '', fdAlt: fdCur ? fdCur.alt : '',
+      fdFor: fdCur ? fdCur.for.map(function (id) { return recRow(id, fdRecId); }) : [], fdAgainst: fdCur ? fdCur.against.map(function (id) { return recRow(id, fdRecId); }) : [],
+      fdForCount: fdCur ? fdCur.for.length : 0, fdAgainstCount: fdCur ? fdCur.against.length : 0, fdNoFor: !!fdCur && !fdCur.for.length, fdNoAgainst: !!fdCur && !fdCur.against.length,
+      fdAddFor: function () { self.fdStartPick('for'); }, fdAddAgainst: function () { self.fdStartPick('against'); },
+      fdHistory: fdCur ? fdCur.history.map(function (h) { return { v: h[0], when: h[1], text: h[2] }; }).reverse() : [],
+      fdReviewLabel: fdCur && /^Reviewed/.test(fdCur.reviewed) ? 'Review again…' : 'Mark reviewed…', fdReview: function () { self.setState({ fdReviewing: true, fdEdit: '', fdPick: '', fdDecision: 'Agree', fdCommentIn: '', fdErr: '' }); },
+      fdRecTitle: fdR ? fdR.source : 'Pick a record', fdRecRows: fdR ? fdR.rows.map(function (r) { return { k: r[0], v: r[1], style: /SHA|Record number|HostUrl|Referrer/.test(r[0]) ? 'font-family: ui-monospace, Consolas, monospace; font-size: 12px;' : '' }; }) : [],
+      fdRecSide: !fdR ? { text: '', style: 'display: none;' } : fdCur && fdCur.against.indexOf(fdRecId) >= 0 ? { text: 'Speaks against ' + fdCur.no, style: 'font-size: 12px; font-weight: 700; color: #a11b12;' } : { text: 'Supports ' + (fdCur ? fdCur.no : ''), style: 'font-size: 12px; font-weight: 700; color: #1c6b31;' },
+      fdOpenSource: function () { self.say('Opens the copy in the case folder, never the original on the computer (prototype).'); },
+      fdRecNote: 'Shown exactly as the source records it. Times are converted for display only; the copy is never changed.',
+      cmFindings: function () { self.fdOpen(cmM, cmK); }, cmFindingsLabel: 'Findings' + (cmK && cmK.findingsCount !== undefined ? ' · ' + cmK.findingsCount : ' · ' + fdAll.length)
+    };
     // ===== updates (prototype: UPDX; the app supplies the real list through updModel())
     var UPDX = self.updModel ? self.updModel() : UPD;
     function uInstalled(u) { return s.uInst[u[0]] || u[3]; }
@@ -1338,10 +1433,10 @@ class Component extends DCLogic {
     };
     var olKv = olK ? olVals.olKeys.filter(function (x, i) { return OL_KEYS[i][0] === olK[0]; })[0] : null;
     olVals.olDetSetDraft = olKv ? olKv.setDraft : null; olVals.olDetSave = olKv ? olKv.save : null; olVals.olDetGet = olKv ? olKv.get : null; olVals.olDetTest = olKv ? olKv.test : null; olVals.olDetRemove = olKv ? olKv.remove : null;
-    var ws = s.screen === 'email' || s.screen === 'upd' || s.screen === 'cases' || (s.screen === 'settings' && s.setTab === 'online');
+    var ws = s.screen === 'email' || s.screen === 'upd' || s.screen === 'cases' || s.screen === 'findings' || (s.screen === 'settings' && s.setTab === 'online');
     var shellVals = { mainWs: ws ? 'yes' : 'no', mainStyle: 'flex: 1; min-width: 0; min-height: 0; box-sizing: border-box; display: flex; flex-direction: column; ' + (ws ? 'overflow: hidden; padding: 0; gap: 0;' : 'overflow-y: auto; padding: 28px 32px; gap: 24px;'),
       setRootStyle: s.setTab === 'online' ? 'flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 16px; padding: 24px 28px; box-sizing: border-box;' : 'display: flex; flex-direction: column; gap: 20px;' };
-    return Object.assign(eVals, fVals, olVals, shellVals, uVals, cmVals, {
+    return Object.assign(eVals, fVals, olVals, shellVals, uVals, cmVals, fdVals, {
       internal: internal, windowTitle: titles[s.screen] + (internal ? ' - Internal edition' : ''),
       toast: s.toast, closeToast: function () { self.setState({ toast: '' }); },
       navMain: navMain, navMore: navMore,
