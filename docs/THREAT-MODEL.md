@@ -1,0 +1,48 @@
+# traceCORE threat model
+
+Version 1, 27 Nov 2026. Reviewed at the start of every phase that changes collection, updates or storage.
+
+traceCORE runs from a USB drive on a Windows PC that may be compromised, reads evidence from it, and keeps cases
+on the drive. This page lists what we protect, who could attack it, and how each risk is handled.
+
+## What we protect
+
+| Asset | Why it matters |
+| --- | --- |
+| Evidence and case files on the drive | Findings must be repeatable and unchanged since collection |
+| The examined PC | traceCORE must not change it beyond what is recorded |
+| The technician's secrets | Drive passphrase, API keys, GitHub sign-in |
+| Client privacy | Case data must never leave the drive unless the technician exports it |
+| The update channel | A fake update would reach every drive |
+
+## Who could attack
+
+- **Malware on the examined PC.** It can see the drive, tamper with files, hide from Windows tools, or feed false data.
+- **Hostile evidence.** Emails, logs and files written by an attacker, crafted to break a parser or trick a reader.
+- **Someone who finds or steals a drive.**
+- **Someone who takes over a download or the GitHub repository.**
+- **A technician who misuses the tool** to look at a PC they have no right to examine.
+
+## Risks and controls
+
+| Risk | Control | Status |
+| --- | --- | --- |
+| Evidence changed after collection | SHA-256 at intake, hash lists per run, originals kept read-only; hash-chained custody log | Hashes: built. Hash-chained log: phase 1 |
+| A parser runs attacker code | Evidence is only read as data; nothing from a case file is ever executed; links are never opened; email engine uses only the Python standard library | Built |
+| Formula injection in exported CSVs | Cells starting with = + - @ get a leading apostrophe; read back unchanged | Built (7.4) |
+| Script or HTML injection in reports | All displayed text is escaped; links are defanged | Built |
+| Wrong times from clock changes | Times that did not exist are held; times that happened twice are flagged with both readings | Built (7.4) |
+| Data from another computer mixed into a case | Open-case guard checks the computer name; runs are linked, never moved | Built (7.3) |
+| Lies from a compromised PC (rootkits, cleared logs) | Report log-clearing and tampering events; offline examination from WinPE reads the disk without the PC's Windows running | Partly built; logging readiness in phase 8 |
+| Secrets leaked | Passwords and BitLocker keys never saved or logged; API keys encrypted (AES-256 + HMAC, PBKDF2 200k); keys never on the command line | Built |
+| Stolen drive | Drive passphrase protects keys; BitLocker To Go recommended for the case partition | Partly built |
+| Fake update | Ed25519-signed update manifest; signing happens in a protected GitHub environment after the owner approves | Phase 9 |
+| Antivirus blocks a tool | The block is recorded and reported. Defender exclusions only for the drive's own folders, only with the technician's approval, logged and removed after the run, and stated in the report | Built; compatibility record in phase 8 |
+| Misuse | Authority, scope and consent recorded before collection; run log on the drive | Phase 1 |
+| Client data published | Export scripts scrub names and stop if a known client name, IP or address is still present | Built |
+
+## Out of scope
+
+- Proving who sat at the keyboard. Artifacts show what an account or program did, not which person did it.
+- Defeating antivirus or EDR. traceCORE never hides from, disables or bypasses security software.
+- Court admissibility. traceCORE keeps a checkable record; admissibility needs documented procedure and legal review.

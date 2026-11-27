@@ -1,4 +1,4 @@
-﻿# traceCORE - cases and the shared record model (stage 1 of the evidence timeline workflow).
+# traceCORE - cases and the shared record model (stage 1 of the evidence timeline workflow).
 # A case folder holds everything for one matter: settings (case.json), the sources register (sources.json),
 # copies of every imported file, labels for known IPs/numbers, every record (imported or collected) in ONE model,
 # and later the drafted rows, the review log and published versions. Every record carries its source code and
@@ -539,8 +539,8 @@ function Set-RcRecordTimes {
     $src=@{};foreach($s in (Get-RcSources $Case)){$src[[string]$s.Code]=$s}
     $zc=@{};$held=0
     foreach($r in @($Records)){
-        foreach($k in 'Utc','UtcEnd','RecordedZone','RecordedTime','Hold'){if(-not $r.PSObject.Properties[$k]){$r | Add-Member -NotePropertyName $k -NotePropertyValue ''}}
-        $r.Hold='';$s=$null;$zn='Case'
+        foreach($k in 'Utc','UtcEnd','RecordedZone','RecordedTime','Hold','Approximate'){if(-not $r.PSObject.Properties[$k]){$r | Add-Member -NotePropertyName $k -NotePropertyValue ''}}
+        $r.Approximate=(([string]$r.Approximate) -replace '(; )?approx: clock-change hour[^;]*','');$r.Hold='';$s=$null;$zn='Case'
         if($src.ContainsKey([string]$r.SourceCode)){$s=$src[[string]$r.SourceCode];$zn=[string](Get-RcProp $s 'Zone' '')}
         if(-not $zc.ContainsKey($zn)){$zc[$zn]=Resolve-RcZone $Case $zn}
         $ztz=$zc[$zn]
@@ -549,15 +549,25 @@ function Set-RcRecordTimes {
         $r.RecordedZone=$(if($s){Get-RcZoneWord $ztz}else{$cword})
         $r.Utc='';$r.UtcEnd='';$r.RecordedTime=[string]$r.Start
         if(-not $r.Start -or [string]$r.Precision -eq 'date only'){continue}
+        # 7.4: clock changes are never guessed silently. A time that did not exist (clocks went forward) is held;
+        # a time that happened twice (clocks went back) keeps the standard-time reading and says so in Approximate.
+        $gap=$false
         foreach($p in @(@('Start','Utc',$true),@('End','UtcEnd',$false))){
             $v=[string]$r.($p[0]);if(-not $v){continue}
             try{
                 $d=[datetime]::ParseExact($v,'yyyy-MM-dd HH:mm:ss',[Globalization.CultureInfo]::InvariantCulture)
-                $u=[TimeZoneInfo]::ConvertTimeToUtc([datetime]::SpecifyKind($d,'Unspecified'),$ctz)
+                $du=[datetime]::SpecifyKind($d,'Unspecified')
+                if($ctz.IsInvalidTime($du)){$gap=$true;$r.Hold=($p[0]+' time '+$v+' did not happen in '+$cword+' time (clocks went forward); check the source');$r.Utc='';$r.UtcEnd='';break}
+                if($p[2] -and $ctz.IsAmbiguousTime($du)){
+                    $alt=@($ctz.GetAmbiguousTimeOffsets($du) | ForEach-Object {(New-Object DateTimeOffset($du,$_)).UtcDateTime.ToString('yyyy-MM-dd HH:mm:ss')} | Sort-Object)
+                    $note=('approx: clock-change hour, either '+($alt -join ' or ')+' UTC');$r.Approximate=$(if([string]$r.Approximate){[string]$r.Approximate+'; '+$note}else{$note})
+                }
+                $u=[TimeZoneInfo]::ConvertTimeToUtc($du,$ctz)
                 $r.($p[1])=$u.ToString('yyyy-MM-dd HH:mm:ss')
                 if($p[2]){$r.RecordedTime=([TimeZoneInfo]::ConvertTimeFromUtc($u,$ztz)).ToString('yyyy-MM-dd HH:mm:ss')}
             }catch{}
         }
+        if($gap){$held++}
     }
     return $held
 }

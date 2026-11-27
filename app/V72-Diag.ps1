@@ -9,6 +9,8 @@
 # Never logged: passwords, BitLocker recovery keys, key protectors, token secrets (redacted if they ever appear).
 
 $script:RarLogVersion='7.2'
+# 7.4: every CSV the tool writes is spreadsheet-safe (see V73-CsvSafe.ps1).
+if($PSScriptRoot -and (Test-Path -LiteralPath (Join-Path $PSScriptRoot 'V73-CsvSafe.ps1'))){. (Join-Path $PSScriptRoot 'V73-CsvSafe.ps1')}
 if(-not (Get-Variable -Name RarLog -Scope Global -ErrorAction SilentlyContinue)){$global:RarLog=$null}
 
 function Protect-RarText {

@@ -1,0 +1,7 @@
+"Value","Expect"
+"=HYPERLINK(""http://203.0.113.9"",""open"")","text"
+"+cmd|' /C calc'!A0","text"
+"-enc SQBFAFgA","text"
+"@SUM(A1:A2)","text"
+"-5","number"
+"+1.25","number"

@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased (7.4 work)
+
+- **Spreadsheet-safe CSV files**: cells that start with = + - @ open as plain text in Excel, so evidence text can
+  never run as a formula. Plain numbers are untouched, and traceCORE reads its own files back unchanged.
+- **Clock changes handled honestly**: a time that did not happen (clocks went forward) is held with a reason instead
+  of silently losing its UTC time; a time that happened twice (clocks went back) is flagged with both readings.
+- **Northwind test evidence** (made up) and tests for both fixes; threat model in docs/THREAT-MODEL.md.
+
 ## 7.3.0
 
 - **Email check** (new): checks one email offline – .eml, Outlook .msg or pasted headers. Sender checks (SPF, DKIM,
