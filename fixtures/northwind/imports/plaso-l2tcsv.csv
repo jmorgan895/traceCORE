@@ -1,0 +1,3 @@
+date,time,timezone,MACB,source,sourcetype,type,user,host,short,desc,version,filename,inode,notes,format,extra
+11/02/2026,21:08:51,UTC,...B,FILE,NTFS Change Journal,Content Modification Time,-,WORKSTATION-01,ScreenConnect.ClientSetup.exe,\Users\user1\Downloads\ScreenConnect.ClientSetup.exe File created,2,NTFS:\$Extend\$UsnJrnl:$J,-,-,usnjrnl,-
+11/03/2026,14:41:00,UTC,M...,EVT,WinEVTX,Content Modification Time,user1,WORKSTATION-01,[4624 / 0x1210] Logon,[4624 / 0x1210] Source Name: Microsoft-Windows-Security-Auditing Strings: ['user1' '10' '203.0.113.50'],2,C:\Windows\System32\winevt\Logs\Security.evtx,-,-,winevtx,record_number: 88101

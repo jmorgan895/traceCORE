@@ -1633,6 +1633,65 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
         </div>
       </sc-if>
 
+      <sc-if value="{{isImport}}" hint-placeholder-val="{{ false }}">
+        <div style="flex: 1; min-height: 0; display: flex;">
+          <section aria-label="Import tool output" style="flex: 1 1 760px; min-width: 0; min-height: 0; overflow-y: auto; padding: 20px 28px 28px; display: flex; flex-direction: column; gap: 16px; background: #f2f2f7;">
+            <div style="display: flex; flex-direction: column; gap: 6px;">
+              <button onClick="{{imBack}}" style="align-self: flex-start; border: 0; background: transparent; padding: 0; color: #0a6cdb; font-size: 13px; font-weight: 600;">‹ {{imCaseName}}</button>
+              <h1 style="margin: 0; font-size: 24px; line-height: 30px; font-weight: 700;">Import tool output</h1>
+              <span style="font-size: 13px; line-height: 18px; color: #3c3c43;">{{imScope}}</span>
+            </div>
+
+            <section style="flex: none; background: #ffffff; border-radius: 16px; padding: 16px 20px; display: flex; flex-direction: column; gap: 10px;">
+              <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px;"><h2 style="flex: 1 1 auto; margin: 0; font-size: 18px; font-weight: 700;">1. Choose the files</h2><button onClick="{{imPickFile}}" style="%S%">Choose file…</button><button onClick="{{imPickFolder}}" style="%S%">Choose folder…</button></div>
+              <span style="font-size: 13px; line-height: 18px; color: #3c3c43;">Hayabusa timeline (CSV or JSONL), Chainsaw hunt (CSV or JSON), Plaso psort (l2tcsv or dynamic CSV), or a KAPE output folder (the Eric Zimmerman tool CSVs inside it). A folder is searched for every file traceCORE can read.</span>
+              <div style="display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 10px; background: #f2f2f7; font-family: ui-monospace, Consolas, monospace; font-size: 12px; overflow-wrap: anywhere;">{{imPath}}</div>
+            </section>
+
+            <section style="flex: none; background: #ffffff; border-radius: 16px; display: flex; flex-direction: column;">
+              <div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; padding: 16px 20px 8px;"><h2 style="flex: 1 1 auto; margin: 0; font-size: 18px; font-weight: 700;">2. What traceCORE found</h2><span style="font-size: 12px; color: #636366;">{{imFoundNote}}</span></div>
+              <div style="display: grid; grid-template-columns: 24px minmax(0, 1.4fr) minmax(0, 1fr) 90px 150px; gap: 12px; padding: 4px 20px 6px; font-size: 11px; font-weight: 700; letter-spacing: 0.04em; color: #636366;"><span></span><span>FILE</span><span>READ AS</span><span>RECORDS</span><span>TIMES</span></div>
+              <sc-for list="{{imFiles}}" as="mf" hint-placeholder-count="5"><button onClick="{{mf.pick}}" style="{{mf.style}}">
+                <span style="{{mf.box}}">{{mf.tick}}</span>
+                <span style="display: flex; flex-direction: column; gap: 1px; min-width: 0;"><b style="font-weight: 600; overflow-wrap: anywhere;">{{mf.name}}</b><span style="font-size: 12px; color: #636366; overflow-wrap: anywhere;">{{mf.sub}}</span></span>
+                <span style="display: flex; flex-direction: column; gap: 3px; min-width: 0;"><span style="{{mf.chip}}">{{mf.format}}</span><span style="font-size: 12px; color: #636366;">{{mf.zone}}</span></span>
+                <span style="font-variant-numeric: tabular-nums;">{{mf.rows}}</span>
+                <span style="font-size: 12px; line-height: 17px; color: #3c3c43;">{{mf.range}}</span>
+              </button></sc-for>
+              <div style="height: 8px;"></div>
+            </section>
+
+            <section style="flex: none; background: #ffffff; border-radius: 16px; padding: 16px 20px; display: flex; flex-direction: column; gap: 12px;">
+              <h2 style="margin: 0; font-size: 18px; font-weight: 700;">3. Where these files came from</h2>
+              <span style="font-size: 13px; line-height: 18px; color: #3c3c43;">Kept with the import and in the custody log, so a reader knows who ran the tool and on what.</span>
+              <div style="display: flex; flex-wrap: wrap; gap: 12px;">
+                <label style="flex: 1 1 240px; display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 600; color: #636366;">Who ran the tool<input value="{{imWho}}" onInput="{{imOnWho}}" placeholder="name and organisation" style="height: 36px; border: 1px solid #c6c6c8; border-radius: 9px; padding: 0 10px; font-size: 14px; color: #1c1c1e;"></label>
+                <label style="flex: 1 1 240px; display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 600; color: #636366;">On what<input value="{{imOn}}" onInput="{{imOnOn}}" placeholder="e.g. copy of WORKSTATION-01's event logs, 25 Nov" style="height: 36px; border: 1px solid #c6c6c8; border-radius: 9px; padding: 0 10px; font-size: 14px; color: #1c1c1e;"></label>
+              </div>
+              <div style="{{imSummary.style}}"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="flex: none;"><path d="{{imSummary.icon}}"/></svg><span>{{imSummary.text}}</span></div>
+              <div style="display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px;"><button onClick="{{imCancel}}" style="%S%">Cancel</button><button onClick="{{imGo}}" style="%P%">{{imGoLabel}}</button></div>
+            </section>
+
+            <section style="flex: none; background: #ffffff; border-radius: 16px; display: flex; flex-direction: column;">
+              <h2 style="margin: 0; padding: 16px 20px 8px; font-size: 18px; font-weight: 700;">Imported before</h2>
+              <sc-for list="{{imPast}}" as="mp" hint-placeholder-count="2"><div style="display: grid; grid-template-columns: 150px minmax(0, 1fr) 120px; gap: 12px; padding: 10px 20px; border-top: 1px solid #f0f0f3; font-size: 13px; line-height: 18px;"><span style="color: #3c3c43;">{{mp.when}}</span><span style="display: flex; flex-direction: column; gap: 1px; min-width: 0;"><b style="font-weight: 600;">{{mp.what}}</b><span style="font-size: 12px; color: #636366; overflow-wrap: anywhere;">{{mp.detail}}</span></span><span style="font-size: 12px; color: #636366;">{{mp.who}}</span></div></sc-for>
+              <sc-if value="{{imNoPast}}" hint-placeholder-val="{{ false }}"><div style="padding: 10px 20px 14px; font-size: 13px; color: #636366; border-top: 1px solid #f0f0f3;">Nothing imported into this case yet.</div></sc-if>
+              <div style="height: 6px;"></div>
+            </section>
+          </section>
+
+          <section aria-label="Preview" style="flex: 0 1 360px; min-width: 260px; min-height: 0; overflow-y: auto; background: #ffffff; border-left: 1px solid #c6c6c8; display: flex; flex-direction: column;">
+            <div style="flex: none; padding: 16px 18px 12px; border-bottom: 1px solid #e5e5ea; display: flex; flex-direction: column; gap: 4px;"><span style="font-size: 12px; font-weight: 600; letter-spacing: 0.04em; color: #636366;">PREVIEW</span><span style="font-size: 16px; line-height: 21px; font-weight: 700; overflow-wrap: anywhere;">{{imPrevTitle}}</span><span style="font-size: 12px; line-height: 17px; color: #3c3c43;">{{imPrevSub}}</span></div>
+            <sc-if value="{{imPrevHasLevels}}" hint-placeholder-val="{{ true }}"><div style="display: flex; flex-wrap: wrap; gap: 6px; padding: 12px 18px 4px;"><sc-for list="{{imPrevLevels}}" as="lv" hint-placeholder-count="4"><span style="{{lv.chip}}">{{lv.label}}</span></sc-for></div></sc-if>
+            <div style="padding: 12px 18px 4px; font-size: 11px; font-weight: 700; letter-spacing: 0.04em; color: #636366;">FIRST RECORDS, AS THEY WILL APPEAR</div>
+            <sc-for list="{{imPrevRows}}" as="pr" hint-placeholder-count="5"><div style="display: flex; flex-direction: column; gap: 2px; padding: 9px 18px; border-bottom: 1px solid #f0f0f3;"><div style="display: flex; gap: 8px; align-items: baseline;"><span style="font-size: 12px; color: #636366;">{{pr.when}}</span><span style="{{pr.kindStyle}}">{{pr.kind}}</span></div><span style="font-size: 13px; line-height: 18px; overflow-wrap: anywhere;">{{pr.what}}</span></div></sc-for>
+            <div style="padding: 12px 18px 4px; font-size: 11px; font-weight: 700; letter-spacing: 0.04em; color: #636366;">HOW THE COLUMNS ARE READ</div>
+            <sc-for list="{{imPrevMap}}" as="pm" hint-placeholder-count="5"><div style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; padding: 6px 18px; font-size: 12px; line-height: 17px;"><span style="font-family: ui-monospace, Consolas, monospace; color: #3c3c43; overflow-wrap: anywhere;">{{pm.col}}</span><span>{{pm.to}}</span></div></sc-for>
+            <div style="padding: 14px 18px; font-size: 12px; line-height: 17px; color: #636366;">The original files are copied into the case, made read-only and fingerprinted (SHA-256) before anything is read. Rule hits are leads: on their own they count as "possible" in the Compromise check, never as proof.</div>
+          </section>
+        </div>
+      </sc-if>
+
       <sc-if value="{{isCompromise}}" hint-placeholder-val="{{ false }}">
         <div style="flex: 1; min-height: 0; display: flex;">
           <section aria-label="Compromise check" style="flex: 1 1 760px; min-width: 0; min-height: 0; overflow-y: auto; padding: 20px 28px 28px; display: flex; flex-direction: column; gap: 16px; background: #f2f2f7;">
@@ -2178,7 +2237,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
                 <h2 style="margin: 0; font-size: 24px; line-height: 30px; font-weight: 700;">{{cmTitle}}</h2>
                 <span style="font-size: 13px; color: #3c3c43;">{{cmSub}}</span>
               </div>
-              <sc-if value="{{cmIsCase}}" hint-placeholder-val="{{ false }}"><button onClick="{{cmCompromise}}" style="%S%">Compromise check</button><button onClick="{{cmTimeline}}" style="%S%">Timeline</button><button onClick="{{cmCoverage}}" style="%S%">Coverage</button><button onClick="{{cmPersist}}" style="%S%">Startup items</button><button onClick="{{cmRemote}}" style="%S%">Remote access</button><button onClick="{{cmFindings}}" style="%S%">{{cmFindingsLabel}}</button><button onClick="{{cmOpenCase}}" style="%P%">{{cmOpenLabel}}</button></sc-if>
+              <sc-if value="{{cmIsCase}}" hint-placeholder-val="{{ false }}"><button onClick="{{cmCompromise}}" style="%S%">Compromise check</button><button onClick="{{cmTimeline}}" style="%S%">Timeline</button><button onClick="{{cmImport}}" style="%S%">Import…</button><button onClick="{{cmCoverage}}" style="%S%">Coverage</button><button onClick="{{cmPersist}}" style="%S%">Startup items</button><button onClick="{{cmRemote}}" style="%S%">Remote access</button><button onClick="{{cmFindings}}" style="%S%">{{cmFindingsLabel}}</button><button onClick="{{cmOpenCase}}" style="%P%">{{cmOpenLabel}}</button></sc-if>
               <sc-if value="{{cmIsMatter}}" hint-placeholder-val="{{ true }}"><button onClick="{{cmMatterTimeline}}" style="%P%">{{cmMatterTlLabel}}</button></sc-if>
             </div>
 
@@ -3085,6 +3144,22 @@ var IT_PROFILES = [
   { id: 'ee', name: 'Elemental Enterprise – MSP', kind: 'MSP · DEFAULT FOR NEW CLIENTS', badge: 'From the Elemental private repository', source: 'elemental', isDefault: true, usedBy: 'Used by every client by default · 2 clients', tools: IT_FOUND.filter(function (f) { return f[2].indexOf('Not installed') < 0; }).map(function (f) { return [f[1], f[0], f[3], f[4], 'Elemental pack 2026.11.27']; }) },
   { id: 'nw', name: 'Northwind Shelters – in-house IT', kind: 'IN-HOUSE IT', badge: 'Made on this drive', source: 'drive', isDefault: false, usedBy: 'Used by Northwind Shelters', tools: [['Datto RMM', 'dt', 'Site', 'northwind (site ID 4471)', 'Detected on NW-IT-01, 20 Nov'], ['Microsoft Defender for Endpoint', 'mde', 'Organisation ID', 'c91d…0b7e', 'Detected on NW-IT-01, 20 Nov'], ['Google Chrome', 'chrome', 'Publisher', 'Google LLC', 'Typed in, 20 Nov']] }
 ];
+var IM_SAMPLE = { caseName: 'WORKSTATION-01', scope: 'Wire fraud · times read from each file and shown in Eastern time · originals are kept unchanged in the case',
+  path: 'E:\\IR\\WORKSTATION-01 (folder, 6 files found)',
+  files: [
+    { id: 'f1', name: 'hayabusa-timeline.csv', sub: 'E:\\IR\\WORKSTATION-01\\hayabusa-timeline.csv · 1.9 MB', format: 'Hayabusa timeline', kind: 'det', zone: 'Times with their offset (-05:00)', rows: 1204, range: '28 Oct – 25 Nov 2026', levels: [['critical', 2], ['high', 9], ['medium', 26], ['low', 140], ['informational', 1027]],
+      prev: [['2 Nov 4:14 PM', 'Detection', 'critical', 'New service installed: ScreenConnect Client (9b17aa00bb110c44) - suspicious path'], ['3 Nov 1:00 AM', 'Detection', 'high', 'Many failed logons from one source (198.51.100.9)'], ['3 Nov 9:41 AM', 'Detection', 'medium', 'Remote Desktop logon from a public address (203.0.113.50)'], ['3 Nov 9:52 AM', 'Detection', 'high', 'Scheduled task created with encoded PowerShell'], ['3 Nov 10:01 AM', 'Detection', 'critical', 'Sticky keys backdoor (sethc.exe Debugger)']],
+      map: [['Timestamp', 'Time (with its offset)'], ['RuleTitle', 'What happened'], ['Level', 'Level'], ['Computer', 'Computer'], ['Channel, EventID, RecordID', 'Where in the source'], ['Details', 'Detail'], ['MitreTags', 'ATT&CK techniques']] },
+    { id: 'f2', name: 'sigma.csv', sub: 'E:\\IR\\WORKSTATION-01\\chainsaw\\sigma.csv · 84 KB', format: 'Chainsaw hunt', kind: 'det', zone: 'UTC (Chainsaw writes UTC)', rows: 41, range: '2 Nov – 4 Nov 2026', levels: [['critical', 1], ['high', 6], ['medium', 34]],
+      prev: [['2 Nov 4:14 PM', 'Detection', 'high', 'Remote access tool installed as a service'], ['3 Nov 9:52 AM', 'Detection', 'high', 'Suspicious encoded PowerShell']], map: [['timestamp', 'Time (UTC)'], ['detections', 'What happened'], ['Event.System.Computer', 'Computer'], ['path', 'Where in the source']] },
+    { id: 'f3', name: 'EvtxECmd_Output.csv', sub: 'KAPE module output · E:\\IR\\WORKSTATION-01\\KAPE\\EventLogs · 41 MB', format: 'KAPE · EvtxECmd', kind: 'rec', zone: 'UTC (Eric Zimmerman tools write UTC)', rows: 18220, range: '22 Nov – 25 Nov 2026', levels: [],
+      prev: [['22 Nov 3:14 AM', 'Sign-in', '', 'Signed in at the keyboard: user1'], ['22 Nov 3:20 AM', 'Service install', '', 'New service installed: Windows Update Medic']], map: [['TimeCreated', 'Time (UTC)'], ['EventId, Channel', 'What happened'], ['PayloadData1..6', 'Detail'], ['Computer', 'Computer']] },
+    { id: 'f4', name: 'PECmd_Output_Timeline.csv', sub: 'KAPE module output · Prefetch · 220 KB', format: 'KAPE · PECmd', kind: 'rec', zone: 'UTC', rows: 3410, range: '18 Sep – 25 Nov 2026', levels: [],
+      prev: [['1 Nov 7:55 PM', 'Program run', '', 'ANYDESK.EXE started']], map: [['RunTime', 'Time (UTC)'], ['ExecutableName', 'Program']] },
+    { id: 'f5', name: 'Amcache_UnassociatedFileEntries.csv', sub: 'KAPE module output · AmcacheParser · 1.1 MB', format: 'KAPE · AmcacheParser', kind: 'rec', zone: 'UTC', rows: 1102, range: '2 Jan – 25 Nov 2026', levels: [],
+      prev: [['2 Nov 4:12 PM', 'Program first seen', '', 'screenconnect.clientservice.exe (9b17aa00bb110c44)']], map: [['FileKeyLastWriteTimestamp', 'Time (UTC)'], ['FullPath', 'Program'], ['SHA1', 'Detail']] },
+    { id: 'f6', name: 'SrumECmd_NetworkUsages_Output.csv', sub: 'KAPE module output · SrumECmd · 3.2 MB', format: 'Not read in this version', kind: 'no', zone: 'SRUM from KAPE is not read yet; traceCORE reads SRUM from its own collection', rows: 0, range: '', levels: [], prev: [], map: [] } ],
+  past: [['26 Nov 2026 9:12 AM', 'Plaso psort (l2tcsv)', 'plaso-WORKSTATION-01.csv · 52,118 records · SHA-256 7fe1…09ab', 'tech1'] ] };
 var CX_SAMPLE = { caseName: 'WORKSTATION-01', scope: 'Wire fraud · incident window 2 Nov to 5 Nov 2026 · from run 20261125-1349 (live response 25 Nov 1:48 PM) · times in Eastern time', zoneHead: 'EASTERN TIME',
   overall: 'confirmed', headline: 'Someone else accessed this computer, and was still connected when traceCORE arrived.', basis: 'Worked out from 7 sources: live response, remote access, startup items, sign-ins, downloads, installs, the timeline.', gaps: '2 gaps lower the confidence: see Coverage',
   parts: [
@@ -3374,7 +3449,7 @@ class Component extends DCLogic {
       oEvid: true, oBrowser: true, oWu: false, oDel: true, oHealth: true, oDays: '30', oCase: '', oMsg: '', oMsgKind: '', oProgress: 0,
       // other screens
       guideOpen: 'Five ways to use one drive', repFilter: 'all', diagFilter: 'all',
-      cmSel: 'm:dbach', cmNew: '', cmErr: '', cmCustody: false, itVals: {}, cmItEditing: false, cmItPick: [], itSel: 'ee', itStep: 2, itRole: 'msp', itPick: {}, itFoundOff: {}, itNameIn: 'Elemental Enterprise – MSP', itUseFor: 'Every new client (default)', raSel: 'sc2', raRec: '', peCat: 'review', peFilter: 'all', peSel: 'p1', peRec: '', cvSel: 'src:Security', cxSel: 'e1', cxDone: { t1: '25 Nov 2:02 PM · tech1' }, tlKinds: [], tlAccts: [], tlSrcs: [], tlText: '', tlRange: 'window', tlSel: 't7', tlPins: { t4: true, t7: true }, tlNotes: { t7: 'Signed in at the keyboard while the clock was moved ahead; real time about 10:20 AM.' }, tlPage: 1, fdSel: 'f1', fdFilter: 'all', fdRec: '', fdStatusX: {}, eQuick: false, cmOpen: 'c1', cmIn: { c1: true, c2: true, c3: false, c4: false }, cmUses: {}, ghState: 'off', uInst: {}, uSel: 'app', uPct: 0, uBusy: '', uPrev: {}, defVer: '2026.11.25', defAge: '2 days old', defAgeDays: 2, defLearned: 37, defMsg: '', defUpd: -1, eFrom: 'file', eStage: 'pick', eTab: 'checks', eRowSel: '', eChecked: {}, olSel: 'when', kpExists: false, kpUnlocked: false, kpPass: '', kpPass2: '', kpErr: '', eSel: 'phish', ePasted2: false, ePct: 0, eNet: true, eUpdated: {}, eUpdating: false, eUpdPct: 0, eWhy: {}, ePasted: E_PASTE_SAMPLE, ePasteErr: '',
+      cmSel: 'm:dbach', cmNew: '', cmErr: '', cmCustody: false, itVals: {}, cmItEditing: false, cmItPick: [], itSel: 'ee', itStep: 2, itRole: 'msp', itPick: {}, itFoundOff: {}, itNameIn: 'Elemental Enterprise – MSP', itUseFor: 'Every new client (default)', raSel: 'sc2', raRec: '', peCat: 'review', peFilter: 'all', peSel: 'p1', peRec: '', cvSel: 'src:Security', cxSel: 'e1', imSel: 'f1', imOff: { f6: true }, imWho: 'R. Alvarez, Keystone Incident Response', imOn: 'Copy of WORKSTATION-01 event logs and KAPE triage, 25 Nov 2026', cxDone: { t1: '25 Nov 2:02 PM · tech1' }, tlKinds: [], tlAccts: [], tlSrcs: [], tlText: '', tlRange: 'window', tlSel: 't7', tlPins: { t4: true, t7: true }, tlNotes: { t7: 'Signed in at the keyboard while the clock was moved ahead; real time about 10:20 AM.' }, tlPage: 1, fdSel: 'f1', fdFilter: 'all', fdRec: '', fdStatusX: {}, eQuick: false, cmOpen: 'c1', cmIn: { c1: true, c2: true, c3: false, c4: false }, cmUses: {}, ghState: 'off', uInst: {}, uSel: 'app', uPct: 0, uBusy: '', uPrev: {}, defVer: '2026.11.25', defAge: '2 days old', defAgeDays: 2, defLearned: 37, defMsg: '', defUpd: -1, eFrom: 'file', eStage: 'pick', eTab: 'checks', eRowSel: '', eChecked: {}, olSel: 'when', kpExists: false, kpUnlocked: false, kpPass: '', kpPass2: '', kpErr: '', eSel: 'phish', ePasted2: false, ePct: 0, eNet: true, eUpdated: {}, eUpdating: false, eUpdPct: 0, eWhy: {}, ePasted: E_PASTE_SAMPLE, ePasteErr: '',
       fTopics: { bank: true }, fBanks: 'Example Bank', fApprovers: 'Approver A, Approver B', fPayees: 'Vendor A, Vendor B', fPayChange: '',
       olOffer: true, olAsk: true, olUsSubmit: false, olKeys: { vt: '', us: '', mx: '' }, olDraft: { vt: '', us: '', mx: '' }, olErr: {},
       setTab: 'components', comp: 'sysinternals', accepted: false, linked: { sysinternals: false, velociraptor: false, libpff: false, bulk_extractor: false }, dl: -1, dlFor: ''
@@ -3561,6 +3636,9 @@ class Component extends DCLogic {
   tlOpen(m, k) { this.go('timeline', { tlSel: 't7', tlPage: 1 }); }
   cvOpen(m, k) { this.go('coverage', { cvSel: 'src:Security' }); }
   cxOpen(m, k) { this.go('compromise', { cxSel: 'e1' }); }
+  imOpen(m, k) { this.go('import', { imSel: 'f1' }); }
+  imPick(kind) { this.setState({ toast: 'Choose a ' + kind + ' (the app opens the Windows picker here).' }); }
+  imImport(list) { this.setState({ toast: 'Imported ' + list.length + ' files into the case: copied, made read-only and fingerprinted; recorded in the custody log. The timeline was rebuilt.' }); }
   cxJump(kind) { this.go(kind === 'persist' ? 'persist' : kind === 'remote' ? 'remote' : kind === 'coverage' ? 'coverage' : 'timeline'); }
   cxRecheck() { this.setState({ toast: 'Checked again from the records in the case: same answers.' }); }
   cxMakeFindings() { this.setState({ toast: '3 findings made as hypotheses, one per question, each linked to its evidence. Review them in Findings.' }); }
@@ -3631,7 +3709,7 @@ class Component extends DCLogic {
 
     // ===== navigation
     function navItem(label, icon, key) {
-      var on = s.screen === key || (key === 'cases' && (s.screen === 'findings' || s.screen === 'remote' || s.screen === 'persist' || s.screen === 'timeline' || s.screen === 'coverage' || s.screen === 'compromise'));
+      var on = s.screen === key || (key === 'cases' && (s.screen === 'findings' || s.screen === 'remote' || s.screen === 'persist' || s.screen === 'timeline' || s.screen === 'coverage' || s.screen === 'compromise' || s.screen === 'import'));
       return {
         label: label, icon: ICONS[icon],
         style: 'display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px; border-radius: 999px; border: 0; text-align: left; width: 100%; ' + (on ? 'background: #0a6cdb; color: #ffffff; font-weight: 600;' : 'background: transparent; color: #000000;'),
@@ -3647,7 +3725,7 @@ class Component extends DCLogic {
     var titles = {
       home: 'traceCORE 7.3', health: 'IT health check - traceCORE 7.3', usage: 'traceCORE 7.3 | Computer usage timeline', evidence: 'Evidence timeline - traceCORE 7.3',
       case: 'Case timeline - Example Bank ACH Matter', fraud: 'traceCORE 7.3 | Incident trace', offline: 'Offline examination - traceCORE 7.3',
-      checks: 'What this tool checks - traceCORE', reports: 'Reports - traceCORE', diag: 'Diagnostics - traceCORE', cases: 'Cases - traceCORE', findings: 'Findings - traceCORE', remote: 'Remote access - traceCORE', persist: 'Startup items - traceCORE', timeline: 'Timeline - traceCORE', coverage: 'Coverage - traceCORE', compromise: 'Compromise check - traceCORE', itwiz: 'IT profile - traceCORE', upd: 'Updates - traceCORE', settings: 'traceCORE - Settings', email: 'Email check - traceCORE 7.3'
+      checks: 'What this tool checks - traceCORE', reports: 'Reports - traceCORE', diag: 'Diagnostics - traceCORE', cases: 'Cases - traceCORE', findings: 'Findings - traceCORE', remote: 'Remote access - traceCORE', persist: 'Startup items - traceCORE', timeline: 'Timeline - traceCORE', coverage: 'Coverage - traceCORE', compromise: 'Compromise check - traceCORE', import: 'Import tool output - traceCORE', itwiz: 'IT profile - traceCORE', upd: 'Updates - traceCORE', settings: 'traceCORE - Settings', email: 'Email check - traceCORE 7.3'
     };
 
     // ===== home
@@ -4259,6 +4337,36 @@ class Component extends DCLogic {
 
 
 
+    // ===== import tool output (prototype: IM_SAMPLE; the app supplies the real one through imModel())
+    var IMX = self.imModel ? self.imModel() : IM_SAMPLE;
+    var imFmtN = function (n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ','); };
+    var IM_LV = { critical: ['#ffffff', '#c5221f'], high: ['#7a140c', '#fbd3cf'], medium: ['#5c3b00', '#fff0d1'], low: ['#3c3c43', '#e5e5ea'], informational: ['#636366', '#f2f2f7'] };
+    var imLvChip = function (l) { var c = IM_LV[l] || IM_LV.low; return 'font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; color: ' + c[0] + '; background: ' + c[1] + ';'; };
+    var imCur = IMX.files.filter(function (f) { return f.id === s.imSel; })[0] || IMX.files[0] || null;
+    var imOnList = IMX.files.filter(function (f) { return f.kind !== 'no' && !s.imOff[f.id]; });
+    var imRecs = imOnList.reduce(function (a, f) { return a + f.rows; }, 0);
+    var imDet = imOnList.filter(function (f) { return f.kind === 'det'; }).reduce(function (a, f) { return a + f.levels.reduce(function (b, l) { return b + (l[0] === 'critical' || l[0] === 'high' ? l[1] : 0); }, 0); }, 0);
+    var imVals = {
+      isImport: s.screen === 'import', imCaseName: IMX.caseName, imScope: IMX.scope, imBack: function () { self.go('cases'); }, imPath: IMX.path || 'Nothing chosen yet.',
+      imPickFile: function () { self.imPick('file'); }, imPickFolder: function () { self.imPick('folder'); },
+      imFoundNote: IMX.files.length ? IMX.files.filter(function (f) { return f.kind !== 'no'; }).length + ' of ' + IMX.files.length + ' files can be read · untick any you do not want' : '',
+      imFiles: IMX.files.map(function (f) { var on = s.imSel === f.id, use = f.kind !== 'no' && !s.imOff[f.id];
+        return { name: f.name, sub: f.sub, format: f.format, zone: f.zone, rows: f.kind === 'no' ? '–' : imFmtN(f.rows), range: f.range, tick: use ? '\u2713' : '',
+          chip: 'align-self: flex-start; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; ' + (f.kind === 'det' ? 'color: #7a140c; background: #fdecea;' : f.kind === 'rec' ? 'color: #0858b3; background: #e8f1fc;' : 'color: #636366; background: #f2f2f7;'),
+          box: 'width: 20px; height: 20px; border-radius: 6px; display: grid; place-items: center; font-size: 12px; font-weight: 700; color: #ffffff; border: 2px solid ' + (use ? '#0a6cdb' : '#c6c6c8') + '; background: ' + (use ? '#0a6cdb' : '#ffffff') + ';' + (f.kind === 'no' ? ' opacity: 0.4;' : ''),
+          pick: function () { var o = copy(s.imOff); if (s.imSel === f.id && f.kind !== 'no') { o[f.id] = !o[f.id]; } self.setState({ imSel: f.id, imOff: o }); },
+          style: 'width: 100%; display: grid; grid-template-columns: 24px minmax(0, 1.4fr) minmax(0, 1fr) 90px 150px; gap: 12px; align-items: start; padding: 10px 20px; border: 0; border-top: 1px solid #f0f0f3; text-align: left; font-size: 13px; line-height: 18px; ' + (on ? 'background: #e8f1fc; box-shadow: inset 3px 0 0 #0a6cdb;' : 'background: transparent;') + (f.kind === 'no' ? ' color: #8e8e93;' : '') }; }),
+      imWho: s.imWho, imOn: s.imOn, imOnWho: function (e) { self.setState({ imWho: e.target.value }); }, imOnOn: function (e) { self.setState({ imOn: e.target.value }); },
+      imSummary: imOnList.length ? { text: imFmtN(imRecs) + ' records from ' + imOnList.length + ' file' + (imOnList.length === 1 ? '' : 's') + (imDet ? ', including ' + imDet + ' high or critical rule hits' : '') + '. The files are copied into the case, made read-only and fingerprinted; the timeline and the Compromise check are updated.', icon: 'M12 16V4M7 9l5-5 5 5M5 20h14', style: 'display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: 12px; background: #e8f1fc; color: #0b3d75; font-size: 13px; line-height: 18px;' }
+        : { text: 'Nothing to import: choose a file or folder traceCORE can read.', icon: 'M12 8v5M12 16v.01', style: 'display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: 12px; background: #f2f2f7; color: #3c3c43; font-size: 13px;' },
+      imGoLabel: imOnList.length ? 'Import ' + imOnList.length + ' file' + (imOnList.length === 1 ? '' : 's') : 'Import', imGo: function () { if (!imOnList.length) { return; } if (!s.imWho.trim()) { self.setState({ toast: 'Say who ran the tool: it is kept with the import.' }); return; } self.imImport(imOnList); }, imCancel: function () { self.go('cases'); },
+      imPast: IMX.past.map(function (x) { return { when: x[0], what: x[1], detail: x[2], who: x[3] }; }), imNoPast: !IMX.past.length,
+      imPrevTitle: imCur ? imCur.name : 'Nothing chosen', imPrevSub: imCur ? imCur.format + (imCur.kind === 'no' ? '' : ' · ' + imCur.zone) : '',
+      imPrevHasLevels: !!(imCur && imCur.levels.length), imPrevLevels: imCur ? imCur.levels.map(function (l) { return { label: imFmtN(l[1]) + ' ' + l[0], chip: imLvChip(l[0]) }; }) : [],
+      imPrevRows: imCur ? imCur.prev.map(function (r) { return { when: r[0], kind: r[1] + (r[2] ? ' · ' + r[2] : ''), what: r[3], kindStyle: r[2] ? imLvChip(r[2]) : 'font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; color: #0858b3; background: #e8f1fc;' }; }) : [],
+      imPrevMap: imCur ? imCur.map.map(function (m) { return { col: m[0], to: m[1] }; }) : [],
+      cmImport: function () { self.imOpen(cmM, cmK); }
+    };
     // ===== compromise check (prototype: CX_SAMPLE; the app supplies the real one through cxModel())
     var CXX = self.cxModel ? self.cxModel() : CX_SAMPLE;
     var CX_V = { confirmed: ['Confirmed', '#ffffff', '#c5221f', 'A record shows it directly.'], likely: ['Likely', '#7a140c', '#fbd3cf', 'Several records point to it; none shows it directly.'], possible: ['Possible', '#5c3b00', '#fff0d1', 'One sign, or signs that have an innocent explanation.'], clear: ['Clear', '#1c6b31', '#e3f6e8', 'Looked, the sources cover the window, and nothing was found.'], unknown: ['Can\u2019t tell', '#3c3c43', '#e5e5ea', 'The records needed are missing or were switched off.'], loading: ['Working', '#3c3c43', '#e5e5ea', ''] };
@@ -4535,10 +4643,10 @@ class Component extends DCLogic {
     };
     var olKv = olK ? olVals.olKeys.filter(function (x, i) { return OL_KEYS[i][0] === olK[0]; })[0] : null;
     olVals.olDetSetDraft = olKv ? olKv.setDraft : null; olVals.olDetSave = olKv ? olKv.save : null; olVals.olDetGet = olKv ? olKv.get : null; olVals.olDetTest = olKv ? olKv.test : null; olVals.olDetRemove = olKv ? olKv.remove : null;
-    var ws = s.screen === 'email' || s.screen === 'upd' || s.screen === 'cases' || s.screen === 'findings' || s.screen === 'remote' || s.screen === 'persist' || s.screen === 'timeline' || s.screen === 'coverage' || s.screen === 'compromise' || (s.screen === 'settings' && (s.setTab === 'online' || s.setTab === 'itp')) || s.screen === 'itwiz';
+    var ws = s.screen === 'email' || s.screen === 'upd' || s.screen === 'cases' || s.screen === 'findings' || s.screen === 'remote' || s.screen === 'persist' || s.screen === 'timeline' || s.screen === 'coverage' || s.screen === 'compromise' || s.screen === 'import' || (s.screen === 'settings' && (s.setTab === 'online' || s.setTab === 'itp')) || s.screen === 'itwiz';
     var shellVals = { mainWs: ws ? 'yes' : 'no', mainStyle: 'flex: 1; min-width: 0; min-height: 0; box-sizing: border-box; display: flex; flex-direction: column; ' + (ws ? 'overflow: hidden; padding: 0; gap: 0;' : 'overflow-y: auto; padding: 28px 32px; gap: 24px;'),
       setRootStyle: (s.setTab === 'online' || s.setTab === 'itp') ? 'flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 16px; padding: 24px 28px; box-sizing: border-box;' : 'display: flex; flex-direction: column; gap: 20px;' };
-    return Object.assign(eVals, fVals, olVals, shellVals, uVals, cmVals, fdVals, itVals, raVals, peVals, tlVals, cvVals, cxVals, {
+    return Object.assign(eVals, fVals, olVals, shellVals, uVals, cmVals, fdVals, itVals, raVals, peVals, tlVals, cvVals, cxVals, imVals, {
       internal: internal, windowTitle: titles[s.screen] + (internal ? ' - Internal edition' : ''),
       toast: s.toast, closeToast: function () { self.setState({ toast: '' }); },
       navMain: navMain, navMore: navMore,

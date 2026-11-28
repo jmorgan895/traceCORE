@@ -1,6 +1,6 @@
 # traceCORE threat model
 
-Version 3, 28 Nov 2026 (live response, memory capture and the compromise check added). Reviewed at the start of every phase that changes collection, updates or storage.
+Version 4, 28 Nov 2026 (live response, memory capture, the compromise check and tool-output imports added). Reviewed at the start of every phase that changes collection, updates or storage.
 
 traceCORE runs from a USB drive on a Windows PC that may be compromised, reads evidence from it, and keeps cases
 on the drive. This page lists what we protect, who could attack it, and how each risk is handled.
@@ -48,6 +48,8 @@ on the drive. This page lists what we protect, who could attack it, and how each
 | A collection step that changes the examined PC | The one step that does (memory capture: WinPmem loads its driver, Windows records System 7045) is off by default, needs administrator and room for all of RAM, runs only a WinPmem whose SHA-256 matches the pinned one, and is recorded as "changed the PC: yes" in the acquisition record, custody log and evidence pack; a skipped capture is recorded with the reason | Built (7.4) |
 | A "nothing found" read as "nothing happened" | The compromise check gives "Clear" only when the logs that would show access cover the incident window; otherwise "Can't tell" with the missing source named. Every answer carries its confidence, a "why not higher" line and what a false alarm looks like | Built (7.4) |
 | An automated verdict taken as proof | Compromise check answers become findings only as hypotheses, linked to their records, for the examiner to decide on; the check never edits records or changes the computer | Built (7.4) |
+| Third-party results of unknown origin mixed into the evidence | Imported tool output must say who ran the tool and on what; the originals are copied in read-only and hashed before reading, the import is in the custody log and listed in the evidence pack; rows for other computers are left out; rule hits count as leads ("possible"), never proof | Built (7.4) |
+| A crafted import file | Imported files are only parsed as CSV or JSON text; nothing in them is run; a file that is not recognised by its columns is refused with the reason | Built (7.4) |
 | Client data published | Export scripts scrub names and stop if a known client name, IP or address is still present | Built |
 
 ## Out of scope

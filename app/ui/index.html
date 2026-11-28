@@ -1624,6 +1624,65 @@
         </div>
       </sc-if>
 
+      <sc-if value="{{isImport}}" hint-placeholder-val="{{ false }}">
+        <div style="flex: 1; min-height: 0; display: flex;">
+          <section aria-label="Import tool output" style="flex: 1 1 760px; min-width: 0; min-height: 0; overflow-y: auto; padding: 20px 28px 28px; display: flex; flex-direction: column; gap: 16px; background: #f2f2f7;">
+            <div style="display: flex; flex-direction: column; gap: 6px;">
+              <button onClick="{{imBack}}" style="align-self: flex-start; border: 0; background: transparent; padding: 0; color: #0a6cdb; font-size: 13px; font-weight: 600;">‹ {{imCaseName}}</button>
+              <h1 style="margin: 0; font-size: 24px; line-height: 30px; font-weight: 700;">Import tool output</h1>
+              <span style="font-size: 13px; line-height: 18px; color: #3c3c43;">{{imScope}}</span>
+            </div>
+
+            <section style="flex: none; background: #ffffff; border-radius: 16px; padding: 16px 20px; display: flex; flex-direction: column; gap: 10px;">
+              <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px;"><h2 style="flex: 1 1 auto; margin: 0; font-size: 18px; font-weight: 700;">1. Choose the files</h2><button onClick="{{imPickFile}}" style="min-height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid #c6c6c8; background: #ffffff; font-weight: 600;">Choose file…</button><button onClick="{{imPickFolder}}" style="min-height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid #c6c6c8; background: #ffffff; font-weight: 600;">Choose folder…</button></div>
+              <span style="font-size: 13px; line-height: 18px; color: #3c3c43;">Hayabusa timeline (CSV or JSONL), Chainsaw hunt (CSV or JSON), Plaso psort (l2tcsv or dynamic CSV), or a KAPE output folder (the Eric Zimmerman tool CSVs inside it). A folder is searched for every file traceCORE can read.</span>
+              <div style="display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 10px; background: #f2f2f7; font-family: ui-monospace, Consolas, monospace; font-size: 12px; overflow-wrap: anywhere;">{{imPath}}</div>
+            </section>
+
+            <section style="flex: none; background: #ffffff; border-radius: 16px; display: flex; flex-direction: column;">
+              <div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; padding: 16px 20px 8px;"><h2 style="flex: 1 1 auto; margin: 0; font-size: 18px; font-weight: 700;">2. What traceCORE found</h2><span style="font-size: 12px; color: #636366;">{{imFoundNote}}</span></div>
+              <div style="display: grid; grid-template-columns: 24px minmax(0, 1.4fr) minmax(0, 1fr) 90px 150px; gap: 12px; padding: 4px 20px 6px; font-size: 11px; font-weight: 700; letter-spacing: 0.04em; color: #636366;"><span></span><span>FILE</span><span>READ AS</span><span>RECORDS</span><span>TIMES</span></div>
+              <sc-for list="{{imFiles}}" as="mf" hint-placeholder-count="5"><button onClick="{{mf.pick}}" style="{{mf.style}}">
+                <span style="{{mf.box}}">{{mf.tick}}</span>
+                <span style="display: flex; flex-direction: column; gap: 1px; min-width: 0;"><b style="font-weight: 600; overflow-wrap: anywhere;">{{mf.name}}</b><span style="font-size: 12px; color: #636366; overflow-wrap: anywhere;">{{mf.sub}}</span></span>
+                <span style="display: flex; flex-direction: column; gap: 3px; min-width: 0;"><span style="{{mf.chip}}">{{mf.format}}</span><span style="font-size: 12px; color: #636366;">{{mf.zone}}</span></span>
+                <span style="font-variant-numeric: tabular-nums;">{{mf.rows}}</span>
+                <span style="font-size: 12px; line-height: 17px; color: #3c3c43;">{{mf.range}}</span>
+              </button></sc-for>
+              <div style="height: 8px;"></div>
+            </section>
+
+            <section style="flex: none; background: #ffffff; border-radius: 16px; padding: 16px 20px; display: flex; flex-direction: column; gap: 12px;">
+              <h2 style="margin: 0; font-size: 18px; font-weight: 700;">3. Where these files came from</h2>
+              <span style="font-size: 13px; line-height: 18px; color: #3c3c43;">Kept with the import and in the custody log, so a reader knows who ran the tool and on what.</span>
+              <div style="display: flex; flex-wrap: wrap; gap: 12px;">
+                <label style="flex: 1 1 240px; display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 600; color: #636366;">Who ran the tool<input value="{{imWho}}" onInput="{{imOnWho}}" placeholder="name and organisation" style="height: 36px; border: 1px solid #c6c6c8; border-radius: 9px; padding: 0 10px; font-size: 14px; color: #1c1c1e;"></label>
+                <label style="flex: 1 1 240px; display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 600; color: #636366;">On what<input value="{{imOn}}" onInput="{{imOnOn}}" placeholder="e.g. copy of WORKSTATION-01's event logs, 25 Nov" style="height: 36px; border: 1px solid #c6c6c8; border-radius: 9px; padding: 0 10px; font-size: 14px; color: #1c1c1e;"></label>
+              </div>
+              <div style="{{imSummary.style}}"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="flex: none;"><path d="{{imSummary.icon}}"/></svg><span>{{imSummary.text}}</span></div>
+              <div style="display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px;"><button onClick="{{imCancel}}" style="min-height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid #c6c6c8; background: #ffffff; font-weight: 600;">Cancel</button><button onClick="{{imGo}}" style="min-height: 44px; padding: 0 22px; border-radius: 999px; border: 0; background: #0a6cdb; color: #ffffff; font-weight: 600;">{{imGoLabel}}</button></div>
+            </section>
+
+            <section style="flex: none; background: #ffffff; border-radius: 16px; display: flex; flex-direction: column;">
+              <h2 style="margin: 0; padding: 16px 20px 8px; font-size: 18px; font-weight: 700;">Imported before</h2>
+              <sc-for list="{{imPast}}" as="mp" hint-placeholder-count="2"><div style="display: grid; grid-template-columns: 150px minmax(0, 1fr) 120px; gap: 12px; padding: 10px 20px; border-top: 1px solid #f0f0f3; font-size: 13px; line-height: 18px;"><span style="color: #3c3c43;">{{mp.when}}</span><span style="display: flex; flex-direction: column; gap: 1px; min-width: 0;"><b style="font-weight: 600;">{{mp.what}}</b><span style="font-size: 12px; color: #636366; overflow-wrap: anywhere;">{{mp.detail}}</span></span><span style="font-size: 12px; color: #636366;">{{mp.who}}</span></div></sc-for>
+              <sc-if value="{{imNoPast}}" hint-placeholder-val="{{ false }}"><div style="padding: 10px 20px 14px; font-size: 13px; color: #636366; border-top: 1px solid #f0f0f3;">Nothing imported into this case yet.</div></sc-if>
+              <div style="height: 6px;"></div>
+            </section>
+          </section>
+
+          <section aria-label="Preview" style="flex: 0 1 360px; min-width: 260px; min-height: 0; overflow-y: auto; background: #ffffff; border-left: 1px solid #c6c6c8; display: flex; flex-direction: column;">
+            <div style="flex: none; padding: 16px 18px 12px; border-bottom: 1px solid #e5e5ea; display: flex; flex-direction: column; gap: 4px;"><span style="font-size: 12px; font-weight: 600; letter-spacing: 0.04em; color: #636366;">PREVIEW</span><span style="font-size: 16px; line-height: 21px; font-weight: 700; overflow-wrap: anywhere;">{{imPrevTitle}}</span><span style="font-size: 12px; line-height: 17px; color: #3c3c43;">{{imPrevSub}}</span></div>
+            <sc-if value="{{imPrevHasLevels}}" hint-placeholder-val="{{ true }}"><div style="display: flex; flex-wrap: wrap; gap: 6px; padding: 12px 18px 4px;"><sc-for list="{{imPrevLevels}}" as="lv" hint-placeholder-count="4"><span style="{{lv.chip}}">{{lv.label}}</span></sc-for></div></sc-if>
+            <div style="padding: 12px 18px 4px; font-size: 11px; font-weight: 700; letter-spacing: 0.04em; color: #636366;">FIRST RECORDS, AS THEY WILL APPEAR</div>
+            <sc-for list="{{imPrevRows}}" as="pr" hint-placeholder-count="5"><div style="display: flex; flex-direction: column; gap: 2px; padding: 9px 18px; border-bottom: 1px solid #f0f0f3;"><div style="display: flex; gap: 8px; align-items: baseline;"><span style="font-size: 12px; color: #636366;">{{pr.when}}</span><span style="{{pr.kindStyle}}">{{pr.kind}}</span></div><span style="font-size: 13px; line-height: 18px; overflow-wrap: anywhere;">{{pr.what}}</span></div></sc-for>
+            <div style="padding: 12px 18px 4px; font-size: 11px; font-weight: 700; letter-spacing: 0.04em; color: #636366;">HOW THE COLUMNS ARE READ</div>
+            <sc-for list="{{imPrevMap}}" as="pm" hint-placeholder-count="5"><div style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; padding: 6px 18px; font-size: 12px; line-height: 17px;"><span style="font-family: ui-monospace, Consolas, monospace; color: #3c3c43; overflow-wrap: anywhere;">{{pm.col}}</span><span>{{pm.to}}</span></div></sc-for>
+            <div style="padding: 14px 18px; font-size: 12px; line-height: 17px; color: #636366;">The original files are copied into the case, made read-only and fingerprinted (SHA-256) before anything is read. Rule hits are leads: on their own they count as "possible" in the Compromise check, never as proof.</div>
+          </section>
+        </div>
+      </sc-if>
+
       <sc-if value="{{isCompromise}}" hint-placeholder-val="{{ false }}">
         <div style="flex: 1; min-height: 0; display: flex;">
           <section aria-label="Compromise check" style="flex: 1 1 760px; min-width: 0; min-height: 0; overflow-y: auto; padding: 20px 28px 28px; display: flex; flex-direction: column; gap: 16px; background: #f2f2f7;">
@@ -2169,7 +2228,7 @@
                 <h2 style="margin: 0; font-size: 24px; line-height: 30px; font-weight: 700;">{{cmTitle}}</h2>
                 <span style="font-size: 13px; color: #3c3c43;">{{cmSub}}</span>
               </div>
-              <sc-if value="{{cmIsCase}}" hint-placeholder-val="{{ false }}"><button onClick="{{cmCompromise}}" style="min-height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid #c6c6c8; background: #ffffff; font-weight: 600;">Compromise check</button><button onClick="{{cmTimeline}}" style="min-height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid #c6c6c8; background: #ffffff; font-weight: 600;">Timeline</button><button onClick="{{cmCoverage}}" style="min-height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid #c6c6c8; background: #ffffff; font-weight: 600;">Coverage</button><button onClick="{{cmPersist}}" style="min-height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid #c6c6c8; background: #ffffff; font-weight: 600;">Startup items</button><button onClick="{{cmRemote}}" style="min-height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid #c6c6c8; background: #ffffff; font-weight: 600;">Remote access</button><button onClick="{{cmFindings}}" style="min-height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid #c6c6c8; background: #ffffff; font-weight: 600;">{{cmFindingsLabel}}</button><button onClick="{{cmOpenCase}}" style="min-height: 44px; padding: 0 22px; border-radius: 999px; border: 0; background: #0a6cdb; color: #ffffff; font-weight: 600;">{{cmOpenLabel}}</button></sc-if>
+              <sc-if value="{{cmIsCase}}" hint-placeholder-val="{{ false }}"><button onClick="{{cmCompromise}}" style="min-height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid #c6c6c8; background: #ffffff; font-weight: 600;">Compromise check</button><button onClick="{{cmTimeline}}" style="min-height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid #c6c6c8; background: #ffffff; font-weight: 600;">Timeline</button><button onClick="{{cmImport}}" style="min-height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid #c6c6c8; background: #ffffff; font-weight: 600;">Import…</button><button onClick="{{cmCoverage}}" style="min-height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid #c6c6c8; background: #ffffff; font-weight: 600;">Coverage</button><button onClick="{{cmPersist}}" style="min-height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid #c6c6c8; background: #ffffff; font-weight: 600;">Startup items</button><button onClick="{{cmRemote}}" style="min-height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid #c6c6c8; background: #ffffff; font-weight: 600;">Remote access</button><button onClick="{{cmFindings}}" style="min-height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid #c6c6c8; background: #ffffff; font-weight: 600;">{{cmFindingsLabel}}</button><button onClick="{{cmOpenCase}}" style="min-height: 44px; padding: 0 22px; border-radius: 999px; border: 0; background: #0a6cdb; color: #ffffff; font-weight: 600;">{{cmOpenLabel}}</button></sc-if>
               <sc-if value="{{cmIsMatter}}" hint-placeholder-val="{{ true }}"><button onClick="{{cmMatterTimeline}}" style="min-height: 44px; padding: 0 22px; border-radius: 999px; border: 0; background: #0a6cdb; color: #ffffff; font-weight: 600;">{{cmMatterTlLabel}}</button></sc-if>
             </div>
 

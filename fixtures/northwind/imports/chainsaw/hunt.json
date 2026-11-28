@@ -1,0 +1,65 @@
+[
+ {
+  "group": "Sigma",
+  "kind": "individual",
+  "name": "Remote Access Tool Installed As Service",
+  "level": "high",
+  "status": "stable",
+  "tags": [
+   "attack.persistence",
+   "attack.t1543.003",
+   "attack.t1219"
+  ],
+  "timestamp": "2026-11-02T21:14:02.118000Z",
+  "source": "sigma",
+  "document": {
+   "kind": "evtx",
+   "path": "C:\\IR\\evtx\\System.evtx",
+   "data": {
+    "Event": {
+     "System": {
+      "Computer": "WORKSTATION-01",
+      "EventID": 7045,
+      "EventRecordID": 55120,
+      "Provider_attributes": {
+       "Name": "Service Control Manager"
+      }
+     },
+     "EventData": {
+      "ServiceName": "ScreenConnect Client (9b17aa00bb110c44)"
+     }
+    }
+   }
+  }
+ },
+ {
+  "group": "Sigma",
+  "kind": "individual",
+  "name": "RDP Logon From Public IP",
+  "level": "medium",
+  "tags": [
+   "attack.lateral-movement",
+   "attack.t1021.001"
+  ],
+  "timestamp": "2026-11-03T14:41:00Z",
+  "source": "sigma",
+  "document": {
+   "kind": "evtx",
+   "path": "C:\\IR\\evtx\\Security.evtx",
+   "data": {
+    "Event": {
+     "System": {
+      "Computer": "WORKSTATION-01",
+      "EventID": 4624,
+      "EventRecordID": 88101
+     },
+     "EventData": {
+      "TargetUserName": "user1",
+      "IpAddress": "203.0.113.50",
+      "LogonType": 10
+     }
+    }
+   }
+  }
+ }
+]

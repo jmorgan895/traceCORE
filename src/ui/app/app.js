@@ -336,6 +336,44 @@
       }, function (e) { self.say(e.message); });
     }
     // ----- what the evidence covers (Phase 9)
+    // ----- import tool output (Phase 13a)
+    imOpen(m, k) {
+      if (!m || !k) { return; }
+      this.setState({ imCase: { Matter: m.id, Case: k.caseId, m: m, k: k }, appIm: null, appImPast: null, imSel: '', imOff: {}, imWho: '', imOn: '' }); this.go('import'); this.imLoadPast();
+    }
+    imLoadPast() { var self = this, c = this.state.imCase || {}; call('importList', { Matter: c.Matter, Case: c.Case }).then(function (r) { self.setState({ appImPast: JSON.parse(r.Json) }); }, function (e) { self.say(e.message); }); }
+    imPick(kind) {
+      var self = this, c = this.state.imCase || {};
+      call(kind === 'folder' ? 'pickFolder' : 'pickFile', { Filter: 'Tool output (*.csv;*.json;*.jsonl)|*.csv;*.json;*.jsonl' }).then(function (p) {
+        if (!p) { return; } self.setState({ appIm: { Path: p, Files: [], scanning: true }, imSel: '', imOff: {} });
+        return call('importScan', { Matter: c.Matter, Case: c.Case, Path: p }).then(function (r) { var t = JSON.parse(r.Json); var l = t.Files ? (Array.isArray(t.Files) ? t.Files : [t.Files]) : []; t.Files = l; var first = l.filter(function (f) { return f.Kind !== 'no'; })[0] || l[0]; self.setState({ appIm: t, imZone: t.Zone || '', imSel: first ? first.Id : '' }); });
+      }).catch(function (e) { self.setState({ appIm: null }); self.say(e.message); });
+    }
+    imImport(list) {
+      var self = this, c = this.state.imCase || {}, files = ((this.state.appIm || {}).Files || []);
+      var paths = list.map(function (f) { var x = files.filter(function (y) { return y.Id === f.id; })[0]; return x ? x.Path : ''; }).filter(Boolean);
+      self.setState({ toast: 'Copying, fingerprinting and reading ' + paths.length + ' file' + (paths.length === 1 ? '' : 's') + '…' });
+      call('importRun', { Matter: c.Matter, Case: c.Case, Paths: paths, RanBy: this.state.imWho, On: this.state.imOn }).then(function (r) {
+        self.setState({ appIm: null, imOff: {}, imSel: '', toast: 'Imported ' + r.Files + ' file' + (r.Files === 1 ? '' : 's') + ' (' + String(r.Records).replace(/\B(?=(\d{3})+(?!\d))/g, ',') + ' records): copied into the case, made read-only and fingerprinted; recorded in the custody log. The timeline was rebuilt.' }); self.imLoadPast();
+      }, function (e) { self.say(e.message); });
+    }
+    imModel() {
+      var s = this.state, t = s.appIm, past = s.appImPast; var list = function (a) { return a ? (Array.isArray(a) ? a : [a]) : []; };
+      var M = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      var day = function (w) { return w ? (+w.slice(8, 10)) + ' ' + M[+w.slice(5, 7) - 1] + ' ' + w.slice(0, 4) : ''; };
+      var when = function (w) { if (!w) { return ''; } var h = +w.slice(11, 13); return (+w.slice(8, 10)) + ' ' + M[+w.slice(5, 7) - 1] + ' ' + (h % 12 || 12) + ':' + w.slice(14, 16) + ' ' + (h < 12 ? 'AM' : 'PM'); };
+      var size = function (n) { return n >= 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB'; };
+      var c = s.imCase || {};
+      return { caseName: c.k ? (c.k.name || '') : (past ? past.CaseName : ''), scope: 'Times are read from each file and shown in ' + (t && t.Zone ? t.Zone : (s.imZone || 'the case\'s')) + ' time · originals are kept unchanged in the case',
+        path: !t ? '' : t.scanning ? 'Reading ' + t.Path + '…' : t.Path + (t.IsFolder ? ' (folder, ' + list(t.Files).length + ' file' + (list(t.Files).length === 1 ? '' : 's') + ' found)' : ''),
+        files: list(t ? t.Files : []).map(function (f) { var rd = f.Kind !== 'no';
+          var rel = t.IsFolder && f.Path.indexOf(t.Path) === 0 ? f.Path.slice(t.Path.length).replace(/^[\\\/]+/, '') : f.Path;
+          return { id: f.Id, name: f.Name, sub: (rel === f.Name ? '' : rel + ' · ') + size(f.Size), format: f.FormatName + (!rd && f.Format ? ' (not read)' : ''), kind: f.Kind, zone: rd ? f.Zone + (f.Why ? ' · ' + f.Why : '') : f.Why, rows: f.Rows || 0,
+            range: rd && f.From ? (f.From.slice(0, 10) === f.To.slice(0, 10) ? day(f.From) : day(f.From).replace(/ \d{4}$/, f.From.slice(0, 4) === f.To.slice(0, 4) ? '' : ' ' + f.From.slice(0, 4)) + ' – ' + day(f.To)) : '',
+            levels: list(f.Levels).map(function (l) { return list(l); }), prev: list(f.Prev).map(function (r) { r = list(r); return [when(r[0]), r[1], r[2], r[3]]; }), map: list(f.Map).map(function (m) { return list(m); }) }; }),
+        past: list(past ? past.Items : []).map(function (x) { var fl = list(x.Files); var n = fl.reduce(function (a, f) { return a + (+f.Rows || 0); }, 0);
+          return [when(String(x.When).replace(' ', 'T')), fl.map(function (f) { return f.Format; }).filter(function (v, i, a) { return a.indexOf(v) === i; }).join(', '), fl.length + ' file' + (fl.length === 1 ? '' : 's') + ' · ' + n + ' records · run by ' + x.RanBy + (x.On ? ' on ' + x.On : '') + ' · list SHA-256 ' + String(x.ListSha256).slice(0, 4) + '…' + String(x.ListSha256).slice(-4), x.Who]; }) };
+    }
     // ----- compromise check (Phase 12)
     cxOpen(m, k) {
       if (!m || !k) { return; }

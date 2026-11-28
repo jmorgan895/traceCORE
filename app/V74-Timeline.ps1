@@ -270,11 +270,12 @@ function Invoke-UiTimelineBuild {
         catch{$runs.Add([pscustomobject]@{Run=$d.Name;Records=0;Parts=@([pscustomobject]@{Part='Run';Records=('failed: '+$_.Exception.Message)})})}
     }
     $em=@(Add-TcCaseEmailTimeline $m $c)
+    $imp=@();if(Get-Command Add-TcCaseImports -ErrorAction SilentlyContinue){try{$imp=@(Add-TcCaseImports $m $c)}catch{$imp=@([pscustomobject]@{Import='all';Records=('failed: '+$_.Exception.Message)})}}
     if(Get-Command Sync-TcAcquisitions -ErrorAction SilentlyContinue){try{[void](Sync-TcAcquisitions $c)}catch{}}
     $counts=@(Update-RcRecords $m)
     $n=Update-TcTimelineIndex $m
     try{[void](Add-TcCustody $c.Path 'Timeline built' ([string]$runs.Count+' run(s), '+[string]$n+' records indexed') '')}catch{}
-    return [pscustomobject]@{Json=(ConvertTo-Json -InputObject ([pscustomobject]@{Runs=$runs.ToArray();Email=$em.Count;Indexed=$n;Sources=$counts;Window=@([string](Get-TcTlP $m 'PeriodStart' ''),[string](Get-TcTlP $m 'PeriodEnd' ''))}) -Depth 6)}
+    return [pscustomobject]@{Json=(ConvertTo-Json -InputObject ([pscustomobject]@{Runs=$runs.ToArray();Email=$em.Count;Imports=$imp;Indexed=$n;Sources=$counts;Window=@([string](Get-TcTlP $m 'PeriodStart' ''),[string](Get-TcTlP $m 'PeriodEnd' ''))}) -Depth 6)}
 }
 function Get-TcTimelineQuery {
     param($M,$A)
@@ -371,6 +372,8 @@ function Invoke-UiTimelineExport {
             $fl=@(@(Get-TcTlP $a 'Files' @()) | ForEach-Object {$_});if(-not $fl.Count){$fl=@([pscustomobject]@{File='';Sha256=''})}
             foreach($f in $fl){$acqs.Add([pscustomobject]@{Acquisition=[string]$a.Id;Kind=[string]$a.Kind;Computer=[string]$a.Computer;Operator=[string]$a.Operator;StartUtc=[string]$a.StartUtc;EndUtc=[string]$a.EndUtc;Method=[string]$a.Method;Tool=[string](Get-TcTlP $a 'Tool' '');ChangedThePc=[string](Get-TcTlP $a 'ChangedThePc' '');File=$(if([string]$f.File){'runs\'+$d.Name+'\'+[string]$f.File}else{''});Sha256=[string]$f.Sha256;Notes=((@(Get-TcTlP $a 'Notes' @())) -join '; ')})}}}}
     if($acqs.Count){$acqs | Export-Csv -LiteralPath (Join-Path $dir 'acquisitions.csv') -NoTypeInformation -Encoding UTF8}
+    if(Get-Command Get-TcImports -ErrorAction SilentlyContinue){$imr=@(foreach($im in (Get-TcImports $c)){foreach($f in @($im.Files)){[pscustomobject]@{Import=[string]$im.Id;Imported=[string]$im.When;ImportedBy=[string]$im.ImportedBy;RanBy=[string]$im.RanBy;On=[string]$im.On;File=[string]$f.Name;Original=[string]$f.Original;Format=[string]$f.FormatName;Records=[string]$f.Rows;Size=[string]$f.Size;Sha256=[string]$f.Sha256}}})
+        if($imr.Count){$imr | Export-Csv -LiteralPath (Join-Path $dir 'imports.csv') -NoTypeInformation -Encoding UTF8}}
     $cx=$null;if(Get-Command Get-TcCompromiseModel -ErrorAction SilentlyContinue){try{$cx=Get-TcCompromiseModel $c $m}catch{$cx=$null}}
     if($null -ne $cx -and -not $cx.NoRun){$cxe=@{};foreach($e in @($cx.Evidence)){$cxe[[string]$e.Id]=$e}
         $cxr=New-Object 'System.Collections.Generic.List[object]'
@@ -439,6 +442,7 @@ function Invoke-UiTimelineExport {
         '  coverage.csv         how far back each source reached, which logging was off, what the security software did',
         '  acquisitions.csv     each collection (live response, memory capture): method, tool, operator, times, files and SHA-256',
         '  compromise-check.csv the three questions (accessed? how? still here?) with confidence, ATT&CK techniques and the evidence',
+        '  imports.csv          tool output imported into the case (Hayabusa, Chainsaw, Plaso, KAPE): who ran it, on what, SHA-256',
         '  custody.jsonl        the case custody log (hash-chained: each entry includes the hash of the one before)',
         '  SHA256SUMS.txt       SHA-256 of every file in this folder','',
         'Notes',

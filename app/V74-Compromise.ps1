@@ -107,6 +107,19 @@ function Get-TcCompromiseModel {
     $acq=@();foreach($r in $runs){try{$acq+=@(Read-TcAcquisitions ([string]$r.Path))}catch{}}
     $live=@($acq | Where-Object {[string]$_.Kind -eq 'Live response'})
     $mem=@($acq | Where-Object {[string]$_.Kind -eq 'Memory capture'})
+    # rule hits from imported tool output (Hayabusa, Chainsaw): leads, never more than "possible" on their own
+    $detAll=@($recs | Where-Object {[string]$_.Kind -eq 'Detection' -and (& $inWin (Get-TcCxT ([string]$_.Start))) -and [string]$_.Detail -match '(?i)Level: (critical|high)'})
+    $detPart={param($r) $tg=@([regex]::Matches([string]$r.Detail,'\bT\d{4}(\.\d{3})?\b') | ForEach-Object {$_.Value});$ti=[string]$r.Action
+        if(@($tg | Where-Object {$_ -match '^T(1543|1547|1053|1546|1136|1098|1505|1197|1037)'}).Count -or $ti -match '(?i)service|scheduled task|run key|persist|backdoor|startup|debugger|autorun'){return 'q3'}
+        if(@($tg | Where-Object {$_ -match '^T(1566|1204|1110|1190|1189|1059)'}).Count -or $ti -match '(?i)brute|failed logon|phish|macro|download|clickfix|encoded'){return 'q2'}
+        if(@($tg | Where-Object {$_ -match '^T(1219|1021|1078|1133)'}).Count -or $ti -match '(?i)logon|rdp|remote|lateral'){return 'q1'}
+        return ''}
+    $detBy=@{q1=@();q2=@();q3=@()};foreach($r in $detAll){$k=& $detPart $r;if($k){$detBy[$k]+=$r}}
+    $addDet={param($List,$TechList,[string]$Part)
+        $sorted=@($detBy[$Part] | Sort-Object @{e={if([string]$_.Detail -match '(?i)Level: critical'){0}else{1}}},@{e={[string]$_.Start}} | Select-Object -First 5)
+        foreach($r in $sorted){$tg=@([regex]::Matches([string]$r.Detail,'\bT\d{4}(\.\d{3})?\b') | ForEach-Object {$_.Value});foreach($x in $tg){if($script:TcCxTechName.ContainsKey($x)){$TechList.Add($x)}}
+            $List.Add((& $add (Get-TcCxT ([string]$r.Start)) ([string]$r.Action) ([string]$r.Detail) ([string]$r.SourceCode) 'Rule hit in imported tool output' ('A detection rule in '+(([string]$r.SourceCode) -replace ' import .*$','')+' matched this event. On its own a rule hit is a lead, not proof.') (& $recRows $r) 'Rules also match some normal activity. Open the event in the timeline and check what it says.' 'timeline' ('timeline:'+[string]$r.RecordId)))}
+        return $sorted.Count}
 
     # ------------------------------------------------------------------ 1. accessed by someone else?
     $q1=New-Object 'System.Collections.Generic.List[string]';$q1Tech=New-Object 'System.Collections.Generic.List[string]';$q1V='clear';$q1Bits=New-Object 'System.Collections.Generic.List[string]'
@@ -145,8 +158,9 @@ function Get-TcCompromiseModel {
             $q1.Add((& $add (Get-TcCxT ([string]$x[0])) 'Quick Assist opened' 'Built into Windows; Windows keeps no record of who connected' 'Remote access' 'Quick Assist opened' 'Quick Assist lets someone else see and control the computer; it was opened in the incident window.' (& $raRows ([string]$x[4])) 'Help from family or IT. On its own it proves nothing.' 'remote' ('remote:'+[string]$ra.Run+'#'+[string]$x[4])))
             $q1V='possible';$q1Tech.Add('T1219');$q1Bits.Add('Quick Assist was opened in the incident window')}}
     }
+    $nd1=& $addDet $q1 $q1Tech 'q1';if($nd1 -and $script:TcCxRank[$q1V] -lt 2){$q1V='possible';$q1Bits.Add(([string]$nd1+' rule hit'+$(if($nd1 -eq 1){''}else{'s'})+' in imported tool output point to remote access'))}
     $q1Limit=''
-    if($noRun){$q1V='unknown';$q1Limit='there is no incident trace in this case yet.'}
+    if($noRun -and $script:TcCxRank[$q1V] -lt 2){$q1V='unknown';$q1Limit='there is no incident trace in this case yet.'}
     elseif($q1V -eq 'clear' -and -not $secOk){$q1V='unknown';$q1Limit=('the Security log does not cover the incident window ('+$(if($null -ne $sec){[string]$sec.Text}else{'not read'})+'), so a sign-in could be missing.')}
     elseif(@('confirmed','likely') -notcontains $q1V -and $gaps.Count){$q1Limit=(([string]$gaps.Count)+' source'+$(if($gaps.Count -eq 1){''}else{'s'})+' did not cover the window: '+((@($gaps | ForEach-Object {[string]$_.Name}) | Select-Object -First 4) -join ', ')+'.')}
     $q1Answer=$(switch($q1V){
@@ -230,6 +244,8 @@ function Get-TcCompromiseModel {
     elseif($q1V -eq 'unknown'){$q2V='unknown';$q2Answer='Can''t tell, because whether anyone got in is not known.'}
     else{$q2V='clear';$q2Answer='Nothing to explain: no access by anyone else was found.'}
 
+    $nd2=& $addDet $q2 $q2Tech 'q2'
+    if($nd2 -and $script:TcCxRank[$q2V] -lt 2){$q2V='possible';$q2Limit='only rule hits in imported tool output point to it.';$q2Answer=('Possibly, going by rule hits in imported tool output: '+((@($detBy['q2'] | Select-Object -First 3 | ForEach-Object {([string]$_.Action) -replace '^Rule hit: ',''})) -join '; ')+'.')}
     # ------------------------------------------------------------------ 3. are they still here?
     $q3=New-Object 'System.Collections.Generic.List[string]';$q3Tech=New-Object 'System.Collections.Generic.List[string]';$q3V='clear';$q3Bits=New-Object 'System.Collections.Generic.List[string]';$q3Limit=''
     foreach($rn in @($running | Where-Object {[string]$_.Verdict -ne 'yours'})){
@@ -261,6 +277,7 @@ function Get-TcCompromiseModel {
             if($script:TcCxRank[$q3V] -lt 3){$q3V='likely'};$q3Bits.Add(('startup item "'+[string]$x.Name+'"'))
         }
     }
+    $nd3=& $addDet $q3 $q3Tech 'q3';if($nd3 -and $script:TcCxRank[$q3V] -lt 2){$q3V='possible';$q3Bits.Add(([string]$nd3+' rule hit'+$(if($nd3 -eq 1){''}else{'s'})+' in imported tool output point to something set to start by itself'))}
     if(-not $live.Count -and -not $running.Count){
         if($q3V -eq 'clear'){$q3V='unknown'};$q3Limit='there was no live response in this case, so whether anyone was connected at collection is not known.'}
     elseif($null -eq $pe -or [bool]$pe.NoRun){if($q3V -eq 'clear'){$q3V='unknown'};$q3Limit='startup items were not collected.'}

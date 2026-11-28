@@ -1,0 +1,3 @@
+Timestamp,RuleTitle,Level,Computer
+not a time,Bad row,high,WORKSTATION-01
+also bad,Bad row 2,high,WORKSTATION-01

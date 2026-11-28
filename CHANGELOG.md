@@ -2,6 +2,17 @@
 
 ## Unreleased (7.4 work)
 
+- **Import tool output**: a new Import screen per case reads the output of other tools into the case: Hayabusa
+  timelines (CSV or JSONL), Chainsaw hunt results (CSV or JSON), Plaso psort (l2tcsv or dynamic CSV, UTC) and KAPE
+  output folders (the Eric Zimmerman tool CSVs inside: EvtxECmd, PECmd, AmcacheParser, AppCompatCacheParser, LECmd,
+  JLECmd, MFTECmd). Files are recognised by their columns, not their names; anything that cannot be read is shown with
+  the reason (for example SRUM from KAPE, a Hayabusa JSON timeline, Plaso in a local time zone). Rows for other
+  computers are left out. Before anything is read, the originals are copied into the case, made read-only and
+  fingerprinted (SHA-256); who ran the tool and on what is required and kept with the import and in the custody log.
+- **Rule hits as evidence leads**: Hayabusa and Chainsaw matches become "Detection" timeline records with their level,
+  account, address and ATT&CK techniques. The Compromise check uses high and critical hits, but on their own they
+  count as "possible" at most, never as proof. Imported event log records (EvtxECmd) count like collected ones.
+- **Evidence pack**: adds imports.csv (every imported file with who ran it, on what, and its SHA-256).
 - **Compromise check**: a new screen per case that answers three questions in plain English: Was this computer
   accessed by someone else? How did they get in? Are they still here? Each answer has a confidence (Confirmed, Likely,
   Possible, Clear, Can't tell), the MITRE ATT&CK techniques it involves, a "why not higher" line, and its evidence;

@@ -1,0 +1,8 @@
+Timestamp,RuleTitle,Level,Computer,Channel,EventID,RecordID,Details,ExtraFieldInfo,RuleID
+2026-11-02 16:14:02.118 -05:00,Suspicious Service Installed (ScreenConnect),crit,WORKSTATION-01.northwind.local,Sys,7045,55120,"Svc: ScreenConnect Client (9b17aa00bb110c44) ¦ Path: ""C:\Program Files (x86)\ScreenConnect Client (9b17aa00bb110c44)\ScreenConnect.ClientService.exe"" ""?h=attacker-relay.screenconnect.com""",StartType: auto start,a1b2c3
+2026-11-03 01:00:05.000 -05:00,Logon Failure - Brute Force (Many Failed Logons From One Source),high,WORKSTATION-01.northwind.local,Sec,4625,90000,TgtUser: administrator ¦ SrcIP: 198.51.100.9 ¦ Type: 10,,b2c3d4
+2026-11-03 09:41:00.000 -05:00,RDP Logon From Public IP,med,WORKSTATION-01.northwind.local,Sec,4624,88101,TgtUser: user1 ¦ SrcIP: 203.0.113.50 ¦ Type: 10,,c3d4e5
+2026-11-03 09:52:10.500 -05:00,Scheduled Task Created With Encoded PowerShell,high,WORKSTATION-01.northwind.local,Sec,4698,88130,Name: \Microsoft\Windows\Maintenance\SysCheck ¦ Content: powershell.exe -nop -w hidden -enc JABzAD0ATgBlAHcALQBPAGIAagBlAGMAdAA=,,d4e5f6
+2026-11-03 10:01:37.000 -05:00,Sticky Key Like Backdoor Usage (IFEO Debugger),crit,WORKSTATION-01.northwind.local,Sec,4657,88133,Key: HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\sethc.exe ¦ Value: Debugger ¦ Data: C:\Windows\System32\cmd.exe,,e5f6a7
+2026-11-03 12:20:00.000 -05:00,Logon (Interactive),info,WORKSTATION-01.northwind.local,Sec,4624,88155,TgtUser: user1 ¦ Type: 2,,f6a7b8
+2026-11-03 12:30:00.000 -05:00,Logon (Interactive),info,FILESERVER-02.northwind.local,Sec,4624,12001,TgtUser: admin ¦ Type: 2,,f6a7b8

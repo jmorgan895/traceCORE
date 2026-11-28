@@ -1,0 +1,4 @@
+timestamp,detections,path,count,Event.System.Provider,Event ID,Record ID,Computer,Event Data
+2026-11-02T21:14:02.118000+00:00,"‣ Remote Access Tool Installed As Service
+‣ New Service Creation",C:\IR\evtx\System.evtx,1,Service Control Manager,7045,55120,WORKSTATION-01,ServiceName: ScreenConnect Client (9b17aa00bb110c44)
+2026-11-03T14:52:10.500000+00:00,‣ Suspicious Encoded PowerShell Command Line,C:\IR\evtx\Security.evtx,1,Microsoft-Windows-Security-Auditing,4698,88130,WORKSTATION-01,TaskName: \Microsoft\Windows\Maintenance\SysCheck

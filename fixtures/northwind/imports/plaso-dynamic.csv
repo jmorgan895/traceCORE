@@ -1,0 +1,3 @@
+datetime,timestamp_desc,source,source_long,message,parser,display_name,tag
+2026-11-01T00:55:20.000000+00:00,Last Time Executed,PE,WinPrefetch,Prefetch [ANYDESK.EXE] was executed - run count 2 path hints: \USERS\USER1\DOWNLOADS\ANYDESK.EXE,prefetch,OS:C:\Windows\Prefetch\ANYDESK.EXE-1A2B3C4D.pf,-
+2026-11-02T21:12:30.000000+00:00,Creation Time,FILE,NTFS,\Program Files (x86)\ScreenConnect Client (9b17aa00bb110c44)\ScreenConnect.ClientService.exe,mft,OS:\$MFT,-

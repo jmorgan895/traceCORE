@@ -1,0 +1,2 @@
+ApplicationName,ProgramId,FileKeyLastWriteTimestamp,SHA1,IsOsComponent,FullPath,Name,FileExtension,LinkDate,ProductName,Size,Version,ProductVersion,LongPathHash,BinaryType,IsPeFile,BinFileVersion,BinProductVersion,Usn,Language,Description
+Unassociated,,2026-11-02 21:15:40,3c9a1d0000000000000000000000000000e04b00,False,c:\users\user1\appdata\roaming\microsoft\updater\svchost.exe,svchost.exe,.exe,,,91136,,,,pe32_i386,True,,,0,0,
