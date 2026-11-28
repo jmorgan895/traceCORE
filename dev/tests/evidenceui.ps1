@@ -7,6 +7,8 @@ $app=$(if($args.Count -ge 1){$args[0]}else{Join-Path $PSScriptRoot '../pkg60/RAR
 $app=(Resolve-Path $app).Path;$fx=(Resolve-Path $fx).Path
 $env:RAR_DATA=Join-Path ([IO.Path]::GetTempPath()) ('tcev-'+[guid]::NewGuid());[void](New-Item -ItemType Directory -Path $env:RAR_DATA)
 $env:RAR_ROOT=$app
+# the evidence worker converts the files' Eastern times to this computer's zone: make that Eastern, as on the examiner's laptop
+$env:TZ='America/New_York'
 . (Join-Path $app 'V72-Diag.ps1');. (Join-Path $app 'V74-HealthUi.ps1');. (Join-Path $app 'V74-EvidenceUi.ps1')
 $fail=0; function Check([bool]$ok,[string]$what){ if($ok){"ok   $what"}else{"FAIL $what";$script:fail++} }
 # the real worker, run with this PowerShell
