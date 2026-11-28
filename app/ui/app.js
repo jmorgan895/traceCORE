@@ -334,6 +334,96 @@
         self.say('Finding written as a hypothesis with ' + refs.length + ' record' + (refs.length === 1 ? '' : 's') + ' linked. Decide its status when you have checked them.'); self.loadCases();
       }, function (e) { self.say(e.message); });
     }
+    // ----- unified timeline (Phase 8)
+    tlRangeArgs() {
+      var st = this.state, t = this.state.appTl || {}, win = t.Window || (st.tlBuilt && st.tlBuilt.Window) || ['', ''], r = st.tlRange || 'window';
+      var pad = function (n) { return String(n).padStart(2, '0'); };
+      if (r.indexOf('hour:') === 0) { var k = r.slice(5); return { From: k + ':00', To: k + ':59', Bucket: 'minute', step: 'minute', a: k + ':00', b: k + ':59' }; }
+      if (r === 'day') { var cur = (t.Rows || []).filter(function (x) { return x.RecordId === st.tlSel; })[0]; var d = cur ? cur.Start.slice(0, 10) : (win[0] || ''); return d ? { From: d, To: d, Bucket: 'hour', step: 'hour', a: d + ' 00:00', b: d + ' 23:00' } : { Bucket: 'day', step: 'day' }; }
+      if (r === 'window' && win[0]) { var days = (Date.UTC(+win[1].slice(0, 4), +win[1].slice(5, 7) - 1, +win[1].slice(8, 10)) - Date.UTC(+win[0].slice(0, 4), +win[0].slice(5, 7) - 1, +win[0].slice(8, 10))) / 864e5 + 1;
+        return days <= 6 ? { From: win[0], To: win[1], Bucket: 'hour', step: 'hour', a: win[0] + ' 00:00', b: win[1] + ' 23:00' } : { From: win[0], To: win[1], Bucket: 'day', step: 'day', a: win[0] + ' 00:00', b: win[1] + ' 00:00' }; }
+      return { Bucket: 'day', step: 'day' };
+    }
+    tlQuery(keepSel) {
+      var self = this, c = this.state.tlCase; if (!c) { return; }
+      var ra = this.tlRangeArgs(), st = this.state;
+      var args = { Matter: c.Matter, Case: c.Case, Kinds: st.tlKinds, Accounts: st.tlAccts, Sources: st.tlSrcs, Text: st.tlText || '', Page: st.tlPage || 1, PageSize: 200, Bucket: ra.Bucket };
+      if (ra.From) { args.From = ra.From; args.To = ra.To; }
+      var seq = (this.tlSeq = (this.tlSeq || 0) + 1);
+      return call('timelineQuery', args).then(function (r) { if (seq !== self.tlSeq) { return; } var t = JSON.parse(r.Json); t.range = ra; var o = { appTl: t }; if (!keepSel) { var l = t.Rows ? (Array.isArray(t.Rows) ? t.Rows : [t.Rows]) : []; o.tlSel = l.length ? l[0].RecordId : ''; } self.setState(o); }, function (e) { self.say(e.message); });
+    }
+    tlOpen(m, k) {
+      var self = this; if (!m || !k) { return; }
+      this.setState({ tlCase: { Matter: m.id, Case: k.caseId }, appTl: null, tlBuilding: true, tlKinds: [], tlAccts: [], tlSrcs: [], tlText: '', tlRange: 'window', tlPage: 1, tlSel: '', tlNoteDraft: {} }); this.go('timeline');
+      call('timelineBuild', { Matter: m.id, Case: k.caseId }).then(function (r) { var b = JSON.parse(r.Json); self.setState({ tlBuilding: false, tlBuilt: b }); self.tlQuery(); }, function (e) { self.setState({ tlBuilding: false }); self.say(e.message); self.tlQuery(); });
+    }
+    tlFilter(o) { var self = this; this.setState(o); clearTimeout(this.tlT); this.tlT = setTimeout(function () { self.tlQuery(); }, o.tlText !== undefined ? 300 : 0); }
+    tlZoom(b) { if (b && b.key) { this.tlFilter({ tlRange: b.zoom || ('hour:' + b.key.slice(0, 13)), tlPage: 1 }); } }
+    tlPageBy(d) { var t = this.state.appTl || {}; var p = (this.state.tlPage || 1) + d; var max = Math.max(1, Math.ceil((t.Total || 0) / 200)); if (p < 1 || p > max) { return; } this.setState({ tlPage: p }); var self = this; setTimeout(function () { self.tlQuery(); }, 0); }
+    tlMark(id, patch) {
+      var self = this, c = this.state.tlCase; if (!c) { return; }
+      call('timelineMark', Object.assign({ Matter: c.Matter, Case: c.Case, RecordId: id }, patch)).then(function (r) { var t = Object.assign({}, self.state.appTl); t.Marks = JSON.parse(r.Json); self.setState({ appTl: t }); }, function (e) { self.say(e.message); });
+    }
+    tlSetPin(id, on) { this.tlMark(id, { Pinned: !!on }); this.say(on ? 'Pinned to the case; it goes into the evidence pack with your note.' : 'Unpinned.'); }
+    tlSetTags(id, tags) { this.tlMark(id, { Tags: tags }); }
+    tlTypeNote(id, v) { var d = Object.assign({}, this.state.tlNoteDraft || {}); d[id] = v; this.setState({ tlNoteDraft: d }); }
+    tlSaveNote(id, v) { var m = ((this.state.appTl || {}).Marks || {})[id]; if ((m ? m.Note || '' : '') === v) { return; } this.tlMark(id, { Note: v }); }
+    tlMakeFinding(r) {
+      var self = this, c = this.state.tlCase || {};
+      call('findingSave', { Matter: c.Matter, Case: c.Case, Statement: r.kind + ': ' + r.act + ' (' + r.t + ').', Status: 'Hypothesis', Why: '', Alt: '', For: ['timeline:' + r.id] }).then(function (x) {
+        self.fdApply(x); var l = (JSON.parse(x.Json).Findings) || []; l = Array.isArray(l) ? l : [l];
+        self.setState({ fdCase: { Matter: c.Matter, Case: c.Case }, fdSel: l.length ? l[l.length - 1].Id : '', fdRec: '', fdFilter: 'all', fdEdit: '', fdPick: '', fdReviewing: false }); self.go('findings');
+        self.say('Finding written as a hypothesis with this record linked.'); self.loadCases();
+      }, function (e) { self.say(e.message); });
+    }
+    tlExport() {
+      var self = this, c = this.state.tlCase; if (!c) { return; } this.say('Writing the evidence pack…');
+      call('timelineExport', { Matter: c.Matter, Case: c.Case }).then(function (r) { self.say('Evidence pack written: ' + r.Records + ' records, ' + r.Pinned + ' pinned, ' + r.Sources + ' source files hashed. ' + r.Path + (r.CustodyOk ? '' : ' Warning: the custody log does not check out.')); self.loadCases(); }, function (e) { self.say(e.message); });
+    }
+    tlModel() {
+      var t = this.state.appTl, st = this.state; var list = function (a) { return a ? (Array.isArray(a) ? a : [a]) : []; };
+      var b = st.tlBuilt;
+      if (!t) { return { caseName: '', zone: '', scope: st.tlBuilding ? 'Reading the case into the timeline…' : 'Reading the timeline…', window: ['', ''], total: 0, hours: [], bars: [], ticks: [], rows: [], serverFiltered: true, facets: { kind: [], acct: [], src: [] }, pins: {}, notes: {}, tagsOf: {}, title: st.tlBuilding ? 'Building the timeline…' : 'Loading…', pageText: '', histNote: '' }; }
+      var marks = t.Marks || {}, pins = {}, notes = {}, tagsOf = {}; Object.keys(marks).forEach(function (k) { if (marks[k].Pinned) { pins[k] = true; } notes[k] = marks[k].Note || ''; tagsOf[k] = list(marks[k].Tags); });
+      Object.keys(st.tlNoteDraft || {}).forEach(function (k) { notes[k] = st.tlNoteDraft[k]; });
+      var zone = t.Zone || '';
+      var rows = list(t.Rows).map(function (x) {
+        var ap = x.Approximate || '', m = /PC clock was ([^;]+?) here/.exec(ap);
+        var flag = x.Hold ? 'Held' : (/back-dated/.test(x.Kind) ? 'Back-dated?' : (m ? 'Clock ' + m[1] : (/clock-change hour/.test(ap) ? 'Clock-change hour' : '')));
+        var warn = [x.Hold, ap].filter(function (v) { return v; }).join(' · ');
+        var det = [['Source', x.SourceCode + (x.SourceRef ? ' · ' + x.SourceRef : '')]];
+        if (x.Detail) { det.push(['Detail', x.Detail]); } if (x.Address) { det.push(['Address', x.Address]); } if (x.End) { det.push(['Until', x.End]); }
+        return { id: x.RecordId, recId: x.RecordId, t: (x.Start || '').slice(0, 16), kind: x.Kind, acct: x.Account, act: x.Action, src: x.SourceCode, flag: flag, utc: x.Utc || '(not placed: held)', warn: warn, rows: det, computer: x.Computer };
+      });
+      var ra = t.range || {}; var bk = {}; list(t.Buckets).forEach(function (q) { q = list(q); bk[q[0]] = q[1]; });
+      var keys = Object.keys(bk).filter(function (k) { return k !== 'held'; }).sort();
+      var stepMs = { minute: 6e4, hour: 36e5, day: 864e5 }[ra.step || 'day'];
+      var toMs = function (k) { return Date.UTC(+k.slice(0, 4), +k.slice(5, 7) - 1, +k.slice(8, 10), +(k.slice(11, 13) || 0), +(k.slice(14, 16) || 0)); };
+      var trunc = function (k) { return ra.step === 'day' ? k.slice(0, 10) + ' 00:00' : (ra.step === 'hour' ? k.slice(0, 13) + ':00' : k.slice(0, 16)); };
+      var nb = {}; keys.forEach(function (k) { var kk = trunc(k); nb[kk] = (nb[kk] || 0) + bk[k]; });
+      var a = ra.a ? trunc(ra.a) : (keys.length ? trunc(keys[0]) : ''), z = ra.b ? trunc(ra.b) : (keys.length ? trunc(keys[keys.length - 1]) : '');
+      var bars = [], fmtKey = function (ms) { var d = new Date(ms); var p = function (n) { return String(n).padStart(2, '0'); }; return d.getUTCFullYear() + '-' + p(d.getUTCMonth() + 1) + '-' + p(d.getUTCDate()) + ' ' + p(d.getUTCHours()) + ':' + p(d.getUTCMinutes()); };
+      var mon = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      var label = function (ms) { var d = new Date(ms); var h = d.getUTCHours(); return d.getUTCDate() + ' ' + mon[d.getUTCMonth()] + (ra.step === 'day' ? '' : ' ' + (h % 12 || 12) + (ra.step === 'minute' ? ':' + String(d.getUTCMinutes()).padStart(2, '0') : '') + ' ' + (h < 12 ? 'AM' : 'PM')); };
+      if (a && z) { var n0 = toMs(a), n1 = toMs(z); if ((n1 - n0) / stepMs > 400) { stepMs = Math.ceil((n1 - n0) / 400 / stepMs) * stepMs; }
+        for (var ms = n0; ms <= n1; ms += stepMs) { var key = fmtKey(ms), n = 0; Object.keys(nb).forEach(function (k) { var km = toMs(k); if (km >= ms && km < ms + stepMs) { n += nb[k]; } });
+          bars.push({ n: n, key: key, zoom: ra.step === 'day' ? null : (ra.step === 'hour' ? 'hour:' + key.slice(0, 13) : null), tip: label(ms) + ': ' + n + ' record' + (n === 1 ? '' : 's') }); } }
+      bars.forEach(function (x) { if (!x.zoom && ra.step === 'day') { x.zoom = null; } });
+      var ticks = []; if (bars.length) { for (var i = 0; i < 5; i++) { var j = Math.round(i * (bars.length - 1) / 4); ticks.push(label(toMs(bars[j].key))); } }
+      var win = list(t.Window), band = null;
+      if (win[0] && a && z) { var w0 = toMs(win[0] + ' 00:00'), w1 = toMs(win[1] + ' 23:59'), r0 = toMs(a), r1 = toMs(z) + stepMs; var L = Math.max(w0, r0), R = Math.min(w1, r1); band = R > L ? [Math.round(100 * (L - r0) / (r1 - r0)), Math.round(100 * (R - L) / (r1 - r0))] : [0, 0]; }
+      var facet = function (f) { return list(f).map(function (q) { return list(q); }); };
+      var filtered = (st.tlKinds || []).length || (st.tlAccts || []).length || (st.tlSrcs || []).length || st.tlText || (st.tlRange || 'window') !== 'all';
+      var page = t.Page || 1, from = t.Total ? (page - 1) * 200 + 1 : 0, to = Math.min(t.Total, page * 200);
+      var built = st.tlBuilt, runs = built ? list(built.Runs).length : 0;
+      var rangeWord = { window: 'in the incident window', day: 'on this day', all: '' }[st.tlRange] || 'in this hour';
+      return { caseName: t.CaseName || '', zone: zone, scope: (t.MatterName || '') + (win[0] ? ' · ' + win[0] + ' to ' + win[1] : '') + (runs ? ' · ' + runs + ' incident trace' + (runs === 1 ? '' : 's') : '') + (built ? ' · ' + Number(built.Indexed).toLocaleString() + ' records' : ''),
+        window: win, total: t.Total, rows: rows, serverFiltered: true, bars: bars, ticks: ticks, band: band, hours: [],
+        facets: { kind: facet(t.Kinds), acct: facet(t.Accounts), src: facet(t.Sources) }, pins: pins, notes: notes, tagsOf: tagsOf, tags: list(t.Tags),
+        title: Number(t.Total).toLocaleString() + ' record' + (t.Total === 1 ? '' : 's') + (rangeWord ? ' ' + rangeWord : ''),
+        pageText: t.Total ? 'Showing ' + from.toLocaleString() + '–' + to.toLocaleString() + ' of ' + Number(t.Total).toLocaleString() + ' · oldest first · ' + t.Ms + ' ms' : (filtered ? 'Nothing matches these filters.' : 'No records yet: run an incident trace with this case open.'),
+        histNote: 'Records per ' + ({ minute: 'minute', hour: 'hour', day: 'day' }[ra.step] || 'day') + ', ' + zone + ' time. The blue band is the incident window from the matter.' + (ra.step === 'hour' ? ' Click a bar to zoom into that hour.' : '') };
+    }
     // ----- startup items / persistence explorer (Phase 6)
     peModel() {
       var t = this.state.appPersist; var list = function (a) { return a ? (Array.isArray(a) ? a : [a]) : []; };

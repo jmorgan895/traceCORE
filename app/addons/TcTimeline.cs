@@ -108,6 +108,94 @@ namespace TraceCore
         }
     }
 
+
+    // Spreadsheet-safe CSV cells, the same rule as V73-CsvSafe.ps1.
+    public static class CsvSafe
+    {
+        static readonly System.Text.RegularExpressions.Regex Risky = new System.Text.RegularExpressions.Regex("^'*[=+\\-@\\t\\r]");
+        static readonly System.Text.RegularExpressions.Regex Number = new System.Text.RegularExpressions.Regex("^[+-]?(\\d+([.,]\\d+)*|\\d*[.,]\\d+)([eE][+-]?\\d+)?$");
+        static readonly System.Text.RegularExpressions.Regex Marked = new System.Text.RegularExpressions.Regex("^'+[=+\\-@\\t\\r]");
+        public static string To(string v) { if (string.IsNullOrEmpty(v)) return v; return Risky.IsMatch(v) && !Number.IsMatch(v) ? "'" + v : v; }
+        public static string From(string v) { if (string.IsNullOrEmpty(v)) return v; return Marked.IsMatch(v) ? v.Substring(1) : v; }
+        public static string Quote(string v) { return "\"" + (To(v) ?? "").Replace("\"", "\"\"") + "\""; }
+    }
+
+    // Rebuilds a matter's records.csv from its sources and collections (the job of Update-RcRecords), for large
+    // matters. Same rules: first copy of a RecordId wins; sorted by Start, SourceCode, RecordId; every record gets
+    // its UTC time, the time as its source showed it, and a hold when its source zone is unknown or the time did
+    // not exist (clocks went forward); a time that happened twice keeps the standard-time reading and says so.
+    public class MergeResult { public int Records; public int Held; public int Duplicates; public List<int> PerFile = new List<int>(); }
+    public static class RecordMerge
+    {
+        static readonly System.Text.RegularExpressions.Regex OldNote = new System.Text.RegularExpressions.Regex("(; )?approx: clock-change hour[^;]*");
+        public static MergeResult Merge(string[] files, string outCsv, string[] columns, TimeZoneInfo caseTz, string caseWord, Dictionary<string, TimeZoneInfo> sourceZones, Dictionary<string, string> sourceWords)
+        {
+            MergeResult res = new MergeResult();
+            Dictionary<string, int> col = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase); for (int i = 0; i < columns.Length; i++) col[columns[i]] = i;
+            List<string[]> rows = new List<string[]>(); HashSet<string> seen = new HashSet<string>(StringComparer.Ordinal);
+            int cId = col["RecordId"];
+            foreach (string f in files)
+            {
+                int n = 0;
+                using (StreamReader r = new StreamReader(f, Encoding.UTF8, true))
+                {
+                    List<string> head = TimelineIndex.ReadCsv(r); if (head == null) { res.PerFile.Add(0); continue; }
+                    int[] map = new int[head.Count]; for (int i = 0; i < head.Count; i++) { int x; map[i] = col.TryGetValue(head[i].Trim('\uFEFF'), out x) ? x : -1; }
+                    List<string> v;
+                    while ((v = TimelineIndex.ReadCsv(r)) != null)
+                    {
+                        if (v.Count == 1 && v[0].Length == 0) continue;
+                        string[] o = new string[columns.Length]; for (int i = 0; i < o.Length; i++) o[i] = "";
+                        for (int i = 0; i < v.Count && i < map.Length; i++) if (map[i] >= 0) o[map[i]] = CsvSafe.From(v[i]);
+                        n++;
+                        if (!seen.Add(o[cId])) { res.Duplicates++; continue; }
+                        rows.Add(o);
+                    }
+                }
+                res.PerFile.Add(n);
+            }
+            int cStart = col["Start"], cSrc = col["SourceCode"];
+            rows.Sort(delegate (string[] a, string[] b) { int k = string.Compare(a[cStart], b[cStart], StringComparison.OrdinalIgnoreCase); if (k != 0) return k; k = string.Compare(a[cSrc], b[cSrc], StringComparison.OrdinalIgnoreCase); return k != 0 ? k : string.Compare(a[cId], b[cId], StringComparison.OrdinalIgnoreCase); });
+            int cEnd = col["End"], cPrec = col["Precision"], cAppr = col["Approximate"], cUtc = col["Utc"], cUtcE = col["UtcEnd"], cRz = col["RecordedZone"], cRt = col["RecordedTime"], cHold = col["Hold"];
+            foreach (string[] o in rows)
+            {
+                o[cAppr] = OldNote.Replace(o[cAppr], ""); o[cHold] = "";
+                string code = o[cSrc]; bool isSrc = sourceZones.ContainsKey(code); TimeZoneInfo ztz = isSrc ? sourceZones[code] : null;
+                if (isSrc && ztz == null) { o[cHold] = "Set the time zone for source " + code; o[cRz] = "not known"; o[cUtc] = ""; o[cUtcE] = ""; o[cRt] = o[cStart]; res.Held++; continue; }
+                if (ztz == null) ztz = caseTz;
+                o[cRz] = isSrc ? sourceWords[code] : caseWord; o[cUtc] = ""; o[cUtcE] = ""; o[cRt] = o[cStart];
+                if (o[cStart].Length == 0 || o[cPrec] == "date only") continue;
+                bool gap = false;
+                for (int pass = 0; pass < 2; pass++)
+                {
+                    int src = pass == 0 ? cStart : cEnd; int dst = pass == 0 ? cUtc : cUtcE; string val = o[src]; if (val.Length == 0) continue;
+                    DateTime d; if (!DateTime.TryParseExact(val, "yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture, DateTimeStyles.None, out d)) continue;
+                    d = DateTime.SpecifyKind(d, DateTimeKind.Unspecified);
+                    if (caseTz.IsInvalidTime(d)) { gap = true; o[cHold] = (pass == 0 ? "Start" : "End") + " time " + val + " did not happen in " + caseWord + " time (clocks went forward); check the source"; o[cUtc] = ""; o[cUtcE] = ""; break; }
+                    if (pass == 0 && caseTz.IsAmbiguousTime(d))
+                    {
+                        List<string> alt = new List<string>(); foreach (TimeSpan off in caseTz.GetAmbiguousTimeOffsets(d)) alt.Add(new DateTimeOffset(d, off).UtcDateTime.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture));
+                        alt.Sort(StringComparer.Ordinal); string note = "approx: clock-change hour, either " + string.Join(" or ", alt.ToArray()) + " UTC";
+                        o[cAppr] = o[cAppr].Length > 0 ? o[cAppr] + "; " + note : note;
+                    }
+                    DateTime u = TimeZoneInfo.ConvertTimeToUtc(d, caseTz);
+                    o[dst] = u.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture);
+                    if (pass == 0) o[cRt] = TimeZoneInfo.ConvertTimeFromUtc(u, ztz).ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture);
+                }
+                if (gap) res.Held++;
+            }
+            string tmp = outCsv + ".tmp";
+            using (StreamWriter w = new StreamWriter(tmp, false, new UTF8Encoding(true)))
+            {
+                List<string> h = new List<string>(); foreach (string c in columns) h.Add("\"" + c + "\""); w.Write(string.Join(",", h.ToArray())); w.Write("\r\n");
+                StringBuilder sb = new StringBuilder();
+                foreach (string[] o in rows) { sb.Length = 0; for (int i = 0; i < o.Length; i++) { if (i > 0) sb.Append(','); sb.Append(CsvSafe.Quote(o[i])); } sb.Append("\r\n"); w.Write(sb.ToString()); }
+            }
+            if (File.Exists(outCsv)) File.Delete(outCsv); File.Move(tmp, outCsv);
+            res.Records = rows.Count; return res;
+        }
+    }
+
     public class TimelineResult
     {
         public int Total; public int Scanned;
@@ -122,7 +210,7 @@ namespace TraceCore
     public static class TimelineIndex
     {
         // Index columns (tab separated, one record per line, sorted by SortKey):
-        public static readonly string[] Columns = { "SortKey", "Utc", "Start", "End", "Kind", "Side", "Computer", "Account", "Address", "Action", "Detail", "SourceCode", "RecordId", "Approximate", "Hold", "Program" };
+        public static readonly string[] Columns = { "SortKey", "Utc", "Start", "End", "Kind", "Side", "Computer", "Account", "Address", "Action", "Detail", "SourceCode", "RecordId", "Approximate", "Hold", "Program", "SourceRef" };
         static string Clean(string s, int max) { if (s == null) return ""; s = s.Replace('\t', ' ').Replace('\r', ' ').Replace('\n', ' '); return s.Length > max ? s.Substring(0, max) : s; }
 
         // Reads one CSV record (RFC 4180, fields may hold quotes and line breaks).
@@ -163,14 +251,14 @@ namespace TraceCore
                 List<string> head = ReadCsv(r); if (head == null) head = new List<string>();
                 Dictionary<string, int> ix = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
                 for (int i = 0; i < head.Count; i++) ix[head[i].Trim('\uFEFF')] = i;
-                string[] want = { "Utc", "Start", "End", "Kind", "Side", "Computer", "Account", "Address", "Action", "Detail", "SourceCode", "RecordId", "Approximate", "Hold" };
+                string[] want = { "Utc", "Start", "End", "Kind", "Side", "Computer", "Account", "Address", "Action", "Detail", "SourceCode", "RecordId", "Approximate", "Hold", "SourceRef" };
                 int[] map = new int[want.Length]; for (int i = 0; i < want.Length; i++) { int x; map[i] = ix.TryGetValue(want[i], out x) ? x : -1; }
                 List<string> f;
                 while ((f = ReadCsv(r)) != null)
                 {
                     if (f.Count == 1 && f[0].Length == 0) continue;
                     string[] o = new string[Columns.Length];
-                    for (int i = 0; i < want.Length; i++) { string v = map[i] >= 0 && map[i] < f.Count ? f[map[i]] : ""; o[i + 1] = Clean(v, want[i] == "Detail" ? 300 : 400); }
+                    for (int i = 0; i < want.Length; i++) { string v = map[i] >= 0 && map[i] < f.Count ? CsvSafe.From(f[map[i]]) : ""; int at = want[i] == "SourceRef" ? 16 : i + 1; o[at] = Clean(v, want[i] == "Detail" ? 300 : 400); }
                     // held records (no reliable UTC) sort by their recorded local time, after real UTC times of the same text
                     o[0] = o[1].Length > 0 ? o[1] : (o[2].Length > 0 ? o[2] + "~" : "~");
                     o[15] = Program(o[9]);
@@ -198,6 +286,38 @@ namespace TraceCore
             return rows.Count;
         }
 
+        // The whole index as a readable CSV (case-zone time first), with the technician's pins, tags and notes.
+        // marks: RecordId -> { pinned "yes"/"", tags, note }. Returns rows written.
+        public static int ExportCsv(string dir, string outCsv, string zoneWord, Dictionary<string, string[]> marks)
+        {
+            int n = 0; string tsv = Path.Combine(dir, "timeline.tsv");
+            using (StreamWriter w = new StreamWriter(outCsv, false, new UTF8Encoding(true)))
+            {
+                string[] head = { "Time (" + zoneWord + ")", "UTC", "End (" + zoneWord + ")", "Kind", "Side", "Computer", "Account", "Address", "What happened", "Detail", "Source", "Where in the source", "Record ID", "Time note", "Held (not compared)", "Pinned", "Tags", "Examiner note" };
+                List<string> h = new List<string>(); foreach (string x in head) h.Add(CsvSafe.Quote(x)); w.Write(string.Join(",", h.ToArray())); w.Write("\r\n");
+                if (!File.Exists(tsv)) return 0;
+                using (StreamReader r = new StreamReader(tsv, new UTF8Encoding(false)))
+                {
+                    r.ReadLine(); string line; StringBuilder sb = new StringBuilder();
+                    while ((line = r.ReadLine()) != null)
+                    {
+                        string[] o = line.Split('\t'); if (o.Length < Columns.Length) continue;
+                        string[] mk; if (!marks.TryGetValue(o[12], out mk)) mk = new string[] { "", "", "" };
+                        string[] v = { o[2], o[1], o[3], o[4], o[5], o[6], o[7], o[8], o[9], o[10], o[11], o[16], o[12], o[13], o[14], mk[0], mk[1], mk[2] };
+                        sb.Length = 0; for (int i = 0; i < v.Length; i++) { if (i > 0) sb.Append(','); sb.Append(CsvSafe.Quote(v[i])); } sb.Append("\r\n"); w.Write(sb.ToString()); n++;
+                    }
+                }
+            }
+            return n;
+        }
+        // Rows of the index for the given record IDs (pinned records for the report), in time order.
+        public static List<string[]> Pick(string dir, string[] ids)
+        {
+            HashSet<string> want = new HashSet<string>(ids, StringComparer.Ordinal); List<string[]> o = new List<string[]>();
+            string tsv = Path.Combine(dir, "timeline.tsv"); if (!File.Exists(tsv) || want.Count == 0) return o;
+            using (StreamReader r = new StreamReader(tsv, new UTF8Encoding(false))) { r.ReadLine(); string line; while ((line = r.ReadLine()) != null) { string[] x = line.Split('\t'); if (x.Length >= Columns.Length && want.Contains(x[12])) o.Add(x); } }
+            return o;
+        }
         static void Inc(Dictionary<string, int> d, string k) { if (k == null) k = ""; int n; d.TryGetValue(k, out n); d[k] = n + 1; }
         static bool In(string[] set, string v) { if (set == null || set.Length == 0) return true; foreach (string s in set) { if (string.Equals(s, v, StringComparison.OrdinalIgnoreCase)) return true; } return false; }
 

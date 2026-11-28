@@ -2,6 +2,19 @@
 
 ## Unreleased (7.4 work)
 
+- **Timeline screen**: a Timeline button on every case opens one sorted timeline of everything the case holds.
+  Filter by what happened, account and source; search any text; records per hour drawn above the list with the
+  incident window shaded; click an hour to zoom in to the minute. Each record opens with its source, UTC time, the
+  time as its source wrote it, and any warning (clock moved, back-dated file, time zone not known). Pin records to
+  the case, tag them (key event, attacker, user, our IT, follow up), write a note for the report, or make a finding
+  from one. Pins, tags and notes are kept beside the evidence, never in it; pins are recorded in the custody log.
+- **Evidence pack for police and insurers**: writes README.txt, timeline.csv (every record, spreadsheet-safe, with
+  pins, tags and notes), key-records.pdf (summary, authority and consent, pinned records with notes, every record
+  with a time warning, how to check the pack), sources-sha256.csv (every source file with its SHA-256),
+  custody.jsonl and SHA256SUMS.txt. The export and the SHA-256 of SHA256SUMS.txt go into the custody log.
+- **Faster merge**: rebuilding a matter's records now runs in compiled code with the same time-zone and
+  clock-change rules (a million records in about 16 s; tested to give exactly the same result as before).
+- **Fix**: the index now keeps each record's place in its source, and reads spreadsheet-safe cells back unchanged.
 - **Unified timeline engine**: each matter's timeline now also takes files created, renamed and deleted (USN
   change journal, repeated writes merged per file per minute), file creation times from the master file table
   (MFTECmd, when the forensic toolkit ran) with a back-dating (timestomp) check, programs Windows recorded in Amcache

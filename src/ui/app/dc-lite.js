@@ -72,7 +72,7 @@
           if (ev === 'change') {
             var type = (node.getAttribute('type') || '').toLowerCase();
             ev = (tag === 'textarea' || (tag === 'input' && TEXTLIKE[type])) ? 'input' : 'change';
-          } else if (ev === 'focus') { ev = 'focusin'; }
+          } else if (ev === 'focus') { ev = 'focusin'; } else if (ev === 'blur') { ev = 'focusout'; }
           (el.__h || (el.__h = {}))[ev] = val;
         }
         continue;
@@ -148,7 +148,7 @@
       morphChildren(root, fresh);
     }
     comp.__schedule = function () { if (!pending) { pending = true; requestAnimationFrame(render); } };
-    ['click', 'input', 'change', 'focusin'].forEach(function (type) {
+    ['click', 'input', 'change', 'focusin', 'focusout'].forEach(function (type) {
       root.addEventListener(type, function (e) {
         var n = e.target;
         while (n && n !== root) {

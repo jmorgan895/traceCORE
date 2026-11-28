@@ -42,6 +42,8 @@ on the drive. This page lists what we protect, who could attack it, and how each
 | Misuse | Authority, scope and consent recorded before collection; run log on the drive | Built (7.4) |
 | An attacker's copy of an IT tool passed off as the client's own | IT profiles match remote-support and management tools on their instance and signer, never on the name; Quick Assist is never marked as yours; a tool without recorded instance details never matches | Built (7.4) |
 | Persistence hidden among normal startup items | Every place Windows starts programs from is listed with signature, hash and reasons; Microsoft items are shown, never hidden; names alone never make an item trusted | Built (7.4) |
+| An exported pack altered after it leaves the drive | SHA256SUMS.txt covers every file; its own SHA-256 is written to the case custody log at export | Built (7.4) |
+| Examiner opinion mixed into evidence | Pins, tags and notes are stored beside the records (timeline-marks.json) and shown as the examiner's; records are never edited | Built (7.4) |
 | Client data published | Export scripts scrub names and stop if a known client name, IP or address is still present | Built |
 
 ## Out of scope

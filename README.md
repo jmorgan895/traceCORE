@@ -15,6 +15,12 @@ traceCORE collects and explains what happened on a Windows computer, without ins
 drive, run `traceCORE.exe`, pick a task, and every result, log and evidence copy is saved back to the drive, so the
 computer you examine stays as it was for whoever needs it next.
 
+**The first tool to reach for after an incident.** traceCORE is built to be used first, before anything else
+touches the computer: it fixes the timeline of what happened while the evidence is still there, and hands law
+enforcement and insurance adjusters a clear, checkable record they can rely on: every event with its source, its
+original time and its UTC time, the examiner's notes kept apart from the evidence, and SHA-256 hashes and a
+chain-of-custody log for every file.
+
 It was built by **Elemental Enterprise** for real incident work: account takeovers, remote-access fraud, "who used
 this PC and when", and everyday IT health checks. We use it ourselves and give it away free.
 
@@ -29,6 +35,8 @@ this PC and when", and everyday IT health checks. We use it ourselves and give i
 | **Evidence timeline** | Bring in sign-in logs, phone records and statements (files or screenshots, read with OCR) and build one timeline that compares them. |
 | **Case timeline** | One case folder: add evidence and collection runs, let traceCORE draft the timeline, review every row, and publish versioned PDFs with an evidence index. |
 | **Incident trace** | Remote-access tools, sign-ins, browser, email and Teams traces, deleted files, security software and malware history, compared with bank or provider records, sealed with a chain of custody. |
+| **Unified timeline** | Every source in one sorted timeline per case: sign-ins, remote sessions, programs, files created, renamed and deleted, startup items, email, bank and phone records. Filter, search, zoom by the hour, pin and note what matters. Clock changes and back-dated files are flagged, never silently corrected. |
+| **Evidence pack** | One click writes a pack for police or an insurer: the full timeline (CSV), a PDF of the key records with your notes, every source file with its SHA-256, the custody log, and a SHA256SUMS file to check it all. |
 | **Offline examination** | Unlock BitLocker, copy evidence and run the health check on a Windows disk that is not running (boot the drive with Windows PE). |
 
 <p align="center"><img src="docs/screenshot-run.png" width="860" alt="Incident trace progress with phases, steps and a Stop run button"></p>

@@ -594,6 +594,8 @@ function Get-RcHeldSources {
 function Update-RcRecords {
     # Rebuilds records.csv from every source's records and every collection, sorted by time. Returns counts per source.
     param($Case)
+    # 7.4: compiled merge for large matters (same rules); falls back to the PowerShell merge below if it cannot load.
+    if(-not $env:TC_NO_FASTMERGE -and (Get-Command Invoke-TcFastMerge -ErrorAction SilentlyContinue)){try{return (Invoke-TcFastMerge $Case)}catch{Add-RcLog $Case.Path 'merge' ('compiled merge not available: '+$_.Exception.Message)}}
     $all=New-Object 'System.Collections.Generic.List[object]';$counts=New-Object 'System.Collections.Generic.List[object]'
     foreach($f in @(Get-ChildItem -LiteralPath (Join-Path $Case.Path 'sources') -Filter '*.records.csv' -File)){$r=@(Import-Csv -LiteralPath $f.FullName);foreach($x in $r){$all.Add($x)};$counts.Add([pscustomobject]@{From=('source '+$f.Name.Replace('.records.csv',''));Records=$r.Count;NeedsChecking=@($r | Where-Object {$_.Checked -ne 'yes'}).Count})}
     foreach($d in @(Get-ChildItem -LiteralPath (Join-Path $Case.Path 'collected') -Directory)){$p=Join-Path $d.FullName 'records.csv';if(Test-Path -LiteralPath $p){$r=@(Import-Csv -LiteralPath $p);foreach($x in $r){$all.Add($x)};$counts.Add([pscustomobject]@{From=('collected '+$d.Name);Records=$r.Count;NeedsChecking=0})}}

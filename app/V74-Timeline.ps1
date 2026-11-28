@@ -226,6 +226,23 @@ function Add-TcCaseEmailTimeline {
 }
 
 # ---------------------------------------------------------------- build and query
+function Invoke-TcFastMerge {
+    # Update-RcRecords in compiled code (same rules, see TcTimeline.cs RecordMerge). Returns the counts it returns.
+    param($Case)
+    Import-TcTimelineLib
+    $files=New-Object 'System.Collections.Generic.List[string]';$labels=New-Object 'System.Collections.Generic.List[string]'
+    foreach($f in @(Get-ChildItem -LiteralPath (Join-Path $Case.Path 'sources') -Filter '*.records.csv' -File -ErrorAction SilentlyContinue | Sort-Object Name)){$files.Add($f.FullName);$labels.Add('source '+$f.Name.Replace('.records.csv',''))}
+    foreach($d in @(Get-ChildItem -LiteralPath (Join-Path $Case.Path 'collected') -Directory -ErrorAction SilentlyContinue | Sort-Object Name)){$p=Join-Path $d.FullName 'records.csv';if(Test-Path -LiteralPath $p){$files.Add($p);$labels.Add('collected '+$d.Name)}}
+    $ctz=Get-RcTz $Case;$zones=New-Object 'System.Collections.Generic.Dictionary[string,System.TimeZoneInfo]';$words=New-Object 'System.Collections.Generic.Dictionary[string,string]'
+    foreach($s in (Get-RcSources $Case)){$z=Resolve-RcZone $Case ([string](Get-RcProp $s 'Zone' ''));$zones[[string]$s.Code]=$z;$words[[string]$s.Code]=$(if($null -ne $z){Get-RcZoneWord $z}else{'not known'})}
+    $res=[TraceCore.RecordMerge]::Merge($files.ToArray(),(Join-Path $Case.Path 'records.csv'),[string[]]$script:RcRecordColumns,$ctz,(Get-RcZoneWord $ctz),$zones,$words)
+    if($res.Duplicates){Add-RcLog $Case.Path 'merge' ([string]$res.Duplicates+' duplicate record IDs; first kept')}
+    if($res.Held){Add-RcLog $Case.Path 'merge' ([string]$res.Held+' records held: their source has no time zone set')}
+    Add-RcLog $Case.Path 'merge' ('records.csv rebuilt: '+$res.Records+' records')
+    $out=New-Object 'System.Collections.Generic.List[object]'
+    for($i=0;$i -lt $files.Count;$i++){$out.Add([pscustomobject]@{From=$labels[$i];Records=$res.PerFile[$i];NeedsChecking=0})}
+    return $out.ToArray()
+}
 function Get-TcTimelineDir {param($M) return (Join-Path $M.Path 'timeline')}
 function Update-TcTimelineIndex {
     param($M)
@@ -255,7 +272,7 @@ function Invoke-UiTimelineBuild {
     $counts=@(Update-RcRecords $m)
     $n=Update-TcTimelineIndex $m
     try{[void](Add-TcCustody $c.Path 'Timeline built' ([string]$runs.Count+' run(s), '+[string]$n+' records indexed') '')}catch{}
-    return [pscustomobject]@{Json=(ConvertTo-Json -InputObject ([pscustomobject]@{Runs=$runs.ToArray();Email=$em.Count;Indexed=$n;Sources=$counts}) -Depth 6)}
+    return [pscustomobject]@{Json=(ConvertTo-Json -InputObject ([pscustomobject]@{Runs=$runs.ToArray();Email=$em.Count;Indexed=$n;Sources=$counts;Window=@([string](Get-TcTlP $m 'PeriodStart' ''),[string](Get-TcTlP $m 'PeriodEnd' ''))}) -Depth 6)}
 }
 function Get-TcTimelineQuery {
     param($M,$A)
@@ -276,11 +293,118 @@ function Get-TcTimelineQuery {
     foreach($k in $q.Buckets.Keys){if($k -eq 'held'){$buckets.Add(@('held',$q.Buckets[$k]));continue}
         $ks=$(if($k.Length -eq 10){$k+' 00:00'}elseif($k.Length -eq 13){$k+':00'}else{$k.Substring(0,16)});$u=[datetime]::ParseExact($ks,'yyyy-MM-dd HH:mm',$null)
         $buckets.Add(@((Format-RcTime ([TimeZoneInfo]::ConvertTimeFromUtc([datetime]::SpecifyKind($u,'Utc'),$tz))).Substring(0,16),$q.Buckets[$k]))}
-    $facet={param($d) @($d.Keys | Sort-Object @{e={$d[$_]};Descending=$true},@{e={$_}} | Select-Object -First 50 | ForEach-Object {,@($_,$d[$_])})}
+    $facet={param($d) @($d.Keys | Where-Object {$_} | Sort-Object @{e={$d[$_]};Descending=$true},@{e={$_}} | Select-Object -First 50 | ForEach-Object {,@($_,$d[$_])})}
     return [pscustomobject]@{Total=$q.Total;Page=$page;PageSize=$size;Rows=$rows.ToArray();Buckets=$buckets.ToArray();Kinds=@(& $facet $q.Kinds);Sources=@(& $facet $q.Sources);Accounts=@(& $facet $q.Accounts);Computers=@(& $facet $q.Computers);Scanned=$q.Scanned;Ms=$sw.ElapsedMilliseconds;Zone=(Get-RcZoneWord $tz)}
 }
 function Get-UiTimelineQuery {
     param($A)
     $m=Get-TcMatter ([string]$A.Matter)
-    return [pscustomobject]@{Json=(ConvertTo-Json -InputObject (Get-TcTimelineQuery $m $A) -Depth 6)}
+    $q=Get-TcTimelineQuery $m $A
+    if([string](Get-TcTlP $A 'Case' '')){$c=Get-TcCaseObj ([string]$A.Matter) ([string]$A.Case);$q | Add-Member -NotePropertyName Marks -NotePropertyValue ([pscustomobject](Read-TcTlMarks $c));$q | Add-Member -NotePropertyName CaseName -NotePropertyValue ([string]$c.Name)
+        $q | Add-Member -NotePropertyName Built -NotePropertyValue (Test-Path -LiteralPath (Join-Path (Get-TcTimelineDir $m) 'timeline.tsv'))}
+    $q | Add-Member -NotePropertyName MatterName -NotePropertyValue ([string]$m.Name);$q | Add-Member -NotePropertyName Window -NotePropertyValue @([string](Get-TcTlP $m 'PeriodStart' ''),[string](Get-TcTlP $m 'PeriodEnd' ''))
+    $q | Add-Member -NotePropertyName Tags -NotePropertyValue $script:TcTlTags
+    return [pscustomobject]@{Json=(ConvertTo-Json -InputObject $q -Depth 6)}
+}
+
+# ---------------------------------------------------------------- the examiner's marks: pins, tags, notes (per case)
+# case\timeline-marks.json: { "<RecordId>": { Pinned, Tags[], Note, When, Who } }. Marks never change a record.
+$script:TcTlTags=@('Key event','Attacker','User','Our IT','Follow up')
+function Read-TcTlMarks {
+    param($C)
+    $p=Join-Path $C.Path 'timeline-marks.json';$h=[ordered]@{}
+    if(Test-Path -LiteralPath $p){$j=[IO.File]::ReadAllText($p) | ConvertFrom-Json;if($null -ne $j){foreach($pp in $j.PSObject.Properties){$h[$pp.Name]=$pp.Value}}}
+    return $h
+}
+function Save-TcTlMarks {param($C,$H) [IO.File]::WriteAllText((Join-Path $C.Path 'timeline-marks.json'),(ConvertTo-Json -InputObject ([pscustomobject]$H) -Depth 5),(New-Object Text.UTF8Encoding $false))}
+function Invoke-UiTimelineMark {
+    param($A)
+    $c=Get-TcCaseObj ([string]$A.Matter) ([string]$A.Case);$id=[string]$A.RecordId;if(-not $id){throw 'No record given.'}
+    $h=Read-TcTlMarks $c;$old=$(if($h.Contains($id)){$h[$id]}else{$null})
+    $pin=[bool](Get-TcTlP $old 'Pinned' $false);$tags=@(Get-TcTlP $old 'Tags' @());$note=[string](Get-TcTlP $old 'Note' '')
+    if($A.PSObject.Properties['Pinned']){$pin=[bool]$A.Pinned}
+    if($A.PSObject.Properties['Tags']){$tags=@(@($A.Tags) | Where-Object {$script:TcTlTags -contains [string]$_} | ForEach-Object {[string]$_} | Select-Object -Unique)}
+    if($A.PSObject.Properties['Note']){$note=([string]$A.Note);if($note.Length -gt 4000){$note=$note.Substring(0,4000)}}
+    $was=[bool](Get-TcTlP $old 'Pinned' $false)
+    if(-not $pin -and -not $tags.Count -and -not $note){if($h.Contains($id)){$h.Remove($id)}}
+    else{$h[$id]=[pscustomobject]@{Pinned=$pin;Tags=@($tags);Note=$note;When=(Get-Date).ToUniversalTime().ToString('yyyy-MM-dd HH:mm:ss');Who=(Get-TcCustodyWho)}}
+    Save-TcTlMarks $c $h
+    if($pin -ne $was){try{[void](Add-TcCustody $c.Path $(if($pin){'Record pinned'}else{'Record unpinned'}) $id '')}catch{}}
+    return [pscustomobject]@{Json=(ConvertTo-Json -InputObject ([pscustomobject]$h) -Depth 5)}
+}
+
+# ---------------------------------------------------------------- evidence pack for police and insurers
+function Invoke-UiTimelineExport {
+    # Reports\<matter>\evidence-pack_<case>_<time>\ : README.txt, timeline.csv (every record), key-records.pdf (pinned and
+    # flagged records with notes), sources-sha256.csv, custody.jsonl (+ its check), SHA256SUMS.txt over the pack.
+    param($A)
+    Import-TcTimelineLib
+    $c=Get-TcCaseObj ([string]$A.Matter) ([string]$A.Case);$m=Get-TcMatter ([string]$A.Matter);$tz=Get-RcTz $m;$zw=Get-RcZoneWord $tz
+    $tl=Get-TcTimelineDir $m;if(-not (Test-Path -LiteralPath (Join-Path $tl 'timeline.tsv'))){throw 'Build the timeline first.'}
+    $root=$(if($env:RAR_DATA -and (Test-Path -LiteralPath $env:RAR_DATA)){$env:RAR_DATA}else{Split-Path (Get-TcCasesRoot) -Parent})
+    $stamp=(Get-Date).ToString('yyyyMMdd-HHmmss');$dir=Join-Path $root ('Reports\'+(Split-Path $m.Path -Leaf)+'\evidence-pack_'+(Get-RcSlug ([string]$c.Name))+'_'+$stamp)
+    [void](New-Item -ItemType Directory -Force -Path $dir)
+    $marks=Read-TcTlMarks $c;$md=New-Object 'System.Collections.Generic.Dictionary[string,string[]]'
+    foreach($k in $marks.Keys){$x=$marks[$k];$md[$k]=[string[]]@($(if([bool](Get-TcTlP $x 'Pinned' $false)){'yes'}else{''}),((@(Get-TcTlP $x 'Tags' @())) -join '; '),[string](Get-TcTlP $x 'Note' ''))}
+    $n=[TraceCore.TimelineIndex]::ExportCsv($tl,(Join-Path $dir 'timeline.csv'),$zw,$md)
+    # sources and their hashes: every file of every linked run, the matter's own source files
+    $src=New-Object 'System.Collections.Generic.List[object]'
+    $hashOne={param([string]$what,[IO.FileInfo]$f,[string]$base) $h='';$note=''
+        try{if($f.Length -le 4GB){$h=(Get-FileHash -LiteralPath $f.FullName -Algorithm SHA256).Hash.ToLowerInvariant()}else{$note='over 4 GB: hash it separately'}}catch{$note=('not readable: '+$_.Exception.Message)}
+        $src.Add([pscustomobject]@{Group=$what;File=$f.FullName.Substring($base.Length).TrimStart('\','/');Bytes=$f.Length;Modified=$f.LastWriteTimeUtc.ToString('yyyy-MM-dd HH:mm:ss');SHA256=$h;Note=$note})}
+    foreach($d in (Get-TcCaseRunFolders $c)){foreach($f in @(Get-ChildItem -LiteralPath $d.FullName -File -Recurse -ErrorAction SilentlyContinue | Sort-Object FullName)){& $hashOne ('Run '+$d.Name) $f $d.FullName}}
+    $sd=Join-Path $m.Path 'sources';if(Test-Path -LiteralPath $sd){foreach($f in @(Get-ChildItem -LiteralPath $sd -File | Where-Object {$_.Name -notlike '*.records.csv'} | Sort-Object Name)){& $hashOne 'Matter source' $f $sd}}
+    $src | Export-Csv -LiteralPath (Join-Path $dir 'sources-sha256.csv') -NoTypeInformation -Encoding UTF8
+    $cu=Read-TcCustody $c.Path;if(Test-Path -LiteralPath (Join-Path $c.Path 'custody.jsonl')){Copy-Item -LiteralPath (Join-Path $c.Path 'custody.jsonl') -Destination (Join-Path $dir 'custody.jsonl')}
+    # key records: pinned first, then records the timeline flagged (clock, back-dated, held), at most 400
+    $pinned=@($marks.Keys | Where-Object {[bool](Get-TcTlP $marks[$_] 'Pinned' $false)})
+    $rows=@([TraceCore.TimelineIndex]::Pick($tl,[string[]]$pinned))
+    $flag=[TraceCore.TimelineIndex]::Query($tl,'','',$null,$null,$null,$null,'','',$false,0,400,13)
+    $flagged=@($flag.Rows | Where-Object {$_[13] -match 'here \(|back-dated|clock-change hour' -or $_[4] -eq 'Clock change'} | Where-Object {$pinned -notcontains $_[12]})
+    $auth=Get-TcAuthority $m;$cons=Get-TcConsent $c
+    $pdf=Join-Path $dir 'key-records.pdf'
+    if(-not (Get-Command New-ReviewPdf -ErrorAction SilentlyContinue)){. (Join-Path $(if($env:RAR_ROOT){$env:RAR_ROOT}else{$PSScriptRoot}) 'Pdf-Writer.ps1')}
+    try{
+        $D=New-ReviewPdf $pdf ('Evidence pack: '+[string]$c.Name) (Join-Path $(if($env:RAR_ROOT){$env:RAR_ROOT}else{$PSScriptRoot}) 'pdf-font-widths.json');$D.Brand='TRACECORE / EVIDENCE PACK';$D.Continued='Evidence pack (continued)'
+        Add-ReviewPdfPage $D ('Evidence pack: '+[string]$c.Name) ([string]$m.Name+' - exported '+(Get-Date).ToString('d MMM yyyy HH:mm')+' '+$zw+' time')
+        Add-PdfHeading $D 'What this pack is'
+        Add-PdfParagraph $D ('A timeline of '+$n+' records gathered by traceCORE from '+@(Get-TcCaseRunFolders $c).Count+' collection run(s) and the matter''s outside sources, for '+[string]$c.Name+'. Times are shown in '+$zw+' time; every record also keeps its UTC time and the time exactly as its source showed it. Nothing in the evidence was changed: notes and pins are the examiner''s, kept beside the records.')
+        Add-PdfParagraph $D ('Matter period: '+[string](Get-TcTlP $m 'PeriodStart' '')+' to '+[string](Get-TcTlP $m 'PeriodEnd' '')+'. Authority: '+(Format-TcAuthorityText $auth)+'. Consent: '+(Format-TcConsentText $cons)+'.')
+        Add-PdfParagraph $D ('Custody log: '+$cu.Count+' entries, '+$(if($cu.Ok){'hash chain checks out'}else{'CHAIN BROKEN at entry '+$cu.BrokenAt+': '+$cu.Problem})+'. Source files hashed: '+$src.Count+'. Every file in this pack is listed with its SHA-256 in SHA256SUMS.txt.')
+        Add-PdfHeading $D ('Records the examiner pinned ('+$rows.Count+')')
+        if(-not $rows.Count){Add-PdfParagraph $D 'None pinned.'}
+        foreach($r in $rows){$mk=$marks[$r[12]]
+            Add-PdfParagraph $D ($r[2]+' - '+$r[4]+' - '+$r[9]) 9.5 '#123047' $true 0 2
+            Add-PdfParagraph $D ((@('UTC '+$r[1],$(if($r[7]){'account '+$r[7]}else{''}),'source '+$r[11]+' / '+$r[16],'record '+$r[12]) | Where-Object {$_}) -join ' - ') 8 '#536677' $false 10 2
+            if($r[13]){Add-PdfParagraph $D ('Time note: '+$r[13]) 8 '#8a5a00' $false 10 2}
+            $tg=(@(Get-TcTlP $mk 'Tags' @())) -join ', ';$nt=[string](Get-TcTlP $mk 'Note' '')
+            if($tg -or $nt){Add-PdfParagraph $D ('Examiner: '+$(if($tg){'['+$tg+'] '}else{''})+$nt) 8.5 '#123047' $false 10 6}else{$D.Y+=4}}
+        Add-PdfHeading $D ('Records with a time warning ('+$flagged.Count+')')
+        Add-PdfParagraph $D 'Clock changes, back-dated files and records written while the computer''s clock was wrong. Each keeps the time its source wrote; the note says what the real time was likely to be.' 9 '#536677'
+        foreach($r in @($flagged | Select-Object -First 200)){Add-PdfParagraph $D ($r[2]+' - '+$r[4]+' - '+$r[9]) 9 '#123047' $false 0 1;if($r[13]){Add-PdfParagraph $D $r[13] 8 '#8a5a00' $false 10 5}}
+        Add-PdfHeading $D 'How to check this pack'
+        Add-PdfParagraph $D 'Run "Get-FileHash -Algorithm SHA256" (Windows) or "sha256sum -c SHA256SUMS.txt" on each file and compare with SHA256SUMS.txt. The SHA-256 of SHA256SUMS.txt itself is recorded in the case custody log as "Evidence pack exported". timeline.csv opens in Excel; cells that start with = + - @ have a leading apostrophe so they cannot run as formulas.'
+        Save-ReviewPdf $D | Out-Null
+    }catch{[IO.File]::WriteAllText((Join-Path $dir 'key-records-PDF-FAILED.txt'),('The PDF could not be written: '+$_.Exception.Message))}
+    $readme=@(
+        'traceCORE evidence pack','',
+        ('Case:      '+[string]$c.Name),('Matter:    '+[string]$m.Name),('Exported:  '+(Get-Date).ToUniversalTime().ToString('yyyy-MM-dd HH:mm:ss')+' UTC by '+(Get-TcCustodyWho)),
+        ('Time zone: times are shown in '+$zw+' time ('+$tz.Id+'); every record also carries UTC.'),'',
+        'Files',
+        '  key-records.pdf      summary, the records the examiner pinned (with notes) and every record with a time warning',
+        ('  timeline.csv         all '+$n+' records, oldest first: time, UTC, what happened, account, source and where in it, record ID'),
+        '  sources-sha256.csv   every source file the timeline was built from, with size and SHA-256',
+        '  custody.jsonl        the case custody log (hash-chained: each entry includes the hash of the one before)',
+        '  SHA256SUMS.txt       SHA-256 of every file in this folder','',
+        'Notes',
+        '  Records are never edited. A record written while the computer clock was wrong keeps that time; its "Time note"',
+        '  gives the likely real time and the event that shows the clock change.',
+        '  "Held" records come from a source whose time zone is not known yet; they are listed but not placed against others.',
+        '  traceCORE shows what accounts and programs did; it does not prove who sat at the keyboard.')
+    [IO.File]::WriteAllLines((Join-Path $dir 'README.txt'),[string[]]$readme,(New-Object Text.UTF8Encoding $false))
+    $sums=@(Get-ChildItem -LiteralPath $dir -File | Where-Object {$_.Name -ne 'SHA256SUMS.txt'} | Sort-Object Name | ForEach-Object {(Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant()+'  '+$_.Name})
+    [IO.File]::WriteAllLines((Join-Path $dir 'SHA256SUMS.txt'),[string[]]$sums,(New-Object Text.UTF8Encoding $false))
+    $sumHash=(Get-FileHash -LiteralPath (Join-Path $dir 'SHA256SUMS.txt') -Algorithm SHA256).Hash.ToLowerInvariant()
+    [void](Add-TcCustody $c.Path 'Evidence pack exported' ($dir+' (SHA256SUMS.txt '+$sumHash+')') ([string]$n+' records, '+$rows.Count+' pinned'))
+    return [pscustomobject]@{Path=$dir;Records=$n;Pinned=$rows.Count;Flagged=$flagged.Count;Sources=$src.Count;SumsSha256=$sumHash;CustodyOk=$cu.Ok}
 }

@@ -11,6 +11,7 @@ $cfgp=Get-TcItConfigPath;$keep=$null;if(Test-Path -LiteralPath $cfgp){$keep=[IO.
 $fail=0; function Check([bool]$ok,[string]$what){ if($ok){"ok   $what"}else{"FAIL $what";$script:fail++} }
 try{
 $env:RAR_ROOT=$app
+. (Join-Path $app 'V73-CsvSafe.ps1')
 # a case with the fixture run and one email check
 [void](Invoke-UiCaseNewClient ([pscustomobject]@{Name='Northwind Shelters'}))
 [void](Invoke-UiCaseNewMatter ([pscustomobject]@{ClientId='Northwind-Shelters';Name='Wire fraud';PeriodStart='2026-11-02';PeriodEnd='2026-11-05';TimeZone='Eastern Standard Time';AuthBy='Owner';AuthHow='Signed engagement letter';Scope='Office computers'}))
@@ -44,9 +45,28 @@ $am=RL 'Program recorded by Windows: *anydesk.exe';Check ($am.Count -eq 1 -and $
 Check ((RL '*adobearm.exe').Count -eq 0 -and @($recs | Where-Object {$_.Kind -eq 'Startup item'}).Count -eq 5) 'only records in the matter period are kept (2025 Adobe entries dropped)'
 $em=@($recs | Where-Object {$_.Kind -eq 'Email'});Check ($em.Count -eq 1 -and $em[0].Start -eq '2026-11-02 09:02:00' -and $em[0].Side -eq 'Outside') 'email check placed at its Date header, case time'
 $st=@($recs | Where-Object {$_.Kind -eq 'Startup item' -and $_.Action -like '*sethc.exe*'});Check ($st.Count -eq 1 -and $st[0].Detail -like '*sign-in screen*') 'startup item with its reasons'
+# the compiled merge gives exactly what the PowerShell merge gives, including clock-change hours and held sources
+$xd=Join-Path $m.Path 'collected\TEST_dst';[void](New-Item -ItemType Directory -Force -Path $xd)
+$cols=$script:RcRecordColumns
+$mk={param($id,$start,$code,$act) $o=[ordered]@{};foreach($c in $cols){$o[$c]=''};$o.RecordId=$id;$o.Start=$start;$o.SourceCode=$code;$o.Action=$act;$o.Kind='Test';$o.Precision='second';[pscustomobject]$o}
+@((& $mk 'dst-1' '2026-03-08 02:30:00' 'Laptop test' 'spring-forward gap'),(& $mk 'dst-2' '2026-11-01 01:30:00' 'Laptop test' 'fall-back hour'),(& $mk 'dst-3' '2026-11-03 09:00:00' 'Laptop test' '=HYPERLINK("x") formula-looking text'),(& $mk 'dst-1' '2026-11-03 09:00:00' 'Laptop test' 'duplicate id')) | Export-Csv -LiteralPath (Join-Path $xd 'records.csv') -NoTypeInformation -Encoding UTF8
+[void](New-Item -ItemType Directory -Force -Path (Join-Path $m.Path 'sources'))
+@((& $mk 'b02-1' '2026-11-03 09:10:00' 'B02' 'bank sign-in')) | Export-Csv -LiteralPath (Join-Path $m.Path 'sources\B02.records.csv') -NoTypeInformation -Encoding UTF8
+Write-RcJson @([pscustomobject]@{Code='B02';Type='Bank';Description='Bank log';Zone='not known yet';File='b02.csv';SHA256='';Added=''},[pscustomobject]@{Code='B03';Type='Bank';Description='Bank log 2';Zone='Central';File='b03.csv';SHA256='';Added=''}) (Join-Path $m.Path 'sources.json')
+$sw=[Diagnostics.Stopwatch]::StartNew();$fastC=@(Update-RcRecords $m);$fastMs=$sw.ElapsedMilliseconds
+$fast=@(Import-Csv -LiteralPath (Join-Path $m.Path 'records.csv'))
+$env:TC_NO_FASTMERGE='1';$slowC=@(Update-RcRecords $m);Remove-Item Env:TC_NO_FASTMERGE
+$slow=@(Import-Csv -LiteralPath (Join-Path $m.Path 'records.csv'))
+$diff=0;for($i=0;$i -lt [Math]::Max($fast.Count,$slow.Count);$i++){foreach($c in $cols){if([string]$fast[$i].$c -ne [string]$slow[$i].$c){$diff++;if($diff -le 3){"  differs: row $i $c fast=[$($fast[$i].$c)] slow=[$($slow[$i].$c)]"}}}}
+Check ($fast.Count -eq $slow.Count -and $diff -eq 0) ('compiled merge matches the PowerShell merge on all '+$fast.Count+' records ('+$fastMs+' ms)')
+$g=@($fast | Where-Object {$_.RecordId -eq 'dst-1'});Check ($g.Count -eq 1 -and $g[0].Hold -like 'Start time 2026-03-08 02:30:00 did not happen*') 'spring-forward time held; duplicate ID dropped'
+$g=@($fast | Where-Object {$_.RecordId -eq 'dst-2'});Check ($g[0].Approximate -like 'approx: clock-change hour, either 2026-11-01 05:30:00 or 2026-11-01 06:30:00 UTC') 'fall-back hour gives both readings'
+$g=@($fast | Where-Object {$_.RecordId -eq 'b02-1'});Check ($g[0].Hold -eq 'Set the time zone for source B02' -and $g[0].RecordedZone -eq 'not known') 'source with no time zone held'
+Check ((@($fast | Where-Object {$_.RecordId -eq 'dst-3'})[0].Action -eq '=HYPERLINK("x") formula-looking text') -and ([IO.File]::ReadAllText((Join-Path $m.Path 'records.csv')) -match "'=HYPERLINK")) 'formula-looking text stored spreadsheet-safe, read back unchanged'
+[void](Update-TcTimelineIndex $m)
 # queries
 function Q($h){ $h.Matter=$ms; return ((Get-UiTimelineQuery ([pscustomobject]$h)).Json | ConvertFrom-Json) }
-$all=Q @{};Check ($all.Total -eq $b.Indexed -and @($all.Rows).Count -eq [Math]::Min(200,$all.Total)) ('query with no filter returns everything: '+$all.Total)
+$all=Q @{};Check ($all.Total -eq $b.Indexed+2 -and @($all.Rows).Count -eq [Math]::Min(200,$all.Total)) ('query with no filter returns everything: '+$all.Total)
 $w=Q @{From='2026-11-03 10:00';To='2026-11-03 11:00'};Check ($w.Total -ge 3 -and @(@($w.Rows) | Where-Object {$_.Start -lt '2026-11-03 10:00:00' -or $_.Start -gt '2026-11-03 11:00:59'}).Count -eq 0) ('time window in case time: '+$w.Total)
 $k=Q @{Kinds=@('Clock change')};Check ($k.Total -eq 2) 'filter by kind'
 $t=Q @{Text='invoice.pdf'};Check ($t.Total -eq 1) 'text search'
@@ -55,10 +75,31 @@ $pg=Q @{PageSize=5;Page=2};Check (@($pg.Rows).Count -eq 5 -and @($pg.Rows)[0].Re
 $bk=Q @{Kinds=@('Clock change');Bucket='hour'};Check (@($bk.Buckets | Where-Object {$_[0] -eq '2026-11-03 10:00'}).Count -eq 1) 'hourly counts shown in case time'
 $ac=Q @{Accounts=@('user1')};Check ($ac.Total -ge 2 -and @($ac.Accounts)[0][0] -eq 'user1') 'filter and facet by account'
 Check (@($all.Rows)[0].Utc -le @($all.Rows)[1].Utc) 'rows sorted by UTC'
+# marks and the evidence pack
+$sid=@(@($all.Rows) | Where-Object {$_.Kind -eq 'Sign-in'})[0].RecordId
+$mk=(Invoke-UiTimelineMark ([pscustomobject]@{Matter=$ms;Case=$oc.Case;RecordId=$sid;Pinned=$true;Tags=@('Key event','Nonsense');Note='Signed in while the clock was moved; real time about 10:20 AM.'})).Json | ConvertFrom-Json
+Check ([bool]$mk.$sid.Pinned -and @($mk.$sid.Tags).Count -eq 1 -and $mk.$sid.Note -like 'Signed in*') 'pin, tag (unknown tags dropped) and note saved'
+$qm=Q @{Case=$oc.Case;Kinds=@('Sign-in')};Check ([bool]$qm.Marks.$sid.Pinned -and $qm.Built) 'query returns the case''s marks'
+$ex=Invoke-UiTimelineExport ([pscustomobject]@{Matter=$ms;Case=$oc.Case})
+$files=@(Get-ChildItem -LiteralPath $ex.Path -File | ForEach-Object {$_.Name} | Sort-Object)
+Check (($files -join ',') -eq 'custody.jsonl,key-records.pdf,README.txt,SHA256SUMS.txt,sources-sha256.csv,timeline.csv') ('evidence pack files: '+($files -join ', '))
+$bad=0;foreach($l in [IO.File]::ReadAllLines((Join-Path $ex.Path 'SHA256SUMS.txt'))){$h,$f=$l -split '  ',2;if((Get-FileHash -LiteralPath (Join-Path $ex.Path $f) -Algorithm SHA256).Hash.ToLowerInvariant() -ne $h){$bad++}}
+Check ($bad -eq 0 -and @([IO.File]::ReadAllLines((Join-Path $ex.Path 'SHA256SUMS.txt'))).Count -eq 5) 'SHA256SUMS.txt checks out for every file'
+$tc=@(Import-Csv -LiteralPath (Join-Path $ex.Path 'timeline.csv'))
+Check ($tc.Count -eq $ex.Records -and @($tc | Where-Object {$_.Pinned -eq 'yes' -and $_.'Examiner note' -like 'Signed in*' -and $_.'Time note' -like '*real time about*'}).Count -eq 1) ('timeline.csv: '+$tc.Count+' records, the pinned one with its note and time note')
+Check ([IO.File]::ReadAllText((Join-Path $ex.Path 'key-records.pdf')).StartsWith('%PDF') -and $ex.Pinned -eq 1 -and $ex.Flagged -ge 3) ('key-records.pdf written: 1 pinned, '+$ex.Flagged+' with time warnings')
+$sh=@(Import-Csv -LiteralPath (Join-Path $ex.Path 'sources-sha256.csv'));Check (@($sh | Where-Object {$_.File -eq 'events.csv' -and $_.SHA256.Length -eq 64}).Count -eq 1) ('source files hashed: '+$sh.Count)
+$cl=Read-TcCustody $oc.CaseObj.Path;$last=@($cl.Entries)[-1];Check ($cl.Ok -and $last.Action -eq 'Evidence pack exported' -and [string]$last.Item -like ('*'+$ex.SumsSha256+'*')) 'export recorded in the custody log with the SHA256SUMS hash; chain intact'
+$f=(Invoke-UiFindingSave ([pscustomobject]@{Matter=$ms;Case=$oc.Case;Statement='Sign-in while the clock was moved.';Status='Hypothesis';Why='';For=@('timeline:'+$sid)})).Json | ConvertFrom-Json
+Check (@($f.Findings | Where-Object {@($_.Records).Count -eq 1 -and @($_.Records)[0].Kind -eq 'Timeline'}).Count -eq 1) 'a finding can cite a timeline record (snapshot kept)'
+if($env:TC_DUMP){[IO.File]::WriteAllText($env:TC_DUMP,(Get-UiTimelineQuery ([pscustomobject]@{Matter=$ms;Case=$oc.Case;From='2026-11-02';To='2026-11-05'})).Json)}
 if($env:TC_PERF){
   $pm=Join-Path $env:RAR_DATA 'perf';[void](New-Item -ItemType Directory -Path $pm)
-  & $(if($env:TC_PYTHON){$env:TC_PYTHON}else{'python'}) (Join-Path $PSScriptRoot 'gen_records.py') (Join-Path $pm 'records.csv') 1000000
+  [void](New-Item -ItemType Directory -Path (Join-Path $pm 'collected\perf'));[IO.File]::WriteAllText((Join-Path $pm 'sources.json'),'[]')
+  & $(if($env:TC_PYTHON){$env:TC_PYTHON}else{'python'}) (Join-Path $PSScriptRoot 'gen_records.py') (Join-Path $pm 'collected\perf\records.csv') 1000000
   $mm=[pscustomobject]@{Path=$pm;TimeZone='Eastern Standard Time'}
+  $sw=[Diagnostics.Stopwatch]::StartNew();[void](Update-RcRecords $mm);$tm=$sw.Elapsed.TotalSeconds
+  Check ((Test-Path -LiteralPath (Join-Path $pm 'records.csv')) -and $tm -lt 120) ('1,000,000 records merged with UTC and source times in '+[Math]::Round($tm,1)+' s')
   $sw=[Diagnostics.Stopwatch]::StartNew();$n=Update-TcTimelineIndex $mm;$tb=$sw.Elapsed.TotalSeconds
   Check ($n -eq 1000000) ('1,000,000 rows indexed in '+[Math]::Round($tb,1)+' s')
   $sw.Restart();$r1=Get-TcTimelineQuery $mm ([pscustomobject]@{From='2026-11-03 10:00';To='2026-11-03 12:00'});$t1=$sw.Elapsed.TotalMilliseconds

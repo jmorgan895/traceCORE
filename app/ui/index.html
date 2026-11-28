@@ -1619,6 +1619,70 @@
         </div>
       </sc-if>
 
+      <sc-if value="{{isTimeline}}" hint-placeholder-val="{{ false }}">
+        <div style="flex: 1; min-height: 0; display: flex;">
+          <section aria-label="Filters" style="flex: 0 1 240px; min-width: 200px; min-height: 0; display: flex; flex-direction: column; background: #ffffff; border-right: 1px solid #c6c6c8;">
+            <div style="flex: none; padding: 16px 16px 12px; display: flex; flex-direction: column; gap: 8px; border-bottom: 1px solid #e5e5ea;">
+              <button onClick="{{tlBack}}" style="align-self: flex-start; border: 0; background: transparent; padding: 0; color: #0a6cdb; font-size: 13px; font-weight: 600;">‹ {{tlCaseName}}</button>
+              <h1 style="margin: 0; font-size: 20px; line-height: 26px; font-weight: 700;">Timeline</h1>
+              <span style="font-size: 12px; line-height: 17px; color: #3c3c43;">{{tlScope}}</span>
+            </div>
+            <div style="flex: 1; min-height: 0; overflow-y: auto; padding: 12px 16px; display: flex; flex-direction: column; gap: 14px;">
+              <label style="display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 600; color: #636366;">Search<input value="{{tlText}}" onInput="{{tlOnText}}" placeholder="file, program, account, address…" style="height: 34px; border: 1px solid #c6c6c8; border-radius: 9px; padding: 0 10px; font-size: 14px; font-weight: 400; color: #1c1c1e;"/></label>
+              <div style="display: flex; flex-direction: column; gap: 6px;"><span style="font-size: 12px; font-weight: 600; color: #636366;">WHAT HAPPENED</span>
+                <sc-for list="{{tlKinds}}" as="tk" hint-placeholder-count="8"><button onClick="{{tk.pick}}" style="{{tk.style}}"><span style="{{tk.box}}">{{tk.tick}}</span><span style="flex: 1; min-width: 0;">{{tk.label}}</span><span style="font-size: 12px; color: #636366;">{{tk.count}}</span></button></sc-for></div>
+              <div style="display: flex; flex-direction: column; gap: 6px;"><span style="font-size: 12px; font-weight: 600; color: #636366;">ACCOUNT</span>
+                <sc-for list="{{tlAccounts}}" as="ta" hint-placeholder-count="3"><button onClick="{{ta.pick}}" style="{{ta.style}}"><span style="{{ta.box}}">{{ta.tick}}</span><span style="flex: 1; min-width: 0;">{{ta.label}}</span><span style="font-size: 12px; color: #636366;">{{ta.count}}</span></button></sc-for></div>
+              <div style="display: flex; flex-direction: column; gap: 6px;"><span style="font-size: 12px; font-weight: 600; color: #636366;">SOURCE</span>
+                <sc-for list="{{tlSources}}" as="ts" hint-placeholder-count="6"><button onClick="{{ts.pick}}" style="{{ts.style}}"><span style="{{ts.box}}">{{ts.tick}}</span><span style="flex: 1; min-width: 0;">{{ts.label}}</span><span style="font-size: 12px; color: #636366;">{{ts.count}}</span></button></sc-for></div>
+              <button onClick="{{tlClear}}" style="align-self: flex-start; border: 0; background: transparent; padding: 0; color: #0a6cdb; font-size: 13px; font-weight: 600;">Clear filters</button>
+            </div>
+          </section>
+
+          <section aria-label="Events" style="flex: 1 1 600px; min-width: 0; min-height: 0; display: flex; flex-direction: column; background: #f2f2f7;">
+            <div style="flex: none; padding: 18px 24px 10px; display: flex; flex-direction: column; gap: 10px;">
+              <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px;">
+                <h2 style="flex: 1 1 auto; margin: 0; font-size: 20px; font-weight: 700;">{{tlTitle}}</h2>
+                <sc-for list="{{tlRanges}}" as="tr" hint-placeholder-count="4"><button onClick="{{tr.pick}}" style="{{tr.style}}">{{tr.label}}</button></sc-for>
+                <button onClick="{{tlExport}}" style="min-height: 32px; padding: 0 14px; border-radius: 999px; border: 0; background: #0a6cdb; color: #ffffff; font-size: 13px; font-weight: 600;">Export evidence pack…</button>
+              </div>
+              <div style="background: #ffffff; border-radius: 14px; padding: 12px 14px 8px; display: flex; flex-direction: column; gap: 6px;">
+                <div style="position: relative; height: 70px; display: flex; align-items: flex-end; gap: 2px;">
+                  <div style="{{tlWinBand}}"></div>
+                  <sc-for list="{{tlBars}}" as="tb" hint-placeholder-count="48"><button onClick="{{tb.pick}}" title="{{tb.tip}}" aria-label="{{tb.tip}}" style="{{tb.style}}"></button></sc-for>
+                </div>
+                <div style="display: flex; justify-content: space-between; font-size: 11px; color: #636366;"><sc-for list="{{tlTicks}}" as="tt" hint-placeholder-count="5"><span>{{tt.t}}</span></sc-for></div>
+                <span style="font-size: 12px; color: #636366;">{{tlHistNote}}</span>
+              </div>
+              <div style="display: grid; grid-template-columns: 104px 128px minmax(0, 1fr) 96px; gap: 12px; padding: 0 14px; font-size: 12px; font-weight: 600; color: #636366;"><span>{{tlZoneHead}}</span><span>What</span><span>Detail</span><span>Source</span></div>
+            </div>
+            <div style="flex: 1; min-height: 0; overflow-y: auto; padding: 0 24px 20px;">
+              <div style="background: #ffffff; border-radius: 14px; overflow: hidden;">
+                <sc-for list="{{tlRows}}" as="tw" hint-placeholder-count="14">
+                  <button onClick="{{tw.pick}}" style="{{tw.style}}"><span style="display: flex; flex-direction: column; gap: 2px;"><b style="font-weight: 600;">{{tw.time}}</b><span style="{{tw.flagStyle}}">{{tw.flag}}</span></span><span style="display: flex; flex-direction: column; gap: 3px; align-items: flex-start;"><span style="{{tw.chip}}">{{tw.kind}}</span><span style="font-size: 12px; color: #636366;">{{tw.account}}</span></span><span style="overflow-wrap: anywhere; min-width: 0;">{{tw.pin}}{{tw.action}}</span><span style="font-size: 12px; color: #636366; overflow-wrap: anywhere;">{{tw.source}}</span></button>
+                </sc-for>
+                <div style="display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-top: 1px solid #f0f0f3; font-size: 13px; color: #636366;"><span style="flex: 1;">{{tlPageText}}</span><button onClick="{{tlPrev}}" style="min-height: 32px; padding: 0 12px; border-radius: 999px; border: 1px solid #c6c6c8; background: #ffffff; font-size: 13px; font-weight: 600; color: #0a6cdb;">Earlier</button><button onClick="{{tlNext}}" style="min-height: 32px; padding: 0 12px; border-radius: 999px; border: 1px solid #c6c6c8; background: #ffffff; font-size: 13px; font-weight: 600; color: #0a6cdb;">Later</button></div>
+              </div>
+            </div>
+          </section>
+
+          <section aria-label="Record" style="flex: 0 1 310px; min-width: 240px; min-height: 0; overflow-y: auto; background: #ffffff; border-left: 1px solid #c6c6c8; display: flex; flex-direction: column;">
+            <sc-if value="{{tlHasCur}}" hint-placeholder-val="{{ true }}">
+              <div style="flex: none; padding: 16px 18px 12px; border-bottom: 1px solid #e5e5ea; display: flex; flex-direction: column; gap: 6px;">
+                <span style="{{tlCurChip}} align-self: flex-start;">{{tlCurKind}}</span>
+                <span style="font-size: 16px; line-height: 22px; font-weight: 700; overflow-wrap: anywhere;">{{tlCurAction}}</span>
+                <div style="display: flex; flex-wrap: wrap; gap: 6px;"><button onClick="{{tlPinCur}}" style="min-height: 32px; padding: 0 12px; border-radius: 999px; border: 1px solid #c6c6c8; background: #ffffff; font-size: 13px; font-weight: 600; color: #0a6cdb;">{{tlPinLabel}}</button><button onClick="{{tlFindingCur}}" style="min-height: 32px; padding: 0 12px; border-radius: 999px; border: 1px solid #c6c6c8; background: #ffffff; font-size: 13px; font-weight: 600; color: #0a6cdb;">Make a finding…</button></div>
+              </div>
+              <div style="display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 18px 0;"><sc-for list="{{tlTagChips}}" as="tg" hint-placeholder-count="5"><button onClick="{{tg.pick}}" style="{{tg.style}}">{{tg.label}}</button></sc-for></div>
+              <sc-if value="{{tlHasWarn}}" hint-placeholder-val="{{ true }}"><div style="margin: 12px 18px 0; padding: 10px 12px; border-radius: 12px; background: #fff4e5; color: #5c3b00; font-size: 13px; line-height: 18px;">{{tlCurWarn}}</div></sc-if>
+              <div style="padding: 8px 0;"><sc-for list="{{tlCurRows}}" as="tc" hint-placeholder-count="8"><div style="display: flex; flex-direction: column; gap: 2px; padding: 8px 18px; border-bottom: 1px solid #f0f0f3;"><span style="font-size: 12px; color: #636366;">{{tc.k}}</span><span style="font-size: 13px; line-height: 18px; overflow-wrap: anywhere; {{tc.style}}">{{tc.v}}</span></div></sc-for></div>
+              <label style="display: flex; flex-direction: column; gap: 4px; padding: 6px 18px 12px; font-size: 12px; font-weight: 600; color: #636366;">Note for the report<textarea onInput="{{tlOnNote}}" onBlur="{{tlNoteBlur}}" placeholder="What this shows, in your words" style="min-height: 64px; border: 1px solid #c6c6c8; border-radius: 9px; padding: 8px 10px; font: inherit; font-size: 13px; font-weight: 400; color: #1c1c1e;">{{tlCurNote}}</textarea></label>
+              <div style="padding: 0 18px 16px; font-size: 12px; line-height: 17px; color: #636366;">Times are shown in the case time zone; the record keeps its original time and source time zone. Nothing here changes the evidence.</div>
+            </sc-if>
+          </section>
+        </div>
+      </sc-if>
+
       <sc-if value="{{isPersist}}" hint-placeholder-val="{{ false }}">
         <div style="flex: 1; min-height: 0; display: flex;">
           <section aria-label="Where things start" style="flex: 0 1 300px; min-width: 230px; min-height: 0; display: flex; flex-direction: column; background: #ffffff; border-right: 1px solid #c6c6c8;">
@@ -1717,7 +1781,7 @@
             </section>
           </section>
 
-          <section aria-label="Record" style="flex: 0 1 330px; min-width: 250px; min-height: 0; overflow-y: auto; background: #ffffff; border-left: 1px solid #c6c6c8; display: flex; flex-direction: column;">
+          <section aria-label="Record" style="flex: 0 1 310px; min-width: 240px; min-height: 0; overflow-y: auto; background: #ffffff; border-left: 1px solid #c6c6c8; display: flex; flex-direction: column;">
             <div style="flex: none; padding: 16px 18px 12px; border-bottom: 1px solid #e5e5ea; display: flex; flex-direction: column; gap: 4px;">
               <span style="font-size: 12px; font-weight: 600; letter-spacing: 0.04em; color: #636366;">THE RECORD, AS THE SOURCE HAS IT</span>
               <span style="font-size: 16px; font-weight: 700;">{{raRecTitle}}</span>
@@ -1981,7 +2045,7 @@
                 <h2 style="margin: 0; font-size: 24px; line-height: 30px; font-weight: 700;">{{cmTitle}}</h2>
                 <span style="font-size: 13px; color: #3c3c43;">{{cmSub}}</span>
               </div>
-              <sc-if value="{{cmIsCase}}" hint-placeholder-val="{{ false }}"><button onClick="{{cmPersist}}" style="min-height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid #c6c6c8; background: #ffffff; font-weight: 600;">Startup items</button><button onClick="{{cmRemote}}" style="min-height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid #c6c6c8; background: #ffffff; font-weight: 600;">Remote access</button><button onClick="{{cmFindings}}" style="min-height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid #c6c6c8; background: #ffffff; font-weight: 600;">{{cmFindingsLabel}}</button><button onClick="{{cmOpenCase}}" style="min-height: 44px; padding: 0 22px; border-radius: 999px; border: 0; background: #0a6cdb; color: #ffffff; font-weight: 600;">{{cmOpenLabel}}</button></sc-if>
+              <sc-if value="{{cmIsCase}}" hint-placeholder-val="{{ false }}"><button onClick="{{cmTimeline}}" style="min-height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid #c6c6c8; background: #ffffff; font-weight: 600;">Timeline</button><button onClick="{{cmPersist}}" style="min-height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid #c6c6c8; background: #ffffff; font-weight: 600;">Startup items</button><button onClick="{{cmRemote}}" style="min-height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid #c6c6c8; background: #ffffff; font-weight: 600;">Remote access</button><button onClick="{{cmFindings}}" style="min-height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid #c6c6c8; background: #ffffff; font-weight: 600;">{{cmFindingsLabel}}</button><button onClick="{{cmOpenCase}}" style="min-height: 44px; padding: 0 22px; border-radius: 999px; border: 0; background: #0a6cdb; color: #ffffff; font-weight: 600;">{{cmOpenLabel}}</button></sc-if>
               <sc-if value="{{cmIsMatter}}" hint-placeholder-val="{{ true }}"><button onClick="{{cmMatterTimeline}}" style="min-height: 44px; padding: 0 22px; border-radius: 999px; border: 0; background: #0a6cdb; color: #ffffff; font-weight: 600;">{{cmMatterTlLabel}}</button></sc-if>
             </div>
 

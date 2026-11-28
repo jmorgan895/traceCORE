@@ -403,6 +403,23 @@ var IT_PROFILES = [
   { id: 'ee', name: 'Elemental Enterprise – MSP', kind: 'MSP · DEFAULT FOR NEW CLIENTS', badge: 'From the Elemental private repository', source: 'elemental', isDefault: true, usedBy: 'Used by every client by default · 2 clients', tools: IT_FOUND.filter(function (f) { return f[2].indexOf('Not installed') < 0; }).map(function (f) { return [f[1], f[0], f[3], f[4], 'Elemental pack 2026.11.27']; }) },
   { id: 'nw', name: 'Northwind Shelters – in-house IT', kind: 'IN-HOUSE IT', badge: 'Made on this drive', source: 'drive', isDefault: false, usedBy: 'Used by Northwind Shelters', tools: [['Datto RMM', 'dt', 'Site', 'northwind (site ID 4471)', 'Detected on NW-IT-01, 20 Nov'], ['Microsoft Defender for Endpoint', 'mde', 'Organisation ID', 'c91d…0b7e', 'Detected on NW-IT-01, 20 Nov'], ['Google Chrome', 'chrome', 'Publisher', 'Google LLC', 'Typed in, 20 Nov']] }
 ];
+var TL_SAMPLE = { caseName: 'WORKSTATION-01', zone: 'Eastern', scope: 'Wire fraud · 2 Nov to 5 Nov 2026 · 1 incident trace, 1 email check · 2,914 records', window: ['2026-11-02T00:00', '2026-11-05T23:59'], total: 2914,
+  hours: [3,1,0,0,0,0,2,14,31,22,18,9,6,25,40,52,61,33,12,8,4,2,1,0, 1,0,0,0,0,0,5,19,44,71,96,58,20,11,7,3,2,1,0,0,0,0,0,0],
+  rows: [
+    { id: 't1', t: '2026-11-02 09:02', kind: 'Email', side: 'Outside', acct: 'billing@vendor-example.com', act: 'Email sent: Updated bank details', src: 'Email checks', flag: '', utc: '2026-11-02 14:02:00', rows: [['Source', 'email\\20261126-0900\\report.json'], ['From', 'billing@vendor-example.com'], ['Verdict', 'Likely phishing'], ['Time', 'The message\'s Date header, Mon, 02 Nov 2026 14:02:00 +0000']] },
+    { id: 't2', t: '2026-11-02 16:12', kind: 'Service install', acct: 'LocalSystem', act: 'New service installed: ScreenConnect Client (9b17…0c44), relay attacker-relay.screenconnect.com', src: 'Laptop event logs', flag: '', utc: '2026-11-02 21:12:58', rows: [['Source', 'events.csv · System 7045 #70211'], ['Service', 'ScreenConnect Client (9b17aa00bb110c44)'], ['Image path', '"C:\\Program Files (x86)\\ScreenConnect Client (9b17…)\\ScreenConnect.ClientService.exe" "?h=attacker-relay.screenconnect.com"']] },
+    { id: 't3', t: '2026-11-02 16:15', kind: 'File created', acct: '', act: 'File created: \\Users\\user1\\AppData\\Roaming\\Microsoft\\updater\\svchost.exe', src: 'Laptop $MFT', flag: '', utc: '2026-11-02 21:15:40', rows: [['Source', 'MFTECmd row 2 · entry 412001'], ['Created (standard information)', '2026-11-02 21:15:40 UTC'], ['Created (file-name record)', '2026-11-02 21:15:40 UTC'], ['Also seen in', 'USN journal (3 entries this minute) · Amcache (SHA-1 3c9a1d…)']] },
+    { id: 't4', t: '2026-11-02 16:16', kind: 'File created (back-dated?)', acct: '', act: 'File created: \\Users\\user1\\AppData\\Roaming\\Microsoft\\updater\\helper.dll', src: 'Laptop $MFT', flag: 'Back-dated?', utc: '2026-11-02 21:16:02', warn: 'Possibly back-dated: its standard-information creation time says 1 Mar 2019, but the file-name record says 2 Nov 2026 4:16 PM. Shown at the file-name time; this is the usual sign of timestomping.', rows: [['Source', 'MFTECmd row 3 · entry 412002'], ['Created (standard information)', '2019-03-01 08:00:00 UTC'], ['Created (file-name record)', '2026-11-02 21:16:02 UTC']] },
+    { id: 't5', t: '2026-11-02 16:15', kind: 'Startup item', acct: 'WORKSTATION-01\\user1', act: 'Run and RunOnce keys: OneDriveUpdate set to start automatically', src: 'Laptop startup items', flag: '', utc: '2026-11-02 21:15:44', rows: [['Source', 'persistence.json item 1'], ['Runs', 'C:\\Users\\user1\\AppData\\Roaming\\Microsoft\\updater\\svchost.exe'], ['Why', 'Named like a Windows program but not in the Windows folder; not signed']] },
+    { id: 't6', t: '2026-11-03 09:41', kind: 'Remote sign-in', acct: 'user1', act: 'Remote Desktop sign-in from 203.0.113.50', src: 'Laptop event logs', flag: '', utc: '2026-11-03 14:41:00', rows: [['Source', 'events.csv · Security 4624 #88101'], ['Logon type', '10 (Remote Desktop)'], ['Address', '203.0.113.50']] },
+    { id: 't7', t: '2026-11-03 12:20', kind: 'Sign-in', acct: 'user1', act: 'Signed in at the keyboard', src: 'Laptop event logs', flag: 'Clock 2 h ahead', utc: '2026-11-03 17:20:00', warn: 'The PC clock was 2 h ahead here (Security 4616 #88140, changed by dllhost.exe at 10:05 AM, put back at 10:40 AM). Real time about 10:20 AM. The record keeps the time the PC wrote.', rows: [['Source', 'events.csv · Security 4624 #88155'], ['Logon type', '2 (at the keyboard)'], ['Time the PC wrote', '2026-11-03 12:20:00 Eastern'], ['Real time about', '2026-11-03 10:20:00 Eastern']] },
+    { id: 't8', t: '2026-11-03 10:05', kind: 'Clock change', acct: 'user1', act: 'PC clock changed by 2 h ahead: 10:05 became 12:05', src: 'Clock changes', flag: '', utc: '2026-11-03 15:05:00', rows: [['Source', 'events.csv · Security 4616 #88140'], ['Changed by', 'C:\\Windows\\System32\\dllhost.exe'], ['Previous time', '2026-11-03 15:05:00 UTC'], ['New time', '2026-11-03 17:05:00 UTC']] },
+    { id: 't9', t: '2026-11-03 10:30', kind: 'File change', acct: '', act: 'File deleted: \\Users\\user1\\Documents\\payroll-export.xlsx', src: 'Laptop USN journal', flag: '', utc: '2026-11-03 15:30:02', rows: [['Source', 'usn-journal-case-window.jsonl line 4 · usn 1010'], ['Reasons', 'FileDelete Close']] },
+    { id: 't10', t: '2026-11-03 10:31', kind: 'File change', acct: '', act: 'File renamed to: \\Users\\user1\\Downloads\\invoice.pdf.exe', src: 'Laptop USN journal', flag: '', utc: '2026-11-03 15:31:00', rows: [['Source', 'usn-journal-case-window.jsonl line 5 · usn 1011'], ['Reasons', 'RenameNewName']] },
+    { id: 't11', t: '2026-11-03 10:40', kind: 'Clock change', acct: '', act: 'PC clock changed by 2 h back: 12:40 became 10:40', src: 'Clock changes', flag: '', utc: '2026-11-03 17:40:00', rows: [['Source', 'events.csv · System Kernel-General 1 #70400']] },
+    { id: 't12', t: '2026-11-03 12:20', kind: 'Program first seen', acct: '', act: 'Program recorded by Windows: c:\\users\\user1\\downloads\\anydesk.exe', src: 'Laptop Amcache', flag: 'Clock 2 h ahead', utc: '2026-11-03 17:20:11', warn: 'Recorded while the PC clock was 2 h ahead; real time about 10:20 AM.', rows: [['Source', 'Amcache InventoryApplicationFile\\0000a3'], ['SHA-1', 'ad11…ad1100'], ['Publisher', 'anydesk software gmbh'], ['Time means', 'Amcache key last written: first run or install, not every run']] }
+  ] };
+var TL_KIND_COL = { 'Email': ['#5b2d8e', '#efedff'], 'Remote sign-in': ['#a11b12', '#fdecea'], 'Service install': ['#a11b12', '#fdecea'], 'Startup item': ['#a11b12', '#fdecea'], 'File created (back-dated?)': ['#a11b12', '#fdecea'], 'Clock change': ['#5c3b00', '#fff4e5'] };
 var PE_CATS = [['run', 'Run and RunOnce keys'], ['svc', 'Services'], ['task', 'Scheduled tasks'], ['startup', 'Startup folders'], ['wmi', 'WMI event subscriptions'], ['winlogon', 'Winlogon (Shell, Userinit)'], ['ifeo', 'Image File Execution Options'], ['com', 'COM hijacks (per user)'], ['bits', 'BITS jobs'], ['ext', 'Browser extensions'], ['office', 'Office add-ins'], ['lsa', 'LSA, AppInit and print monitors']];
 var PE_SAMPLE = { caseName: 'WORKSTATION-01 – incident trace', scope: 'Run 20261125-1349 · Eastern time · 12 places Windows starts programs from', window: ['2026-11-02T00:00', '2026-11-05T23:59'], profiles: 'Compared with: Elemental Enterprise – MSP (default). Microsoft-signed items are kept but shown quietly.',
   checked: { wmi: 'No WMI event subscriptions found', bits: 'No BITS jobs pending', com: 'No per-user COM overrides', lsa: 'Only Windows defaults', office: 'No add-ins outside Microsoft and Adobe' },
@@ -604,7 +621,7 @@ class Component extends DCLogic {
       oEvid: true, oBrowser: true, oWu: false, oDel: true, oHealth: true, oDays: '30', oCase: '', oMsg: '', oMsgKind: '', oProgress: 0,
       // other screens
       guideOpen: 'Five ways to use one drive', repFilter: 'all', diagFilter: 'all',
-      cmSel: 'm:dbach', cmNew: '', cmErr: '', cmCustody: false, itVals: {}, cmItEditing: false, cmItPick: [], itSel: 'ee', itStep: 2, itRole: 'msp', itPick: {}, itFoundOff: {}, itNameIn: 'Elemental Enterprise – MSP', itUseFor: 'Every new client (default)', raSel: 'sc2', raRec: '', peCat: 'review', peFilter: 'all', peSel: 'p1', peRec: '', fdSel: 'f1', fdFilter: 'all', fdRec: '', fdStatusX: {}, eQuick: false, cmOpen: 'c1', cmIn: { c1: true, c2: true, c3: false, c4: false }, cmUses: {}, ghState: 'off', uInst: {}, uSel: 'app', uPct: 0, uBusy: '', uPrev: {}, defVer: '2026.11.25', defAge: '2 days old', defAgeDays: 2, defLearned: 37, defMsg: '', defUpd: -1, eFrom: 'file', eStage: 'pick', eTab: 'checks', eRowSel: '', eChecked: {}, olSel: 'when', kpExists: false, kpUnlocked: false, kpPass: '', kpPass2: '', kpErr: '', eSel: 'phish', ePasted2: false, ePct: 0, eNet: true, eUpdated: {}, eUpdating: false, eUpdPct: 0, eWhy: {}, ePasted: E_PASTE_SAMPLE, ePasteErr: '',
+      cmSel: 'm:dbach', cmNew: '', cmErr: '', cmCustody: false, itVals: {}, cmItEditing: false, cmItPick: [], itSel: 'ee', itStep: 2, itRole: 'msp', itPick: {}, itFoundOff: {}, itNameIn: 'Elemental Enterprise – MSP', itUseFor: 'Every new client (default)', raSel: 'sc2', raRec: '', peCat: 'review', peFilter: 'all', peSel: 'p1', peRec: '', tlKinds: [], tlAccts: [], tlSrcs: [], tlText: '', tlRange: 'window', tlSel: 't7', tlPins: { t4: true, t7: true }, tlNotes: { t7: 'Signed in at the keyboard while the clock was moved ahead; real time about 10:20 AM.' }, tlPage: 1, fdSel: 'f1', fdFilter: 'all', fdRec: '', fdStatusX: {}, eQuick: false, cmOpen: 'c1', cmIn: { c1: true, c2: true, c3: false, c4: false }, cmUses: {}, ghState: 'off', uInst: {}, uSel: 'app', uPct: 0, uBusy: '', uPrev: {}, defVer: '2026.11.25', defAge: '2 days old', defAgeDays: 2, defLearned: 37, defMsg: '', defUpd: -1, eFrom: 'file', eStage: 'pick', eTab: 'checks', eRowSel: '', eChecked: {}, olSel: 'when', kpExists: false, kpUnlocked: false, kpPass: '', kpPass2: '', kpErr: '', eSel: 'phish', ePasted2: false, ePct: 0, eNet: true, eUpdated: {}, eUpdating: false, eUpdPct: 0, eWhy: {}, ePasted: E_PASTE_SAMPLE, ePasteErr: '',
       fTopics: { bank: true }, fBanks: 'Example Bank', fApprovers: 'Approver A, Approver B', fPayees: 'Vendor A, Vendor B', fPayChange: '',
       olOffer: true, olAsk: true, olUsSubmit: false, olKeys: { vt: '', us: '', mx: '' }, olDraft: { vt: '', us: '', mx: '' }, olErr: {},
       setTab: 'components', comp: 'sysinternals', accepted: false, linked: { sysinternals: false, velociraptor: false, libpff: false, bulk_extractor: false }, dl: -1, dlFor: ''
@@ -788,6 +805,16 @@ class Component extends DCLogic {
     var a = (m && m.auth) || {}; this.setState({ cmNew: 'auth', cmErr: '', cmReason: '', mnAuthBy: a.by || '', mnAuthRole: a.role || '', mnAuthHow: a.how || '', mnAuthDate: a.dateIso || '', mnScope: a.scope || '', mnNotScope: a.notScope || '', mnAuthDoc: a.doc || '' });
   }
   raOpen(m, k) { this.go('remote', { raSel: 'sc2', raRec: '' }); }
+  tlOpen(m, k) { this.go('timeline', { tlSel: 't7', tlPage: 1 }); }
+  tlFilter(o) { this.setState(o); }
+  tlZoom(b) { this.say('Zooms the list to that hour (prototype).'); }
+  tlPageBy(d) { this.say((d < 0 ? 'Earlier' : 'Later') + ' page (prototype).'); }
+  tlSetPin(id, on) { var p = Object.assign({}, this.state.tlPins); if (on) { p[id] = true; } else { delete p[id]; } this.setState({ tlPins: p }); }
+  tlSetTags(id, tags) { var m = Object.assign({}, this.state.tlTagMap || {}); m[id] = tags; this.setState({ tlTagMap: m }); }
+  tlTypeNote(id, v) { var n = Object.assign({}, this.state.tlNotes); n[id] = v; this.setState({ tlNotes: n }); }
+  tlSaveNote(id, v) {}
+  tlMakeFinding(r) { this.say('Opens a new finding with this record linked (prototype).'); }
+  tlExport() { this.say('Writes the evidence pack: timeline CSV and PDF, pinned records with notes, source file hashes and the custody log, sealed with a SHA-256 list (prototype).'); }
   peOpen(m, k) { this.go('persist', { peCat: 'review', peSel: '', peRec: '', peFilter: 'all' }); }
   peMakeFinding(it) { this.say('Opens a new finding with this item and its record linked (prototype).'); }
   raMakeFinding(t, inWin) { this.say('Opens a new finding with this tool\'s sessions and sources already linked as supporting records (prototype).'); }
@@ -840,7 +867,7 @@ class Component extends DCLogic {
 
     // ===== navigation
     function navItem(label, icon, key) {
-      var on = s.screen === key || (key === 'cases' && (s.screen === 'findings' || s.screen === 'remote' || s.screen === 'persist'));
+      var on = s.screen === key || (key === 'cases' && (s.screen === 'findings' || s.screen === 'remote' || s.screen === 'persist' || s.screen === 'timeline'));
       return {
         label: label, icon: ICONS[icon],
         style: 'display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px; border-radius: 999px; border: 0; text-align: left; width: 100%; ' + (on ? 'background: #0a6cdb; color: #ffffff; font-weight: 600;' : 'background: transparent; color: #000000;'),
@@ -856,7 +883,7 @@ class Component extends DCLogic {
     var titles = {
       home: 'traceCORE 7.3', health: 'IT health check - traceCORE 7.3', usage: 'traceCORE 7.3 | Computer usage timeline', evidence: 'Evidence timeline - traceCORE 7.3',
       case: 'Case timeline - Example Bank ACH Matter', fraud: 'traceCORE 7.3 | Incident trace', offline: 'Offline examination - traceCORE 7.3',
-      checks: 'What this tool checks - traceCORE', reports: 'Reports - traceCORE', diag: 'Diagnostics - traceCORE', cases: 'Cases - traceCORE', findings: 'Findings - traceCORE', remote: 'Remote access - traceCORE', persist: 'Startup items - traceCORE', itwiz: 'IT profile - traceCORE', upd: 'Updates - traceCORE', settings: 'traceCORE - Settings', email: 'Email check - traceCORE 7.3'
+      checks: 'What this tool checks - traceCORE', reports: 'Reports - traceCORE', diag: 'Diagnostics - traceCORE', cases: 'Cases - traceCORE', findings: 'Findings - traceCORE', remote: 'Remote access - traceCORE', persist: 'Startup items - traceCORE', timeline: 'Timeline - traceCORE', itwiz: 'IT profile - traceCORE', upd: 'Updates - traceCORE', settings: 'traceCORE - Settings', email: 'Email check - traceCORE 7.3'
     };
 
     // ===== home
@@ -1466,6 +1493,45 @@ class Component extends DCLogic {
     };
 
 
+
+    // ===== unified timeline (prototype: TL_SAMPLE; the app supplies the real one through tlModel())
+    var TLX = self.tlModel ? self.tlModel() : TL_SAMPLE;
+    var tlTog = function (key, v) { var a = (s[key] || []).slice(); var i = a.indexOf(v); if (i >= 0) { a.splice(i, 1); } else { a.push(v); } var o = { tlPage: 1 }; o[key] = a; self.tlFilter(o); };
+    var tlPins = TLX.pins || s.tlPins, tlNotes = TLX.notes || s.tlNotes, tlTagsOf = TLX.tagsOf || s.tlTagMap || {};
+    var tlRowsAll = TLX.rows.slice().sort(function (a, b) { return a.utc < b.utc ? -1 : 1; });
+    var tlShown = TLX.serverFiltered ? TLX.rows : tlRowsAll.filter(function (r) { return (!s.tlKinds.length || s.tlKinds.indexOf(r.kind) >= 0) && (!s.tlAccts.length || s.tlAccts.indexOf(r.acct) >= 0) && (!s.tlSrcs.length || s.tlSrcs.indexOf(r.src) >= 0) && (!s.tlText || (r.act + ' ' + r.acct + ' ' + r.src).toLowerCase().indexOf(s.tlText.toLowerCase()) >= 0); });
+    var tlCount = function (field) { var m = {}; tlRowsAll.forEach(function (r) { var k = r[field]; if (k) { m[k] = (m[k] || 0) + 1; } }); return Object.keys(m).sort(function (a, b) { return m[b] - m[a]; }).map(function (k) { return [k, m[k]]; }); };
+    var tlFacet = function (field, key) { return ((TLX.facets && TLX.facets[field]) || tlCount(field)).map(function (f) { var on = (s[key] || []).indexOf(f[0]) >= 0; return { label: f[0], count: f[1], tick: on ? '✓' : '', pick: function () { tlTog(key, f[0]); }, box: 'width: 16px; height: 16px; flex: none; border-radius: 4px; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; ' + (on ? 'background: #0a6cdb; color: #ffffff;' : 'border: 1px solid #c6c6c8;'), style: 'display: flex; align-items: center; gap: 8px; min-height: 30px; padding: 0 4px; border: 0; border-radius: 8px; background: transparent; text-align: left; font-size: 13px;' }; }); };
+    var tlCur = TLX.rows.filter(function (r) { return r.id === s.tlSel; })[0] || tlShown[0] || null;
+    var tlFmt = function (t) { var d = new Date(Date.parse(t.replace(' ', 'T') + ':00')); var h = d.getHours(); return d.getDate() + ' ' + ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][d.getMonth()] + ', ' + (h % 12 || 12) + ':' + String(d.getMinutes()).padStart(2, '0') + ' ' + (h < 12 ? 'AM' : 'PM'); };
+    var tlMax = Math.max.apply(null, (TLX.bars ? TLX.bars.map(function (b) { return b.n; }) : TLX.hours).concat([1]));
+    var tlVals = {
+      isTimeline: s.screen === 'timeline', tlCaseName: TLX.caseName, tlScope: TLX.scope, tlBack: function () { self.go('cases'); }, tlText: s.tlText,
+      tlOnText: function (e) { self.tlFilter({ tlText: e.target.value, tlPage: 1 }); }, tlClear: function () { self.tlFilter({ tlKinds: [], tlAccts: [], tlSrcs: [], tlText: '', tlPage: 1 }); },
+      tlKinds: tlFacet('kind', 'tlKinds'), tlAccounts: tlFacet('acct', 'tlAccts').slice(0, 6), tlSources: tlFacet('src', 'tlSrcs'),
+      tlTitle: TLX.title || (s.tlKinds.length || s.tlAccts.length || s.tlSrcs.length || s.tlText ? tlShown.length + ' of ' + TLX.total.toLocaleString() + ' records' : TLX.total.toLocaleString() + ' records'),
+      tlRanges: [['window', 'Incident window'], ['day', 'One day'], ['all', 'Everything']].map(function (r) { var on = s.tlRange === r[0]; return { label: r[1], pick: function () { self.tlFilter({ tlRange: r[0], tlPage: 1 }); }, style: 'min-height: 30px; padding: 0 11px; border-radius: 999px; font-size: 12px; ' + (on ? 'border: 0; background: #0a6cdb; color: #ffffff; font-weight: 600;' : 'border: 1px solid #c6c6c8; background: #ffffff;') }; }),
+      tlExport: function () { self.tlExport(); },
+      tlWinBand: 'position: absolute; left: ' + (TLX.band ? TLX.band[0] : 0) + '%; width: ' + (TLX.band ? TLX.band[1] : 100) + '%; top: 0; bottom: 0;' + (TLX.band && !TLX.band[1] ? ' display: none;' : '') + ' background: rgba(10, 108, 219, 0.06); border-left: 2px solid #0a6cdb; border-right: 2px solid #0a6cdb; border-radius: 4px; pointer-events: none;',
+      tlBars: (TLX.bars || TLX.hours.map(function (n, i) { var day = i < 24 ? '2 Nov' : '3 Nov'; var h = i % 24; return { n: n, tip: day + ' ' + (h % 12 || 12) + ' ' + (h < 12 ? 'AM' : 'PM') + ': ' + n + ' records', key: '' }; })).map(function (b) { return { tip: b.tip, pick: function () { self.tlZoom(b); }, style: 'position: relative; flex: 1; min-width: 2px; height: ' + Math.max(2, Math.round(66 * b.n / tlMax)) + 'px; border: 0; padding: 0; border-radius: 2px 2px 0 0; background: ' + (b.n ? '#0a6cdb' : '#e5e5ea') + ';' }; }),
+      tlTicks: (TLX.ticks || ['2 Nov 12 AM', '2 Nov 12 PM', '3 Nov 12 AM', '3 Nov 12 PM', '4 Nov 12 AM']).map(function (t) { return { t: t }; }),
+      tlHistNote: TLX.histNote || ('Records per hour, ' + TLX.zone + ' time. The blue band is the incident window from the matter. Click a bar to zoom in.'),
+      tlZoneHead: 'Time (' + TLX.zone + ')',
+      tlRows: tlShown.map(function (r) { var on = tlCur && r.id === tlCur.id; var col = TL_KIND_COL[r.kind] || ['#3c3c43', '#e5e5ea'];
+        return { time: tlFmt(r.t).replace(', ', ' · '), flag: r.flag, flagStyle: r.flag ? 'font-size: 11px; font-weight: 700; color: #5c3b00;' : 'display: none;', kind: r.kind, account: r.acct, action: r.act, source: r.src, pin: tlPins[r.id] ? '📌 ' : '',
+          chip: 'font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; color: ' + col[0] + '; background: ' + col[1] + ';', pick: function () { self.setState({ tlSel: r.id }); },
+          style: 'width: 100%; display: grid; grid-template-columns: 104px 128px minmax(0, 1fr) 96px; gap: 12px; align-items: start; padding: 10px 14px; border: 0; border-top: 1px solid #f0f0f3; text-align: left; font-size: 13px; line-height: 18px; ' + (on ? 'background: #e8f1fc; box-shadow: inset 3px 0 0 #0a6cdb;' : 'background: transparent;') }; }),
+      tlPageText: TLX.pageText || ('Showing 1–' + tlShown.length + ' of ' + (s.tlKinds.length || s.tlAccts.length || s.tlSrcs.length || s.tlText ? tlShown.length : TLX.total.toLocaleString()) + ' · 200 per page · oldest first'),
+      tlPrev: function () { self.tlPageBy(-1); }, tlNext: function () { self.tlPageBy(1); },
+      tlHasCur: !!tlCur, tlCurKind: tlCur ? tlCur.kind : '', tlCurAction: tlCur ? tlCur.act : '', tlCurChip: tlCur ? 'font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; color: ' + (TL_KIND_COL[tlCur.kind] || ['#3c3c43', '#e5e5ea'])[0] + '; background: ' + (TL_KIND_COL[tlCur.kind] || ['#3c3c43', '#e5e5ea'])[1] + ';' : '',
+      tlHasWarn: !!(tlCur && tlCur.warn), tlCurWarn: tlCur ? (tlCur.warn || '') : '',
+      tlCurRows: tlCur ? [['When (' + TLX.zone + ')', tlCur.t + ':00'], ['UTC', tlCur.utc]].concat(tlCur.acct ? [['Account', tlCur.acct]] : []).concat(tlCur.rows).concat([['Computer', tlCur.computer || 'WORKSTATION-01'], ['Record ID', tlCur.recId || ('laptop-' + tlCur.id + '-3f9c2a1e7b')]]).map(function (x) { return { k: x[0], v: x[1], style: /Source|path|SHA|Record ID/.test(x[0]) ? 'font-family: ui-monospace, Consolas, monospace; font-size: 12px;' : '' }; }) : [],
+      tlPinLabel: tlCur && tlPins[tlCur.id] ? 'Unpin' : 'Pin to case', tlPinCur: function () { if (tlCur) { self.tlSetPin(tlCur.id, !tlPins[tlCur.id]); } },
+      tlTagChips: (TLX.tags || ['Key event', 'Attacker', 'User', 'Our IT', 'Follow up']).map(function (t) { var cur = tlCur ? (tlTagsOf[tlCur.id] || []) : []; var on = cur.indexOf(t) >= 0; return { label: (on ? '✓ ' : '') + t, pick: function () { if (!tlCur) { return; } var a = cur.slice(); var i = a.indexOf(t); if (i >= 0) { a.splice(i, 1); } else { a.push(t); } self.tlSetTags(tlCur.id, a); }, style: 'min-height: 28px; padding: 0 10px; border-radius: 999px; font-size: 12px; ' + (on ? 'border: 0; background: #123047; color: #ffffff; font-weight: 600;' : 'border: 1px solid #c6c6c8; background: #ffffff; color: #3c3c43;') }; }),
+      tlFindingCur: function () { if (tlCur) { self.tlMakeFinding(tlCur); } },
+      tlCurNote: tlCur ? (tlNotes[tlCur.id] || '') : '', tlOnNote: function (e) { if (tlCur) { self.tlTypeNote(tlCur.id, e.target.value); } }, tlNoteBlur: function (e) { if (tlCur) { self.tlSaveNote(tlCur.id, e.target.value); } },
+      cmTimeline: function () { self.tlOpen(cmM, cmK); }
+    };
     // ===== persistence explorer (prototype: PE_SAMPLE; the app supplies the real one through peModel())
     var PEX = self.peModel ? self.peModel() : PE_SAMPLE;
     var peRank = { review: 0, notyours: 1, unknown: 2, known: 3, yours: 4, microsoft: 5 };
@@ -1637,10 +1703,10 @@ class Component extends DCLogic {
     };
     var olKv = olK ? olVals.olKeys.filter(function (x, i) { return OL_KEYS[i][0] === olK[0]; })[0] : null;
     olVals.olDetSetDraft = olKv ? olKv.setDraft : null; olVals.olDetSave = olKv ? olKv.save : null; olVals.olDetGet = olKv ? olKv.get : null; olVals.olDetTest = olKv ? olKv.test : null; olVals.olDetRemove = olKv ? olKv.remove : null;
-    var ws = s.screen === 'email' || s.screen === 'upd' || s.screen === 'cases' || s.screen === 'findings' || s.screen === 'remote' || s.screen === 'persist' || (s.screen === 'settings' && (s.setTab === 'online' || s.setTab === 'itp')) || s.screen === 'itwiz';
+    var ws = s.screen === 'email' || s.screen === 'upd' || s.screen === 'cases' || s.screen === 'findings' || s.screen === 'remote' || s.screen === 'persist' || s.screen === 'timeline' || (s.screen === 'settings' && (s.setTab === 'online' || s.setTab === 'itp')) || s.screen === 'itwiz';
     var shellVals = { mainWs: ws ? 'yes' : 'no', mainStyle: 'flex: 1; min-width: 0; min-height: 0; box-sizing: border-box; display: flex; flex-direction: column; ' + (ws ? 'overflow: hidden; padding: 0; gap: 0;' : 'overflow-y: auto; padding: 28px 32px; gap: 24px;'),
       setRootStyle: (s.setTab === 'online' || s.setTab === 'itp') ? 'flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 16px; padding: 24px 28px; box-sizing: border-box;' : 'display: flex; flex-direction: column; gap: 20px;' };
-    return Object.assign(eVals, fVals, olVals, shellVals, uVals, cmVals, fdVals, itVals, raVals, peVals, {
+    return Object.assign(eVals, fVals, olVals, shellVals, uVals, cmVals, fdVals, itVals, raVals, peVals, tlVals, {
       internal: internal, windowTitle: titles[s.screen] + (internal ? ' - Internal edition' : ''),
       toast: s.toast, closeToast: function () { self.setState({ toast: '' }); },
       navMain: navMain, navMore: navMore,
