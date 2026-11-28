@@ -29,7 +29,7 @@
 
   // Screens that still open their current window (same engine) until they move into this one.
   function list(a) { return a ? (Array.isArray(a) ? a : [a]) : []; }
-  var CLASSIC = { usage: 'Usage-Wizard.ps1', evidence: 'Evidence-Wizard.ps1', case: 'Case-Timeline.ps1', offline: 'PE-Start.ps1' };
+  var CLASSIC = { evidence: 'Evidence-Wizard.ps1', case: 'Case-Timeline.ps1', offline: 'PE-Start.ps1' };
   var CLASSIC_NAME = { health: 'IT health check', usage: 'Computer usage timeline', evidence: 'Evidence timeline', case: 'Case timeline', offline: 'Offline examination', settings: 'Settings' };
   var STEP_LABEL = { Done: 'Done', Running: 'Running', Partial: 'Partial', Failed: 'Failed', Skipped: 'Skipped', Unavailable: 'Not available', Waiting: 'Waiting' };
   var STEP_COLOR = { Done: '#34c759', Running: '#0a6cdb', Partial: '#ff9500', Failed: '#ff3b30', Skipped: '#c6c6c8', Unavailable: '#c6c6c8', Waiting: '#c6c6c8' };
@@ -110,6 +110,7 @@
       }
       super.go(screen, extra);
       if (screen === 'health') { this.hcLoad(extra); }
+      if (screen === 'usage') { this.usLoad(extra); }
       if (screen === 'diag') { this.dgLoad(); }
       if (screen === 'settings') { this.loadComponents(); this.loadSettings(); this.loadKeys(); }
       if (screen === 'email') { this.loadEmailList(); this.checkNet(); if (!extra || !extra.eQuick) { this.setState({ eQuick: false }); } }
@@ -150,6 +151,65 @@
       var t = this.state.appDg; if (!t) { return { runs: 0, days: 14, items: [], cats: [], env: [] }; }
       return { runs: t.Runs, days: t.Days, items: list(t.Items).map(function (d) { return { cat: d.Cat, key: d.Key, kind: d.Kind, title: d.Title, help: d.Help, where: d.Where }; }),
         cats: list(t.Categories).map(function (c) { return [c.Key, c.Label + ' ' + c.Count]; }), env: list(t.Env).map(function (e) { return [e.K, e.V || '–']; }) };
+    }
+    // ----- computer usage timeline (Phase 15b): the same engine (Usage-Run.ps1), in this window
+    usLoad(extra) {
+      var self = this; clearTimeout(this.usTimer);
+      call('usageSetup').then(function (r) {
+        var users = list(r.Users), s = self.state, pad = function (n) { return (n < 10 ? '0' : '') + n; }, iso = function (d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
+        var st = { appUsSetup: r };
+        if (!s.appUsSetup) { var d1 = new Date(), d0 = new Date(); d0.setDate(d0.getDate() - 13); st.uFrom = iso(d0); st.uTo = iso(d1); st.uSchedule = ''; st.uSites = ''; }
+        if (!users.some(function (u) { return u.Name === s.uUser; })) { st.uUser = users.length ? users[0].Name : ''; }
+        self.setState(st);
+        if (r.Running) { self.setState({ usRun: r.Running, uStage: 'running' }); self.usPoll(); }
+        else if (extra && extra.uStage === 'results') { self.usShowRun(''); }
+        else if (s.uStage === 'running' && !s.appUsStatus) { self.setState({ uStage: 'form' }); }
+      }, function (e) { self.say(e.message); });
+    }
+    buildUsage() {
+      var self = this, s = this.state;
+      var a = { User: s.uUser, From: s.uFrom, To: s.uTo, WorkStart: s.uStart, WorkEnd: s.uEnd, WorkDays: s.uWorkDays || [1, 2, 3, 4, 5], Sites: s.uSites || '', Claims: s.uSchedule || '', KeepFull: !!s.uFullUrls, Shadow: s.uShadow !== false, CaseNumber: s.uCase || '', Examiner: s.examiner || '' };
+      call('usageStart', a).then(function (r) { self.setState({ usRun: r.Run, uStage: 'running', appUsStatus: null, appUsResult: null, uMsg: '', toast: '' }); self.usPoll(); },
+        function (e) { self.setState({ uMsg: e.message, uMsgKind: 'err' }); });
+    }
+    usPoll() {
+      var self = this; clearTimeout(this.usTimer); var run = this.state.usRun; if (!run) { return; }
+      call('usageStatus', { Run: run }).then(function (st) {
+        if (self.state.usRun !== run) { return; }
+        self.setState({ appUsStatus: st });
+        if (st.State === 'done') { self.usShowRun(run, true); return; }
+        if (st.State === 'running' && self.state.screen === 'usage') { self.usTimer = setTimeout(function () { self.usPoll(); }, 2000); }
+      }, function (e) { self.say(e.message); });
+    }
+    usStop() { var self = this; call('usageStop', { Run: this.state.usRun }).then(function () { self.setState({ toast: 'Stopped. Nothing was changed on this computer.' }); self.usPoll(); }, function (e) { self.say(e.message); }); }
+    usShowRun(run, justNow) {
+      var self = this;
+      call('usageResult', run ? { Run: run } : {}).then(function (r) { var t = JSON.parse(r.Json); self.setState({ appUsResult: t, usRun: t.Run, uStage: 'results', uTab: 'summary', uDay: 0, toast: justNow ? 'Timeline built. The report and the PDF summary are saved in Reports.' : self.state.toast }); }, function (e) { self.say(e.message); });
+    }
+    usOpen(kind) { var t = this.state.appUsResult; if (!t) { return; } var p = kind === 'pdf' ? (t.Pdf || t.Html) : t.Folder; if (p) { this.open(p, false); } }
+    usPickSchedule() { var self = this; call('pickFile', { Filter: 'CSV files (*.csv)|*.csv' }).then(function (p) { if (p) { self.setState({ uSchedule: p, uMsg: '', uMsgKind: '' }); } }, function (e) { self.say(e.message); }); }
+    usTemplate() { var self = this; call('usageTemplate').then(function (r) { self.setState({ uSchedule: r.Path, uMsg: 'Template created and selected (it opens in Notepad). Replace the example rows with the schedule you were given, save, then build the timeline.', uMsgKind: 'ok' }); }, function (e) { self.say(e.message); }); }
+    usModel() {
+      var su = this.state.appUsSetup, st = this.state.appUsStatus, r = this.state.appUsResult;
+      var M = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      var day = function (w) { return w ? M[+w.slice(5, 7) - 1] + ' ' + (+w.slice(8, 10)) : ''; };
+      var clock = function (hm) { if (!hm) { return ''; } var h = +hm.slice(0, 2), m = hm.slice(3, 5); return (h % 12 || 12) + ':' + m + ' ' + (h < 12 ? 'AM' : 'PM'); };
+      var span = function (a, b) { if (!a) { return ''; } var e = new Date(b.replace(' ', 'T')); e.setMinutes(e.getMinutes() - 1); return day(a) + ' – ' + M[e.getMonth()] + ' ' + e.getDate() + ', ' + e.getFullYear(); };
+      var mins = function (n) { n = Math.round(n); return n >= 60 ? Math.floor(n / 60) + ' h ' + (n % 60) + ' m' : n + ' m'; };
+      var m = { users: list(su && su.Users).map(function (u) { return { v: u.Name, last: u.LastSignIn ? day(u.LastSignIn) + ', ' + u.LastSignIn.slice(0, 4) : '' }; }), status: null, result: null };
+      if (st) { m.status = { pct: st.Percent, text: st.State === 'running' ? st.Text : (st.State === 'done' ? 'Finished' : 'Stopped at ' + st.Percent + '%'), left: st.Left, state: st.State, err: st.Error, user: st.User, period: span(st.From, st.To) }; }
+      else if (this.state.uStage === 'running') { m.status = { pct: 0, text: 'Starting', left: '', state: 'running', err: '', user: this.state.uUser, period: '' }; }
+      if (r) {
+        var col = { High: '#ff3b30', Medium: '#ff9500' };
+        m.result = { user: r.User, sub: span(r.From, r.To) + ' · work hours ' + clock(r.WorkStart) + '–' + clock(r.WorkEnd) + ' · ' + r.Computer, lead: r.Lead, avg: r.AvgWorkDayHours, outside: r.OutsideDays, nonWork: r.NonWorkPct, sites: r.Sites, keepFull: r.KeepFull, warnings: list(r.Warnings),
+          points: list(r.Concerns).map(function (c) { return [col[c.Level] || '#8e8e93', c.Title + (c.Detail ? '. ' + c.Detail : '')]; }).concat(list(r.Normal).map(function (x) { return ['#0a6cdb', x]; }), list(r.Notes).map(function (x) { return ['#8e8e93', x]; }), r.HasClaims ? [] : [['#8e8e93', 'No claimed schedule was given.']]),
+          claims: list(r.Claims).map(function (c) { return { when: day(c.Start) + ' · ' + clock(c.Start.slice(11, 16)) + '–' + clock(c.End.slice(11, 16)), activity: c.Activity, expected: c.Expected, match: c.Match }; }),
+          cats: list(r.Categories).map(function (c) { return [c.Name, c.Pct]; }),
+          days: list(r.Days).map(function (d) { return { day: d.Day, label: d.Label, work: d.WorkHours, other: d.OtherHours, firstInput: d.FirstInput ? clock(d.FirstInput.slice(0, 5)) : '', lastInput: d.LastInput ? clock(d.LastInput.slice(0, 5)) : '', inUse: d.InUseHours, outside: d.OutsideMinutes, locked: d.LockedMinutes, pages: d.Pages }; }),
+          top: list(r.TopSites).map(function (x) { var how = []; if (x.Clicked) { how.push(x.Clicked + ' from links'); } if (x.Typed) { how.push(x.Typed + ' typed'); } if (x.FromOther) { how.push(x.FromOther + ' from other programs'); } return { site: x.Site, cat: x.Category, time: mins(x.Minutes), visits: x.Visits, how: how.join(', ') }; }),
+          searchNote: r.Searches + ' search' + (r.Searches === 1 ? '' : 'es') + ' and ' + r.Pages + ' pages opened in the period; the full lists are in the report, searches.csv and pages-opened.csv.' };
+      }
+      return m;
     }
     // ----- IT health check (Phase 15a): the same check engine (Health-Run.ps1), in this window
     hcLoad(extra) {

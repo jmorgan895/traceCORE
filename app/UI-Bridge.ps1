@@ -18,6 +18,7 @@ $script:UiHere=[IO.Path]::GetDirectoryName($PSCommandPath)
 . (Join-Path $script:UiHere 'V72-Updates.ps1')
 . (Join-Path $script:UiHere 'V74-Trust.ps1')
 . (Join-Path $script:UiHere 'V74-HealthUi.ps1')
+. (Join-Path $script:UiHere 'V74-UsageUi.ps1')
 
 function Get-UiDataRoot {
     # Where Reports, Cases and the case inputs live: the drive root next to traceCORE.exe (RAR_DATA), or the app folder.
@@ -355,6 +356,7 @@ $script:UiCommands=@{
     traceStart={param($a) Start-UiTrace $a};traceProgress={param($a) Get-UiTraceProgress $a};traceStop={param($a) Stop-UiTrace $a};traceActive={Get-UiActiveTrace}
     open={param($a) Open-UiPath $a};classic={param($a) Open-UiClassic $a};diagnostics={Save-UiDiagnostics};diagSummary={Get-UiDiagnostics}
     healthSetup={Get-UiHealthSetup};healthStart={param($a) Invoke-UiHealthStart $a};healthStatus={param($a) Get-UiHealthStatus $a};healthStop={param($a) Invoke-UiHealthStop $a};healthResult={param($a) Get-UiHealthResult $a};healthRebuild={param($a) Invoke-UiHealthRebuild $a}
+    usageSetup={Get-UiUsageSetup};usageStart={param($a) Invoke-UiUsageStart $a};usageStatus={param($a) Get-UiUsageStatus $a};usageStop={param($a) Invoke-UiUsageStop $a};usageResult={param($a) Get-UiUsageResult $a};usageTemplate={Invoke-UiUsageTemplate}
     components={Get-UiComponents};componentDownload={param($a) Invoke-UiComponentDownload $a};componentLink={param($a) Invoke-UiComponentLink $a};componentUnlink={param($a) Remove-TcComponent -Id ([string]$a.Id);Get-UiComponents}
     emailCheck={param($a) Invoke-UiEmailCheck $a};emailOnline={param($a) Invoke-UiEmailOnline $a};emailReport={param($a) Get-UiEmailReport $a};emailList={Get-UiEmailList};netCheck={Test-UiInternet}
     casesTree={Get-UiCasesJson};caseNewClient={param($a) [void](Invoke-UiCaseNewClient $a);Get-UiCasesJson};caseSaveProfile={param($a) [void](Invoke-UiCaseSaveProfile $a);Get-UiCasesJson};caseNewMatter={param($a) [void](Invoke-UiCaseNewMatter $a);Get-UiCasesJson}

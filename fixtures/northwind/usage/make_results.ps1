@@ -1,0 +1,29 @@
+# Made-up results of a computer usage timeline for traceCORE's tests (user "sam" on WORKSTATION-01 of the fictitious
+# Northwind Shelters, 2-12 Nov 2026), in the files the usage timeline writes, so the screen can be tested without Windows.
+# Usage: pwsh make_results.ps1 <results folder>
+param([string]$Out)
+$ErrorActionPreference='Stop'
+[void](New-Item -ItemType Directory -Force -Path $Out)
+$u8=New-Object Text.UTF8Encoding $false
+$days=@(
+ @('2026-11-02',412,350,20,'08:02:11','16:41:05',0,35,61),@('2026-11-03',430,384,24,'07:58:40','17:44:02',62,30,70),@('2026-11-04',214,186,54,'10:52:10','15:30:00',0,55,22),
+ @('2026-11-05',400,360,30,'08:05:00','16:20:00',0,25,58),@('2026-11-06',396,312,84,'08:10:00','18:20:00',78,40,66),@('2026-11-09',415,396,18,'07:55:00','16:35:00',0,32,60),
+ @('2026-11-10',402,354,48,'08:00:00','17:10:00',40,28,63),@('2026-11-11',398,372,24,'08:01:00','16:30:00',0,30,59),@('2026-11-12',306,264,42,'08:30:00','14:45:00',0,20,41))
+$rows=foreach($d in $days){[pscustomobject]@{Date=$d[0];FirstInput=($d[0]+' '+$d[4]);LastInput=($d[0]+' '+$d[5]);InUseMinutes=[Math]::Round($d[1]*0.8,1);OnScreenMinutes=$d[1];WebBrowserMinutes=[Math]::Round($d[1]*0.4,1);WebInWorkHoursMinutes=[Math]::Round($d[1]*0.35,1);WorkSiteMinutes=$d[2];NonWorkSiteMinutes=$d[3];InUseOutsideWorkHoursMinutes=$d[6];LockedMinutes=$d[7];AsleepOffMinutes=0;PagesOpened=$d[8]}}
+$rows | Export-Csv -LiteralPath (Join-Path $Out 'days.csv') -NoTypeInformation -Encoding UTF8
+$sites=@(@('portal.northwind.example','Work sites',920,140),@('outlook.office.com','Microsoft 365',610,220),@('bank.example','Banking / finance',95,18),@('news.example','News / entertainment',140,31),@('video.example','Video / streaming',88,6),@('shop.example','Shopping',40,9))
+$sites | ForEach-Object {[pscustomobject]@{Site=$_[0];Category=$_[1];EstimatedMinutes=$_[2];Visits=$_[3];ClickedLinks=[int]($_[3]/2);Typed=3;FromOtherPrograms=1;Searches=0;FirstVisit='2026-11-02 08:10:00';LastVisit='2026-11-12 14:30:00'}} | Export-Csv -LiteralPath (Join-Path $Out 'websites.csv') -NoTypeInformation -Encoding UTF8
+@([pscustomobject]@{TimeLocal='2026-11-04 11:02:00';User='sam';Browser='Edge';Term='change vendor bank details';Engine='Bing';Source='history'},[pscustomobject]@{TimeLocal='2026-11-06 17:20:00';User='sam';Browser='Edge';Term='weekend weather';Engine='Bing';Source='history'}) | Export-Csv -LiteralPath (Join-Path $Out 'searches.csv') -NoTypeInformation -Encoding UTF8
+@([pscustomobject]@{StartLocal='2026-11-03 08:00:00';EndLocal='2026-11-03 10:00:00';Claim='Vendor invoices';Expected='portal; excel';Minutes=120;InUseMinutes=100;OnScreenMinutes=110;WebMinutes=60;NonWorkSiteMinutes=0;AsleepOffMinutes=0;LockedMinutes=0;TopPrograms='msedge 60m';TopSites='portal.northwind.example 55m';PagesOpened=20;ExpectedMatchPercent=82},
+  [pscustomobject]@{StartLocal='2026-11-04 09:00:00';EndLocal='2026-11-04 11:00:00';Claim='Month-end reconciliation';Expected='quickbooks; excel';Minutes=120;InUseMinutes=20;OnScreenMinutes=30;WebMinutes=20;NonWorkSiteMinutes=10;AsleepOffMinutes=0;LockedMinutes=55;TopPrograms='msedge 20m';TopSites='news.example 10m';PagesOpened=6;ExpectedMatchPercent=18}) | Export-Csv -LiteralPath (Join-Path $Out 'claimed-schedule-compared.csv') -NoTypeInformation -Encoding UTF8
+$sum=[pscustomobject]@{Computer='WORKSTATION-01';User='sam';From='2026-11-02 00:00';To='2026-11-13 00:00';WorkText='Mon, Tue, Wed, Thu, Fri 08:00-16:30';WorkSites='portal.northwind.example';CaseNumber='NW-2026-14';Examiner='Example Tech';Produced='2026-11-13 09:00';KeepFullAddresses=$false
+  Lead='sam used WORKSTATION-01 on 9 day(s) between November 2 and November 12, 2026, typically from 8:02 AM to 4:41 PM on work days, with about 5.4 hours of keyboard/mouse activity per day of use. A web browser was in front for 40% of screen time, and about 9% of screen time (5.7 h) was on non-work sites.'
+  NonWorkPct=9;Concerns=@([pscustomobject]@{Level='High';Title='1 of 2 claimed activities not supported by the computer record';Detail='Less than 25% of on-screen time matched the expected programs or sites for: Nov 4 9:00-11:00 AM "Month-end reconciliation".'},[pscustomobject]@{Level='Medium';Title='Use outside work hours on 3 days (Nov 3, Nov 6, Nov 10)';Detail='3.0 hours in total.'})
+  Normal=@('Non-work browsing was low: about 9% of screen time.');Notes=@('Personal banking or finance sites (1).')
+  Totals=[pscustomobject]@{InUseMinutes=2700;OnScreenMinutes=3373;WebMinutes=1349;NonWorkSiteMinutes=344;PagesOpened=500};Categories=@([pscustomobject]@{Name='Work sites';Minutes=920},[pscustomobject]@{Name='Microsoft 365';Minutes=610},[pscustomobject]@{Name='News / entertainment';Minutes=140},[pscustomobject]@{Name='Banking / finance';Minutes=95},[pscustomobject]@{Name='Video / streaming';Minutes=88},[pscustomobject]@{Name='Shopping';Minutes=40})
+  NoProgramRecords=$false;NoBrowserHistory=$false}
+[IO.File]::WriteAllText((Join-Path $Out 'summary.json'),(ConvertTo-Json -InputObject $sum -Depth 5),$u8)
+[IO.File]::WriteAllText((Join-Path $Out 'request.json'),(ConvertTo-Json -InputObject ([pscustomobject]@{Profiles=@('sam');Start='2026-11-02 00:00';End='2026-11-13 00:00';WorkStart='08:00';WorkEnd='16:30';WorkDays=@(1,2,3,4,5);WorkSites='portal.northwind.example';ClaimsPath='claimed-schedule-provided.csv';KeepFullAddresses=$false;AllowShadowCopy=$true;CaseNumber='NW-2026-14';Examiner='Example Tech';OutputDirectory=$Out})),$u8)
+[IO.File]::WriteAllText((Join-Path $Out 'progress.json'),'{"Percent":100,"Text":"Finished: 45 h in use, 22 h web, 500 pages opened","Done":true,"Report":"","Error":""}',$u8)
+[IO.File]::WriteAllText((Join-Path $Out 'Usage-Timeline_sam_20261102-20261113.html'),'<html><body>made-up report</body></html>',$u8)
+[IO.File]::WriteAllText((Join-Path $Out 'Usage-Timeline_sam_20261102-20261113.pdf'),'%PDF-1.4 made-up',$u8)

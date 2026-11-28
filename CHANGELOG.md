@@ -2,6 +2,17 @@
 
 ## Unreleased (7.4 work)
 
+- **Computer usage timeline in the main window**: no more separate window. Choose the Windows user (read from the
+  computer, with when each last signed in), the period, work hours and work days, the work websites, an optional
+  claimed schedule (choose a CSV or create one from the template), whether to keep full web addresses and whether to
+  use a shadow copy, and the case number. Wrong choices are refused with what to fix. While it builds: progress, the
+  current step, time left and Stop; you can leave the screen and come back. Results: the executive summary (the
+  summary sentence, key figures, what is worth discussing, the claimed schedule compared), day by day (work and other
+  hours, first and last input, locked time, use outside work hours) and websites (categories, the most used sites and
+  how they were opened, searches), with warnings when no program-usage records or no browser history were found, and
+  Open executive summary (PDF) / Open folder / Change and rebuild.
+- **Usage engine**: also writes summary.json (the executive summary the PDF already has) for the screen. Otherwise
+  unchanged: read only, results in Reports with SHA-256 fingerprints.
 - **IT health check in the main window**: no more separate window. Choose the areas, the period and the advanced
   options (Sysinternals tools, battery report, network test, missing-updates and winget searches, Fix-it script, ticket,
   technician, reason); the screen says when it is not running as administrator and when a case is open (no Fix-it

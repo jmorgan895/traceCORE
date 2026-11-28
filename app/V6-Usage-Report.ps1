@@ -278,6 +278,14 @@ function Invoke-UsageTimeline {
         Write-UsHtml $M $meta $br.Visits $br.Searches $br.Downloads $br.Coverage $script:Us.Sources.ToArray() $html
         Set-UsProgress 92 'Writing the PDF summary'
         try{Write-UsPdf $M $meta $pdf $Root}catch{Write-UsLog ('PDF: '+$_.Exception.Message)}
+        # 7.4: the executive summary and totals for the screen (the same figures the PDF shows)
+        try{$ex=Get-UsProp $meta 'Exec' $null;$sum=[pscustomobject]@{Computer=$meta.Computer;User=$meta.User;From=$from.ToString('yyyy-MM-dd HH:mm');To=$to.ToString('yyyy-MM-dd HH:mm');WorkText=$workText;WorkSites=$meta.WorkSites;CaseNumber=$meta.CaseNumber;Examiner=$meta.Examiner;Produced=$meta.Produced
+            KeepFullAddresses=[bool](Get-UsProp $q 'KeepFullAddresses' $false);Lead=[string](Get-UsProp $ex 'Lead' '');NonWorkPct=[int](Get-UsProp $ex 'NonWorkPct' 0)
+            Concerns=@(@(Get-UsProp $ex 'Concerns' @()) | ForEach-Object {[pscustomobject]@{Level=[string]$_.Level;Title=[string]$_.Title;Detail=[string]$_.Detail}});Normal=@(Get-UsProp $ex 'Normal' @());Notes=@(Get-UsProp $ex 'Notes' @())
+            Totals=[pscustomobject]@{InUseMinutes=[Math]::Round($M.Totals.InputSeconds/60);OnScreenMinutes=[Math]::Round($M.Totals.OnScreenSeconds/60);WebMinutes=[Math]::Round($M.Totals.InternetSeconds/60);NonWorkSiteMinutes=[Math]::Round($M.Totals.NonWorkSiteSeconds/60);PagesOpened=[int]$M.Totals.PagesOpened}
+            Categories=@(@($M.Categories.GetEnumerator()) | Sort-Object Value -Descending | ForEach-Object {[pscustomobject]@{Name=[string]$_.Key;Minutes=[Math]::Round([double]$_.Value/60,1)}})
+            NoProgramRecords=(-not @($slots).Count);NoBrowserHistory=(-not @($br.Visits).Count)}
+            [IO.File]::WriteAllText((Join-Path $out 'summary.json'),(ConvertTo-Json -InputObject $sum -Depth 5),(New-Object Text.UTF8Encoding $false))}catch{Write-UsLog ('summary.json: '+$_.Exception.Message)}
         Copy-Item -LiteralPath $RequestPath -Destination (Join-Path $out 'request.json') -Force -ErrorAction SilentlyContinue
         Set-UsProgress 97 'Fingerprinting the results'
         $hashes=@(Get-ChildItem -LiteralPath $out -File | Where-Object {$_.Name -notin @('progress.json','SHA256-results.csv')} | ForEach-Object {[pscustomobject]@{File=$_.Name;Bytes=$_.Length;SHA256=(Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash}})

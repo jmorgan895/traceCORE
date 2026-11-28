@@ -1086,40 +1086,45 @@ class Component extends DCLogic {
     var fixItems = fixDefs.map(function (x) { return { name: x[1], by: x[2], on: s.fix[x[0]], toggle: function () { var f = copy(s.fix); f[x[0]] = !f[x[0]]; self.setState({ fix: f }); } }; });
     var hasFixit = HR ? !!HR.fix : (s.ranNow ? s.lastHadFix : true);
 
-    // ===== usage
+    // ===== usage (prototype: sample data; the app supplies the real timeline through usModel())
+    var UX = self.usModel ? self.usModel() : null, US = UX && UX.status, UR = UX && UX.result;
     var hrsOk = /^(1[0-2]|0?[1-9]):[0-5][0-9] ?(AM|PM)$/i;
     function fmtDate(iso) { var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || ''); if (!m) { return iso; } var mon = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][parseInt(m[2], 10) - 1]; return mon + ' ' + parseInt(m[3], 10); }
     var uPeriodText = fmtDate(s.uFrom) + ' – ' + fmtDate(s.uTo) + ', ' + (s.uTo || '').slice(0, 4);
-    var uHasSchedule = !!s.uSchedule;
-    var maxDay = 8;
-    var uDays = U_DAYS.map(function (d, i) {
+    var uHasSchedule = UR ? UR.claims.length > 0 : !!s.uSchedule;
+    var U_D = UR ? UR.days.map(function (d) { return [d.day, d.label, d.work, d.other, d]; }) : U_DAYS;
+    var maxDay = Math.max(8, Math.ceil(Math.max.apply(null, U_D.map(function (d) { return d[2] + d[3]; }).concat([0]))));
+    var uDays = U_D.map(function (d, i) {
       var on = s.uDay === i;
       return {
-        label: d[0] + ' ' + d[1].replace('Nov ', ''), total: (d[2] + d[3]).toFixed(1), on: on, aria: d[0] + ' ' + d[1] + ': ' + (d[2] + d[3]).toFixed(1) + ' hours on screen',
+        label: d[0] + ' ' + d[1].replace(/^[A-Z][a-z]{2} /, ''), total: (d[2] + d[3]).toFixed(1), on: on, aria: d[0] + ' ' + d[1] + ': ' + (d[2] + d[3]).toFixed(1) + ' hours on screen',
         work: 'width: 100%; border-radius: 0 0 6px 6px; background: #0a6cdb; height: ' + Math.round(d[2] / maxDay * 150) + 'px;',
         other: 'width: 100%; border-radius: 6px 6px 0 0; background: #ff9500; height: ' + Math.round(d[3] / maxDay * 150) + 'px;',
         col: 'flex: 1 0 44px; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 4px; height: 100%; padding: 6px 4px; border-radius: 10px; border: 0; ' + (on ? 'background: #e8f1fc;' : 'background: transparent;'),
         pick: function () { self.setState({ uDay: i }); }
       };
     });
-    var dd = U_DAYS[s.uDay] || U_DAYS[0];
-    var uDay = { title: dd[0] + ' ' + dd[1] + ' · ' + (dd[2] + dd[3]).toFixed(1) + ' hours on screen', text: dd[1] === 'Nov 4' ? 'Low computer activity: first input 10:52 AM. Locked 12:10–1:05 PM. Excel and QuickBooks Online on screen 1.4 hours.' : (dd[1] === 'Nov 6' ? 'Use outside work hours: 5:02–6:20 PM (Edge: news and video sites).' : 'Mostly Outlook, Excel, Edge (accounting.example, examplebank.com) and Teams within work hours.') };
-    var uStats = [['5.5 h', 'on screen per work day'], ['3', 'days with use outside work hours'], ['9%', 'non-work browsing'], ['412', 'websites visited']].map(function (x) { return { n: x[0], label: x[1] }; });
-    var uPoints = [
+    var dd = U_D[s.uDay] || U_D[0] || ['', '', 0, 0];
+    var uDay = dd[4] ? { title: dd[0] + ' ' + dd[1] + ' · ' + (dd[2] + dd[3]).toFixed(1) + ' hours on screen', text: (dd[4].firstInput ? 'First input ' + dd[4].firstInput + ', last ' + dd[4].lastInput + '. ' : 'No keyboard or mouse use recorded. ') + 'In use ' + dd[4].inUse + ' h' + (dd[4].other ? ', of which ' + dd[4].other + ' h on non-work sites' : '') + '. ' + (dd[4].outside ? 'Use outside work hours: ' + dd[4].outside + ' min. ' : '') + (dd[4].locked ? 'Locked ' + dd[4].locked + ' min. ' : '') + dd[4].pages + ' pages opened.' } : { title: dd[0] + ' ' + dd[1] + ' · ' + (dd[2] + dd[3]).toFixed(1) + ' hours on screen', text: dd[1] === 'Nov 4' ? 'Low computer activity: first input 10:52 AM. Locked 12:10–1:05 PM. Excel and QuickBooks Online on screen 1.4 hours.' : (dd[1] === 'Nov 6' ? 'Use outside work hours: 5:02–6:20 PM (Edge: news and video sites).' : 'Mostly Outlook, Excel, Edge (accounting.example, examplebank.com) and Teams within work hours.') };
+    var uStats = (UR ? [[UR.avg + ' h', 'on screen per work day'], [String(UR.outside), 'days with use outside work hours'], [UR.nonWork + '%', 'non-work browsing'], [String(UR.sites), 'websites visited']] : [['5.5 h', 'on screen per work day'], ['3', 'days with use outside work hours'], ['9%', 'non-work browsing'], ['412', 'websites visited']]).map(function (x) { return { n: x[0], label: x[1] }; });
+    var uPoints = (UR ? UR.points : [
       ['#0a6cdb', 'Computer activity on work days: about 5.5 hours a day on screen, lowest on Nov 4 (3.1 hours).'],
       ['#ff9500', 'Use outside work hours: 3 days (Nov 3, Nov 6, Nov 10), 2.1 hours in total.'],
       ['#ff9500', 'Some non-work browsing: about 9% of browsing time. Largest categories: News / entertainment, Video / streaming.'],
       ['#8e8e93', 'Personal banking or finance sites (2).'],
       [uHasSchedule ? '#ff9500' : '#8e8e93', uHasSchedule ? 'Less than 25% of on-screen time matched the expected programs or sites for: Nov 4 9:00–11:00 AM "Month-end reconciliation".' : 'No claimed schedule was given.']
-    ].map(function (x) { return { dot: dot(x[0]), text: x[1] }; });
-    var uSched = [
+    ]).map(function (x) { return { dot: dot(x[0]), text: x[1] }; });
+    var uSched = UR ? UR.claims.map(function (c) { return { when: c.when, activity: c.activity, expected: c.expected, match: c.match >= 0 ? c.match + '% ON SCREEN' : 'NO EXPECTED LIST', pill: pill(c.match < 0 ? 'gray' : c.match >= 50 ? 'green' : c.match >= 25 ? 'blue' : 'orange') }; }) : [
       { when: 'Nov 3 · 8:00–10:00 AM', activity: 'Vendor invoices', expected: 'accounting; excel', match: '82% ON SCREEN', pill: pill('green') },
       { when: 'Nov 4 · 9:00–11:00 AM', activity: 'Month-end reconciliation', expected: 'quickbooks; excel', match: '18% ON SCREEN', pill: pill('orange') },
       { when: 'Nov 10 · 1:00–3:00 PM', activity: 'Payroll entry', expected: 'payroll; excel', match: '71% ON SCREEN', pill: pill('green') }
     ];
-    var uCats = U_CATS.map(function (c, i) { return { name: c[0], pct: c[1] + '%', bar: 'height: 10px; border-radius: 999px; width: ' + c[1] + '%; background: ' + (i === 0 ? '#0a6cdb' : '#ff9500') + ';' }; });
+    var uCats = (UR ? UR.cats : U_CATS).map(function (c, i) { return { name: c[0], pct: c[1] + '%', bar: 'height: 10px; border-radius: 999px; width: ' + c[1] + '%; background: ' + (i === 0 ? '#0a6cdb' : '#ff9500') + ';' }; });
     var uTabs = [['summary', 'Executive summary'], ['days', 'Day by day'], ['sites', 'Websites']].map(function (t) { return { label: t[1], on: s.uTab === t[0], style: seg(s.uTab === t[0]), go: function () { self.setState({ uTab: t[0] }); } }; });
     var uStepIdx = Math.min(U_STEPS.length - 1, Math.floor(s.uProgress / (100 / U_STEPS.length)));
+    var uWd = s.uWorkDays || [1, 2, 3, 4, 5], uP = US ? US.pct : s.uProgress;
+    var uWeek = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(function (n, i) { var on = uWd.indexOf(i) >= 0;
+      return { name: n, on: on, toggle: function () { var w = uWd.filter(function (x) { return x !== i; }); if (!on) { w.push(i); w.sort(); } self.setState({ uWorkDays: w }); }, style: 'min-height: 36px; min-width: 48px; padding: 0 10px; border-radius: 999px; font-size: 13px; font-weight: 600; ' + (on ? 'border: 0; background: #0a6cdb; color: #ffffff;' : 'border: 1px solid #c6c6c8; background: #ffffff; color: #3c3c43;') }; });
 
     // ===== evidence
     var evTabs = [['add', '1  Add evidence'], ['check', '2  Check what was read'], ['known', '3  Known numbers and IPs'], ['build', '4  Build the timeline']].map(function (t) { return { label: t[1], on: s.evTab === t[0], style: seg(s.evTab === t[0]), go: function () { self.setState({ evTab: t[0] }); } }; });
@@ -1966,7 +1971,7 @@ class Component extends DCLogic {
       goComponents: function () { self.go('settings', { setTab: 'components', comp: 'sysinternals' }); },
       goUsbHowTo: function () { self.go('checks', { guideOpen: 'Setting up the dedicated flash drive' }); },
       openReadMe: function () { self.say(OTHER_NOTE + 'READ-ME.txt in Notepad.'); },
-      openFolder: function () { if (s.screen === 'health' && self.hcOpen) { self.hcOpen('folder'); return; } self.say(OTHER_NOTE + 'the folder in File Explorer.'); },
+      openFolder: function () { if (s.screen === 'health' && self.hcOpen) { self.hcOpen('folder'); return; } if (s.screen === 'usage' && self.usOpen) { self.usOpen('folder'); return; } self.say(OTHER_NOTE + 'the folder in File Explorer.'); },
       isHome: s.screen === 'home', isHealth: s.screen === 'health', isUsage: s.screen === 'usage', isEvidence: s.screen === 'evidence', isCase: s.screen === 'case',
       isFraud: s.screen === 'fraud', isOffline: s.screen === 'offline', isChecks: s.screen === 'checks', isReports: s.screen === 'reports', isDiag: s.screen === 'diag', isSettings: s.screen === 'settings',
       repIntro: 'Everything is saved in the Reports and Cases folders on this drive. 7.2 opens the folder in File Explorer; this is a proposed in-app list.',
@@ -2011,20 +2016,26 @@ class Component extends DCLogic {
 
       // usage
       uForm: s.uStage === 'form', uRunning: s.uStage === 'running', uResults: s.uStage === 'results',
-      uUser: s.uUser, setUUser: set('uUser'), uUserNote: s.uUser ? 'Last signed in to this computer about ' + U_USERS[s.uUser] : '',
+      uUser: s.uUser, setUUser: set('uUser'), uUserNote: UX ? (UX.users.filter(function (u) { return u.v === s.uUser; }).map(function (u) { return u.last ? 'Last signed in to this computer about ' + u.last : ''; })[0] || (UX.users.length ? '' : 'No Windows users found on this computer.')) : (s.uUser ? 'Last signed in to this computer about ' + U_USERS[s.uUser] : ''),
+      uUsers: (UX ? UX.users : Object.keys(U_USERS).map(function (k) { return { v: k }; })), uWeek: uWeek,
+      uPctText: uP + '%' + (US && US.left ? ' · ' + US.left : ''), uRunUser: US ? US.user : s.uUser, uRunErr: !!(US && US.err), uRunErrText: US ? US.err : '', uCanStop: US ? US.state === 'running' : !UX, uIsProto: !UX, uEnded: !!(US && US.state !== 'running'),
+      uStop: function () { if (self.usStop) { self.usStop(); } },
+      uResUser: UR ? UR.user : s.uUser, uResSub: UR ? UR.sub : uPeriodText + ' · work hours ' + s.uStart + '–' + s.uEnd + ' · WORKSTATION-01',
+      uWarnings: UR ? UR.warnings.map(function (w) { return { text: w }; }) : [], uLead: UR ? UR.lead : '',
+      uTop: UR ? UR.top : [], uHasTop: !!(UR && UR.top.length), uSearchNote: UR ? UR.searchNote : '',
       uFrom: s.uFrom, uTo: s.uTo, setUFrom: set('uFrom'), setUTo: set('uTo'), uStart: s.uStart, uEnd: s.uEnd, setUStart: set('uStart'), setUEnd: set('uEnd'),
       uCase: s.uCase, setUCase: set('uCase'), uSites: s.uSites, setUSites: set('uSites'),
-      uScheduleText: s.uSchedule || 'No schedule chosen', chooseSchedule: function () { self.setState({ uSchedule: 'E:\\case\\claimed-schedule-user2.csv', uMsg: '', uMsgKind: '' }); },
-      makeTemplate: function () { self.setState({ uSchedule: 'E:\\case\\claimed-schedule-template.csv', uMsg: 'Template created and selected. Replace the example rows with the schedule you were given, save, then build the timeline.', uMsgKind: 'ok' }); },
+      uScheduleText: s.uSchedule || 'No schedule chosen', chooseSchedule: function () { if (self.usPickSchedule) { self.usPickSchedule(); return; } self.setState({ uSchedule: 'E:\\case\\claimed-schedule-user2.csv', uMsg: '', uMsgKind: '' }); },
+      makeTemplate: function () { if (self.usTemplate) { self.usTemplate(); return; } self.setState({ uSchedule: 'E:\\case\\claimed-schedule-template.csv', uMsg: 'Template created and selected. Replace the example rows with the schedule you were given, save, then build the timeline.', uMsgKind: 'ok' }); },
       uFullUrls: s.uFullUrls, toggleUFull: flip('uFullUrls'), uShadow: s.uShadow, toggleUShadow: flip('uShadow'),
       buildUsage: function () { self.buildUsage(); }, uMsg: s.uMsg || (hrsOk.test(s.uStart.trim()) && hrsOk.test(s.uEnd.trim()) ? 'Choose the user and period, then select Build the timeline.' : ''), uMsgStyle: msgStyle(s.uMsgKind),
-      uProgress: s.uProgress, uBar: 'height: 8px; border-radius: 999px; background: #0a6cdb; width: ' + s.uProgress + '%;', uStepText: U_STEPS[uStepIdx], uPeriodText: uPeriodText,
+      uProgress: uP, uBar: 'height: 8px; border-radius: 999px; background: #0a6cdb; width: ' + uP + '%;', uStepText: US ? US.text : U_STEPS[uStepIdx], uPeriodText: US ? US.period : uPeriodText,
       uSkip: function () { self.stop('usage'); self.setState({ uProgress: 100, uStage: 'results', uTab: 'summary' }); },
       uAgain: function () { self.setState({ uStage: 'form' }); },
-      openUsagePdf: function () { self.say(OTHER_NOTE + 'Usage-Summary_' + s.uUser + '.pdf from Reports\\Usage.'); },
+      openUsagePdf: function () { if (self.usOpen) { self.usOpen('pdf'); return; } self.say(OTHER_NOTE + 'Usage-Summary_' + s.uUser + '.pdf from Reports\\Usage.'); },
       uTabs: uTabs, uTabSummary: s.uTab === 'summary', uTabDays: s.uTab === 'days', uTabSites: s.uTab === 'sites',
       uStats: uStats, uPoints: uPoints, uHasSchedule: uHasSchedule, uNoSchedule: !uHasSchedule, uSched: uSched, uDays: uDays, uDay: uDay, uCats: uCats,
-      uUrlNote: s.uFullUrls ? 'Full web addresses were kept, including the part after "?".' : 'Web addresses were shortened: the part after "?" was removed because it can contain sign-in tokens and personal data.',
+      uUrlNote: (UR ? UR.keepFull : s.uFullUrls) ? 'Full web addresses were kept, including the part after "?".' : 'Web addresses were shortened: the part after "?" was removed because it can contain sign-in tokens and personal data.',
 
       // evidence
       evTabs: evTabs, evAdd: s.evTab === 'add', evCheck: s.evTab === 'check', evKnown: s.evTab === 'known', evBuild: s.evTab === 'build',
