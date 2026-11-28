@@ -1035,8 +1035,9 @@ class Component extends DCLogic {
       { title: 'Usage timeline · user2', sub: 'Nov 1 – Nov 12 · executive summary ready', when: 'Nov 12', dot: dot('#34c759'), go: function () { self.go('usage', { uStage: 'results', uTab: 'summary' }); } }
     ];
 
-    // ===== health
-    var p = s.progress;
+    // ===== health (prototype: sample data; the app supplies the real check through hcModel())
+    var HX = self.hcModel ? self.hcModel() : null, HS = HX && HX.status, HR = HX && HX.result;
+    var p = HS ? HS.pct : s.progress;
     var selAreas = HC_CARDS.filter(function (c) { return s.hcAreas[c[0]]; });
     var nA = Math.max(1, selAreas.length);
     var areaIdx = Math.min(nA - 1, Math.floor(p / (100 / nA)));
@@ -1061,18 +1062,18 @@ class Component extends DCLogic {
     if (!s.opt.Autoruns || !sysReady) { extras.push('no Autoruns'); }
     if (!s.opt.QuickNetworkTest) { extras.push('no network test'); }
     var periodText = s.healthDays === 'set' ? (s.hcFrom + ' to ' + s.hcTo) : ('Last ' + s.healthDays + ' days');
-    var areas = selAreas.map(function (c, i) {
+    var areas = HS ? HS.areas.map(function (a) { return { name: a.name, status: a.status, dot: dot(a.status === 'Done' ? '#34c759' : a.status === 'Working' ? '#0a6cdb' : a.status === 'Stopped' ? '#ff3b30' : '#c6c6c8') }; }) : selAreas.map(function (c, i) {
       var done = p >= (i + 1) * (100 / nA); var working = !done && i === areaIdx;
       return { name: c[1], status: done ? 'Done' : (working ? 'Working' : 'Waiting'), dot: dot(done ? '#34c759' : (working ? '#0a6cdb' : '#c6c6c8')) };
     });
-    var logLines = HC_LOG.filter(function (l) { return p >= l.at && (!l.needsSys || (sysReady && s.opt[l.needsSys])); }).map(function (l) { return { t: l.t, text: l.text, sub: l.sub || '', note: !!l.note }; }).reverse();
-    var notes = logLines.filter(function (l) { return l.note; }).length;
-    var scoreData = [['Overall', 74], ['Performance', 88], ['Security', 61], ['Updates', 58], ['Hardware', 92], ['Network', 84]];
+    var logLines = HS ? HS.log.map(function (l) { return { t: l.t, text: l.text, sub: '', note: l.kind === 'note', problem: l.kind === 'problem' }; }).reverse() : HC_LOG.filter(function (l) { return p >= l.at && (!l.needsSys || (sysReady && s.opt[l.needsSys])); }).map(function (l) { return { t: l.t, text: l.text, sub: l.sub || '', note: !!l.note, problem: false }; }).reverse();
+    var notes = logLines.filter(function (l) { return l.note; }).length, problems = logLines.filter(function (l) { return l.problem; }).length;
+    var scoreData = HR ? HR.scores : [['Overall', 74], ['Performance', 88], ['Security', 61], ['Updates', 58], ['Hardware', 92], ['Network', 84]];
     var scores = scoreData.map(function (d, i) {
       var c = d[1] >= 80 ? '#34c759' : (d[1] >= 65 ? '#0a6cdb' : '#ff9500');
       return { name: d[0], value: d[1], style: 'display: flex; flex-direction: column; gap: 6px; padding: 16px; border-radius: 18px; background: #ffffff;' + (i === 0 ? ' box-shadow: inset 0 0 0 2px #0a6cdb;' : ''), bar: 'height: 4px; border-radius: 999px; width: ' + d[1] + '%; background: ' + c + ';' };
     });
-    var fList = FINDINGS.slice().sort(function (a, b) {
+    var fList = (HR ? HR.findings : FINDINGS).slice().sort(function (a, b) {
       if (s.findTab === 'area') { return a.area === b.area ? PRIORITY[a.p][2] - PRIORITY[b.p][2] : (a.area < b.area ? -1 : 1); }
       return PRIORITY[a.p][2] - PRIORITY[b.p][2];
     });
@@ -1081,9 +1082,9 @@ class Component extends DCLogic {
       return { title: f.title, text: f.text, action: s.findTab === 'area' ? f.area : f.action, level: PRIORITY[f.p][0], pill: pill(PRIORITY[f.p][1]), area: f.area, source: f.source, todo: f.todo, open: open, toggle: function () { self.setState({ findOpen: open ? '' : f.id }); } };
     });
     var findTabs = [['priority', 'Fix first'], ['area', 'By area']].map(function (t) { return { label: t[1], on: s.findTab === t[0], style: seg(s.findTab === t[0]), go: function () { self.setState({ findTab: t[0] }); } }; });
-    var fixDefs = [['a', 'Windows feature update', 'Microsoft'], ['b', 'Microsoft 365 Apps', 'Microsoft'], ['c', 'Adobe Acrobat Reader', 'winget · Adobe'], ['d', 'SMBv1 off', 'reversible']];
+    var fixDefs = HR ? (HR.fix ? HR.fix.items.map(function (x, i) { return ['i' + i, x, '']; }) : []) : [['a', 'Windows feature update', 'Microsoft'], ['b', 'Microsoft 365 Apps', 'Microsoft'], ['c', 'Adobe Acrobat Reader', 'winget · Adobe'], ['d', 'SMBv1 off', 'reversible']];
     var fixItems = fixDefs.map(function (x) { return { name: x[1], by: x[2], on: s.fix[x[0]], toggle: function () { var f = copy(s.fix); f[x[0]] = !f[x[0]]; self.setState({ fix: f }); } }; });
-    var hasFixit = s.ranNow ? s.lastHadFix : true;
+    var hasFixit = HR ? !!HR.fix : (s.ranNow ? s.lastHadFix : true);
 
     // ===== usage
     var hrsOk = /^(1[0-2]|0?[1-9]):[0-5][0-9] ?(AM|PM)$/i;
@@ -1347,11 +1348,12 @@ class Component extends DCLogic {
     var reports = REPORTS.filter(function (r) { return s.repFilter === 'all' || r.type === s.repFilter; }).map(function (r) { return { kind: r.kind, pill: pill(r.k), title: r.title, path: r.path, when: r.when, openLabel: r.label, open: function () { self.say(OTHER_NOTE + r.path + '.'); } }; });
 
     // ===== diagnostics
-    var diagList = DIAG.filter(function (d) { return !d.publicOnly || !sysReady; });
+    var DX = self.dgModel ? self.dgModel() : null;
+    var diagList = DX ? DX.items : DIAG.filter(function (d) { return !d.publicOnly || !sysReady; });
     var count = function (k) { return diagList.filter(function (d) { return d.key === k; }).length; };
-    var diagFilters = [['all', 'All ' + diagList.length], ['access', 'Access denied ' + count('access')], ['blocked', 'Blocked ' + count('blocked')], ['notfound', 'Not found 6 (normal)'], ['missing', 'Missing tool ' + count('missing')], ['timeout', 'Timeout 0']].map(function (f) { return { label: f[1], on: s.diagFilter === f[0], style: chip(s.diagFilter === f[0]), go: function () { self.setState({ diagFilter: f[0] }); } }; });
+    var diagFilters = (DX ? [['all', 'All ' + diagList.length]].concat(DX.cats) : [['all', 'All ' + diagList.length], ['access', 'Access denied ' + count('access')], ['blocked', 'Blocked ' + count('blocked')], ['notfound', 'Not found 6 (normal)'], ['missing', 'Missing tool ' + count('missing')], ['timeout', 'Timeout 0']]).map(function (f) { return { label: f[1], on: s.diagFilter === f[0], style: chip(s.diagFilter === f[0]), go: function () { self.setState({ diagFilter: f[0] }); } }; });
     var diagItems = diagList.filter(function (d) { return s.diagFilter === 'all' || d.key === s.diagFilter; }).map(function (d) { return { cat: d.cat, title: d.title, help: d.help, where: d.where, pill: pill(d.kind) }; });
-    var env = [['Windows', '11 Pro 24H2 · 26100.2605'], ['Administrator', 'Yes'], ['PowerShell', '5.1 · FullLanguage'], ['Execution policy', 'Process Bypass'], ['Defender', 'Real-time on'], ['Smart App Control', 'Evaluation'], ['Code signature', 'Valid · Elemental Enterprise'], ['Edition', internal ? 'Internal' : 'Public'], ['Started by', 'traceCORE.exe (signed launcher)'], ['Tool drive', 'E:\\ · exFAT · 212 GB free']].map(function (e) { return { k: e[0], v: e[1] }; });
+    var env = DX ? DX.env.map(function (e) { return { k: e[0], v: e[1] }; }) : [['Windows', '11 Pro 24H2 · 26100.2605'], ['Administrator', 'Yes'], ['PowerShell', '5.1 · FullLanguage'], ['Execution policy', 'Process Bypass'], ['Defender', 'Real-time on'], ['Smart App Control', 'Evaluation'], ['Code signature', 'Valid · Elemental Enterprise'], ['Edition', internal ? 'Internal' : 'Public'], ['Started by', 'traceCORE.exe (signed launcher)'], ['Tool drive', 'E:\\ · exFAT · 212 GB free']].map(function (e) { return { k: e[0], v: e[1] }; });
 
     // ===== settings
     var setTabs = [['components', 'Components'], ['general', 'General'], ['online', 'Online lookups'], ['itp', 'IT profiles'], ['licences', 'Licences']].map(function (t) { return { label: t[1], on: s.setTab === t[0], style: seg(s.setTab === t[0]), go: function () { self.setState({ setTab: t[0] }); } }; });
@@ -1964,7 +1966,7 @@ class Component extends DCLogic {
       goComponents: function () { self.go('settings', { setTab: 'components', comp: 'sysinternals' }); },
       goUsbHowTo: function () { self.go('checks', { guideOpen: 'Setting up the dedicated flash drive' }); },
       openReadMe: function () { self.say(OTHER_NOTE + 'READ-ME.txt in Notepad.'); },
-      openFolder: function () { self.say(OTHER_NOTE + 'the folder in File Explorer.'); },
+      openFolder: function () { if (s.screen === 'health' && self.hcOpen) { self.hcOpen('folder'); return; } self.say(OTHER_NOTE + 'the folder in File Explorer.'); },
       isHome: s.screen === 'home', isHealth: s.screen === 'health', isUsage: s.screen === 'usage', isEvidence: s.screen === 'evidence', isCase: s.screen === 'case',
       isFraud: s.screen === 'fraud', isOffline: s.screen === 'offline', isChecks: s.screen === 'checks', isReports: s.screen === 'reports', isDiag: s.screen === 'diag', isSettings: s.screen === 'settings',
       repIntro: 'Everything is saved in the Reports and Cases folders on this drive. 7.2 opens the folder in File Explorer; this is a proposed in-app list.',
@@ -1975,6 +1977,11 @@ class Component extends DCLogic {
 
       // health
       hStart: s.health === 'start', hRunning: s.health === 'running', hResults: s.health === 'results',
+      hcComputer: HX ? HX.computer : 'WORKSTATION-01', hcNote: HX ? HX.note : '', hcNoteShow: !!(HX && HX.note), hcHasLast: HX ? !!HX.lastLabel : true, hcLastLabel: HX ? HX.lastLabel : 'Open last results (Nov 21)',
+      hcPctText: p + '%' + (HS && HS.left ? ' · ' + HS.left : ''), hcRunErr: !!(HS && HS.err), hcRunErrText: HS ? HS.err : '', hcCanStop: HS ? HS.state === 'running' : true, hcIsProto: !HX, hcEnded: !!(HS && HS.state !== 'running'),
+      hcHead: HR ? HR.head : 'WORKSTATION-01 is in fair shape', hcResNote: HR ? HR.note : '', hcResNoteShow: !!(HR && HR.note),
+      secFoot: 'Products come from Windows Security Center (the same list as the Windows Security app); routine service stops at shut-down and starts at start-up are left out of the history.' + (HX ? '' : ' Sample data for the mockup.'),
+      hcRebuild: function () { if (self.hcRebuildLast) { self.hcRebuildLast(); return; } self.say('The report is rebuilt from collected.json into a new folder beside it.'); },
       hcCards: hcCards, healthDays: s.healthDays, setHealthDays: set('healthDays'), hcSetDates: s.healthDays === 'set', hcFrom: s.hcFrom, hcTo: s.hcTo, setHcFrom: set('hcFrom'), setHcTo: set('hcTo'),
       advOpen: s.advOpen, toggleAdv: flip('advOpen'), advToggleText: s.advOpen ? 'Hide' : 'Show',
       advSummary: extras.length ? 'Also: ' + extras.join(', ') : 'Standard checks only',
@@ -1985,22 +1992,22 @@ class Component extends DCLogic {
       noAreas: selAreas.length === 0, startHealthStyle: primary(selAreas.length > 0),
       hcHint: selAreas.length ? 'Choose what to check and select Start check. A typical check takes 2 to 8 minutes.' : 'Choose at least one area to check.',
       startHealth: function () { if (selAreas.length) { self.startHealth(); } },
-      showResults: function () { self.setState({ health: 'results', ranNow: false }); },
-      stopHealth: function () { self.stop('health'); self.setState({ health: 'start', progress: 0, toast: 'Check stopped. Nothing was changed on this computer.' }); },
+      showResults: function () { if (self.hcShowLast) { self.hcShowLast(); return; } self.setState({ health: 'results', ranNow: false }); },
+      stopHealth: function () { if (self.hcStop) { self.hcStop(); return; } self.stop('health'); self.setState({ health: 'start', progress: 0, toast: 'Check stopped. Nothing was changed on this computer.' }); },
       finishNow: function () { self.stop('health'); self.setState({ progress: 100, health: 'results', ranNow: true, lastHadFix: s.opt.FixScript }); },
       newCheck: function () { self.setState({ health: 'start', progress: 0 }); },
       periodText: periodText, progress: p, barStyle: 'height: 8px; border-radius: 999px; background: #0a6cdb; width: ' + p + '%;',
-      curArea: p >= 100 ? 'Finishing' : (selAreas[areaIdx] ? selAreas[areaIdx][1] : ''), curStep: selAreas[areaIdx] ? HC_STEPS[selAreas[areaIdx][0]] : '',
-      areas: areas, logLines: logLines, logCount: notes + (notes === 1 ? ' note' : ' notes') + ' · 0 problems',
-      resultsWhen: s.ranNow ? 'Checked today · ' + periodText.toLowerCase() : 'Checked Nov 21, 2026 · last 30 days',
-      secSource: 'Windows Security Center · 2 antivirus, 1 anti-spyware, firewall built in',
-      secProducts: SEC_PRODUCTS.map(function (x) { return { type: x.type, name: x.name, note: x.note, state: x.state, pill: pill(x.kind), defs: x.defs, path: x.path, sig: x.sig, sigStyle: 'font-size: 12px; ' + (x.ok ? 'color: #1c6b31;' : 'color: #a11b12;') }; }),
-      secHistory: SEC_HISTORY.map(function (x) { return { time: x.time, kind: x.kind, pill: pill(x.k), what: x.what, src: x.src }; }),
+      curArea: HS ? HS.area : (p >= 100 ? 'Finishing' : (selAreas[areaIdx] ? selAreas[areaIdx][1] : '')), curStep: HS ? HS.text : (selAreas[areaIdx] ? HC_STEPS[selAreas[areaIdx][0]] : ''),
+      areas: areas, logLines: logLines, logCount: notes + (notes === 1 ? ' note' : ' notes') + ' · ' + problems + (problems === 1 ? ' problem' : ' problems'),
+      resultsWhen: HR ? HR.when : (s.ranNow ? 'Checked today · ' + periodText.toLowerCase() : 'Checked Nov 21, 2026 · last 30 days') + ' · 1 act now, 2 fix soon, 1 plan to fix, 9 worth a look',
+      secSource: HR ? HR.secSource : 'Windows Security Center · 2 antivirus, 1 anti-spyware, firewall built in',
+      secProducts: (HR ? HR.products : SEC_PRODUCTS).map(function (x) { return { type: x.type, name: x.name, note: x.note, state: x.state, pill: pill(x.kind), defs: x.defs, path: x.path, sig: x.sig, sigStyle: 'font-size: 12px; ' + (x.ok ? 'color: #1c6b31;' : 'color: #a11b12;') }; }),
+      secHistory: (HR ? HR.history : SEC_HISTORY).map(function (x) { return { time: x.time, kind: x.kind, pill: pill(x.k), what: x.what, src: x.src }; }),
       scores: scores, findings: findings, findTabs: findTabs, fixItems: fixItems, hasFixit: hasFixit, noFixit: !hasFixit,
-      fixName: s.ranNow ? 'Fix-It_WORKSTATION-01_20261123.ps1' : 'Fix-It_WORKSTATION-01_20261121.ps1',
-      fixCount: fixDefs.filter(function (x) { return s.fix[x[0]]; }).length + ' of 4 items selected',
-      openPdf: function () { self.say(OTHER_NOTE + 'HealthCheck_WORKSTATION-01.pdf from Reports\\Health.'); },
-      openFixit: function () { self.say(OTHER_NOTE + 'the Fix-it script in Notepad so you can read it before running it.'); },
+      fixName: HR ? (HR.fix ? HR.fix.name : '') : (s.ranNow ? 'Fix-It_WORKSTATION-01_20261123.ps1' : 'Fix-It_WORKSTATION-01_20261121.ps1'),
+      fixCount: HR ? (HR.fix ? HR.fix.items.length + ' item' + (HR.fix.items.length === 1 ? '' : 's') + '; the script asks before each one' + (HR.fix.manual ? ' · ' + HR.fix.manual + ' manual task' + (HR.fix.manual === 1 ? ' is' : 's are') + ' listed at the end of the script.' : '.') : '') : fixDefs.filter(function (x) { return s.fix[x[0]]; }).length + ' of 4 items selected · 2 manual tasks are listed at the end of the script.',
+      openPdf: function () { if (self.hcOpen) { self.hcOpen('pdf'); return; } self.say(OTHER_NOTE + 'HealthCheck_WORKSTATION-01.pdf from Reports\\Health.'); },
+      openFixit: function () { if (self.hcOpen) { self.hcOpen('fix'); return; } self.say(OTHER_NOTE + 'the Fix-it script in Notepad so you can read it before running it.'); },
 
       // usage
       uForm: s.uStage === 'form', uRunning: s.uStage === 'running', uResults: s.uStage === 'results',
@@ -2144,7 +2151,8 @@ class Component extends DCLogic {
 
       // diagnostics
       diagFilters: diagFilters, diagItems: diagItems, noDiag: diagItems.length === 0, env: env,
-      saveDiag: function () { self.say('Saved Diagnostics_WORKSTATION-01_20261123-2148.zip to Reports\\_logs. It holds logs only, never evidence or reports.'); },
+      diagRuns: DX ? DX.runs : 23, diagDays: DX ? DX.days : s.logDays,
+      saveDiag: function () { if (self.saveDiagnostics) { self.saveDiagnostics(); return; } self.say('Saved Diagnostics_WORKSTATION-01_20261123-2148.zip to Reports\\_logs. It holds logs only, never evidence or reports.'); },
 
       // settings
       setTabs: setTabs, stComponents: s.setTab === 'components', stGeneral: s.setTab === 'general', stLicences: s.setTab === 'licences', stOnline: s.setTab === 'online', stItp: s.setTab === 'itp',

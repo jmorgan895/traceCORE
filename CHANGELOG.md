@@ -2,6 +2,18 @@
 
 ## Unreleased (7.4 work)
 
+- **IT health check in the main window**: no more separate window. Choose the areas, the period and the advanced
+  options (Sysinternals tools, battery report, network test, missing-updates and winget searches, Fix-it script, ticket,
+  technician, reason); the screen says when it is not running as administrator and when a case is open (no Fix-it
+  script then). While it runs: progress per area, time left, a live run log with notes and problems, and Stop the
+  check; you can leave the screen and come back. Results: the verdict, scores by area, findings "Fix first" or "By
+  area" (each marked In Fix-it script, Needs a decision or Recorded, with where it comes from and what to do), the
+  Fix-it script's items, security software and its history, and Open PDF / folder / Fix-it script. The last results
+  open from the start screen; "Rebuild the last report from its saved data" is in Advanced options. The check engine
+  is unchanged: read only, results in Reports with SHA-256 fingerprints.
+- **Diagnostics in the main window**: what went wrong in the last 14 days, grouped by kind (access denied, blocked,
+  missing tool, not found...) with where and how often, filters by kind, and this computer now. "Save diagnostics for
+  support" now names the file it saved (it showed "[object Object]").
 - **Compromise check for Microsoft 365 cases**: three tenant questions, worked out from what was collected (nothing
   is read from the tenant again): Was this account used by someone else? How did they get in? Do they still have
   access? A sign-in counts when it comes from a country the account had not used before the incident window and an

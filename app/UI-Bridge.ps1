@@ -17,6 +17,7 @@ $script:UiHere=[IO.Path]::GetDirectoryName($PSCommandPath)
 . (Join-Path $script:UiHere 'V72-Cases.ps1')
 . (Join-Path $script:UiHere 'V72-Updates.ps1')
 . (Join-Path $script:UiHere 'V74-Trust.ps1')
+. (Join-Path $script:UiHere 'V74-HealthUi.ps1')
 
 function Get-UiDataRoot {
     # Where Reports, Cases and the case inputs live: the drive root next to traceCORE.exe (RAR_DATA), or the app folder.
@@ -346,14 +347,14 @@ function Open-UiClassic {
     else{Start-Process -FilePath (Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe') -ArgumentList @('-NoProfile','-STA','-ExecutionPolicy','Bypass','-WindowStyle','Hidden','-File',('"'+$path+'"'))}
     return $true
 }
-function Save-UiDiagnostics {$z=Save-RarDiagnostics;try{Start-Process -FilePath explorer.exe -ArgumentList ('/select,"'+$z+'"')}catch{};return $z}
 
 $script:UiCommands=@{
     info={Get-UiInfo};reports={[pscustomobject]@{Items=@(Get-UiReports)}};traceSetup={Get-UiTraceSetup}
     traceChecks={param($a) [pscustomobject]@{Items=@(Get-UiTraceChecks ([bool](Get-UiProp $a 'HasBank' $false)) ([int](Get-UiProp $a 'UserCount' 1)))}}
     preflightStart={param($a) Start-UiPreflight $a};preflightGet={param($a) Get-UiPreflight $a}
     traceStart={param($a) Start-UiTrace $a};traceProgress={param($a) Get-UiTraceProgress $a};traceStop={param($a) Stop-UiTrace $a};traceActive={Get-UiActiveTrace}
-    open={param($a) Open-UiPath $a};classic={param($a) Open-UiClassic $a};diagnostics={Save-UiDiagnostics}
+    open={param($a) Open-UiPath $a};classic={param($a) Open-UiClassic $a};diagnostics={Save-UiDiagnostics};diagSummary={Get-UiDiagnostics}
+    healthSetup={Get-UiHealthSetup};healthStart={param($a) Invoke-UiHealthStart $a};healthStatus={param($a) Get-UiHealthStatus $a};healthStop={param($a) Invoke-UiHealthStop $a};healthResult={param($a) Get-UiHealthResult $a};healthRebuild={param($a) Invoke-UiHealthRebuild $a}
     components={Get-UiComponents};componentDownload={param($a) Invoke-UiComponentDownload $a};componentLink={param($a) Invoke-UiComponentLink $a};componentUnlink={param($a) Remove-TcComponent -Id ([string]$a.Id);Get-UiComponents}
     emailCheck={param($a) Invoke-UiEmailCheck $a};emailOnline={param($a) Invoke-UiEmailOnline $a};emailReport={param($a) Get-UiEmailReport $a};emailList={Get-UiEmailList};netCheck={Test-UiInternet}
     casesTree={Get-UiCasesJson};caseNewClient={param($a) [void](Invoke-UiCaseNewClient $a);Get-UiCasesJson};caseSaveProfile={param($a) [void](Invoke-UiCaseSaveProfile $a);Get-UiCasesJson};caseNewMatter={param($a) [void](Invoke-UiCaseNewMatter $a);Get-UiCasesJson}

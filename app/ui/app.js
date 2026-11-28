@@ -28,7 +28,8 @@
   window.traceAppError = function (err) { call('log', { level: 'Error', text: String(err && err.stack || err) }).catch(function () {}); };
 
   // Screens that still open their current window (same engine) until they move into this one.
-  var CLASSIC = { health: 'Health-Wizard.ps1', usage: 'Usage-Wizard.ps1', evidence: 'Evidence-Wizard.ps1', case: 'Case-Timeline.ps1', offline: 'PE-Start.ps1' };
+  function list(a) { return a ? (Array.isArray(a) ? a : [a]) : []; }
+  var CLASSIC = { usage: 'Usage-Wizard.ps1', evidence: 'Evidence-Wizard.ps1', case: 'Case-Timeline.ps1', offline: 'PE-Start.ps1' };
   var CLASSIC_NAME = { health: 'IT health check', usage: 'Computer usage timeline', evidence: 'Evidence timeline', case: 'Case timeline', offline: 'Offline examination', settings: 'Settings' };
   var STEP_LABEL = { Done: 'Done', Running: 'Running', Partial: 'Partial', Failed: 'Failed', Skipped: 'Skipped', Unavailable: 'Not available', Waiting: 'Waiting' };
   var STEP_COLOR = { Done: '#34c759', Running: '#0a6cdb', Partial: '#ff9500', Failed: '#ff3b30', Skipped: '#c6c6c8', Unavailable: '#c6c6c8', Waiting: '#c6c6c8' };
@@ -107,8 +108,9 @@
         call('classic', { Script: CLASSIC[screen] }).then(function () { self.say(CLASSIC_NAME[screen] + ' opens in its own window in this build. It moves into this window in the next update.'); }, function (e) { self.say(e.message); });
         return;
       }
-      if (screen === 'diag') { this.saveDiagnostics(); return; }
       super.go(screen, extra);
+      if (screen === 'health') { this.hcLoad(extra); }
+      if (screen === 'diag') { this.dgLoad(); }
       if (screen === 'settings') { this.loadComponents(); this.loadSettings(); this.loadKeys(); }
       if (screen === 'email') { this.loadEmailList(); this.checkNet(); if (!extra || !extra.eQuick) { this.setState({ eQuick: false }); } }
       if (screen === 'cases') { this.loadCases(); }
@@ -140,7 +142,79 @@
     }
     saveDiagnostics() {
       var self = this; this.say('Saving diagnostics …');
-      call('diagnostics').then(function (z) { self.say('Diagnostics saved: ' + z + ' (File Explorer shows it). Send this file for support; it has logs only, no evidence.'); }, function (e) { self.say(e.message); });
+      call('diagnostics').then(function (z) { self.say('Diagnostics saved: ' + (z && z.Name ? z.Name : String(z)) + ' in Reports (File Explorer shows it). Send this file for support; it has logs only, no evidence.'); }, function (e) { self.say(e.message); });
+    }
+    // ----- diagnostics (Phase 15a)
+    dgLoad() { var self = this; call('diagSummary').then(function (r) { self.setState({ appDg: JSON.parse(r.Json) }); }, function (e) { self.say('Could not read the run logs: ' + e.message); }); }
+    dgModel() {
+      var t = this.state.appDg; if (!t) { return { runs: 0, days: 14, items: [], cats: [], env: [] }; }
+      return { runs: t.Runs, days: t.Days, items: list(t.Items).map(function (d) { return { cat: d.Cat, key: d.Key, kind: d.Kind, title: d.Title, help: d.Help, where: d.Where }; }),
+        cats: list(t.Categories).map(function (c) { return [c.Key, c.Label + ' ' + c.Count]; }), env: list(t.Env).map(function (e) { return [e.K, e.V || '–']; }) };
+    }
+    // ----- IT health check (Phase 15a): the same check engine (Health-Run.ps1), in this window
+    hcLoad(extra) {
+      var self = this; clearTimeout(this.hcTimer);
+      call('healthSetup').then(function (r) {
+        self.setState({ appHcSetup: r, examiner: self.state.examiner });
+        if (r.Running) { self.setState({ hcRun: r.Running, health: 'running' }); self.hcPoll(); }
+        else if (extra && extra.health === 'results') { self.hcShowLast(); }
+        else if (self.state.health === 'running' && !self.state.appHcStatus) { self.setState({ health: 'start' }); }
+      }, function (e) { self.say(e.message); });
+    }
+    startHealth() {
+      var self = this, s = this.state, areas = Object.keys(s.hcAreas).filter(function (k) { return s.hcAreas[k]; });
+      var a = { Areas: areas, Options: s.opt, Ticket: s.hcTicket || '', Examiner: s.hcTech || s.examiner || '', Reason: s.hcReason || '' };
+      if (s.healthDays === 'set') { a.From = s.hcFrom; a.To = s.hcTo; } else { a.Days = parseInt(s.healthDays, 10) || 30; }
+      call('healthStart', a).then(function (r) {
+        self.setState({ hcRun: r.Run, health: 'running', appHcStatus: null, appHcResult: null, toast: r.Note || '' }); self.hcPoll();
+      }, function (e) { self.say(e.message); });
+    }
+    hcPoll() {
+      var self = this; clearTimeout(this.hcTimer); var run = this.state.hcRun; if (!run) { return; }
+      call('healthStatus', { Run: run }).then(function (st) {
+        if (self.state.hcRun !== run) { return; }
+        self.setState({ appHcStatus: st });
+        if (st.State === 'done') { self.hcShowRun(run, true); return; }
+        if (st.State === 'running' && self.state.screen === 'health') { self.hcTimer = setTimeout(function () { self.hcPoll(); }, 2000); }
+      }, function (e) { self.say(e.message); });
+    }
+    hcStop() { var self = this; call('healthStop', { Run: this.state.hcRun }).then(function () { self.setState({ toast: 'Check stopped. Nothing was changed on this computer.' }); self.hcPoll(); }, function (e) { self.say(e.message); }); }
+    hcShowRun(run, justNow) {
+      var self = this;
+      call('healthResult', run ? { Run: run } : {}).then(function (r) { var t = JSON.parse(r.Json); self.setState({ appHcResult: t, hcRun: t.Run, health: 'results', toast: justNow ? 'Check finished. The report and the PDF are saved in Reports.' : self.state.toast }); }, function (e) { self.say(e.message); });
+    }
+    hcShowLast() { this.hcShowRun('', false); }
+    hcOpen(kind) {
+      var t = this.state.appHcResult; if (!t) { return; }
+      var p = kind === 'pdf' ? t.Pdf : kind === 'fix' ? (t.Fix ? t.Fix.Path : '') : t.Folder; if (p) { this.open(p, kind === 'fix'); }
+    }
+    hcRebuildLast() {
+      var self = this, last = (this.state.appHcSetup || {}).Last; if (!last) { return; }
+      call('healthRebuild', { Run: last.Run }).then(function (r) { self.say('Rebuilding the report from its saved data into ' + r.Run + ' beside the original. Nothing is read from this computer.');
+        var tries = 0; var wait = function () { tries++; call('healthResult', { Run: r.Run }).then(function (x) { var t = JSON.parse(x.Json); self.setState({ appHcResult: t, health: 'results', toast: 'Report rebuilt.' }); }, function () { if (tries < 30) { setTimeout(wait, 2000); } }); };
+        setTimeout(wait, 2000); }, function (e) { self.say(e.message); });
+    }
+    hcModel() {
+      var su = this.state.appHcSetup, st = this.state.appHcStatus, r = this.state.appHcResult;
+      if (!su) { return { computer: '', note: '', lastLabel: '', status: null, result: null }; }
+      var note = (su.Admin ? '' : 'Not running as administrator: the Security log, disk health, BitLocker and several settings cannot be read. Close traceCORE and open it again as administrator. ') + (su.CaseOpen ? 'A case is open, so the Fix-it script is not written.' : '');
+      var M = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      var m = { computer: su.Computer, note: note.trim(), lastLabel: su.Last ? 'Open last results (' + su.Last.When.replace(/, \d{4}$/, '') + ')' : '', status: null, result: null };
+      if (st) { m.status = { pct: st.Percent, area: st.Area, text: st.State === 'running' ? st.Text : (st.State === 'done' ? 'Finished' : 'Stopped at ' + st.Percent + '%'), left: st.Left, state: st.State, err: st.Error,
+        areas: list(st.Areas).map(function (a) { return { name: a.Name, status: a.Status }; }), log: list(st.Log).map(function (l) { return { t: l.T, text: l.Text, kind: l.Kind }; }) }; }
+      else { m.status = { pct: 0, area: 'Starting', text: 'Starting the check', left: '', state: 'running', err: '', areas: [], log: [] }; }
+      if (r) {
+        var short = { Performance: 'Performance', Security: 'Security', Updates: 'Updates', Hardware: 'Hardware', Network: 'Network' };
+        m.result = { head: r.Headline, when: 'Checked ' + r.Checked + (r.Period ? ' · ' + r.Period : '') + ' · ' + r.Counts,
+          note: r.NotAdmin ? 'Not run as administrator: a partial check. Run it again as administrator for the full picture.' : (r.Gaps ? r.Gaps + ' source' + (r.Gaps === 1 ? '' : 's') + ' could not be read; the report lists them.' : ''),
+          scores: [['Overall', r.OverallScore]].concat(list(r.Scores).map(function (x) { return [short[x.Area] || x.Name, x.Score]; })),
+          findings: list(r.Findings).map(function (f) { return { id: f.Id, p: f.P, area: f.Area, title: f.Title, text: f.Found, action: f.Action, source: f.Source || 'the check\'s own records', todo: f.Todo }; }),
+          fix: r.Fix ? { name: r.Fix.Name, items: list(r.Fix.Items), manual: r.Fix.Manual } : null,
+          products: list(r.Security && r.Security.Products).map(function (x) { return { type: x.Type, name: x.Name, note: '', state: String(x.State || '').toUpperCase(), kind: x.On ? 'green' : 'gray', defs: x.UpToDate === 'Yes' ? 'Up to date' : (x.UpToDate || '–'), path: x.Path, sig: x.Signer ? (x.SigOk ? 'Valid · ' : 'NOT VALID · ') + x.Signer : '', ok: x.SigOk }; }),
+          history: list(r.Security && r.Security.History).map(function (x) { return { time: x.Time, kind: String(x.Kind || '').toUpperCase(), k: x.Kind === 'Off' ? 'orange' : 'green', what: x.What, src: x.Source }; }) };
+        var np = m.result.products.length; m.result.secSource = 'Windows Security Center · ' + np + ' product' + (np === 1 ? '' : 's') + ' registered';
+      }
+      return m;
     }
     open(path, select) { var self = this; call('open', { Path: path, Select: !!select }).catch(function (e) { self.say(e.message); }); }
     pick(kind, key) {

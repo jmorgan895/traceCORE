@@ -138,7 +138,8 @@
             <div style="display: flex; flex-direction: column; gap: 20px;">
               <div style="display: flex; flex-direction: column; gap: 4px;">
                 <h1 style="margin: 0; font-size: 28px; line-height: 34px; font-weight: 700;">IT health check</h1>
-                <p style="margin: 0; color: #3c3c43;">WORKSTATION-01 · read-only check · report written to the tool drive</p>
+                <p style="margin: 0; color: #3c3c43;">{{hcComputer}} · read-only check · report written to the tool drive</p>
+                <sc-if value="{{hcNoteShow}}" hint-placeholder-val="{{ false }}"><p style="margin: 4px 0 0; font-size: 14px; line-height: 20px; color: #8a4b00;">{{hcNote}}</p></sc-if>
               </div>
               <section aria-labelledby="hc-what" style="background: #ffffff; border-radius: 18px; padding: 24px; display: flex; flex-direction: column; gap: 16px; box-sizing: border-box;">
                 <h2 id="hc-what" style="margin: 0; font-size: 17px; font-weight: 600;">What do you want to check?</h2>
@@ -205,13 +206,20 @@
                         <label style="display: flex; flex-direction: column; gap: 6px; font-weight: 600;">Reason<input value="{{hcReason}}" onChange="{{setHcReason}}" style="min-height: 44px; border-radius: 10px; border: 1px solid #c6c6c8; padding: 0 12px; background: #ffffff; box-sizing: border-box; font-weight: 400;"></label>
                       </div>
                     </div>
+                    <sc-if value="{{hcHasLast}}" hint-placeholder-val="{{ true }}">
+                      <div style="display: flex; flex-direction: column; gap: 4px;">
+                        <h3 style="margin: 0; font-size: 15px; font-weight: 600;">Other tools</h3>
+                        <button onClick="{{hcRebuild}}" style="align-self: flex-start; border: 0; background: transparent; padding: 0; color: #0a6cdb; font-weight: 600; min-height: 36px; text-align: left;">Rebuild the last report from its saved data</button>
+                        <span style="font-size: 13px; line-height: 18px; color: #3c3c43;">Re-creates the HTML, PDF and Fix-it script from collected.json in a new folder beside it, for example after the end-of-support list was edited. Nothing is read from this computer.</span>
+                      </div>
+                    </sc-if>
                   </div>
                 </sc-if>
               </section>
 
               <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px;">
                 <button onClick="{{startHealth}}" disabled="{{noAreas}}" style="{{startHealthStyle}}">Start check</button>
-                <button onClick="{{showResults}}" style="min-height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid #c6c6c8; background: #ffffff; font-weight: 600;">Open last results (Nov 21)</button>
+                <sc-if value="{{hcHasLast}}" hint-placeholder-val="{{ true }}"><button onClick="{{showResults}}" style="min-height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid #c6c6c8; background: #ffffff; font-weight: 600;">{{hcLastLabel}}</button></sc-if>
                 <span style="font-size: 13px; color: #3c3c43;">{{hcHint}}</span>
               </div>
             </div>
@@ -220,14 +228,15 @@
           <sc-if value="{{hRunning}}" hint-placeholder-val="{{ false }}">
             <div style="display: flex; flex-direction: column; gap: 24px;">
               <div style="display: flex; flex-direction: column; gap: 4px;">
-                <h1 style="margin: 0; font-size: 28px; line-height: 34px; font-weight: 700;">Checking WORKSTATION-01</h1>
+                <h1 style="margin: 0; font-size: 28px; line-height: 34px; font-weight: 700;">Checking {{hcComputer}}</h1>
                 <p style="margin: 0; color: #3c3c43;">{{periodText}} · read only, nothing on this computer is changed</p>
               </div>
               <div style="display: flex; flex-wrap: wrap; gap: 16px;">
                 <section aria-label="Progress" style="flex: 1 1 340px; min-width: 0; background: #ffffff; border-radius: 18px; padding: 24px; display: flex; flex-direction: column; gap: 16px; box-sizing: border-box;">
-                  <div style="display: flex; justify-content: space-between; align-items: baseline;"><span style="font-size: 20px; font-weight: 700;">{{curArea}}</span><span style="color: #3c3c43;">{{progress}}%</span></div>
+                  <div style="display: flex; justify-content: space-between; align-items: baseline;"><span style="font-size: 20px; font-weight: 700;">{{curArea}}</span><span style="color: #3c3c43;">{{hcPctText}}</span></div>
                   <div role="progressbar" aria-valuenow="{{progress}}" aria-valuemin="0" aria-valuemax="100" aria-label="Health check progress" style="height: 8px; border-radius: 999px; background: #e3e3e8;"><div style="{{barStyle}}"></div></div>
                   <span style="color: #3c3c43; font-size: 14px;">{{curStep}}</span>
+                  <sc-if value="{{hcRunErr}}" hint-placeholder-val="{{ false }}"><span style="font-size: 14px; line-height: 20px; color: #a11b12; font-weight: 600;">{{hcRunErrText}}</span></sc-if>
                   <div style="display: flex; flex-direction: column;">
                     <sc-for list="{{areas}}" as="a" hint-placeholder-count="4">
                       <div style="display: flex; align-items: center; gap: 12px; min-height: 48px; border-top: 1px solid #e5e5ea;">
@@ -238,8 +247,9 @@
                     </sc-for>
                   </div>
                   <div style="display: flex; gap: 12px; flex-wrap: wrap;">
-                    <button onClick="{{stopHealth}}" style="min-height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid #c6c6c8; background: #ffffff; font-weight: 600;">Stop the check</button>
-                    <button onClick="{{finishNow}}" style="min-height: 44px; padding: 0 16px; border-radius: 999px; border: 0; background: transparent; color: #0a6cdb; font-weight: 600;">Skip ahead (prototype)</button>
+                    <sc-if value="{{hcCanStop}}" hint-placeholder-val="{{ true }}"><button onClick="{{stopHealth}}" style="min-height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid #c6c6c8; background: #ffffff; font-weight: 600;">Stop the check</button></sc-if>
+                    <sc-if value="{{hcIsProto}}" hint-placeholder-val="{{ true }}"><button onClick="{{finishNow}}" style="min-height: 44px; padding: 0 16px; border-radius: 999px; border: 0; background: transparent; color: #0a6cdb; font-weight: 600;">Skip ahead (prototype)</button></sc-if>
+                    <sc-if value="{{hcEnded}}" hint-placeholder-val="{{ false }}"><button onClick="{{newCheck}}" style="min-height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid #c6c6c8; background: #ffffff; font-weight: 600;">Choose again</button></sc-if>
                   </div>
                 </section>
                 <section aria-label="Run log" style="flex: 1 1 340px; min-width: 0; background: #ffffff; border-radius: 18px; padding: 20px 0; display: flex; flex-direction: column;">
@@ -248,7 +258,7 @@
                     <div style="display: flex; gap: 12px; padding: 10px 20px; border-top: 1px solid #e5e5ea; font-size: 13px;">
                       <span style="font-variant-numeric: tabular-nums; color: #3c3c43; flex: none;">{{l.t}}</span>
                       <span style="display: flex; flex-direction: column; gap: 2px;">
-                        <span><sc-if value="{{l.note}}" hint-placeholder-val="{{ false }}"><span style="font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: #fff4e5; color: #8a4b00; margin-right: 6px;">NOTE</span></sc-if>{{l.text}}</span>
+                        <span><sc-if value="{{l.note}}" hint-placeholder-val="{{ false }}"><span style="font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: #fff4e5; color: #8a4b00; margin-right: 6px;">NOTE</span></sc-if><sc-if value="{{l.problem}}" hint-placeholder-val="{{ false }}"><span style="font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: #fde8e7; color: #a11b12; margin-right: 6px;">PROBLEM</span></sc-if>{{l.text}}</span>
                         <sc-if value="{{l.sub}}" hint-placeholder-val="{{ false }}"><span style="color: #3c3c43;">{{l.sub}}</span></sc-if>
                       </span>
                     </div>
@@ -262,8 +272,9 @@
             <div style="display: flex; flex-direction: column; gap: 24px;">
               <div style="display: flex; flex-wrap: wrap; align-items: flex-end; gap: 16px; justify-content: space-between;">
                 <div style="display: flex; flex-direction: column; gap: 4px;">
-                  <h1 style="margin: 0; font-size: 28px; line-height: 34px; font-weight: 700;">WORKSTATION-01 is in fair shape</h1>
-                  <p style="margin: 0; color: #3c3c43;">{{resultsWhen}} · 1 act now, 2 fix soon, 1 plan to fix, 9 worth a look</p>
+                  <h1 style="margin: 0; font-size: 28px; line-height: 34px; font-weight: 700;">{{hcHead}}</h1>
+                  <p style="margin: 0; color: #3c3c43;">{{resultsWhen}}</p>
+                  <sc-if value="{{hcResNoteShow}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; font-size: 14px; color: #8a4b00;">{{hcResNote}}</p></sc-if>
                 </div>
                 <div style="display: flex; gap: 12px; flex-wrap: wrap;">
                   <button onClick="{{openPdf}}" style="min-height: 44px; padding: 0 22px; border-radius: 999px; border: 0; background: #0a6cdb; color: #ffffff; font-weight: 600;">Open PDF</button>
@@ -314,13 +325,12 @@
                     <div style="display: flex; flex-direction: column; gap: 10px;">
                       <p style="margin: 0; font-size: 13px; line-height: 18px; color: #3c3c43;">{{fixName}} previews by default. Run it with -Apply to go item by item; it makes a restore point first and only runs on this computer.</p>
                       <sc-for list="{{fixItems}}" as="x" hint-placeholder-count="4">
-                        <label style="display: flex; align-items: center; gap: 10px; min-height: 44px; border-top: 1px solid #e5e5ea;">
-                          <input type="checkbox" checked="{{x.on}}" onChange="{{x.toggle}}" style="width: 18px; height: 18px; accent-color: #0a6cdb; flex: none; margin: 1px 0 0;">
+                        <div style="display: flex; align-items: center; gap: 10px; min-height: 44px; border-top: 1px solid #e5e5ea; font-size: 14px;">
                           <span style="flex: 1;">{{x.name}}</span>
                           <span style="font-size: 13px; color: #3c3c43;">{{x.by}}</span>
-                        </label>
+                        </div>
                       </sc-for>
-                      <span style="font-size: 13px; color: #3c3c43;">{{fixCount}} · 2 manual tasks are listed at the end of the script.</span>
+                      <span style="font-size: 13px; color: #3c3c43;">{{fixCount}}</span>
                     </div>
                   </sc-if>
                   <sc-if value="{{noFixit}}" hint-placeholder-val="{{ false }}">
@@ -360,7 +370,7 @@
                     </div>
                   </sc-for>
                 </div>
-                <span style="font-size: 13px; line-height: 18px; color: #3c3c43;">Sample data for the mockup. Products come from Windows Security Center (the same list as the Windows Security app); routine service stops at shut-down and starts at start-up are left out of the history.</span>
+                <span style="font-size: 13px; line-height: 18px; color: #3c3c43;">{{secFoot}}</span>
               </section>
             </div>
           </sc-if>
@@ -2458,7 +2468,7 @@
           <div style="display: flex; flex-wrap: wrap; align-items: flex-end; gap: 16px; justify-content: space-between;">
             <div style="display: flex; flex-direction: column; gap: 4px;">
               <h1 style="margin: 0; font-size: 28px; line-height: 34px; font-weight: 700;">Diagnostics</h1>
-              <p style="margin: 0; color: #3c3c43;">23 runs in the last {{logDays}} days · logs only, never evidence or reports</p>
+              <p style="margin: 0; color: #3c3c43;">{{diagRuns}} runs in the last {{diagDays}} days · logs only, never evidence or reports</p>
             </div>
             <button onClick="{{saveDiag}}" style="min-height: 44px; padding: 0 22px; border-radius: 999px; border: 0; background: #0a6cdb; color: #ffffff; font-weight: 600;">Save diagnostics for support</button>
           </div>
@@ -2481,7 +2491,7 @@
                 </div>
               </sc-for>
               <sc-if value="{{noDiag}}" hint-placeholder-val="{{ false }}">
-                <div style="padding: 20px; border-top: 1px solid #e5e5ea; color: #3c3c43;">Nothing in this category in the last {{logDays}} days.</div>
+                <div style="padding: 20px; border-top: 1px solid #e5e5ea; color: #3c3c43;">Nothing in this category in the last {{diagDays}} days.</div>
               </sc-if>
             </section>
             <section aria-label="This computer now" style="flex: 1 1 280px; min-width: 0; background: #ffffff; border-radius: 18px; padding: 20px; display: flex; flex-direction: column; gap: 10px;">

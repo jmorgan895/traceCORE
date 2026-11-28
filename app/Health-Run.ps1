@@ -2,8 +2,9 @@
 # traceCORE - IT health check worker. Started by Health-Wizard.ps1.
 #   -RequestPath <request.json>        run a check
 #   -RebuildFrom <collected.json>      rebuild the reports from saved data (no access to the computer needed)
+#   -OutDir <folder>                   where the rebuilt reports go (default: a new folder beside the saved data)
 [CmdletBinding()]
-param([string]$RequestPath='',[string]$RebuildFrom='',[switch]$Open)
+param([string]$RequestPath='',[string]$RebuildFrom='',[string]$OutDir='',[switch]$Open)
 $ErrorActionPreference='Stop'
 Set-StrictMode -Version 2.0
 $here=[IO.Path]::GetDirectoryName($PSCommandPath)
@@ -15,7 +16,7 @@ $here=[IO.Path]::GetDirectoryName($PSCommandPath)
 . (Join-Path $here 'V7-Offline.ps1')
 try{
 if($RebuildFrom){
-    $r=Invoke-HealthRebuild -CollectedPath $RebuildFrom -Root $here
+    $r=Invoke-HealthRebuild -CollectedPath $RebuildFrom -Root $here -OutDir $OutDir
     if($Open -and $r.Html){try{Start-Process -FilePath $r.Html}catch{}}
 }else{
     Invoke-HealthCheck -RequestPath $RequestPath -Root $here
