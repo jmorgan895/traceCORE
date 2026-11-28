@@ -1,0 +1,12 @@
+{
+ "ComputerName": "WORKSTATION-01",
+ "CollectionStartUtc": "2026-11-25T18:49:05.0000000Z",
+ "TimeZone": "Eastern Standard Time",
+ "ClockCheck": {
+  "LocalUtc": "2026-11-25 18:49:05",
+  "ReferenceUtc": "2026-11-25 18:46:00",
+  "OffsetSeconds": 185,
+  "Source": "Date header from www.microsoft.com",
+  "RoundTripMs": 120
+ }
+}

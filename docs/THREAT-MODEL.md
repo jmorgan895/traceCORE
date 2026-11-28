@@ -31,7 +31,8 @@ on the drive. This page lists what we protect, who could attack it, and how each
 | A parser runs attacker code | Evidence is only read as data; nothing from a case file is ever executed; links are never opened; email engine uses only the Python standard library | Built |
 | Formula injection in exported CSVs | Cells starting with = + - @ get a leading apostrophe; read back unchanged | Built (7.4) |
 | Script or HTML injection in reports | All displayed text is escaped; links are defanged | Built |
-| Wrong times from clock changes | Times that did not exist are held; times that happened twice are flagged with both readings | Built (7.4) |
+| Wrong times from clock changes | Times that did not exist are held; times that happened twice are flagged with both readings; a PC clock moved by hand (4616, Kernel-General 1) or found off from internet time at collection is noted on every affected record with the likely real time | Built (7.4) |
+| Back-dated (timestomped) files | A file whose standard-information creation time is earlier than its file-name record is flagged and shown at the file-name time | Built (7.4) |
 | Data from another computer mixed into a case | Open-case guard checks the computer name; runs are linked, never moved | Built (7.3) |
 | Lies from a compromised PC (rootkits, cleared logs) | Report log-clearing and tampering events; offline examination from WinPE reads the disk without the PC's Windows running | Partly built; logging readiness in phase 8 |
 | Secrets leaked | Passwords and BitLocker keys never saved or logged; API keys encrypted (AES-256 + HMAC, PBKDF2 200k); keys never on the command line | Built |

@@ -146,10 +146,15 @@ $ntfsDll=Join-Path $pkg 'addons\TcNtfs.dll'
 $o=& $csc @('/nologo','/target:library','/platform:anycpu','/optimize+','/langversion:5',('/out:'+$ntfsDll),(Join-Path $pkg 'addons\TcNtfs.cs')) 2>&1
 if($LASTEXITCODE -ne 0){Say (($o | Out-String).Trim()) 'ERROR';throw 'The NTFS reader (addons\TcNtfs.cs) did not compile.'}
 Say 'NTFS reader built: addons\TcNtfs.dll' 'OK'
+# 7.4: the timeline helpers (Amcache reader, timeline index) the same way.
+$tlDll=Join-Path $pkg 'addons\TcTimeline.dll'
+$o=& $csc @('/nologo','/target:library','/platform:anycpu','/optimize+','/langversion:5',('/out:'+$tlDll),(Join-Path $pkg 'addons\TcTimeline.cs')) 2>&1
+if($LASTEXITCODE -ne 0){Say (($o | Out-String).Trim()) 'ERROR';throw 'The timeline helpers (addons\TcTimeline.cs) did not compile.'}
+Say 'Timeline helpers built: addons\TcTimeline.dll' 'OK'
 
 # ---------- 3. what to sign: this tool's own code only ----------
 $own=New-Object 'System.Collections.Generic.List[string]'
-$own.Add($exe);$own.Add($ntfsDll)
+$own.Add($exe);$own.Add($ntfsDll);$own.Add($tlDll)
 foreach($f in @(Get-ChildItem -LiteralPath $pkg -File -Include '*.ps1','*.psm1','*.psd1' -Recurse | Where-Object {
         $rel=$_.FullName.Substring($pkg.Length+1)
         $rel -notmatch '^(tools|rules)\\' -and $rel -notmatch '^addons\\Tools\\'})){$own.Add($f.FullName)}

@@ -240,7 +240,7 @@
      "part": "Raw copy",
      "step": "Incident trace > Raw NTFS copy and USN journal",
      "reads": "The NTFS file system directly, bypassing Windows file locks",
-     "gives": "Copies of locked files: the master file table, SOFTWARE hive, SRUM database and (optionally) the page file"
+     "gives": "Copies of locked files: the master file table, SOFTWARE hive, SRUM database, program inventory (Amcache.hve) and (optionally) the page file"
     },
     {
      "part": "Change journal",
@@ -253,6 +253,33 @@
      "step": "Incident trace > Deleted files (case period); Offline examination",
      "reads": "File records marked deleted, the Recycle Bin and shadow copies",
      "gives": "Every file deleted in the period with its path and times; files that matter recovered and hashed; Windows and security updates grouped as update bursts"
+    }
+   ]
+  },
+  {
+   "id": "tctimeline",
+   "name": "traceCORE timeline helpers (addons\\TcTimeline.cs)",
+   "maker": "Elemental Enterprise",
+   "policy": "Included",
+   "licence": "Part of traceCORE",
+   "usedBy": [
+    "Cases > Timeline"
+   ],
+   "purpose": "Reads the copied Amcache.hve and keeps each matter's timeline sorted and searchable.",
+   "page": "",
+   "notice": "LICENSE-TOOL.txt",
+   "parts": [
+    {
+     "part": "Registry hive reader",
+     "step": "Cases > Timeline",
+     "reads": "The copy of Amcache.hve on the drive (never the PC's own registry)",
+     "gives": "Each program file Windows recorded, with its path, SHA-1, publisher and when it was first recorded"
+    },
+    {
+     "part": "Timeline index",
+     "step": "Cases > Timeline",
+     "reads": "The matter's records.csv",
+     "gives": "A time-sorted index that answers filters, searches and paging quickly, even with a million records"
     }
    ]
   },

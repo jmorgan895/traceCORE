@@ -1,0 +1,7 @@
+{"Timestamp": "2026-11-02T21:15:40.1000000Z", "OSPath": "\\Users\\user1\\AppData\\Roaming\\Microsoft\\updater\\svchost.exe", "Filename": "svchost.exe", "Reason": "FileCreate", "Usn": 1001}
+{"Timestamp": "2026-11-02T21:15:41.0000000Z", "OSPath": "\\Users\\user1\\AppData\\Roaming\\Microsoft\\updater\\svchost.exe", "Filename": "svchost.exe", "Reason": "DataExtend,FileCreate", "Usn": 1002}
+{"Timestamp": "2026-11-02T21:15:44.0000000Z", "OSPath": "\\Users\\user1\\AppData\\Roaming\\Microsoft\\updater\\svchost.exe", "Filename": "svchost.exe", "Reason": "DataExtend,Close", "Usn": 1003}
+{"Timestamp": "2026-11-03T15:30:02.0000000Z", "OSPath": "\\Users\\user1\\Documents\\payroll-export.xlsx", "Filename": "payroll-export.xlsx", "Reason": "FileDelete,Close", "Usn": 1010}
+{"Timestamp": "2026-11-03T15:31:00.0000000Z", "OSPath": "\\Users\\user1\\Downloads\\invoice.pdf.exe", "Filename": "invoice.pdf.exe", "Reason": "RenameNewName", "Usn": 1011}
+{"Timestamp": "2026-11-03T15:31:05.0000000Z", "OSPath": "\\$Extend\\$UsnJrnl", "Filename": "$UsnJrnl", "Reason": "DataExtend", "Usn": 1012}
+{"Timestamp": "2026-11-03T15:31:06.0000000Z", "OSPath": "\\Windows\\Prefetch\\ANYDESK.EXE-1234.pf", "Filename": "ANYDESK.EXE-1234.pf", "Reason": "FileCreate", "Usn": 1013}

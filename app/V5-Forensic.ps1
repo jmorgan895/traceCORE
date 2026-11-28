@@ -289,6 +289,8 @@ function Invoke-V5Velociraptor {
         if(& $copy 'the file-system master table ($MFT)' '$MFT' (Join-Path $OutDir 'MFT') 2){$res.Mft=Join-Path $OutDir 'MFT'}else{$res.Errors+='Could not copy $MFT.'}
         if(& $copy 'the SOFTWARE registry hive' 'Windows\System32\config\SOFTWARE' (Join-Path $OutDir 'SOFTWARE') 25){$res.Software=Join-Path $OutDir 'SOFTWARE'}else{$res.Errors+='Could not copy the SOFTWARE registry hive.'}
         if(& $copy 'the app-usage database (SRUDB.dat)' 'Windows\System32\sru\SRUDB.dat' (Join-Path $OutDir 'SRUDB.dat') 30){$res.Srum=Join-Path $OutDir 'SRUDB.dat'}else{$res.Errors+='Could not copy SRUDB.dat.'}
+        # 7.4: the program inventory (Amcache.hve) for the unified timeline; read later on the drive, never on the PC
+        if(-not (& $copy 'the program inventory (Amcache.hve)' 'Windows\AppCompat\Programs\Amcache.hve' (Join-Path $OutDir 'Amcache.hve') 32)){$res.Errors+='Could not copy Amcache.hve.'}
         if($WantPagefile){
             # 7.2: the page file is the largest copy (often 4-16 GB). Copy it only when the tool drive has room for it plus 2 GB.
             $pfLen=-1L;try{$pfLen=(New-Object IO.FileInfo (Join-Path ($env:SystemDrive+'\') 'pagefile.sys')).Length}catch{}
@@ -316,7 +318,7 @@ function Invoke-V5Velociraptor {
         }catch{$res.Errors+=('The USN change journal could not be read: '+$_.Exception.Message)}
     }finally{if($v){$v.Dispose()}}
     Set-Content -LiteralPath (Join-Path $OutDir 'RunLog.txt') -Value $log -Encoding UTF8
-    $hashRows=@(foreach($p in @($res.Mft,$res.Software,$res.Srum,$res.Pagefile,$res.Usn)){if($p -and (Test-Path -LiteralPath $p)){[pscustomobject]@{File=(Split-Path $p -Leaf);Bytes=(Get-Item -LiteralPath $p).Length;SHA256=(Get-FileHash -LiteralPath $p -Algorithm SHA256).Hash}}})
+    $hashRows=@(foreach($p in @($res.Mft,$res.Software,$res.Srum,$res.Pagefile,$res.Usn,(Join-Path $OutDir 'Amcache.hve'))){if($p -and (Test-Path -LiteralPath $p)){[pscustomobject]@{File=(Split-Path $p -Leaf);Bytes=(Get-Item -LiteralPath $p).Length;SHA256=(Get-FileHash -LiteralPath $p -Algorithm SHA256).Hash}}})
     Save-V5Csv $hashRows (Join-Path $OutDir 'raw-copies-SHA256.csv')
     return $res
 }
@@ -359,6 +361,7 @@ function Invoke-V5VelociraptorLinked {
     if(& $copy 'SOFTWARE' ($dev+'\Windows\System32\config\SOFTWARE') (Join-Path $OutDir 'SOFTWARE') 600){$res.Software=Join-Path $OutDir 'SOFTWARE'}else{$res.Errors+='Could not copy the SOFTWARE registry hive.'}
     Set-CaseStepPercent 'Raw NTFS copy and USN journal' 30 'Copying the app-usage database (SRUDB.dat)'
     if(& $copy 'SRUDB' ($dev+'\Windows\System32\sru\SRUDB.dat') (Join-Path $OutDir 'SRUDB.dat') 600){$res.Srum=Join-Path $OutDir 'SRUDB.dat'}else{$res.Errors+='Could not copy SRUDB.dat.'}
+    if(-not (& $copy 'Amcache' ($dev+'\Windows\AppCompat\Programs\Amcache.hve') (Join-Path $OutDir 'Amcache.hve') 600)){$res.Errors+='Could not copy Amcache.hve.'}
     if($WantPagefile){
         Set-CaseStepPercent 'Raw NTFS copy and USN journal' 35 'Copying the page file (large)'
         if(& $copy 'pagefile' ($dev+'\pagefile.sys') (Join-Path $OutDir 'pagefile.sys') $sec){$res.Pagefile=Join-Path $OutDir 'pagefile.sys'}else{$res.Errors+='Could not copy pagefile.sys.'}
@@ -387,7 +390,7 @@ function Invoke-V5VelociraptorLinked {
     }
     if(-not $res.Usn){$res.Errors+='The USN change journal could not be read with either query form (see velociraptor-runs).'}
     Set-Content -LiteralPath (Join-Path $OutDir 'RunLog.txt') -Value $log -Encoding UTF8
-    $hashRows=@(foreach($p in @($res.Mft,$res.Software,$res.Srum,$res.Pagefile,$res.Usn)){if($p -and (Test-Path -LiteralPath $p)){[pscustomobject]@{File=(Split-Path $p -Leaf);Bytes=(Get-Item -LiteralPath $p).Length;SHA256=(Get-FileHash -LiteralPath $p -Algorithm SHA256).Hash}}})
+    $hashRows=@(foreach($p in @($res.Mft,$res.Software,$res.Srum,$res.Pagefile,$res.Usn,(Join-Path $OutDir 'Amcache.hve'))){if($p -and (Test-Path -LiteralPath $p)){[pscustomobject]@{File=(Split-Path $p -Leaf);Bytes=(Get-Item -LiteralPath $p).Length;SHA256=(Get-FileHash -LiteralPath $p -Algorithm SHA256).Hash}}})
     Save-V5Csv $hashRows (Join-Path $OutDir 'raw-copies-SHA256.csv')
     return $res
 }

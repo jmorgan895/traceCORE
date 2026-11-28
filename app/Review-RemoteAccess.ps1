@@ -88,6 +88,8 @@ function Get-ReviewSpecs {
         [pscustomobject]@{Name='RDP-authentication';Log='Microsoft-Windows-TerminalServices-RemoteConnectionManager/Operational';Provider='';Ids=@(1149)}
         [pscustomobject]@{Name='RDP-sessions';Log='Microsoft-Windows-TerminalServices-LocalSessionManager/Operational';Provider='';Ids=@(21,22,23,24,25)}
         [pscustomobject]@{Name='Remote-assistance';Log='Microsoft-Windows-RemoteAssistance/Operational';Provider='';Ids=@()}
+        [pscustomobject]@{Name='Clock-changes';Log='Security';Provider='Microsoft-Windows-Security-Auditing';Ids=@(4616)}
+        [pscustomobject]@{Name='Clock-changes-system';Log='System';Provider='Microsoft-Windows-Kernel-General';Ids=@(1)}
         [pscustomobject]@{Name='System-changes';Log='System';Provider='';Ids=@(104,7040,7045)}
         [pscustomobject]@{Name='Software-changes';Log='Application';Provider='MsiInstaller';Ids=@(1033,1034,11707,11724)}
         [pscustomobject]@{Name='Malware-history';Log='Microsoft-Windows-Windows Defender/Operational';Provider='Microsoft-Windows-Windows Defender';Ids=@(1006,1007,1008,1116,1117,1118,1119)}
@@ -918,6 +920,7 @@ function Invoke-RemoteAccessReview {
     Set-CaseStepPercent 'Event logs and core evidence' 82 'Gathering current inventory (programs, services, tasks)'
     Write-Host 'Gathering current inventory ...'
     $inventory=Add-InventoryExpectations (Get-CurrentInventory) $Baseline
+    $clockCheck=$null;try{$clockCheck=Get-TcInternetClock}catch{}
     Set-CaseStepPercent 'Event logs and core evidence' 85 'Listing what starts automatically (read only)'
     Write-Host 'Listing what starts automatically ...'
     try {$pc=Save-TcPersistCollect $folder;$coverage.Add([pscustomobject][ordered]@{Source='What starts automatically';Log='';Status=$(if($pc.Failed.Count){'Partial'}else{'Collected'});Enabled='';OldestRetainedUtc='';NewestRetainedUtc='';WindowCoverage='Current state only';Collected=$pc.Count;ParseErrors=0;Limited=$false;Evtx='';Detail=$(if($pc.Failed.Count){'Not read: '+($pc.Failed -join ', ')}else{'persistence.json'})})}
@@ -931,7 +934,7 @@ function Invoke-RemoteAccessReview {
     $isAdmin=Get-ReviewIsAdmin
     $meta=[pscustomobject][ordered]@{
         ScriptVersion='7.1';CaseNumber=$CaseNumber;Examiner=$Examiner;Computer=$env:COMPUTERNAME;CollectedLocal=(Get-Date).ToString('yyyy-MM-dd HH:mm:ss zzz')
-        CollectionStartUtc=$collectionStart.ToString('o');TimeZone=[TimeZoneInfo]::Local.Id
+        CollectionStartUtc=$collectionStart.ToString('o');TimeZone=[TimeZoneInfo]::Local.Id;ClockCheck=$clockCheck
         StartLocal=$StartUtc.ToLocalTime().ToString('yyyy-MM-dd HH:mm:ss zzz');EndLocal=$EndUtc.ToLocalTime().ToString('yyyy-MM-dd HH:mm:ss zzz')
         StartUtc=$StartUtc.ToString('o');EndUtc=$EndUtc.ToString('o');EndExclusive=$true;Administrator=$isAdmin
         PowerShellVersion=$PSVersionTable.PSVersion.ToString();MaxEventsPerQuery=$QueryLimit;MaxReportEvents=$ReportLimit;MaxFirewallFileMB=$FirewallFileMB;MaxFirewallTotalMB=$FirewallTotalMB;AdditionalFirewallPaths=$ExtraFirewallPaths
@@ -968,7 +971,7 @@ function Invoke-RemoteAccessReview {
     return $report
 }
 
-foreach ($module in @('Pdf-Writer.ps1','Case-Progress.ps1','V3-Evidence.ps1','V3-Scans.ps1','V3-Report.ps1','V35-Addons.ps1','V4-Correlation.ps1','V45-Rsa.ps1','V46-Tamper.ps1','V52-Malwarebytes.ps1','V72-Pack.ps1','V72-Exceptions.ps1','V72-Security.ps1','V72-Deleted.ps1','V5-Forensic.ps1','V5-Report.ps1','V74-Persistence.ps1')) {. (Join-Path $reviewScriptDirectory $module)}
+foreach ($module in @('Pdf-Writer.ps1','Case-Progress.ps1','V3-Evidence.ps1','V3-Scans.ps1','V3-Report.ps1','V35-Addons.ps1','V4-Correlation.ps1','V45-Rsa.ps1','V46-Tamper.ps1','V52-Malwarebytes.ps1','V72-Pack.ps1','V72-Exceptions.ps1','V72-Security.ps1','V72-Deleted.ps1','V5-Forensic.ps1','V5-Report.ps1','V74-Persistence.ps1','V74-Timeline.ps1')) {. (Join-Path $reviewScriptDirectory $module)}
 
 if ($env:OS -ne 'Windows_NT') {throw 'This collector must run on the Windows computer being examined.'}
 if (-not $Start) {$Start=Read-Host 'Start (local time, yyyy-MM-dd HH:mm)'}

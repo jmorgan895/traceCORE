@@ -1,0 +1,6 @@
+EntryNumber,SequenceNumber,InUse,ParentPath,FileName,Extension,IsDirectory,Created0x10,Created0x30,LastModified0x10
+412001,3,True,.\Users\user1\AppData\Roaming\Microsoft\updater,svchost.exe,.exe,False,2026-11-02 21:15:40.1000000,2026-11-02 21:15:40.1000000,2026-11-02 21:15:44.0000000
+412002,1,True,.\Users\user1\AppData\Roaming\Microsoft\updater,helper.dll,.dll,False,2019-03-01 08:00:00.0000000,2026-11-02 21:16:02.0000000,2019-03-01 08:00:00.0000000
+412003,1,True,.\Users\user1\AppData\Roaming\Microsoft,updater,,True,2026-11-02 21:15:39.0000000,2026-11-02 21:15:39.0000000,
+300100,5,True,.\Program Files\Adobe,old.dll,.dll,False,2025-06-02 12:14:00.0000000,2025-06-02 12:14:00.0000000,
+412010,2,False,.\Users\user1\Documents,payroll-export.xlsx,.xlsx,False,2026-11-03 15:10:00.0000000,2026-11-03 15:10:00.0000000,

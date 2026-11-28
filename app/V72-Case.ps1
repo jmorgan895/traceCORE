@@ -525,6 +525,7 @@ function Import-RcCaseReviewRun {
     $pf=Join-Path $rsa 'prefetch-all-program-runs.csv';if(Test-Path -LiteralPath $pf){& $add 'Programs started (Prefetch)' {ConvertFrom-RcPrefetch $Case $pf 'Laptop Prefetch'}}
     $dd=Join-Path $Run 'deleted-files-v7.2';if(Test-Path -LiteralPath (Join-Path $dd 'deleted-files.csv')){& $add 'Files deleted in the period; update activity' {ConvertFrom-RcDeletedFiles $Case $dd 'Laptop deleted files'}}
     $sh=Join-Path $Run 'security-software-v7.2\security-history.csv';if(Test-Path -LiteralPath $sh){& $add 'Security software switched on, off or changed' {ConvertFrom-RcSecurityHistory $Case $sh 'Laptop security software log'}}
+    if(Get-Command Add-TcTimelineRunParts -ErrorAction SilentlyContinue){Add-TcTimelineRunParts $Case $Run $recs $parts}
     $kept=@(Add-RcCollected $Case $Computer $runName ('Incident trace run '+(Split-Path $Run -Leaf)) $recs.ToArray() $origin)
     return [pscustomobject]@{Computer=$Computer;Run=$runName;Parts=$parts.ToArray();Records=$kept.Count;Key=@($kept | Where-Object {Test-RcKeyRecord $_}).Count}
     }finally{Close-TcRunForReading $opened}

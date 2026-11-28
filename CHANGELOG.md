@@ -2,6 +2,14 @@
 
 ## Unreleased (7.4 work)
 
+- **Unified timeline engine**: each matter's timeline now also takes files created, renamed and deleted (USN
+  change journal, repeated writes merged per file per minute), file creation times from the master file table
+  (MFTECmd, when the forensic toolkit ran) with a back-dating (timestomp) check, programs Windows recorded in Amcache
+  (copied raw by the NTFS reader and read on the drive by traceCORE's own hive reader), startup items, AnyDesk and
+  TeamViewer connection logs, and the case's email checks. Clock checks: the trace now collects "system time
+  changed" events and, when online, compares the PC's clock with internet time; records written while the clock was
+  off keep their time and say what the real time was about. A sorted index answers filters, text search, paging and
+  hourly counts: a two-hour window from a million records in about 20 ms.
 - **Startup items (persistence explorer)**: a new screen per case listing everything set to start automatically in 12
   places Windows starts programs from (Run keys, services, scheduled tasks, startup folders, WMI subscriptions,
   Winlogon, Image File Execution Options, per-user COM overrides, BITS jobs, browser extensions, Office add-ins, LSA,
