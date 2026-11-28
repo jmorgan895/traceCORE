@@ -591,9 +591,21 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
               <button role="tab" aria-selected="{{et.on}}" onClick="{{et.go}}" style="{{et.style}}">{{et.label}}</button>
             </sc-for>
           </div>
+          <sc-if value="{{evBusy}}" hint-placeholder-val="{{ false }}">
+            <section aria-label="Working" style="%CARD% max-width: 820px;">
+              <div style="display: flex; justify-content: space-between; gap: 12px;"><span style="font-weight: 600;">{{evBusyText}}</span><span style="color: #3c3c43;">{{evBusyPct}}%</span></div>
+              <div role="progressbar" aria-valuenow="{{evBusyPct}}" aria-valuemin="0" aria-valuemax="100" aria-label="Evidence progress" style="height: 8px; border-radius: 999px; background: #e3e3e8;"><div style="{{evBusyBar}}"></div></div>
+              <button onClick="{{evStop}}" style="%S% align-self: flex-start;">Stop</button>
+            </section>
+          </sc-if>
+          <sc-if value="{{evErr}}" hint-placeholder-val="{{ false }}"><div style="padding: 10px 14px; border-radius: 12px; background: #ffe5e3; color: #a11b12; font-size: 14px; font-weight: 600;">{{evErrText}}</div></sc-if>
 
           <sc-if value="{{evAdd}}" hint-placeholder-val="{{ true }}">
             <section aria-label="Add evidence" style="%CARD%">
+              <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px;">
+                <label style="%LBL%">Case or ticket name<input value="{{evCaseName}}" onChange="{{setEvCase}}" style="%INPUT% font-weight: 400;"></label>
+                <label style="%LBL%">Examiner<input value="{{evExaminer}}" onChange="{{setEvExam}}" style="%INPUT% font-weight: 400;"></label>
+              </div>
               <p style="margin: 0; font-size: 14px; line-height: 20px; color: #3c3c43;">Files: CSV, Excel (.xlsx), text, PDF, or screenshots/photos (PNG, JPG, BMP, TIF, GIF). Drag files here or use Add files. Pictures and PDFs are read with OCR; you check every row on the next tab.</p>
               <div style="overflow-x: auto; border: 1px solid #e5e5ea; border-radius: 12px;">
                 <div style="min-width: 860px; display: flex; flex-direction: column;">
@@ -603,20 +615,10 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
                   <sc-for list="{{evFiles}}" as="ef" hint-placeholder-count="3">
                     <div style="display: grid; grid-template-columns: minmax(200px, 2fr) 260px 140px 120px 150px 44px; gap: 10px; padding: 8px 12px; align-items: center; border-top: 1px solid #e5e5ea;">
                       <span style="display: flex; flex-direction: column; min-width: 0;"><span style="font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">{{ef.name}}</span><span style="font-size: 12px; color: #3c3c43;">{{ef.size}}</span></span>
-                      <select aria-label="What is it?" value="{{ef.kind}}" onChange="{{ef.setKind}}" style="%INPUT% min-height: 38px; width: 100%;">
-                        <option value="Sign-in log (bank, vendor, Microsoft 365)">Sign-in log (bank, vendor, Microsoft 365)</option>
-                        <option value="Calls and texts (phone carrier)">Calls and texts (phone carrier)</option>
-                        <option value="Known IP addresses and phone numbers">Known IP addresses and phone numbers</option>
-                        <option value="Statements (what people said or wrote)">Statements (what people said or wrote)</option>
-                      </select>
-                      <select aria-label="Times in this file are" value="{{ef.tz}}" onChange="{{ef.setTz}}" style="%INPUT% min-height: 38px; width: 100%;">
-                        <option value="Not known yet">Not known yet</option>
-                        <option value="Eastern">Eastern</option>
-                        <option value="Central">Central</option>
-                        <option value="UTC">UTC</option>
-                        <option value="This computer">This computer</option>
-                      </select>
-                      <span style="font-size: 13px; color: #3c3c43;">{{ef.ocr}}</span>
+                      <select aria-label="What is it?" value="{{ef.kind}}" onChange="{{ef.setKind}}" style="%INPUT% min-height: 38px; width: 100%;"><sc-for list="{{evKindOpts}}" as="ko" hint-placeholder-count="4"><option value="{{ko.v}}">{{ko.n}}</option></sc-for></select>
+                      <select aria-label="Times in this file are" value="{{ef.tz}}" onChange="{{ef.setTz}}" style="%INPUT% min-height: 38px; width: 100%;"><sc-for list="{{evZoneOpts}}" as="zo" hint-placeholder-count="4"><option value="{{zo.v}}">{{zo.v}}</option></sc-for></select>
+                      <sc-if value="{{ef.isPic}}" hint-placeholder-val="{{ false }}"><select aria-label="Read pictures with" value="{{ef.engine}}" onChange="{{ef.setEngine}}" style="%INPUT% min-height: 38px; width: 100%;"><option value="Auto">Auto</option><option value="Windows">Windows OCR</option><option value="Tesseract">Tesseract OCR</option></select></sc-if>
+                      <sc-if value="{{ef.notPic}}" hint-placeholder-val="{{ true }}"><span style="font-size: 13px; color: #3c3c43;">{{ef.ocr}}</span></sc-if>
                       <input aria-label="Whose statement" value="{{ef.who}}" onChange="{{ef.setWho}}" disabled="{{ef.notStatement}}" style="%INPUT% min-height: 38px; width: 100%;">
                       <button onClick="{{ef.remove}}" aria-label="Remove file" style="width: 40px; height: 40px; border-radius: 999px; border: 0; background: transparent; display: flex; align-items: center; justify-content: center;"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#3c3c43" stroke-width="2.5" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
                     </div>
@@ -653,22 +655,31 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
                         <sc-if value="{{er.ocr}}" hint-placeholder-val="{{ false }}"><span style="{{er.ocrPill}}">{{er.ocrText}}</span></sc-if>
                       </div>
                       <input aria-label="What happened" value="{{er.what}}" onChange="{{er.setWhat}}" onFocus="{{er.pick}}" style="%INPUT% min-height: 38px; width: 100%;">
+                      <sc-if value="{{er.hasValue}}" hint-placeholder-val="{{ false }}"><input aria-label="{{er.valueLabel}}" value="{{er.value}}" onChange="{{er.setValue}}" onFocus="{{er.pick}}" placeholder="{{er.valueLabel}}" style="%INPUT% min-height: 38px; width: 260px; font-variant-numeric: tabular-nums;"></sc-if>
+                      <sc-if value="{{er.check}}" hint-placeholder-val="{{ false }}"><span style="font-size: 13px; color: #8a4b00;">{{er.check}}</span></sc-if>
                       <sc-if value="{{er.err}}" hint-placeholder-val="{{ false }}"><span style="font-size: 13px; color: #a11b12;">{{er.err}}</span></sc-if>
                     </div>
                   </div>
                 </sc-for>
-                <div style="display: flex; gap: 10px; padding: 14px 20px 0; border-top: 1px solid #e5e5ea;">
+                <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 14px 20px 0; border-top: 1px solid #e5e5ea;">
                   <button onClick="{{evSaveChecked}}" style="%P%">Save</button>
+                  <sc-if value="{{evCanEdit}}" hint-placeholder-val="{{ false }}"><button onClick="{{evAddRow}}" style="%S%">Add a row</button><button onClick="{{evDelRow}}" style="%T%">Remove the selected row</button></sc-if>
+                  <span style="{{evMsgStyle}}">{{evMsg}}</span>
                 </div>
               </section>
               <section aria-label="Picture" style="flex: 1 1 300px; min-width: 0; %CARD%">
                 <span style="font-size: 12px; font-weight: 600; letter-spacing: 0.04em; color: #3c3c43;">PICTURE</span>
+                <sc-if value="{{evPicHas}}" hint-placeholder-val="{{ false }}">
+                  <div style="position: relative; line-height: 0; overflow: hidden; border-radius: 8px;"><img src="{{evPicData}}" alt="{{evPicAlt}}" style="width: 100%; height: auto; border-radius: 8px; border: 1px solid #e5e5ea;"><div style="{{evPicBox}}"></div></div>
+                </sc-if>
+                <sc-if value="{{evPicNone}}" hint-placeholder-val="{{ true }}">
                 <div style="aspect-ratio: 4 / 3; border-radius: 12px; border: 1px dashed #8e8e93; background: #f9f9fb; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 16px; text-align: center;">
                   <span style="font-weight: 600;">{{evPic.title}}</span>
                   <span style="font-size: 13px; color: #3c3c43;">{{evPic.sub}}</span>
                   <span style="margin-top: 8px; padding: 6px 10px; border-radius: 6px; background: #fff4e5; color: #8a4b00; font-size: 13px; font-family: Consolas, monospace;">{{evPic.line}}</span>
                 </div>
-                <span style="font-size: 13px; color: #3c3c43;">The screenshot is shown here with the line that was read highlighted. Placeholder in this mockup.</span>
+                </sc-if>
+                <span style="font-size: 13px; color: #3c3c43;">{{evPicFoot}}</span>
               </section>
             </div>
           </sc-if>
@@ -682,13 +693,11 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
                   </div>
                   <sc-for list="{{evKnownRows}}" as="kv" hint-placeholder-count="3">
                     <div style="display: grid; grid-template-columns: 170px 110px minmax(160px, 1fr) 120px minmax(160px, 1fr); gap: 10px; padding: 8px 20px; align-items: center; border-top: 1px solid #e5e5ea;">
-                      <span style="font-weight: 600; font-variant-numeric: tabular-nums;">{{kv.value}}</span>
-                      <span style="font-size: 14px;">{{kv.type}}</span>
+                      <input aria-label="Value" value="{{kv.value}}" onChange="{{kv.setValue}}" style="%INPUT% min-height: 38px; width: 100%; font-weight: 600; font-variant-numeric: tabular-nums;">
+                      <select aria-label="Type" value="{{kv.type}}" onChange="{{kv.setType}}" style="%INPUT% min-height: 38px; width: 100%;"><option value="IP">IP</option><option value="Phone">Phone</option><option value="Email">Email</option><option value="Domain">Domain</option><option value="Other">Other</option></select>
                       <input aria-label="Label" value="{{kv.label}}" onChange="{{kv.setLabel}}" style="%INPUT% min-height: 38px; width: 100%;">
                       <select aria-label="Trust" value="{{kv.trust}}" onChange="{{kv.setTrust}}" style="%INPUT% min-height: 38px; width: 100%;">
-                        <option value="Ours">Ours</option>
-                        <option value="Theirs">Theirs</option>
-                        <option value="Unknown">Unknown</option>
+                        <sc-for list="{{evTrustOpts}}" as="to" hint-placeholder-count="3"><option value="{{to.v}}">{{to.v}}</option></sc-for>
                       </select>
                       <input aria-label="Note" value="{{kv.note}}" onChange="{{kv.setNote}}" style="%INPUT% min-height: 38px; width: 100%;">
                     </div>
@@ -697,6 +706,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
               </div>
               <div style="display: flex; flex-wrap: wrap; gap: 10px; padding: 14px 20px 0; border-top: 1px solid #e5e5ea;">
                 <button onClick="{{evAddValues}}" style="%S%">Add values from the records that are not listed</button>
+                <button onClick="{{evKnownAdd}}" style="%T%">Add a row</button>
                 <button onClick="{{evSaveKnown}}" style="%P%">Save</button>
                 <button onClick="{{evSaveDefault}}" style="%T%">Save as this drive's default list</button>
               </div>
@@ -706,16 +716,31 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
           <sc-if value="{{evBuild}}" hint-placeholder-val="{{ false }}">
             <div style="display: flex; flex-direction: column; gap: 16px;">
               <section aria-label="Build the timeline" style="%CARD% max-width: 820px;">
-                <label style="%CHK%"><input type="checkbox" checked="{{evUseInCase}}" onChange="{{toggleEvUse}}" style="%BOX%"><span style="display: flex; flex-direction: column; gap: 4px;"><span>Use these records in the incident trace</span><span style="font-size: 13px; line-height: 18px; color: #3c3c43;">Writes the checked sign-ins to case\bank-sessions.csv, statements to case\statements.csv and "Ours" IPs to case\known-locations.csv (the old files are kept as .bak).</span></span></label>
+                <div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-end;">
+                  <label style="%LBL%">Match records within (minutes)<input type="number" min="1" max="240" value="{{evWindow}}" onChange="{{setEvWindow}}" style="%INPUT% width: 120px; font-weight: 400;"></label>
+                  <span style="font-size: 13px; line-height: 18px; color: #3c3c43; flex: 1 1 280px;">Calls, sign-ins and statements this close together are compared with each other.</span>
+                </div>
+                <sc-if value="{{evHasFolders}}" hint-placeholder-val="{{ false }}">
+                  <div style="display: flex; flex-direction: column; gap: 4px;">
+                    <span style="font-weight: 600;">Also compare with this computer's records (optional)</span>
+                    <sc-for list="{{evFolders}}" as="fo" hint-placeholder-count="2">
+                      <label style="%CHK%"><input type="checkbox" checked="{{fo.on}}" onChange="{{fo.toggle}}" style="%BOX%"><span>{{fo.label}}</span></label>
+                    </sc-for>
+                  </div>
+                </sc-if>
                 <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center;">
                   <button onClick="{{evBuildNow}}" style="%P%">Build the timeline</button>
                   <span style="{{evMsgStyle}}">{{evBuildMsg}}</span>
+                </div>
+                <div style="display: flex; flex-direction: column; gap: 4px; padding-top: 6px; border-top: 1px solid #e5e5ea;">
+                  <button onClick="{{evToCase}}" style="%S% align-self: flex-start;">Use these records in the incident trace</button>
+                  <span style="font-size: 13px; line-height: 18px; color: #3c3c43;">Writes the checked sign-ins to case\bank-sessions.csv, statements to case\statements.csv and "Ours" IPs to case\known-locations.csv on this drive. The old files are kept as .bak.</span>
                 </div>
               </section>
               <sc-if value="{{evBuilt}}" hint-placeholder-val="{{ false }}">
                 <section aria-label="Combined timeline" style="background: #ffffff; border-radius: 18px; padding: 8px 0;">
                   <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; padding: 12px 20px;">
-                    <h2 style="%H2%">Combined timeline · {{evIncludedCount}} rows</h2>
+                    <span style="display: flex; flex-direction: column; gap: 2px;"><h2 style="%H2%">Combined timeline · {{evIncludedCount}} rows</h2><span style="font-size: 13px; color: #3c3c43;">{{evSummary}}</span></span>
                     <div style="display: flex; gap: 10px;"><button onClick="{{openEvPdf}}" style="%P%">Open PDF</button><button onClick="{{openFolder}}" style="%S%">Open folder</button></div>
                   </div>
                   <sc-for list="{{evTimeline}}" as="tl" hint-placeholder-count="5">
@@ -3964,12 +3989,18 @@ class Component extends DCLogic {
     var uWeek = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(function (n, i) { var on = uWd.indexOf(i) >= 0;
       return { name: n, on: on, toggle: function () { var w = uWd.filter(function (x) { return x !== i; }); if (!on) { w.push(i); w.sort(); } self.setState({ uWorkDays: w }); }, style: 'min-height: 36px; min-width: 48px; padding: 0 10px; border-radius: 999px; font-size: 13px; font-weight: 600; ' + (on ? 'border: 0; background: #0a6cdb; color: #ffffff;' : 'border: 1px solid #c6c6c8; background: #ffffff; color: #3c3c43;') }; });
 
-    // ===== evidence
+    // ===== evidence (prototype: sample data; the app supplies the real review through evModel())
+    var EVX = self.evModel ? self.evModel() : null;
     var evTabs = [['add', '1  Add evidence'], ['check', '2  Check what was read'], ['known', '3  Known numbers and IPs'], ['build', '4  Build the timeline']].map(function (t) { return { label: t[1], on: s.evTab === t[0], style: seg(s.evTab === t[0]), go: function () { self.setState({ evTab: t[0] }); } }; });
-    var evFiles = s.evFiles.map(function (f, i) {
+    var evFiles = EVX ? EVX.files.map(function (f, i) {
+      var isPic = /\.(png|jpe?g|bmp|tiff?|gif|pdf)$/i.test(f.name);
+      return { name: f.name, size: f.size, kind: f.kind, tz: f.zone, who: f.person, engine: f.engine, isPic: isPic, notPic: !isPic, ocr: 'Not needed', notStatement: f.kind !== 'Statement',
+        setKind: function (e) { self.evSetFile(i, 'kind', e.target.value); }, setTz: function (e) { self.evSetFile(i, 'zone', e.target.value); }, setWho: function (e) { self.evSetFile(i, 'person', e.target.value); }, setEngine: function (e) { self.evSetFile(i, 'engine', e.target.value); },
+        remove: function () { self.evRemoveFile(i); } };
+    }) : s.evFiles.map(function (f, i) {
       var isPic = /\.(png|jpe?g|bmp|tiff?|gif|pdf)$/i.test(f.name);
       return {
-        name: f.name, size: f.size, kind: f.kind, tz: f.tz, who: f.who, ocr: isPic ? 'Tesseract OCR' : 'Not needed', notStatement: f.kind !== EV_KINDS[3],
+        name: f.name, size: f.size, kind: f.kind, tz: f.tz, who: f.who, ocr: isPic ? 'Tesseract OCR' : 'Not needed', notStatement: f.kind !== EV_KINDS[3], isPic: false, notPic: true, engine: 'Auto', setEngine: function () {},
         setKind: function (e) { self.setEvFile(i, 'kind', e.target.value); }, setTz: function (e) { self.setEvFile(i, 'tz', e.target.value); }, setWho: function (e) { self.setEvFile(i, 'who', e.target.value); },
         remove: function () { var a = s.evFiles.slice(); a.splice(i, 1); self.setState({ evFiles: a, evRead: false }); }
       };
@@ -3979,10 +4010,19 @@ class Component extends DCLogic {
       var st = s.evRows[r.id]; var bad = !timeOk.test(st.time); var needs = r.ocr && (!st.checked || bad);
       return { r: r, st: st, bad: bad, needs: needs };
     });
-    var evRows = s.evRead ? evAll.filter(function (x) { return !s.evOnlyCheck || x.needs; }).map(function (x) {
+    var evRowsX = EVX ? EVX.rows.filter(function (r) { return !s.evOnlyCheck || r.needs; }).map(function (r) {
+      var on = EVX.sel === r.id, bad = EVX.bad.indexOf(r.id) >= 0;
+      return { time: r.time, what: r.what, src: r.src, include: r.include, ocr: r.ocr, ocrText: r.needs ? 'READ BY OCR – COMPARE WITH THE PICTURE' : 'READ BY OCR · CHECKED', ocrPill: pill(r.needs ? 'orange' : 'green'),
+        err: bad ? 'Time must be a date and time, for example 2026-11-02 16:19:00' : '', check: r.check, hasValue: !!r.valueKey, value: r.value, valueLabel: r.valueLabel,
+        timeStyle: 'min-height: 38px; border-radius: 10px; padding: 0 12px; width: 200px; font-variant-numeric: tabular-nums; ' + (bad ? 'border: 2px solid #a11b12;' : 'border: 1px solid #c6c6c8;'),
+        style: 'display: flex; gap: 12px; align-items: flex-start; padding: 12px 20px; border-top: 1px solid #e5e5ea; ' + (on ? 'background: #e8f1fc; box-shadow: inset 3px 0 0 #0a6cdb;' : '') + (r.include ? '' : ' opacity: 0.55;'),
+        pick: function () { self.evPick(r.id); }, toggleInclude: function () { self.evRowSet(r.id, 'Include', r.include ? 'no' : 'yes'); },
+        setTime: function (e) { self.evRowSet(r.id, 'Time', e.target.value); }, setWhat: function (e) { self.evRowSet(r.id, r.whatKey, e.target.value); }, setValue: function (e) { self.evRowSet(r.id, r.valueKey, e.target.value); } };
+    }) : null;
+    var evRows = evRowsX ? evRowsX : s.evRead ? evAll.filter(function (x) { return !s.evOnlyCheck || x.needs; }).map(function (x) {
       var on = s.evSel === x.r.id;
       return {
-        time: x.st.time, what: x.st.what, src: x.r.src, include: x.st.include, ocr: x.r.ocr,
+        time: x.st.time, what: x.st.what, src: x.r.src, include: x.st.include, ocr: x.r.ocr, check: '', hasValue: false, value: '', valueLabel: '', setValue: function () {},
         ocrText: x.needs ? 'READ BY OCR – COMPARE WITH THE PICTURE' : 'READ BY OCR · CHECKED', ocrPill: pill(x.needs ? 'orange' : 'green'),
         err: x.bad ? 'Time must be a date and time, for example 2026-11-02 16:19:00' : '',
         timeStyle: 'min-height: 38px; border-radius: 10px; padding: 0 12px; width: 200px; font-variant-numeric: tabular-nums; ' + (x.bad ? 'border: 2px solid #a11b12;' : 'border: 1px solid #c6c6c8;'),
@@ -3997,12 +4037,15 @@ class Component extends DCLogic {
     var evPicRow = EV_ROWS.filter(function (r) { return r.id === s.evSel; })[0] || EV_ROWS[0];
     var evPic = { title: evPicRow.pic.split(' · ')[0], sub: evPicRow.pic.split(' · ').slice(1).join(' · '), line: s.evRows[evPicRow.id].time + '  ' + EV_ROWS.filter(function (r) { return r.id === evPicRow.id; })[0].what };
     var evIncluded = evAll.filter(function (x) { return x.st.include && !x.bad; });
-    var evTimeline = evIncluded.slice().sort(function (a, b) { return a.st.time < b.st.time ? -1 : 1; }).map(function (x) {
+    var evTimeline = EVX && EVX.result ? EVX.result.rows : evIncluded.slice().sort(function (a, b) { return a.st.time < b.st.time ? -1 : 1; }).map(function (x) {
       var what = x.st.what; s.evKnown.forEach(function (k) { if (k.label) { what = what.split(k.value).join(k.value + ' (' + k.label + ')'); } });
       return { time: x.st.time, src: x.r.src, what: what };
     });
-    var evKnownRows = s.evKnown.map(function (k, i) {
-      return { value: k.value, type: k.type, label: k.label, trust: k.trust, note: k.note, setLabel: function (e) { self.setKnown(i, 'label', e.target.value); }, setTrust: function (e) { self.setKnown(i, 'trust', e.target.value); }, setNote: function (e) { self.setKnown(i, 'note', e.target.value); } };
+    var evKnownRows = EVX ? EVX.known.map(function (k, i) {
+      var f = function (key) { return function (e) { self.evKnownSet(i, key, e.target.value); }; };
+      return { value: k.value, type: k.type, label: k.label, trust: k.trust, note: k.note, setValue: f('value'), setType: f('type'), setLabel: f('label'), setTrust: f('trust'), setNote: f('note') };
+    }) : s.evKnown.map(function (k, i) {
+      return { value: k.value, type: k.type, label: k.label, trust: k.trust, note: k.note, setValue: function () {}, setType: function () {}, setLabel: function (e) { self.setKnown(i, 'label', e.target.value); }, setTrust: function (e) { self.setKnown(i, 'trust', e.target.value); }, setNote: function (e) { self.setKnown(i, 'note', e.target.value); } };
     });
 
     // ===== case timeline
@@ -4809,7 +4852,7 @@ class Component extends DCLogic {
       goComponents: function () { self.go('settings', { setTab: 'components', comp: 'sysinternals' }); },
       goUsbHowTo: function () { self.go('checks', { guideOpen: 'Setting up the dedicated flash drive' }); },
       openReadMe: function () { self.say(OTHER_NOTE + 'READ-ME.txt in Notepad.'); },
-      openFolder: function () { if (s.screen === 'health' && self.hcOpen) { self.hcOpen('folder'); return; } if (s.screen === 'usage' && self.usOpen) { self.usOpen('folder'); return; } self.say(OTHER_NOTE + 'the folder in File Explorer.'); },
+      openFolder: function () { if (s.screen === 'health' && self.hcOpen) { self.hcOpen('folder'); return; } if (s.screen === 'evidence' && self.evOpen) { self.evOpen('folder'); return; } if (s.screen === 'usage' && self.usOpen) { self.usOpen('folder'); return; } self.say(OTHER_NOTE + 'the folder in File Explorer.'); },
       isHome: s.screen === 'home', isHealth: s.screen === 'health', isUsage: s.screen === 'usage', isEvidence: s.screen === 'evidence', isCase: s.screen === 'case',
       isFraud: s.screen === 'fraud', isOffline: s.screen === 'offline', isChecks: s.screen === 'checks', isReports: s.screen === 'reports', isDiag: s.screen === 'diag', isSettings: s.screen === 'settings',
       repIntro: 'Everything is saved in the Reports and Cases folders on this drive. 7.2 opens the folder in File Explorer; this is a proposed in-app list.',
@@ -4877,26 +4920,44 @@ class Component extends DCLogic {
 
       // evidence
       evTabs: evTabs, evAdd: s.evTab === 'add', evCheck: s.evTab === 'check', evKnown: s.evTab === 'known', evBuild: s.evTab === 'build',
+      evCaseName: EVX ? EVX.caseName : (s.evCase || ''), setEvCase: function (e) { if (EVX) { self.evSetMeta('case', e.target.value); } else { self.setState({ evCase: e.target.value }); } },
+      evExaminer: EVX ? EVX.examiner : s.examiner, setEvExam: function (e) { if (EVX) { self.evSetMeta('examiner', e.target.value); } else { self.setState({ examiner: e.target.value }); } },
+      evKindOpts: EVX ? EVX.kinds.map(function (k) { return { v: k.id, n: k.name }; }) : EV_KINDS.map(function (k) { return { v: k, n: k }; }),
+      evZoneOpts: (EVX ? EVX.zones : ['Not known yet', 'Eastern', 'Central', 'UTC', 'This computer']).map(function (z) { return { v: z }; }),
+      evTrustOpts: (EVX ? ['Trusted', 'Ours', 'Attacker', 'Suspicious', 'Unknown'] : ['Ours', 'Theirs', 'Unknown']).map(function (z) { return { v: z }; }),
+      evBusy: !!(EVX && EVX.busy && EVX.busy.state === 'running'), evBusyText: EVX && EVX.busy ? EVX.busy.text : '', evBusyPct: EVX && EVX.busy ? EVX.busy.pct : 0, evBusyBar: 'height: 8px; border-radius: 999px; background: #0a6cdb; width: ' + (EVX && EVX.busy ? EVX.busy.pct : 0) + '%;',
+      evStop: function () { if (self.evStopRun) { self.evStopRun(); } }, evErr: !!(EVX && EVX.busy && EVX.busy.err), evErrText: EVX && EVX.busy ? EVX.busy.err : '',
+      evCanEdit: !!(EVX && EVX.read), evAddRow: function () { if (self.evAddRowX) { self.evAddRowX(); } }, evDelRow: function () { if (self.evDelRowX) { self.evDelRowX(); } },
+      evPicHas: !!(EVX && EVX.pic), evPicNone: !(EVX && EVX.pic), evPicData: EVX && EVX.pic ? EVX.pic.data : '', evPicAlt: EVX && EVX.pic ? 'Picture the record was read from: ' + EVX.pic.name : '',
+      evPicBox: EVX && EVX.pic && EVX.pic.box ? 'position: absolute; border: 2px solid #ff3b30; border-radius: 3px; box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.12); left: ' + EVX.pic.box[0] + '%; top: ' + EVX.pic.box[1] + '%; width: ' + EVX.pic.box[2] + '%; height: ' + EVX.pic.box[3] + '%;' : 'display: none;',
+      evPicFoot: EVX ? (EVX.pic ? 'The line this record was read from is outlined. Compare the time and values with the picture.' : 'Choose a row read from a picture or PDF to see the picture here. Rows from CSV, Excel or text files have no picture.') : 'The screenshot is shown here with the line that was read highlighted. Placeholder in this mockup.',
+      evKnownAdd: function () { if (self.evKnownAddRow) { self.evKnownAddRow(); } },
+      evWindow: EVX ? EVX.window : 15, setEvWindow: function (e) { if (EVX) { self.evSetMeta('window', e.target.value); } },
+      evHasFolders: !!(EVX && EVX.folders.length), evFolders: EVX ? EVX.folders.map(function (f) { return { label: f.kind + ' · ' + f.name + ' · ' + f.when, on: f.on, toggle: function () { self.evToggleFolder(f.name); } }; }) : [],
+      evToCase: function () { if (self.evToCaseRun) { self.evToCaseRun(); return; } self.say('Written for the incident trace: case\\bank-sessions.csv, case\\statements.csv, case\\known-locations.csv. The old files were kept as .bak.'); },
+      evSummary: EVX && EVX.result ? EVX.result.summary : '',
       evFiles: evFiles,
-      evAddFile: function () { var extra = EV_EXTRA_FILES[s.evExtra % EV_EXTRA_FILES.length]; self.setState({ evFiles: s.evFiles.concat([copy(extra)]), evExtra: s.evExtra + 1, evMsg: '', evRead: false }); },
+      evAddFile: function () { if (EVX) { self.evAddFileX(); return; } var extra = EV_EXTRA_FILES[s.evExtra % EV_EXTRA_FILES.length]; self.setState({ evFiles: s.evFiles.concat([copy(extra)]), evExtra: s.evExtra + 1, evMsg: '', evRead: false }); },
       evRead: function () {
+        if (EVX) { self.evReadFiles(); return; }
         if (!s.evFiles.length) { self.setState({ evMsg: 'Add at least one file.', evMsgKind: 'err' }); return; }
         self.setState({ evRead: true, evTab: 'check', evMsg: '', toast: 'Read ' + s.evFiles.length + ' files. Copies and fingerprints are in the case folder; the originals were not changed.' });
       },
-      evMsg: s.evMsg, evMsgStyle: msgStyle(s.evMsgKind), evNotRead: !s.evRead,
-      evRows: evRows, evOnlyCheck: s.evOnlyCheck, toggleEvOnly: flip('evOnlyCheck'), evCheckCount: s.evRead ? evNeeds + ' of ' + EV_ROWS.length + ' rows need checking' : '',
-      evPic: evPic, evSaveChecked: function () { self.say(evNeeds ? 'Saved the checked records. ' + evNeeds + ' rows still need checking.' : 'Saved the checked records.'); },
+      evMsg: s.evMsg, evMsgStyle: msgStyle(s.evMsgKind), evNotRead: EVX ? !EVX.read : !s.evRead,
+      evRows: evRows, evOnlyCheck: s.evOnlyCheck, toggleEvOnly: flip('evOnlyCheck'), evCheckCount: EVX ? (EVX.read ? EVX.rows.filter(function (r) { return r.needs; }).length + ' of ' + EVX.rows.length + ' rows need checking' : '') : s.evRead ? evNeeds + ' of ' + EV_ROWS.length + ' rows need checking' : '',
+      evPic: evPic, evSaveChecked: function () { if (EVX) { self.evSaveRows(); return; } self.say(evNeeds ? 'Saved the checked records. ' + evNeeds + ' rows still need checking.' : 'Saved the checked records.'); },
       evKnownRows: evKnownRows,
-      evAddValues: function () { self.say('Every phone number and IP address in the records is already listed.'); },
-      evSaveKnown: function () { self.say('Known values saved for this review.'); },
-      evSaveDefault: function () { self.say('Saved as the default list on this drive (case\\known-values.csv) and for this review.'); },
-      evUseInCase: s.evUseInCase, toggleEvUse: flip('evUseInCase'), evBuilt: s.evBuilt, evIncludedCount: evIncluded.length, evTimeline: evTimeline,
+      evAddValues: function () { if (EVX) { self.evUnlistedAdd(); return; } self.say('Every phone number and IP address in the records is already listed.'); },
+      evSaveKnown: function () { if (EVX) { self.evKnownSave(false); return; } self.say('Known values saved for this review.'); },
+      evSaveDefault: function () { if (EVX) { self.evKnownSave(true); return; } self.say('Saved as the default list on this drive (case\\known-values.csv) and for this review.'); },
+      evUseInCase: s.evUseInCase, toggleEvUse: flip('evUseInCase'), evBuilt: EVX ? !!EVX.result : s.evBuilt, evIncludedCount: EVX && EVX.result ? EVX.result.rows.length : evIncluded.length, evTimeline: evTimeline,
       evBuildMsg: s.evBuildMsg,
       evBuildNow: function () {
+        if (EVX) { self.evBuildRun(); return; }
         if (!s.evRead) { self.setState({ evBuildMsg: 'Read and check the files first.', evMsgKind: 'err' }); return; }
         self.setState({ evBuilt: true, evMsgKind: 'ok', evBuildMsg: s.evUseInCase ? 'Written for the incident trace: case\\bank-sessions.csv, case\\statements.csv, case\\known-locations.csv' : 'Timeline built. Results are in Reports\\Evidence.' });
       },
-      openEvPdf: function () { self.say(OTHER_NOTE + 'Evidence-Timeline.pdf from Reports\\Evidence.'); },
+      openEvPdf: function () { if (EVX) { self.evOpen('pdf'); return; } self.say(OTHER_NOTE + 'Evidence-Timeline.pdf from Reports\\Evidence.'); },
 
       // case timeline
       caseTabs: caseTabs, tabEvidence: s.caseTab === 'evidence', tabNumbers: s.caseTab === 'numbers', tabReview: s.caseTab === 'review', tabPublish: s.caseTab === 'publish',

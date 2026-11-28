@@ -2,6 +2,22 @@
 
 ## Unreleased (7.4 work)
 
+- **Evidence timeline in the main window**: no more separate window. Four tabs:
+  - Add evidence: case name and examiner; Add files... (CSV, Excel, text, PDF or a picture), each with what it is
+    (guessed from its name), the time zone of its times, the OCR engine for pictures and whose statement it is. Read
+    the files copies them into a review folder in Reports (the originals are not touched), fingerprints them and reads
+    them, with progress and Stop.
+  - Check what was read: every record editable (include, time, what happened, number, IP or user), only the rows that
+    need checking if you like, rows added or removed; times are checked before saving. For a record read from a picture
+    or PDF, the picture is shown with the line it came from outlined. The checked copy is saved as reviewed.csv;
+    extracted.csv stays exactly as read.
+  - Known numbers and IPs: the drive's list, editable, with "Add values from the records that are not listed"; saved
+    for this review, or as the drive's default list (the old list kept as .bak).
+  - Build the timeline: the matching window, optionally this computer's own records from earlier health checks, usage
+    timelines and incident traces, and the combined timeline with Open PDF and Open folder. "Use these records in the
+    incident trace" writes the checked sign-ins, statements and "Ours" addresses into the drive's case files, keeping
+    the old ones as .bak, only when chosen.
+- The evidence engine is unchanged.
 - **Computer usage timeline in the main window**: no more separate window. Choose the Windows user (read from the
   computer, with when each last signed in), the period, work hours and work days, the work websites, an optional
   claimed schedule (choose a CSV or create one from the template), whether to keep full web addresses and whether to

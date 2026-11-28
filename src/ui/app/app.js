@@ -29,7 +29,7 @@
 
   // Screens that still open their current window (same engine) until they move into this one.
   function list(a) { return a ? (Array.isArray(a) ? a : [a]) : []; }
-  var CLASSIC = { evidence: 'Evidence-Wizard.ps1', case: 'Case-Timeline.ps1', offline: 'PE-Start.ps1' };
+  var CLASSIC = { case: 'Case-Timeline.ps1', offline: 'PE-Start.ps1' };
   var CLASSIC_NAME = { health: 'IT health check', usage: 'Computer usage timeline', evidence: 'Evidence timeline', case: 'Case timeline', offline: 'Offline examination', settings: 'Settings' };
   var STEP_LABEL = { Done: 'Done', Running: 'Running', Partial: 'Partial', Failed: 'Failed', Skipped: 'Skipped', Unavailable: 'Not available', Waiting: 'Waiting' };
   var STEP_COLOR = { Done: '#34c759', Running: '#0a6cdb', Partial: '#ff9500', Failed: '#ff3b30', Skipped: '#c6c6c8', Unavailable: '#c6c6c8', Waiting: '#c6c6c8' };
@@ -111,6 +111,7 @@
       super.go(screen, extra);
       if (screen === 'health') { this.hcLoad(extra); }
       if (screen === 'usage') { this.usLoad(extra); }
+      if (screen === 'evidence') { this.evLoad(); }
       if (screen === 'diag') { this.dgLoad(); }
       if (screen === 'settings') { this.loadComponents(); this.loadSettings(); this.loadKeys(); }
       if (screen === 'email') { this.loadEmailList(); this.checkNet(); if (!extra || !extra.eQuick) { this.setState({ eQuick: false }); } }
@@ -151,6 +152,107 @@
       var t = this.state.appDg; if (!t) { return { runs: 0, days: 14, items: [], cats: [], env: [] }; }
       return { runs: t.Runs, days: t.Days, items: list(t.Items).map(function (d) { return { cat: d.Cat, key: d.Key, kind: d.Kind, title: d.Title, help: d.Help, where: d.Where }; }),
         cats: list(t.Categories).map(function (c) { return [c.Key, c.Label + ' ' + c.Count]; }), env: list(t.Env).map(function (e) { return [e.K, e.V || '–']; }) };
+    }
+    // ----- evidence timeline (Phase 15c): the same engine (Evidence-Run.ps1), in this window
+    evLoad() {
+      var self = this; clearTimeout(this.evTimer);
+      call('evSetup').then(function (r) {
+        var s = self.state, st = { appEvSetup: r };
+        if (!s.evKnownX) { st.evKnownX = list(r.Known).map(function (k) { return { value: k.Value, type: k.Type, label: k.Label, trust: k.Trust, note: k.Note }; }); }
+        if (!s.evFilesX) { st.evFilesX = []; }
+        self.setState(st);
+        if (r.Running) { self.setState({ evSession: r.Running }); self.evPoll(); }
+        else if (r.Last && !s.evSession) { self.setState({ evSession: r.Last.Session }); if (r.Last.Read) { self.evLoadRecords(r.Last.Built ? 'build' : 'check'); } if (r.Last.Built) { self.evLoadResult(); } }
+      }, function (e) { self.say(e.message); });
+    }
+    evSetMeta(k, v) { var o = {}; o[{ case: 'evCaseX', examiner: 'examiner', window: 'evWindowX' }[k]] = v; this.setState(o); }
+    evAddFileX() {
+      var self = this, z = (this.state.appEvSetup || {}).Zone || 'Local';
+      call('pickFile', { Filter: 'Records (*.csv;*.xlsx;*.txt;*.pdf;*.png;*.jpg;*.jpeg;*.bmp;*.tif;*.tiff;*.gif)|*.csv;*.xlsx;*.txt;*.pdf;*.png;*.jpg;*.jpeg;*.bmp;*.tif;*.tiff;*.gif|All files (*.*)|*.*', Start: 'last' }).then(function (p) {
+        if (!p) { return; } return call('evGuess', { Path: p }).then(function (g) {
+          var kb = g.Bytes > 1048576 ? (g.Bytes / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(g.Bytes / 1024)) + ' KB', ext = (g.Name.split('.').pop() || '').toUpperCase();
+          self.setState({ evFilesX: (self.state.evFilesX || []).concat([{ path: g.Path, name: g.Name, size: ext + ' · ' + kb, kind: g.Kind, zone: z, engine: 'Auto', person: '' }]), evMsg: '' }); });
+      }).catch(function (e) { self.say(e.message); });
+    }
+    evSetFile(i, k, v) { var a = (this.state.evFilesX || []).slice(); a[i] = Object.assign({}, a[i]); a[i][k] = v; this.setState({ evFilesX: a }); }
+    evRemoveFile(i) { var a = (this.state.evFilesX || []).slice(); a.splice(i, 1); this.setState({ evFilesX: a }); }
+    evKnownRowsOut() { return (this.state.evKnownX || []).map(function (k) { return { Value: k.value, Type: k.type, Label: k.label, Trust: k.trust, Note: k.note }; }); }
+    evReadFiles() {
+      var self = this, s = this.state, f = s.evFilesX || [];
+      if (!f.length) { this.setState({ evMsg: 'Add at least one file.', evMsgKind: 'err' }); return; }
+      call('evRead', { Case: s.evCaseX || '', Examiner: s.examiner || '', Files: f.map(function (x) { return { Path: x.path, Kind: x.kind, Zone: x.zone, Engine: x.engine, Person: x.person }; }), Known: this.evKnownRowsOut() }).then(function (r) {
+        self.setState({ evSession: r.Session, appEvRecords: null, evRowsX: null, appEvResult: null, appEvPic: null, evBad: [], evMsg: '', appEvStatus: { State: 'running', Percent: 0, Text: 'Starting', Mode: 'Extract', Error: '' } }); self.evPoll(); }, function (e) { self.setState({ evMsg: e.message, evMsgKind: 'err' }); });
+    }
+    evPoll() {
+      var self = this; clearTimeout(this.evTimer); var ses = this.state.evSession; if (!ses) { return; }
+      call('evStatus', { Session: ses }).then(function (st) {
+        if (self.state.evSession !== ses) { return; } self.setState({ appEvStatus: st });
+        if (st.State === 'done') { if (st.Mode === 'Build') { self.evLoadResult(true); } else { self.evLoadRecords('check', true); } return; }
+        if (st.State === 'running' && self.state.screen === 'evidence') { self.evTimer = setTimeout(function () { self.evPoll(); }, 1500); }
+      }, function (e) { self.say(e.message); });
+    }
+    evStopRun() { var self = this; call('evStop', { Session: this.state.evSession }).then(function () { self.evPoll(); }, function (e) { self.say(e.message); }); }
+    evLoadRecords(tab, justNow) {
+      var self = this;
+      call('evRecords', { Session: this.state.evSession }).then(function (r) { var t = JSON.parse(r.Json);
+        self.setState({ appEvRecords: t, evRowsX: list(t.Rows).map(function (x) { return Object.assign({}, x); }), evKnownX: list(t.Known).map(function (k) { return { value: k.Value, type: k.Type, label: k.Label, trust: k.Trust, note: k.Note }; }), evWindowX: String(t.Window || 15),
+          evFolderSel: {}, evCaseX: t.Case, examiner: t.Examiner || self.state.examiner, evTab: tab || 'check', evBad: [], evMsg: '', toast: justNow ? 'Files read. Copies and their SHA-256 are in the review folder; the originals were not changed. Check each row against its source.' : self.state.toast }); },
+        function (e) { self.say(e.message); });
+    }
+    evLoadResult(justNow) {
+      var self = this;
+      call('evResult', { Session: this.state.evSession }).then(function (r) { var t = JSON.parse(r.Json); self.setState({ appEvResult: t, evTab: justNow ? 'build' : self.state.evTab, toast: justNow ? 'Timeline built. The report and the PDF are saved in the review folder.' : self.state.toast }); }, function () {});
+    }
+    evPick(id) {
+      var self = this, row = (this.state.evRowsX || []).filter(function (x) { return x.Id === id; })[0]; this.setState({ evSel: id });
+      if (!row || !row.Image) { this.setState({ appEvPic: null }); return; }
+      call('evPicture', { Session: this.state.evSession, Image: row.Image }).then(function (p) {
+        var b = String(row.Box || '').split(',').map(Number), box = b.length === 4 && p.Width && p.Height ? [b[0] / p.Width * 100, b[1] / p.Height * 100, b[2] / p.Width * 100, b[3] / p.Height * 100].map(function (n) { return n.toFixed(2); }) : null;
+        self.setState({ appEvPic: { data: p.Data, name: p.Name, box: box } }); }, function () { self.setState({ appEvPic: null }); });
+    }
+    evRowSet(id, k, v) { var a = (this.state.evRowsX || []).map(function (x) { if (x.Id !== id) { return x; } var y = Object.assign({}, x); y[k] = v; if (k !== 'Include') { y.Check = ''; } return y; }); this.setState({ evRowsX: a, evSel: id }); }
+    evAddRowX() { var a = (this.state.evRowsX || []).slice(), n = 1; while (a.some(function (x) { return x.Id === 'm' + n; })) { n++; } a.unshift({ Id: 'm' + n, Include: 'yes', Kind: 'Event', Time: '', Action: '', Detail: '', SourceFile: '(typed by examiner)', Engine: 'manual', Check: '', Image: '', Box: '' }); this.setState({ evRowsX: a, evSel: 'm' + n }); }
+    evDelRowX() { var sel = this.state.evSel; if (!sel) { this.say('Choose a row first.'); return; } this.setState({ evRowsX: (this.state.evRowsX || []).filter(function (x) { return x.Id !== sel; }), evSel: '' }); }
+    evSaveRows(then) {
+      var self = this;
+      return call('evSave', { Session: this.state.evSession, Rows: this.state.evRowsX || [] }).then(function (r) {
+        self.setState({ evBad: list(r.Bad), evMsg: r.Message, evMsgKind: r.Saved ? 'ok' : 'err', evTab: r.Saved ? self.state.evTab : 'check' }); if (r.Saved && then) { then(); } return r.Saved; }, function (e) { self.say(e.message); });
+    }
+    evKnownSet(i, k, v) { var a = (this.state.evKnownX || []).slice(); a[i] = Object.assign({}, a[i]); a[i][k] = v; this.setState({ evKnownX: a }); }
+    evKnownAddRow() { this.setState({ evKnownX: (this.state.evKnownX || []).concat([{ value: '', type: 'IP', label: '', trust: 'Unknown', note: '' }]) }); }
+    evUnlistedAdd() {
+      var self = this; if (!this.state.evSession || !this.state.appEvRecords) { this.say('Read the files first.'); return; }
+      call('evUnlisted', { Session: this.state.evSession, Known: this.evKnownRowsOut() }).then(function (r) { var add = list(r.Rows).map(function (k) { return { value: k.Value, type: k.Type, label: k.Label, trust: k.Trust, note: k.Note }; });
+        self.setState({ evKnownX: (self.state.evKnownX || []).concat(add), toast: add.length ? add.length + ' value' + (add.length === 1 ? '' : 's') + ' added. Give each a label and a trust level, then Save.' : 'Every phone number and IP address in the records is already listed.' }); }, function (e) { self.say(e.message); });
+    }
+    evKnownSave(asDefault) { var self = this; call('evKnown', { Session: this.state.appEvRecords ? this.state.evSession : '', Rows: this.evKnownRowsOut(), AsDefault: !!asDefault }).then(function (r) { self.setState({ toast: r.Message }); }, function (e) { self.say(e.message); }); }
+    evToggleFolder(n) { var o = Object.assign({}, this.state.evFolderSel || {}); o[n] = !o[n]; this.setState({ evFolderSel: o }); }
+    evBuildRun() {
+      var self = this, s = this.state; if (!s.appEvRecords) { this.setState({ evBuildMsg: 'Read and check the files first.', evMsgKind: 'err' }); return; }
+      var folders = Object.keys(s.evFolderSel || {}).filter(function (k) { return s.evFolderSel[k]; });
+      this.evSaveRows(function () {
+        call('evKnown', { Session: s.evSession, Rows: self.evKnownRowsOut() }).then(function () { return call('evBuild', { Session: s.evSession, Window: parseInt(s.evWindowX, 10) || 15, Folders: folders }); }).then(function () {
+          self.setState({ evBuildMsg: '', appEvStatus: { State: 'running', Percent: 0, Text: 'Starting', Mode: 'Build', Error: '' } }); self.evPoll(); }, function (e) { self.setState({ evBuildMsg: e.message, evMsgKind: 'err' }); });
+      });
+    }
+    evToCaseRun() {
+      var self = this; if (!this.state.appEvRecords) { this.say('Read and check the files first.'); return; }
+      this.evSaveRows(function () { call('evKnown', { Session: self.state.evSession, Rows: self.evKnownRowsOut() }).then(function () { return call('evToCase', { Session: self.state.evSession }); }).then(function (r) { self.setState({ toast: r.Message }); }, function (e) { self.say(e.message); }); });
+    }
+    evOpen(kind) { var t = this.state.appEvResult; if (kind === 'pdf') { if (t && (t.Pdf || t.Html)) { this.open(t.Pdf || t.Html, false); } return; } if (t) { this.open(t.Folder, false); } }
+    evModel() {
+      var s = this.state, su = s.appEvSetup || {}, st = s.appEvStatus, R = s.appEvRecords, res = s.appEvResult;
+      var src = { SignIn: 'Sign-in log', Call: 'Calls', Text: 'Texts', Data: 'Data', Statement: 'Statement', Known: 'Known', Event: 'Other' };
+      var rows = (s.evRowsX || []).map(function (r) {
+        var vk = r.Kind === 'SignIn' ? 'IP' : (r.Kind === 'Call' || r.Kind === 'Text') ? 'Number' : r.Kind === 'Known' ? (r.IP ? 'IP' : r.Number ? 'Number' : 'User') : r.IP ? 'IP' : r.Number ? 'Number' : '';
+        var wk = r.Kind === 'Statement' ? 'Detail' : 'Action', ocr = /^ocr/i.test(r.Engine || '') || !!r.Image;
+        return { id: r.Id, time: r.Time || '', what: r[wk] || '', whatKey: wk, src: src[r.Kind] || r.Kind || 'Other', include: r.Include !== 'no', ocr: ocr, needs: !!r.Check && (ocr || r.Check !== 'Read by OCR - compare with the picture'),
+          check: r.Check && r.Check !== 'Read by OCR - compare with the picture' ? r.Check : '', valueKey: vk, value: vk ? (r[vk] || '') : '', valueLabel: { IP: 'IP address', Number: 'Phone number', User: 'User or email' }[vk] || '' }; });
+      return { caseName: s.evCaseX || '', examiner: s.examiner || '', kinds: list(su.Kinds).map(function (k) { return { id: k.Id, name: k.Name }; }), zones: list(su.Zones),
+        files: s.evFilesX || [], busy: st && (st.State === 'running' || st.Error) ? { state: st.State, pct: st.Percent, text: (st.Mode === 'Build' ? 'Building the timeline: ' : 'Reading the files: ') + st.Text, err: st.Error ? 'Stopped: ' + st.Error : '' } : null,
+        read: !!R, rows: rows, sel: s.evSel || '', bad: list(s.evBad), pic: s.appEvPic || null, known: s.evKnownX || [], window: s.evWindowX || '15',
+        folders: list(su.Folders).map(function (f) { return { name: f.Name, kind: f.Kind, when: f.When, on: !!(s.evFolderSel || {})[f.Name] }; }),
+        result: res ? { summary: res.Summary + (res.Unlisted ? ' ' + res.Unlisted + ' value' + (res.Unlisted === 1 ? '' : 's') + ' not in the known list.' : ''), rows: list(res.Rows).map(function (x) { return { time: x.Time, src: x.Record, what: x.What + (x.Label ? ' (' + x.Label + ')' : '') + (x.Detail && x.Record !== 'Phone call' ? ' · ' + x.Detail : '') }; }) } : null };
     }
     // ----- computer usage timeline (Phase 15b): the same engine (Usage-Run.ps1), in this window
     usLoad(extra) {

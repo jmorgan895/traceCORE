@@ -1126,12 +1126,18 @@ class Component extends DCLogic {
     var uWeek = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(function (n, i) { var on = uWd.indexOf(i) >= 0;
       return { name: n, on: on, toggle: function () { var w = uWd.filter(function (x) { return x !== i; }); if (!on) { w.push(i); w.sort(); } self.setState({ uWorkDays: w }); }, style: 'min-height: 36px; min-width: 48px; padding: 0 10px; border-radius: 999px; font-size: 13px; font-weight: 600; ' + (on ? 'border: 0; background: #0a6cdb; color: #ffffff;' : 'border: 1px solid #c6c6c8; background: #ffffff; color: #3c3c43;') }; });
 
-    // ===== evidence
+    // ===== evidence (prototype: sample data; the app supplies the real review through evModel())
+    var EVX = self.evModel ? self.evModel() : null;
     var evTabs = [['add', '1  Add evidence'], ['check', '2  Check what was read'], ['known', '3  Known numbers and IPs'], ['build', '4  Build the timeline']].map(function (t) { return { label: t[1], on: s.evTab === t[0], style: seg(s.evTab === t[0]), go: function () { self.setState({ evTab: t[0] }); } }; });
-    var evFiles = s.evFiles.map(function (f, i) {
+    var evFiles = EVX ? EVX.files.map(function (f, i) {
+      var isPic = /\.(png|jpe?g|bmp|tiff?|gif|pdf)$/i.test(f.name);
+      return { name: f.name, size: f.size, kind: f.kind, tz: f.zone, who: f.person, engine: f.engine, isPic: isPic, notPic: !isPic, ocr: 'Not needed', notStatement: f.kind !== 'Statement',
+        setKind: function (e) { self.evSetFile(i, 'kind', e.target.value); }, setTz: function (e) { self.evSetFile(i, 'zone', e.target.value); }, setWho: function (e) { self.evSetFile(i, 'person', e.target.value); }, setEngine: function (e) { self.evSetFile(i, 'engine', e.target.value); },
+        remove: function () { self.evRemoveFile(i); } };
+    }) : s.evFiles.map(function (f, i) {
       var isPic = /\.(png|jpe?g|bmp|tiff?|gif|pdf)$/i.test(f.name);
       return {
-        name: f.name, size: f.size, kind: f.kind, tz: f.tz, who: f.who, ocr: isPic ? 'Tesseract OCR' : 'Not needed', notStatement: f.kind !== EV_KINDS[3],
+        name: f.name, size: f.size, kind: f.kind, tz: f.tz, who: f.who, ocr: isPic ? 'Tesseract OCR' : 'Not needed', notStatement: f.kind !== EV_KINDS[3], isPic: false, notPic: true, engine: 'Auto', setEngine: function () {},
         setKind: function (e) { self.setEvFile(i, 'kind', e.target.value); }, setTz: function (e) { self.setEvFile(i, 'tz', e.target.value); }, setWho: function (e) { self.setEvFile(i, 'who', e.target.value); },
         remove: function () { var a = s.evFiles.slice(); a.splice(i, 1); self.setState({ evFiles: a, evRead: false }); }
       };
@@ -1141,10 +1147,19 @@ class Component extends DCLogic {
       var st = s.evRows[r.id]; var bad = !timeOk.test(st.time); var needs = r.ocr && (!st.checked || bad);
       return { r: r, st: st, bad: bad, needs: needs };
     });
-    var evRows = s.evRead ? evAll.filter(function (x) { return !s.evOnlyCheck || x.needs; }).map(function (x) {
+    var evRowsX = EVX ? EVX.rows.filter(function (r) { return !s.evOnlyCheck || r.needs; }).map(function (r) {
+      var on = EVX.sel === r.id, bad = EVX.bad.indexOf(r.id) >= 0;
+      return { time: r.time, what: r.what, src: r.src, include: r.include, ocr: r.ocr, ocrText: r.needs ? 'READ BY OCR – COMPARE WITH THE PICTURE' : 'READ BY OCR · CHECKED', ocrPill: pill(r.needs ? 'orange' : 'green'),
+        err: bad ? 'Time must be a date and time, for example 2026-11-02 16:19:00' : '', check: r.check, hasValue: !!r.valueKey, value: r.value, valueLabel: r.valueLabel,
+        timeStyle: 'min-height: 38px; border-radius: 10px; padding: 0 12px; width: 200px; font-variant-numeric: tabular-nums; ' + (bad ? 'border: 2px solid #a11b12;' : 'border: 1px solid #c6c6c8;'),
+        style: 'display: flex; gap: 12px; align-items: flex-start; padding: 12px 20px; border-top: 1px solid #e5e5ea; ' + (on ? 'background: #e8f1fc; box-shadow: inset 3px 0 0 #0a6cdb;' : '') + (r.include ? '' : ' opacity: 0.55;'),
+        pick: function () { self.evPick(r.id); }, toggleInclude: function () { self.evRowSet(r.id, 'Include', r.include ? 'no' : 'yes'); },
+        setTime: function (e) { self.evRowSet(r.id, 'Time', e.target.value); }, setWhat: function (e) { self.evRowSet(r.id, r.whatKey, e.target.value); }, setValue: function (e) { self.evRowSet(r.id, r.valueKey, e.target.value); } };
+    }) : null;
+    var evRows = evRowsX ? evRowsX : s.evRead ? evAll.filter(function (x) { return !s.evOnlyCheck || x.needs; }).map(function (x) {
       var on = s.evSel === x.r.id;
       return {
-        time: x.st.time, what: x.st.what, src: x.r.src, include: x.st.include, ocr: x.r.ocr,
+        time: x.st.time, what: x.st.what, src: x.r.src, include: x.st.include, ocr: x.r.ocr, check: '', hasValue: false, value: '', valueLabel: '', setValue: function () {},
         ocrText: x.needs ? 'READ BY OCR – COMPARE WITH THE PICTURE' : 'READ BY OCR · CHECKED', ocrPill: pill(x.needs ? 'orange' : 'green'),
         err: x.bad ? 'Time must be a date and time, for example 2026-11-02 16:19:00' : '',
         timeStyle: 'min-height: 38px; border-radius: 10px; padding: 0 12px; width: 200px; font-variant-numeric: tabular-nums; ' + (x.bad ? 'border: 2px solid #a11b12;' : 'border: 1px solid #c6c6c8;'),
@@ -1159,12 +1174,15 @@ class Component extends DCLogic {
     var evPicRow = EV_ROWS.filter(function (r) { return r.id === s.evSel; })[0] || EV_ROWS[0];
     var evPic = { title: evPicRow.pic.split(' · ')[0], sub: evPicRow.pic.split(' · ').slice(1).join(' · '), line: s.evRows[evPicRow.id].time + '  ' + EV_ROWS.filter(function (r) { return r.id === evPicRow.id; })[0].what };
     var evIncluded = evAll.filter(function (x) { return x.st.include && !x.bad; });
-    var evTimeline = evIncluded.slice().sort(function (a, b) { return a.st.time < b.st.time ? -1 : 1; }).map(function (x) {
+    var evTimeline = EVX && EVX.result ? EVX.result.rows : evIncluded.slice().sort(function (a, b) { return a.st.time < b.st.time ? -1 : 1; }).map(function (x) {
       var what = x.st.what; s.evKnown.forEach(function (k) { if (k.label) { what = what.split(k.value).join(k.value + ' (' + k.label + ')'); } });
       return { time: x.st.time, src: x.r.src, what: what };
     });
-    var evKnownRows = s.evKnown.map(function (k, i) {
-      return { value: k.value, type: k.type, label: k.label, trust: k.trust, note: k.note, setLabel: function (e) { self.setKnown(i, 'label', e.target.value); }, setTrust: function (e) { self.setKnown(i, 'trust', e.target.value); }, setNote: function (e) { self.setKnown(i, 'note', e.target.value); } };
+    var evKnownRows = EVX ? EVX.known.map(function (k, i) {
+      var f = function (key) { return function (e) { self.evKnownSet(i, key, e.target.value); }; };
+      return { value: k.value, type: k.type, label: k.label, trust: k.trust, note: k.note, setValue: f('value'), setType: f('type'), setLabel: f('label'), setTrust: f('trust'), setNote: f('note') };
+    }) : s.evKnown.map(function (k, i) {
+      return { value: k.value, type: k.type, label: k.label, trust: k.trust, note: k.note, setValue: function () {}, setType: function () {}, setLabel: function (e) { self.setKnown(i, 'label', e.target.value); }, setTrust: function (e) { self.setKnown(i, 'trust', e.target.value); }, setNote: function (e) { self.setKnown(i, 'note', e.target.value); } };
     });
 
     // ===== case timeline
@@ -1971,7 +1989,7 @@ class Component extends DCLogic {
       goComponents: function () { self.go('settings', { setTab: 'components', comp: 'sysinternals' }); },
       goUsbHowTo: function () { self.go('checks', { guideOpen: 'Setting up the dedicated flash drive' }); },
       openReadMe: function () { self.say(OTHER_NOTE + 'READ-ME.txt in Notepad.'); },
-      openFolder: function () { if (s.screen === 'health' && self.hcOpen) { self.hcOpen('folder'); return; } if (s.screen === 'usage' && self.usOpen) { self.usOpen('folder'); return; } self.say(OTHER_NOTE + 'the folder in File Explorer.'); },
+      openFolder: function () { if (s.screen === 'health' && self.hcOpen) { self.hcOpen('folder'); return; } if (s.screen === 'evidence' && self.evOpen) { self.evOpen('folder'); return; } if (s.screen === 'usage' && self.usOpen) { self.usOpen('folder'); return; } self.say(OTHER_NOTE + 'the folder in File Explorer.'); },
       isHome: s.screen === 'home', isHealth: s.screen === 'health', isUsage: s.screen === 'usage', isEvidence: s.screen === 'evidence', isCase: s.screen === 'case',
       isFraud: s.screen === 'fraud', isOffline: s.screen === 'offline', isChecks: s.screen === 'checks', isReports: s.screen === 'reports', isDiag: s.screen === 'diag', isSettings: s.screen === 'settings',
       repIntro: 'Everything is saved in the Reports and Cases folders on this drive. 7.2 opens the folder in File Explorer; this is a proposed in-app list.',
@@ -2039,26 +2057,44 @@ class Component extends DCLogic {
 
       // evidence
       evTabs: evTabs, evAdd: s.evTab === 'add', evCheck: s.evTab === 'check', evKnown: s.evTab === 'known', evBuild: s.evTab === 'build',
+      evCaseName: EVX ? EVX.caseName : (s.evCase || ''), setEvCase: function (e) { if (EVX) { self.evSetMeta('case', e.target.value); } else { self.setState({ evCase: e.target.value }); } },
+      evExaminer: EVX ? EVX.examiner : s.examiner, setEvExam: function (e) { if (EVX) { self.evSetMeta('examiner', e.target.value); } else { self.setState({ examiner: e.target.value }); } },
+      evKindOpts: EVX ? EVX.kinds.map(function (k) { return { v: k.id, n: k.name }; }) : EV_KINDS.map(function (k) { return { v: k, n: k }; }),
+      evZoneOpts: (EVX ? EVX.zones : ['Not known yet', 'Eastern', 'Central', 'UTC', 'This computer']).map(function (z) { return { v: z }; }),
+      evTrustOpts: (EVX ? ['Trusted', 'Ours', 'Attacker', 'Suspicious', 'Unknown'] : ['Ours', 'Theirs', 'Unknown']).map(function (z) { return { v: z }; }),
+      evBusy: !!(EVX && EVX.busy && EVX.busy.state === 'running'), evBusyText: EVX && EVX.busy ? EVX.busy.text : '', evBusyPct: EVX && EVX.busy ? EVX.busy.pct : 0, evBusyBar: 'height: 8px; border-radius: 999px; background: #0a6cdb; width: ' + (EVX && EVX.busy ? EVX.busy.pct : 0) + '%;',
+      evStop: function () { if (self.evStopRun) { self.evStopRun(); } }, evErr: !!(EVX && EVX.busy && EVX.busy.err), evErrText: EVX && EVX.busy ? EVX.busy.err : '',
+      evCanEdit: !!(EVX && EVX.read), evAddRow: function () { if (self.evAddRowX) { self.evAddRowX(); } }, evDelRow: function () { if (self.evDelRowX) { self.evDelRowX(); } },
+      evPicHas: !!(EVX && EVX.pic), evPicNone: !(EVX && EVX.pic), evPicData: EVX && EVX.pic ? EVX.pic.data : '', evPicAlt: EVX && EVX.pic ? 'Picture the record was read from: ' + EVX.pic.name : '',
+      evPicBox: EVX && EVX.pic && EVX.pic.box ? 'position: absolute; border: 2px solid #ff3b30; border-radius: 3px; box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.12); left: ' + EVX.pic.box[0] + '%; top: ' + EVX.pic.box[1] + '%; width: ' + EVX.pic.box[2] + '%; height: ' + EVX.pic.box[3] + '%;' : 'display: none;',
+      evPicFoot: EVX ? (EVX.pic ? 'The line this record was read from is outlined. Compare the time and values with the picture.' : 'Choose a row read from a picture or PDF to see the picture here. Rows from CSV, Excel or text files have no picture.') : 'The screenshot is shown here with the line that was read highlighted. Placeholder in this mockup.',
+      evKnownAdd: function () { if (self.evKnownAddRow) { self.evKnownAddRow(); } },
+      evWindow: EVX ? EVX.window : 15, setEvWindow: function (e) { if (EVX) { self.evSetMeta('window', e.target.value); } },
+      evHasFolders: !!(EVX && EVX.folders.length), evFolders: EVX ? EVX.folders.map(function (f) { return { label: f.kind + ' · ' + f.name + ' · ' + f.when, on: f.on, toggle: function () { self.evToggleFolder(f.name); } }; }) : [],
+      evToCase: function () { if (self.evToCaseRun) { self.evToCaseRun(); return; } self.say('Written for the incident trace: case\\bank-sessions.csv, case\\statements.csv, case\\known-locations.csv. The old files were kept as .bak.'); },
+      evSummary: EVX && EVX.result ? EVX.result.summary : '',
       evFiles: evFiles,
-      evAddFile: function () { var extra = EV_EXTRA_FILES[s.evExtra % EV_EXTRA_FILES.length]; self.setState({ evFiles: s.evFiles.concat([copy(extra)]), evExtra: s.evExtra + 1, evMsg: '', evRead: false }); },
+      evAddFile: function () { if (EVX) { self.evAddFileX(); return; } var extra = EV_EXTRA_FILES[s.evExtra % EV_EXTRA_FILES.length]; self.setState({ evFiles: s.evFiles.concat([copy(extra)]), evExtra: s.evExtra + 1, evMsg: '', evRead: false }); },
       evRead: function () {
+        if (EVX) { self.evReadFiles(); return; }
         if (!s.evFiles.length) { self.setState({ evMsg: 'Add at least one file.', evMsgKind: 'err' }); return; }
         self.setState({ evRead: true, evTab: 'check', evMsg: '', toast: 'Read ' + s.evFiles.length + ' files. Copies and fingerprints are in the case folder; the originals were not changed.' });
       },
-      evMsg: s.evMsg, evMsgStyle: msgStyle(s.evMsgKind), evNotRead: !s.evRead,
-      evRows: evRows, evOnlyCheck: s.evOnlyCheck, toggleEvOnly: flip('evOnlyCheck'), evCheckCount: s.evRead ? evNeeds + ' of ' + EV_ROWS.length + ' rows need checking' : '',
-      evPic: evPic, evSaveChecked: function () { self.say(evNeeds ? 'Saved the checked records. ' + evNeeds + ' rows still need checking.' : 'Saved the checked records.'); },
+      evMsg: s.evMsg, evMsgStyle: msgStyle(s.evMsgKind), evNotRead: EVX ? !EVX.read : !s.evRead,
+      evRows: evRows, evOnlyCheck: s.evOnlyCheck, toggleEvOnly: flip('evOnlyCheck'), evCheckCount: EVX ? (EVX.read ? EVX.rows.filter(function (r) { return r.needs; }).length + ' of ' + EVX.rows.length + ' rows need checking' : '') : s.evRead ? evNeeds + ' of ' + EV_ROWS.length + ' rows need checking' : '',
+      evPic: evPic, evSaveChecked: function () { if (EVX) { self.evSaveRows(); return; } self.say(evNeeds ? 'Saved the checked records. ' + evNeeds + ' rows still need checking.' : 'Saved the checked records.'); },
       evKnownRows: evKnownRows,
-      evAddValues: function () { self.say('Every phone number and IP address in the records is already listed.'); },
-      evSaveKnown: function () { self.say('Known values saved for this review.'); },
-      evSaveDefault: function () { self.say('Saved as the default list on this drive (case\\known-values.csv) and for this review.'); },
-      evUseInCase: s.evUseInCase, toggleEvUse: flip('evUseInCase'), evBuilt: s.evBuilt, evIncludedCount: evIncluded.length, evTimeline: evTimeline,
+      evAddValues: function () { if (EVX) { self.evUnlistedAdd(); return; } self.say('Every phone number and IP address in the records is already listed.'); },
+      evSaveKnown: function () { if (EVX) { self.evKnownSave(false); return; } self.say('Known values saved for this review.'); },
+      evSaveDefault: function () { if (EVX) { self.evKnownSave(true); return; } self.say('Saved as the default list on this drive (case\\known-values.csv) and for this review.'); },
+      evUseInCase: s.evUseInCase, toggleEvUse: flip('evUseInCase'), evBuilt: EVX ? !!EVX.result : s.evBuilt, evIncludedCount: EVX && EVX.result ? EVX.result.rows.length : evIncluded.length, evTimeline: evTimeline,
       evBuildMsg: s.evBuildMsg,
       evBuildNow: function () {
+        if (EVX) { self.evBuildRun(); return; }
         if (!s.evRead) { self.setState({ evBuildMsg: 'Read and check the files first.', evMsgKind: 'err' }); return; }
         self.setState({ evBuilt: true, evMsgKind: 'ok', evBuildMsg: s.evUseInCase ? 'Written for the incident trace: case\\bank-sessions.csv, case\\statements.csv, case\\known-locations.csv' : 'Timeline built. Results are in Reports\\Evidence.' });
       },
-      openEvPdf: function () { self.say(OTHER_NOTE + 'Evidence-Timeline.pdf from Reports\\Evidence.'); },
+      openEvPdf: function () { if (EVX) { self.evOpen('pdf'); return; } self.say(OTHER_NOTE + 'Evidence-Timeline.pdf from Reports\\Evidence.'); },
 
       // case timeline
       caseTabs: caseTabs, tabEvidence: s.caseTab === 'evidence', tabNumbers: s.caseTab === 'numbers', tabReview: s.caseTab === 'review', tabPublish: s.caseTab === 'publish',
