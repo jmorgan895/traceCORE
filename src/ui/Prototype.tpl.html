@@ -1628,6 +1628,55 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
         </div>
       </sc-if>
 
+      <sc-if value="{{isCoverage}}" hint-placeholder-val="{{ false }}">
+        <div style="flex: 1; min-height: 0; display: flex;">
+          <section aria-label="Coverage" style="flex: 1 1 760px; min-width: 0; min-height: 0; overflow-y: auto; padding: 20px 28px 28px; display: flex; flex-direction: column; gap: 16px; background: #f2f2f7;">
+            <div style="display: flex; flex-direction: column; gap: 6px;">
+              <button onClick="{{cvBack}}" style="align-self: flex-start; border: 0; background: transparent; padding: 0; color: #0a6cdb; font-size: 13px; font-weight: 600;">‹ {{cvCaseName}}</button>
+              <h1 style="margin: 0; font-size: 24px; line-height: 30px; font-weight: 700;">What the evidence covers</h1>
+              <span style="font-size: 13px; line-height: 18px; color: #3c3c43;">{{cvScope}}</span>
+            </div>
+            <div style="{{cvBanner.style}}"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="flex: none;"><path d="{{cvBanner.icon}}"/></svg><span>{{cvBanner.text}}</span></div>
+
+            <section style="flex: none; background: #ffffff; border-radius: 16px; padding: 16px 20px; display: flex; flex-direction: column; gap: 10px;">
+              <div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px;"><h2 style="flex: 1 1 auto; margin: 0; font-size: 18px; font-weight: 700;">How far back each source reaches</h2><span style="font-size: 12px; color: #636366;">{{cvAxisNote}}</span></div>
+              <div style="display: grid; grid-template-columns: 190px minmax(0, 1fr) 150px; gap: 12px; font-size: 11px; color: #636366;"><span></span><div style="display: flex; justify-content: space-between;"><sc-for list="{{cvTicks}}" as="ct" hint-placeholder-count="5"><span>{{ct.t}}</span></sc-for></div><span></span></div>
+              <sc-for list="{{cvSources}}" as="cs" hint-placeholder-count="12">
+                <button onClick="{{cs.pick}}" style="{{cs.style}}">
+                  <span style="display: flex; flex-direction: column; gap: 1px; min-width: 0;"><b style="font-weight: 600;">{{cs.name}}</b><span style="font-size: 12px; color: #636366;">{{cs.sub}}</span></span>
+                  <span style="position: relative; height: 22px; border-radius: 6px; background: #f2f2f7;"><span style="{{cvWinStyle}}"></span><span style="{{cs.bar}}"></span></span>
+                  <span style="{{cs.chip}}">{{cs.status}}</span>
+                </button>
+              </sc-for>
+            </section>
+
+            <section style="flex: none; background: #ffffff; border-radius: 16px; padding: 16px 20px; display: flex; flex-direction: column; gap: 4px;">
+              <h2 style="margin: 0 0 6px; font-size: 18px; font-weight: 700;">Logging settings on this computer</h2>
+              <span style="font-size: 13px; line-height: 18px; color: #3c3c43; margin-bottom: 6px;">Read at collection. When a record type was switched off, "nothing found" does not mean "nothing happened".</span>
+              <sc-for list="{{cvSettings}}" as="cg" hint-placeholder-count="8">
+                <button onClick="{{cg.pick}}" style="{{cg.style}}"><span style="{{cg.dot}}"></span><span style="display: flex; flex-direction: column; gap: 2px; min-width: 0;"><b style="font-weight: 600;">{{cg.name}}</b><span style="font-size: 12px; line-height: 17px; color: #636366;">{{cg.meaning}}</span></span><span style="{{cg.chip}}">{{cg.state}}</span></button>
+              </sc-for>
+            </section>
+
+            <section style="flex: none; background: #ffffff; border-radius: 16px; padding: 16px 20px; display: flex; flex-direction: column; gap: 8px;">
+              <h2 style="margin: 0; font-size: 18px; font-weight: 700;">Security software during collection</h2>
+              <span style="font-size: 13px; line-height: 18px; color: #3c3c43;">{{cvAvNote}}</span>
+              <div style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 130px 150px; gap: 12px; padding: 6px 0; font-size: 12px; font-weight: 600; color: #636366; border-bottom: 1px solid #f0f0f3;"><span>Product</span><span>traceCORE part</span><span>Result</span><span>When</span></div>
+              <sc-for list="{{cvAv}}" as="ca" hint-placeholder-count="5">
+                <button onClick="{{ca.pick}}" style="{{ca.style}}"><span>{{ca.product}}</span><span>{{ca.tool}}</span><span style="{{ca.chip}}">{{ca.result}}</span><span style="font-size: 12px; color: #636366;">{{ca.when}}</span></button>
+              </sc-for>
+            </section>
+          </section>
+
+          <section aria-label="Detail" style="flex: 0 1 330px; min-width: 250px; min-height: 0; overflow-y: auto; background: #ffffff; border-left: 1px solid #c6c6c8; display: flex; flex-direction: column;">
+            <div style="flex: none; padding: 16px 18px 12px; border-bottom: 1px solid #e5e5ea; display: flex; flex-direction: column; gap: 4px;"><span style="font-size: 12px; font-weight: 600; letter-spacing: 0.04em; color: #636366;">{{cvDetKind}}</span><span style="font-size: 16px; font-weight: 700;">{{cvDetTitle}}</span></div>
+            <sc-if value="{{cvHasAdvice}}" hint-placeholder-val="{{ true }}"><div style="margin: 12px 18px 0; padding: 10px 12px; border-radius: 12px; background: #e8f1fc; color: #0b3d75; font-size: 13px; line-height: 18px;"><b>For next time: </b>{{cvAdvice}}</div></sc-if>
+            <sc-for list="{{cvDetRows}}" as="cd" hint-placeholder-count="6"><div style="display: flex; flex-direction: column; gap: 2px; padding: 9px 18px; border-bottom: 1px solid #f0f0f3;"><span style="font-size: 12px; color: #636366;">{{cd.k}}</span><span style="font-size: 13px; line-height: 18px; overflow-wrap: anywhere; {{cd.style}}">{{cd.v}}</span></div></sc-for>
+            <div style="padding: 12px 18px; font-size: 12px; line-height: 17px; color: #636366;">This page goes into the evidence pack as "What the evidence covers", so readers see the gaps next to the findings.</div>
+          </section>
+        </div>
+      </sc-if>
+
       <sc-if value="{{isTimeline}}" hint-placeholder-val="{{ false }}">
         <div style="flex: 1; min-height: 0; display: flex;">
           <section aria-label="Filters" style="flex: 0 1 240px; min-width: 200px; min-height: 0; display: flex; flex-direction: column; background: #ffffff; border-right: 1px solid #c6c6c8;">
@@ -2054,7 +2103,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
                 <h2 style="margin: 0; font-size: 24px; line-height: 30px; font-weight: 700;">{{cmTitle}}</h2>
                 <span style="font-size: 13px; color: #3c3c43;">{{cmSub}}</span>
               </div>
-              <sc-if value="{{cmIsCase}}" hint-placeholder-val="{{ false }}"><button onClick="{{cmTimeline}}" style="%S%">Timeline</button><button onClick="{{cmPersist}}" style="%S%">Startup items</button><button onClick="{{cmRemote}}" style="%S%">Remote access</button><button onClick="{{cmFindings}}" style="%S%">{{cmFindingsLabel}}</button><button onClick="{{cmOpenCase}}" style="%P%">{{cmOpenLabel}}</button></sc-if>
+              <sc-if value="{{cmIsCase}}" hint-placeholder-val="{{ false }}"><button onClick="{{cmTimeline}}" style="%S%">Timeline</button><button onClick="{{cmCoverage}}" style="%S%">Coverage</button><button onClick="{{cmPersist}}" style="%S%">Startup items</button><button onClick="{{cmRemote}}" style="%S%">Remote access</button><button onClick="{{cmFindings}}" style="%S%">{{cmFindingsLabel}}</button><button onClick="{{cmOpenCase}}" style="%P%">{{cmOpenLabel}}</button></sc-if>
               <sc-if value="{{cmIsMatter}}" hint-placeholder-val="{{ true }}"><button onClick="{{cmMatterTimeline}}" style="%P%">{{cmMatterTlLabel}}</button></sc-if>
             </div>
 
@@ -2960,6 +3009,38 @@ var IT_PROFILES = [
   { id: 'ee', name: 'Elemental Enterprise – MSP', kind: 'MSP · DEFAULT FOR NEW CLIENTS', badge: 'From the Elemental private repository', source: 'elemental', isDefault: true, usedBy: 'Used by every client by default · 2 clients', tools: IT_FOUND.filter(function (f) { return f[2].indexOf('Not installed') < 0; }).map(function (f) { return [f[1], f[0], f[3], f[4], 'Elemental pack 2026.11.27']; }) },
   { id: 'nw', name: 'Northwind Shelters – in-house IT', kind: 'IN-HOUSE IT', badge: 'Made on this drive', source: 'drive', isDefault: false, usedBy: 'Used by Northwind Shelters', tools: [['Datto RMM', 'dt', 'Site', 'northwind (site ID 4471)', 'Detected on NW-IT-01, 20 Nov'], ['Microsoft Defender for Endpoint', 'mde', 'Organisation ID', 'c91d…0b7e', 'Detected on NW-IT-01, 20 Nov'], ['Google Chrome', 'chrome', 'Publisher', 'Google LLC', 'Typed in, 20 Nov']] }
 ];
+var CV_SAMPLE = { caseName: 'WORKSTATION-01', scope: 'Wire fraud · incident window 2 Nov to 5 Nov 2026 · run 20261125-1349 collected 25 Nov 2026, 1:49 PM Eastern', axis: ['2026-10-01', '2026-11-26'], window: ['2026-11-02', '2026-11-06'], ticks: ['1 Oct', '15 Oct', '29 Oct', '12 Nov', '26 Nov'],
+  sources: [
+    { id: 'Security', name: 'Security log', sub: 'Sign-ins, accounts, services', from: '2026-11-22', to: '2026-11-25', status: 'gap', text: 'Starts 22 Nov: 20 days after the window opened', rows: [['Oldest record', '2026-11-22 03:14:09 Eastern'], ['Newest record', '2026-11-25 13:48:51 Eastern'], ['Maximum size', '20 MB (the Windows default); full, oldest records overwritten'], ['Records read', '41,208'], ['Source', 'coverage.json · Security-access, Security-changes']], advice: 'Raise the Security log to at least 1 GB (Group Policy: Event Log > Maximum security log size) so it holds months, not days.' },
+    { id: 'System', name: 'System log', sub: 'Start-up, sleep, services installed', from: '2026-09-18', to: '2026-11-25', status: 'ok', text: 'Covers the window', rows: [['Oldest record', '2026-09-18 08:02:11 Eastern'], ['Records read', '3,904']] },
+    { id: 'PowerShell', name: 'PowerShell Operational', sub: 'Script blocks run', from: '2026-10-29', to: '2026-11-25', status: 'ok', text: 'Covers the window', rows: [['Oldest record', '2026-10-29 10:11:40 Eastern'], ['Script block logging', 'Off: only blocks Windows marks as suspicious are kept']] },
+    { id: 'RDP', name: 'Remote Desktop logs', sub: 'Remote sign-ins and sessions', from: '2026-08-02', to: '2026-11-25', status: 'ok', text: 'Covers the window', rows: [['Oldest record', '2026-08-02 14:20:00 Eastern']] },
+    { id: 'Tasks', name: 'Task Scheduler log', sub: 'Tasks created and run', from: '', to: '', status: 'off', text: 'Log switched off', rows: [['State', 'Disabled at collection (the Windows default)']], advice: 'Turn on Microsoft-Windows-TaskScheduler/Operational so new scheduled tasks are recorded.' },
+    { id: 'Defender', name: 'Defender log', sub: 'Detections and protection changes', from: '2026-10-11', to: '2026-11-25', status: 'ok', text: 'Covers the window', rows: [['Oldest record', '2026-10-11 00:00:12 Eastern']] },
+    { id: 'Sysmon', name: 'Sysmon', sub: 'Process and network detail', from: '', to: '', status: 'none', text: 'Not installed', rows: [['State', 'Not installed on this computer']], advice: 'Install Sysmon with a maintained configuration on managed PCs; it records every program start and connection.' },
+    { id: 'USN', name: 'File change journal (USN)', sub: 'Files created, renamed, deleted', from: '2026-11-09', to: '2026-11-25', status: 'gap', text: 'Starts 9 Nov: 7 days after the window opened', rows: [['Reaches back to', '2026-11-09 06:40 Eastern (older changes overwritten by Windows)'], ['Journal size', '32 MB (the Windows default)']], advice: 'A larger change journal (fsutil usn createjournal m=...) keeps weeks instead of days on a busy PC.' },
+    { id: 'SRUM', name: 'App usage (SRUM)', sub: 'Programs in use, data used', from: '2026-10-02', to: '2026-11-25', status: 'ok', text: 'Covers the window', rows: [['Oldest slot', '2026-10-02 (about 30 to 60 days are kept)']] },
+    { id: 'Prefetch', name: 'Programs started (Prefetch)', sub: 'Last 8 runs of each program', from: '2026-09-30', to: '2026-11-25', status: 'ok', text: 'Covers the window', rows: [['Programs listed', '312 of at most 1,024']] },
+    { id: 'Browser', name: 'Browser history', sub: 'Chrome and Edge', from: '2026-08-27', to: '2026-11-25', status: 'ok', text: 'Covers the window', rows: [['Oldest visit', '2026-08-27']] },
+    { id: 'Firewall', name: 'Firewall log', sub: 'Connections allowed and blocked', from: '', to: '', status: 'off', text: 'Logging switched off', rows: [['Domain / Private / Public', 'Off / Off / Off']], advice: 'Turn on firewall logging of dropped and successful connections (Windows Defender Firewall > Properties > Logging).' }
+  ],
+  settings: [
+    { id: 'cmdline', name: 'Command lines of new processes (Security 4688)', state: 'Off', meaning: 'Program starts are recorded without what they were told to do, so an encoded PowerShell command cannot be read from the log.', advice: 'Group Policy: Include command line in process creation events = Enabled, with Audit Process Creation on.' },
+    { id: 'sbl', name: 'PowerShell script block logging', state: 'Off', meaning: 'Scripts that ran are not kept in full; only blocks Windows marks as suspicious are logged.', advice: 'Group Policy: Turn on PowerShell Script Block Logging.' },
+    { id: 'dns', name: 'DNS Client log', state: 'Off', meaning: 'Which websites and servers the PC looked up is not recorded.', advice: 'Enable Microsoft-Windows-DNS-Client/Operational.' },
+    { id: 'logon', name: 'Audit sign-ins (success and failure)', state: 'On', meaning: 'Sign-ins and failed attempts are recorded.' },
+    { id: 'acct', name: 'Audit account changes', state: 'On', meaning: 'New accounts and group changes are recorded.' },
+    { id: 'seclog', name: 'Security log size', state: '20 MB', meaning: 'At this size a busy PC keeps only a few days of sign-ins.', advice: 'Raise to 1 GB or more.' },
+    { id: 'rdp', name: 'Remote Desktop', state: 'Off now', meaning: 'Remote Desktop was switched off at collection; the logs show it was used on 3 Nov.' },
+    { id: 'time', name: 'Clock compared with internet time', state: '3 min fast', meaning: 'The PC clock was about 3 minutes ahead when the trace ran; earlier times may differ too.' }
+  ],
+  avNote: 'Microsoft Defender was the active antivirus. An exclusion for the traceCORE drive was added with the technician\'s approval at 1:47 PM and removed at 2:31 PM; one toolkit program was blocked before that.',
+  av: [
+    { id: 'a1', product: 'Microsoft Defender 4.18.24090', tool: 'Drive exclusion E:\\traceCORE', result: 'Added, then removed', state: 'review', when: '25 Nov 1:47 PM – 2:31 PM', rows: [['Approved by', 'WORKSTATION-01\\tech (technician)'], ['Source', 'Reports\\_exceptions\\exceptions-log.csv lines 14–15'], ['Custody', 'Antivirus exception: added / removed (entries 9 and 12)']] },
+    { id: 'a2', product: 'Microsoft Defender 4.18.24090', tool: 'Forensic toolkit: Hindsight', result: 'Blocked', state: 'blocked', when: '25 Nov 1:44 PM', rows: [['Detection', 'HackTool:Python/Hindsight (false positive)'], ['File', 'E:\\traceCORE\\tools\\Forensic-Bundle\\hindsight\\hindsight.exe'], ['What it meant', 'Browser history was read by traceCORE\'s own reader instead; nothing was lost']] },
+    { id: 'a3', product: 'Microsoft Defender 4.18.24090', tool: 'NTFS reader, incident trace scripts', result: 'Passed', state: 'ok', when: '25 Nov 1:49 PM', rows: [['Result', 'Ran without alerts']] },
+    { id: 'a4', product: 'Microsoft Defender 4.18.24090', tool: 'Memory capture', result: 'Not tested', state: 'none', when: '', rows: [['Why', 'Not selected for this run']] }
+  ] };
 var TL_SAMPLE = { caseName: 'WORKSTATION-01', zone: 'Eastern', scope: 'Wire fraud · 2 Nov to 5 Nov 2026 · 1 incident trace, 1 email check · 2,914 records', window: ['2026-11-02T00:00', '2026-11-05T23:59'], total: 2914,
   hours: [3,1,0,0,0,0,2,14,31,22,18,9,6,25,40,52,61,33,12,8,4,2,1,0, 1,0,0,0,0,0,5,19,44,71,96,58,20,11,7,3,2,1,0,0,0,0,0,0],
   rows: [
@@ -3178,7 +3259,7 @@ class Component extends DCLogic {
       oEvid: true, oBrowser: true, oWu: false, oDel: true, oHealth: true, oDays: '30', oCase: '', oMsg: '', oMsgKind: '', oProgress: 0,
       // other screens
       guideOpen: 'Five ways to use one drive', repFilter: 'all', diagFilter: 'all',
-      cmSel: 'm:dbach', cmNew: '', cmErr: '', cmCustody: false, itVals: {}, cmItEditing: false, cmItPick: [], itSel: 'ee', itStep: 2, itRole: 'msp', itPick: {}, itFoundOff: {}, itNameIn: 'Elemental Enterprise – MSP', itUseFor: 'Every new client (default)', raSel: 'sc2', raRec: '', peCat: 'review', peFilter: 'all', peSel: 'p1', peRec: '', tlKinds: [], tlAccts: [], tlSrcs: [], tlText: '', tlRange: 'window', tlSel: 't7', tlPins: { t4: true, t7: true }, tlNotes: { t7: 'Signed in at the keyboard while the clock was moved ahead; real time about 10:20 AM.' }, tlPage: 1, fdSel: 'f1', fdFilter: 'all', fdRec: '', fdStatusX: {}, eQuick: false, cmOpen: 'c1', cmIn: { c1: true, c2: true, c3: false, c4: false }, cmUses: {}, ghState: 'off', uInst: {}, uSel: 'app', uPct: 0, uBusy: '', uPrev: {}, defVer: '2026.11.25', defAge: '2 days old', defAgeDays: 2, defLearned: 37, defMsg: '', defUpd: -1, eFrom: 'file', eStage: 'pick', eTab: 'checks', eRowSel: '', eChecked: {}, olSel: 'when', kpExists: false, kpUnlocked: false, kpPass: '', kpPass2: '', kpErr: '', eSel: 'phish', ePasted2: false, ePct: 0, eNet: true, eUpdated: {}, eUpdating: false, eUpdPct: 0, eWhy: {}, ePasted: E_PASTE_SAMPLE, ePasteErr: '',
+      cmSel: 'm:dbach', cmNew: '', cmErr: '', cmCustody: false, itVals: {}, cmItEditing: false, cmItPick: [], itSel: 'ee', itStep: 2, itRole: 'msp', itPick: {}, itFoundOff: {}, itNameIn: 'Elemental Enterprise – MSP', itUseFor: 'Every new client (default)', raSel: 'sc2', raRec: '', peCat: 'review', peFilter: 'all', peSel: 'p1', peRec: '', cvSel: 'src:Security', tlKinds: [], tlAccts: [], tlSrcs: [], tlText: '', tlRange: 'window', tlSel: 't7', tlPins: { t4: true, t7: true }, tlNotes: { t7: 'Signed in at the keyboard while the clock was moved ahead; real time about 10:20 AM.' }, tlPage: 1, fdSel: 'f1', fdFilter: 'all', fdRec: '', fdStatusX: {}, eQuick: false, cmOpen: 'c1', cmIn: { c1: true, c2: true, c3: false, c4: false }, cmUses: {}, ghState: 'off', uInst: {}, uSel: 'app', uPct: 0, uBusy: '', uPrev: {}, defVer: '2026.11.25', defAge: '2 days old', defAgeDays: 2, defLearned: 37, defMsg: '', defUpd: -1, eFrom: 'file', eStage: 'pick', eTab: 'checks', eRowSel: '', eChecked: {}, olSel: 'when', kpExists: false, kpUnlocked: false, kpPass: '', kpPass2: '', kpErr: '', eSel: 'phish', ePasted2: false, ePct: 0, eNet: true, eUpdated: {}, eUpdating: false, eUpdPct: 0, eWhy: {}, ePasted: E_PASTE_SAMPLE, ePasteErr: '',
       fTopics: { bank: true }, fBanks: 'Example Bank', fApprovers: 'Approver A, Approver B', fPayees: 'Vendor A, Vendor B', fPayChange: '',
       olOffer: true, olAsk: true, olUsSubmit: false, olKeys: { vt: '', us: '', mx: '' }, olDraft: { vt: '', us: '', mx: '' }, olErr: {},
       setTab: 'components', comp: 'sysinternals', accepted: false, linked: { sysinternals: false, velociraptor: false, libpff: false, bulk_extractor: false }, dl: -1, dlFor: ''
@@ -3363,6 +3444,7 @@ class Component extends DCLogic {
   }
   raOpen(m, k) { this.go('remote', { raSel: 'sc2', raRec: '' }); }
   tlOpen(m, k) { this.go('timeline', { tlSel: 't7', tlPage: 1 }); }
+  cvOpen(m, k) { this.go('coverage', { cvSel: 'src:Security' }); }
   tlFilter(o) { this.setState(o); }
   tlZoom(b) { this.say('Zooms the list to that hour (prototype).'); }
   tlPageBy(d) { this.say((d < 0 ? 'Earlier' : 'Later') + ' page (prototype).'); }
@@ -3424,7 +3506,7 @@ class Component extends DCLogic {
 
     // ===== navigation
     function navItem(label, icon, key) {
-      var on = s.screen === key || (key === 'cases' && (s.screen === 'findings' || s.screen === 'remote' || s.screen === 'persist' || s.screen === 'timeline'));
+      var on = s.screen === key || (key === 'cases' && (s.screen === 'findings' || s.screen === 'remote' || s.screen === 'persist' || s.screen === 'timeline' || s.screen === 'coverage'));
       return {
         label: label, icon: ICONS[icon],
         style: 'display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px; border-radius: 999px; border: 0; text-align: left; width: 100%; ' + (on ? 'background: #0a6cdb; color: #ffffff; font-weight: 600;' : 'background: transparent; color: #000000;'),
@@ -3440,7 +3522,7 @@ class Component extends DCLogic {
     var titles = {
       home: 'traceCORE 7.3', health: 'IT health check - traceCORE 7.3', usage: 'traceCORE 7.3 | Computer usage timeline', evidence: 'Evidence timeline - traceCORE 7.3',
       case: 'Case timeline - Example Bank ACH Matter', fraud: 'traceCORE 7.3 | Incident trace', offline: 'Offline examination - traceCORE 7.3',
-      checks: 'What this tool checks - traceCORE', reports: 'Reports - traceCORE', diag: 'Diagnostics - traceCORE', cases: 'Cases - traceCORE', findings: 'Findings - traceCORE', remote: 'Remote access - traceCORE', persist: 'Startup items - traceCORE', timeline: 'Timeline - traceCORE', itwiz: 'IT profile - traceCORE', upd: 'Updates - traceCORE', settings: 'traceCORE - Settings', email: 'Email check - traceCORE 7.3'
+      checks: 'What this tool checks - traceCORE', reports: 'Reports - traceCORE', diag: 'Diagnostics - traceCORE', cases: 'Cases - traceCORE', findings: 'Findings - traceCORE', remote: 'Remote access - traceCORE', persist: 'Startup items - traceCORE', timeline: 'Timeline - traceCORE', coverage: 'Coverage - traceCORE', itwiz: 'IT profile - traceCORE', upd: 'Updates - traceCORE', settings: 'traceCORE - Settings', email: 'Email check - traceCORE 7.3'
     };
 
     // ===== home
@@ -4051,6 +4133,35 @@ class Component extends DCLogic {
 
 
 
+
+    // ===== what the evidence covers (prototype: CV_SAMPLE; the app supplies the real one through cvModel())
+    var CVX = self.cvModel ? self.cvModel() : CV_SAMPLE;
+    var cvMs = function (d) { return d ? Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10)) : 0; };
+    var cvA = cvMs(CVX.axis[0]), cvZ = cvMs(CVX.axis[1]) || (cvA + 864e5), cvPct = function (d) { return Math.max(0, Math.min(100, 100 * (cvMs(d) - cvA) / ((cvZ - cvA) || 1))); };
+    var cvSt = { ok: ['Covers the window', '#1c6b31', '#e3f6e8', '#34a853'], gap: ['Gap', '#a11b12', '#fdecea', '#e8a29b'], off: ['Off', '#5c3b00', '#fff4e5', '#f0c27a'], none: ['Not there', '#3c3c43', '#e5e5ea', '#c7c7cc'], review: ['Check', '#5c3b00', '#fff4e5', ''], blocked: ['Blocked', '#a11b12', '#fdecea', ''] };
+    var cvChip = function (k) { var c = cvSt[k] || cvSt.none; return 'justify-self: start; align-self: center; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; color: ' + c[1] + '; background: ' + c[2] + ';'; };
+    var cvItems = [].concat(CVX.sources.map(function (x) { return ['src:' + x.id, 'SOURCE', x.name, x.rows, x.advice]; }), CVX.settings.map(function (x) { return ['set:' + x.id, 'LOGGING SETTING', x.name, [['State at collection', x.state], ['What it means', x.meaning]].concat(x.rows || []), x.advice]; }), CVX.av.map(function (x) { return ['av:' + x.id, 'SECURITY SOFTWARE', x.tool, [['Product', x.product], ['Result', x.result], ['When', x.when]].concat(x.rows || []), '']; }));
+    var cvCur = cvItems.filter(function (x) { return x[0] === s.cvSel; })[0] || cvItems[0];
+    var cvGaps = CVX.sources.filter(function (x) { return x.status === 'gap'; }).length, cvOff = CVX.sources.filter(function (x) { return x.status === 'off'; }).length + CVX.settings.filter(function (x) { return x.bad !== undefined ? x.bad : /^Off$/.test(x.state); }).length, cvBlk = CVX.av.filter(function (x) { return x.state === 'blocked'; }).length;
+    var cvRow = function (on) { return 'width: 100%; display: grid; gap: 12px; align-items: center; padding: 8px 6px; border: 0; border-top: 1px solid #f0f0f3; text-align: left; font-size: 13px; line-height: 18px; border-radius: 8px; ' + (on ? 'background: #e8f1fc;' : 'background: transparent;'); };
+    var cvVals = {
+      isCoverage: s.screen === 'coverage', cvCaseName: CVX.caseName, cvScope: CVX.scope, cvBack: function () { self.go('cases'); },
+      cvBanner: CVX.noRun ? { text: CVX.scope, icon: 'M12 8v4M12 16v.01M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z', style: 'flex: none; display: flex; gap: 10px; padding: 12px 16px; border-radius: 14px; background: #e5e5ea; color: #3c3c43; font-size: 14px;' } : (cvGaps || cvOff || cvBlk) ? { text: [cvGaps ? cvGaps + ' source' + (cvGaps === 1 ? ' does' : 's do') + ' not reach back to the start of the incident window' : '', cvOff ? cvOff + ' kind' + (cvOff === 1 ? '' : 's') + ' of logging ' + (cvOff === 1 ? 'was' : 'were') + ' off' : '', cvBlk ? cvBlk + ' traceCORE part' + (cvBlk === 1 ? '' : 's') + ' blocked by antivirus' : ''].filter(function (t) { return t; }).join('; ') + '. Absence of a record in these areas is not evidence that nothing happened.', icon: 'M12 9v4M12 17v.01M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z', style: 'flex: none; display: flex; gap: 10px; align-items: flex-start; padding: 12px 16px; border-radius: 14px; background: #fff4e5; color: #5c3b00; font-size: 14px; line-height: 20px;' }
+        : { text: 'Every source reaches back past the start of the incident window and the key logging was on.', icon: 'M5 12l4 4 10-10', style: 'flex: none; display: flex; gap: 10px; padding: 12px 16px; border-radius: 14px; background: #e3f6e8; color: #1c6b31; font-size: 14px;' },
+      cvAxisNote: 'Shaded: the incident window. Bars: from the oldest to the newest record each source still held.',
+      cvTicks: CVX.ticks.map(function (t) { return { t: t }; }),
+      cvWinStyle: CVX.window[0] ? 'position: absolute; top: 0; bottom: 0; left: ' + cvPct(CVX.window[0]) + '%; width: ' + (cvPct(CVX.window[1]) - cvPct(CVX.window[0])) + '%; background: rgba(10, 108, 219, 0.14); border-left: 2px solid #0a6cdb; border-right: 2px solid #0a6cdb;' : 'display: none;',
+      cvSources: CVX.sources.map(function (x) { var c = cvSt[x.status] || cvSt.none; var on = s.cvSel === 'src:' + x.id;
+        return { name: x.name, sub: x.sub, status: x.text, chip: cvChip(x.status), pick: function () { self.setState({ cvSel: 'src:' + x.id }); }, style: cvRow(on) + ' grid-template-columns: 190px minmax(0, 1fr) 150px;',
+          bar: x.from ? 'position: absolute; top: 5px; height: 12px; border-radius: 4px; left: ' + cvPct(x.from) + '%; width: ' + Math.max(1, cvPct(x.to) - cvPct(x.from)) + '%; background: ' + c[3] + ';' : 'display: none;' }; }),
+      cvSettings: CVX.settings.map(function (x) { var on = s.cvSel === 'set:' + x.id; var bad = x.bad !== undefined ? x.bad : /^(Off|\d+ MB|\d+ min)/.test(x.state);
+        return { name: x.name, meaning: x.meaning, state: x.state, chip: cvChip(bad ? 'off' : 'ok'), dot: 'width: 8px; height: 8px; border-radius: 50%; background: ' + (bad ? '#f0a020' : '#34a853') + ';', pick: function () { self.setState({ cvSel: 'set:' + x.id }); }, style: cvRow(on) + ' grid-template-columns: 8px minmax(0, 1fr) 110px;' }; }),
+      cvAvNote: CVX.avNote,
+      cvAv: CVX.av.map(function (x) { var on = s.cvSel === 'av:' + x.id; return { product: x.product, tool: x.tool, result: x.result, when: x.when, chip: cvChip(x.state), pick: function () { self.setState({ cvSel: 'av:' + x.id }); }, style: cvRow(on) + ' grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 130px 150px;' }; }),
+      cvDetKind: cvCur ? cvCur[1] : '', cvDetTitle: cvCur ? cvCur[2] : '', cvHasAdvice: !!(cvCur && cvCur[4]), cvAdvice: cvCur ? (cvCur[4] || '') : '',
+      cvDetRows: cvCur ? cvCur[3].map(function (r) { return { k: r[0], v: r[1], style: /Source|File|Custody/.test(r[0]) ? 'font-family: ui-monospace, Consolas, monospace; font-size: 12px;' : '' }; }) : [],
+      cmCoverage: function () { self.cvOpen(cmM, cmK); }
+    };
     // ===== unified timeline (prototype: TL_SAMPLE; the app supplies the real one through tlModel())
     var TLX = self.tlModel ? self.tlModel() : TL_SAMPLE;
     var tlTog = function (key, v) { var a = (s[key] || []).slice(); var i = a.indexOf(v); if (i >= 0) { a.splice(i, 1); } else { a.push(v); } var o = { tlPage: 1 }; o[key] = a; self.tlFilter(o); };
@@ -4260,10 +4371,10 @@ class Component extends DCLogic {
     };
     var olKv = olK ? olVals.olKeys.filter(function (x, i) { return OL_KEYS[i][0] === olK[0]; })[0] : null;
     olVals.olDetSetDraft = olKv ? olKv.setDraft : null; olVals.olDetSave = olKv ? olKv.save : null; olVals.olDetGet = olKv ? olKv.get : null; olVals.olDetTest = olKv ? olKv.test : null; olVals.olDetRemove = olKv ? olKv.remove : null;
-    var ws = s.screen === 'email' || s.screen === 'upd' || s.screen === 'cases' || s.screen === 'findings' || s.screen === 'remote' || s.screen === 'persist' || s.screen === 'timeline' || (s.screen === 'settings' && (s.setTab === 'online' || s.setTab === 'itp')) || s.screen === 'itwiz';
+    var ws = s.screen === 'email' || s.screen === 'upd' || s.screen === 'cases' || s.screen === 'findings' || s.screen === 'remote' || s.screen === 'persist' || s.screen === 'timeline' || s.screen === 'coverage' || (s.screen === 'settings' && (s.setTab === 'online' || s.setTab === 'itp')) || s.screen === 'itwiz';
     var shellVals = { mainWs: ws ? 'yes' : 'no', mainStyle: 'flex: 1; min-width: 0; min-height: 0; box-sizing: border-box; display: flex; flex-direction: column; ' + (ws ? 'overflow: hidden; padding: 0; gap: 0;' : 'overflow-y: auto; padding: 28px 32px; gap: 24px;'),
       setRootStyle: (s.setTab === 'online' || s.setTab === 'itp') ? 'flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 16px; padding: 24px 28px; box-sizing: border-box;' : 'display: flex; flex-direction: column; gap: 20px;' };
-    return Object.assign(eVals, fVals, olVals, shellVals, uVals, cmVals, fdVals, itVals, raVals, peVals, tlVals, {
+    return Object.assign(eVals, fVals, olVals, shellVals, uVals, cmVals, fdVals, itVals, raVals, peVals, tlVals, cvVals, {
       internal: internal, windowTitle: titles[s.screen] + (internal ? ' - Internal edition' : ''),
       toast: s.toast, closeToast: function () { self.setState({ toast: '' }); },
       navMain: navMain, navMore: navMore,

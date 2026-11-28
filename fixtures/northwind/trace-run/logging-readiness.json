@@ -1,0 +1,149 @@
+{
+ "Kind": "traceCORE logging readiness",
+ "Version": 1,
+ "CollectedUtc": "2026-11-25 18:49:00",
+ "Logs": [
+  {
+   "Key": "Security",
+   "Log": "Security",
+   "Present": true,
+   "Enabled": true,
+   "MaxBytes": 20971520,
+   "FileBytes": 20971520,
+   "Records": 41208,
+   "Mode": "Circular",
+   "OldestUtc": "2026-11-22 08:14:09"
+  },
+  {
+   "Key": "System",
+   "Log": "System",
+   "Present": true,
+   "Enabled": true,
+   "MaxBytes": 20971520,
+   "FileBytes": 20971520,
+   "Records": 3904,
+   "Mode": "Circular",
+   "OldestUtc": "2026-09-18 12:02:11"
+  },
+  {
+   "Key": "PowerShell",
+   "Log": "Microsoft-Windows-PowerShell/Operational",
+   "Present": true,
+   "Enabled": true,
+   "MaxBytes": 15728640,
+   "FileBytes": 15728640,
+   "Records": 900,
+   "Mode": "Circular",
+   "OldestUtc": "2026-10-29 14:11:40"
+  },
+  {
+   "Key": "RDP",
+   "Log": "Microsoft-Windows-TerminalServices-LocalSessionManager/Operational",
+   "Present": true,
+   "Enabled": true,
+   "MaxBytes": 1052672,
+   "FileBytes": 1052672,
+   "Records": 120,
+   "Mode": "Circular",
+   "OldestUtc": "2026-08-02 18:20:00"
+  },
+  {
+   "Key": "RDP",
+   "Log": "Microsoft-Windows-TerminalServices-RemoteConnectionManager/Operational",
+   "Present": true,
+   "Enabled": true,
+   "MaxBytes": 1052672,
+   "FileBytes": 1052672,
+   "Records": 40,
+   "Mode": "Circular",
+   "OldestUtc": "2026-09-01 18:20:00"
+  },
+  {
+   "Key": "Tasks",
+   "Log": "Microsoft-Windows-TaskScheduler/Operational",
+   "Present": true,
+   "Enabled": false,
+   "MaxBytes": 10485760,
+   "FileBytes": 10485760,
+   "Records": 0,
+   "Mode": "Circular",
+   "OldestUtc": ""
+  },
+  {
+   "Key": "Defender",
+   "Log": "Microsoft-Windows-Windows Defender/Operational",
+   "Present": true,
+   "Enabled": true,
+   "MaxBytes": 1052672,
+   "FileBytes": 1052672,
+   "Records": 300,
+   "Mode": "Circular",
+   "OldestUtc": "2026-10-11 04:00:12"
+  },
+  {
+   "Key": "Dns",
+   "Log": "Microsoft-Windows-DNS-Client/Operational",
+   "Present": true,
+   "Enabled": false,
+   "MaxBytes": 1052672,
+   "FileBytes": 1052672,
+   "Records": 0,
+   "Mode": "Circular",
+   "OldestUtc": ""
+  },
+  {
+   "Key": "Sysmon",
+   "Log": "Microsoft-Windows-Sysmon/Operational",
+   "Present": false,
+   "Enabled": false,
+   "MaxBytes": 0,
+   "FileBytes": 0,
+   "Records": 0,
+   "Mode": "",
+   "OldestUtc": "",
+   "Note": "There is not an event log on the localhost computer that matches"
+  }
+ ],
+ "Audit": {
+  "Process Creation": "No Auditing",
+  "Logon": "Success and Failure",
+  "User Account Management": "Success"
+ },
+ "Policies": {
+  "ProcessCreationIncludeCmdLine": "",
+  "ScriptBlockLogging": "",
+  "ModuleLogging": "",
+  "Transcription": ""
+ },
+ "Firewall": [
+  {
+   "Profile": "Domain",
+   "LogAllowed": "False",
+   "LogBlocked": "False",
+   "File": "%systemroot%\\system32\\LogFiles\\Firewall\\pfirewall.log",
+   "MaxKB": 4096
+  },
+  {
+   "Profile": "Private",
+   "LogAllowed": "False",
+   "LogBlocked": "False",
+   "File": "%systemroot%\\system32\\LogFiles\\Firewall\\pfirewall.log",
+   "MaxKB": 4096
+  },
+  {
+   "Profile": "Public",
+   "LogAllowed": "False",
+   "LogBlocked": "False",
+   "File": "%systemroot%\\system32\\LogFiles\\Firewall\\pfirewall.log",
+   "MaxKB": 4096
+  }
+ ],
+ "Sysmon": false,
+ "Usn": {
+  "MaxBytes": "0x2000000",
+  "FirstUsn": "0x0000000123400000",
+  "NextUsn": "0x0000000125400000"
+ },
+ "Rdp": "1",
+ "Errors": []
+}

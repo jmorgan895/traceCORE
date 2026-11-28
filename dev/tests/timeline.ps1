@@ -82,9 +82,9 @@ Check ([bool]$mk.$sid.Pinned -and @($mk.$sid.Tags).Count -eq 1 -and $mk.$sid.Not
 $qm=Q @{Case=$oc.Case;Kinds=@('Sign-in')};Check ([bool]$qm.Marks.$sid.Pinned -and $qm.Built) 'query returns the case''s marks'
 $ex=Invoke-UiTimelineExport ([pscustomobject]@{Matter=$ms;Case=$oc.Case})
 $files=@(Get-ChildItem -LiteralPath $ex.Path -File | ForEach-Object {$_.Name} | Sort-Object)
-Check (($files -join ',') -eq 'custody.jsonl,key-records.pdf,README.txt,SHA256SUMS.txt,sources-sha256.csv,timeline.csv') ('evidence pack files: '+($files -join ', '))
+Check (($files -join ',') -eq 'coverage.csv,custody.jsonl,key-records.pdf,README.txt,SHA256SUMS.txt,sources-sha256.csv,timeline.csv') ('evidence pack files: '+($files -join ', '))
 $bad=0;foreach($l in [IO.File]::ReadAllLines((Join-Path $ex.Path 'SHA256SUMS.txt'))){$h,$f=$l -split '  ',2;if((Get-FileHash -LiteralPath (Join-Path $ex.Path $f) -Algorithm SHA256).Hash.ToLowerInvariant() -ne $h){$bad++}}
-Check ($bad -eq 0 -and @([IO.File]::ReadAllLines((Join-Path $ex.Path 'SHA256SUMS.txt'))).Count -eq 5) 'SHA256SUMS.txt checks out for every file'
+Check ($bad -eq 0 -and @([IO.File]::ReadAllLines((Join-Path $ex.Path 'SHA256SUMS.txt'))).Count -eq 6) 'SHA256SUMS.txt checks out for every file'
 $tc=@(Import-Csv -LiteralPath (Join-Path $ex.Path 'timeline.csv'))
 Check ($tc.Count -eq $ex.Records -and @($tc | Where-Object {$_.Pinned -eq 'yes' -and $_.'Examiner note' -like 'Signed in*' -and $_.'Time note' -like '*real time about*'}).Count -eq 1) ('timeline.csv: '+$tc.Count+' records, the pinned one with its note and time note')
 Check ([IO.File]::ReadAllText((Join-Path $ex.Path 'key-records.pdf')).StartsWith('%PDF') -and $ex.Pinned -eq 1 -and $ex.Flagged -ge 3) ('key-records.pdf written: 1 pinned, '+$ex.Flagged+' with time warnings')

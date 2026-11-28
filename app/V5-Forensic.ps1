@@ -587,6 +587,7 @@ function Invoke-V5Forensic {
                         if($free -lt 4GB){throw ('Only '+[math]::Round($free/1GB,1)+' GB free on the evidence drive; raw copies need at least 4 GB.')}
                         $raw=Invoke-V5Velociraptor $bundle (Join-Path $out 'raw-ntfs') $start $end $pfWanted $timeout
                         $usn=@(Get-V5UsnRows $raw.Usn $step 75 97)
+                        if($raw.UsnFirst){try{[IO.File]::WriteAllText((Join-Path (Join-Path $out 'raw-ntfs') 'usn-coverage.json'),('{"FirstUtc":"'+$raw.UsnFirst.ToUniversalTime().ToString('yyyy-MM-dd HH:mm:ss')+'"}'))}catch{}}
                         if($raw.UsnFirst){$res.UsnCoverage='The change journal on this computer reaches back to '+$raw.UsnFirst.ToString('ddd MM/dd/yyyy h:mm tt')+'. Changes before that time have been overwritten by Windows.'}
                         $st=$(if($raw.Mft -and $raw.Usn){'Done'}elseif($raw.Mft -or $raw.Usn){'Partial'}else{'Failed'})
                         if(& $want 'RawNtfs'){& $setMod 'RawNtfs' $st (('$MFT '+$(if($raw.Mft){'copied'}else{'NOT copied'})+'; USN journal rows in window: '+$raw.UsnRows+'. '+(@($raw.Errors) -join ' ')).Trim()) 'forensic-v5\raw-ntfs'}

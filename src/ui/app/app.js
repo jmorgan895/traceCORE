@@ -334,6 +334,26 @@
         self.say('Finding written as a hypothesis with ' + refs.length + ' record' + (refs.length === 1 ? '' : 's') + ' linked. Decide its status when you have checked them.'); self.loadCases();
       }, function (e) { self.say(e.message); });
     }
+    // ----- what the evidence covers (Phase 9)
+    cvOpen(m, k) {
+      var self = this; if (!m || !k) { return; }
+      this.setState({ cvCase: { Matter: m.id, Case: k.caseId }, appCv: null, cvSel: '' }); this.go('coverage');
+      call('coverage', { Matter: m.id, Case: k.caseId }).then(function (r) { var t = JSON.parse(r.Json); var l = t.Sources ? (Array.isArray(t.Sources) ? t.Sources : [t.Sources]) : []; self.setState({ appCv: t, cvSel: l.length ? 'src:' + l[0].Id : '' }); }, function (e) { self.say(e.message); });
+    }
+    cvModel() {
+      var t = this.state.appCv; var list = function (a) { return a ? (Array.isArray(a) ? a : [a]) : []; };
+      var pairs = function (a) { return list(a).map(function (x) { return list(x); }); };
+      if (!t) { return { caseName: '', scope: 'Reading the case…', axis: ['', ''], window: ['', ''], ticks: [], sources: [], settings: [], av: [], avNote: '', noRun: false }; }
+      var ax = list(t.Axis), win = list(t.Window);
+      var ms = function (d) { return Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10)); };
+      var iso = function (n) { var d = new Date(n); return d.getUTCFullYear() + '-' + String(d.getUTCMonth() + 1).padStart(2, '0') + '-' + String(d.getUTCDate()).padStart(2, '0'); };
+      var mon = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      var ticks = []; if (ax[0] && ax[1]) { var a = ms(ax[0]), z = ms(ax[1]); for (var i = 0; i < 5; i++) { var d = new Date(a + (z - a) * i / 4); ticks.push(d.getUTCDate() + ' ' + mon[d.getUTCMonth()]); } }
+      return { caseName: t.CaseName, scope: t.Scope, noRun: !!t.NoRun, axis: ax.length === 2 ? ax : ['', ''], window: win[0] ? [win[0], iso(ms(win[1]) + 864e5)] : ['', ''], ticks: ticks,
+        sources: list(t.Sources).map(function (x) { return { id: x.Id, name: x.Name, sub: x.Sub, from: x.From || '', to: x.To || '', status: x.Status === 'unknown' ? 'none' : x.Status, text: x.Text, rows: pairs(x.Rows), advice: x.Advice || '' }; }),
+        settings: list(t.Settings).map(function (x) { return { id: x.Id, name: x.Name, state: x.State, meaning: x.Meaning, advice: x.Advice || '', bad: !!x.Bad }; }),
+        av: list(t.Av).map(function (x) { return { id: x.Id, product: x.Product, tool: x.Tool, result: x.Result, state: x.State, when: x.When || '', rows: pairs(x.Rows) }; }), avNote: t.AvNote || '' };
+    }
     // ----- unified timeline (Phase 8)
     tlRangeArgs() {
       var st = this.state, t = this.state.appTl || {}, win = t.Window || (st.tlBuilt && st.tlBuilt.Window) || ['', ''], r = st.tlRange || 'window';

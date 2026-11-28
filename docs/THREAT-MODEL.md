@@ -34,11 +34,11 @@ on the drive. This page lists what we protect, who could attack it, and how each
 | Wrong times from clock changes | Times that did not exist are held; times that happened twice are flagged with both readings; a PC clock moved by hand (4616, Kernel-General 1) or found off from internet time at collection is noted on every affected record with the likely real time | Built (7.4) |
 | Back-dated (timestomped) files | A file whose standard-information creation time is earlier than its file-name record is flagged and shown at the file-name time | Built (7.4) |
 | Data from another computer mixed into a case | Open-case guard checks the computer name; runs are linked, never moved | Built (7.3) |
-| Lies from a compromised PC (rootkits, cleared logs) | Report log-clearing and tampering events; offline examination from WinPE reads the disk without the PC's Windows running | Partly built; logging readiness in phase 8 |
+| Lies from a compromised PC (rootkits, cleared logs) | Report log-clearing and tampering events; offline examination from WinPE reads the disk without the PC's Windows running | Partly built; logging readiness and retention shown per case and in the evidence pack (7.4) |
 | Secrets leaked | Passwords and BitLocker keys never saved or logged; API keys encrypted (AES-256 + HMAC, PBKDF2 200k); keys never on the command line | Built |
 | Stolen drive | Drive passphrase protects keys; BitLocker To Go recommended for the case partition | Partly built |
-| Fake update | Ed25519-signed update manifest; signing happens in a protected GitHub environment after the owner approves | Phase 9 |
-| Antivirus blocks a tool | The block is recorded and reported. Defender exclusions only for the drive's own folders, only with the technician's approval, logged and removed after the run, and stated in the report | Built; compatibility record in phase 8 |
+| Fake update | Ed25519-signed update manifest; signing happens in a protected GitHub environment after the owner approves | Phase 10 |
+| Antivirus blocks a tool | The block is recorded and reported. Defender exclusions only for the drive's own folders, only with the technician's approval, logged and removed after the run, and stated in the report | Built; every block and exclusion kept in the compatibility record per run and across the drive (7.4) |
 | Misuse | Authority, scope and consent recorded before collection; run log on the drive | Built (7.4) |
 | An attacker's copy of an IT tool passed off as the client's own | IT profiles match remote-support and management tools on their instance and signer, never on the name; Quick Assist is never marked as yours; a tool without recorded instance details never matches | Built (7.4) |
 | Persistence hidden among normal startup items | Every place Windows starts programs from is listed with signature, hash and reasons; Microsoft items are shown, never hidden; names alone never make an item trusted | Built (7.4) |

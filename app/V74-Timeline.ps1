@@ -355,6 +355,14 @@ function Invoke-UiTimelineExport {
     foreach($d in (Get-TcCaseRunFolders $c)){foreach($f in @(Get-ChildItem -LiteralPath $d.FullName -File -Recurse -ErrorAction SilentlyContinue | Sort-Object FullName)){& $hashOne ('Run '+$d.Name) $f $d.FullName}}
     $sd=Join-Path $m.Path 'sources';if(Test-Path -LiteralPath $sd){foreach($f in @(Get-ChildItem -LiteralPath $sd -File | Where-Object {$_.Name -notlike '*.records.csv'} | Sort-Object Name)){& $hashOne 'Matter source' $f $sd}}
     $src | Export-Csv -LiteralPath (Join-Path $dir 'sources-sha256.csv') -NoTypeInformation -Encoding UTF8
+    $cvm=$null;if(Get-Command Get-TcCoverageModel -ErrorAction SilentlyContinue){try{$cvm=Get-TcCoverageModel $c $m}catch{$cvm=$null}}
+    if($null -ne $cvm -and -not $cvm.NoRun){
+        $cr=New-Object 'System.Collections.Generic.List[object]'
+        foreach($x in @($cvm.Sources)){$cr.Add([pscustomobject]@{Area='Source';Item=$x.Name;Status=$x.Status;Result=$x.Text;From=$x.From;To=$x.To;Detail=((@($x.Rows) | ForEach-Object {$_[0]+': '+$_[1]}) -join '; ');Advice=$x.Advice})}
+        foreach($x in @($cvm.Settings)){$cr.Add([pscustomobject]@{Area='Logging setting';Item=$x.Name;Status=$(if($x.Bad){'off'}else{'ok'});Result=$x.State;From='';To='';Detail=$x.Meaning;Advice=$x.Advice})}
+        foreach($x in @($cvm.Av)){$cr.Add([pscustomobject]@{Area='Security software';Item=$x.Tool;Status=$x.State;Result=$x.Result;From=$x.When;To='';Detail=((@($x.Rows) | ForEach-Object {$_[0]+': '+$_[1]}) -join '; ');Advice=$x.Product})}
+        $cr | Export-Csv -LiteralPath (Join-Path $dir 'coverage.csv') -NoTypeInformation -Encoding UTF8
+    }
     $cu=Read-TcCustody $c.Path;if(Test-Path -LiteralPath (Join-Path $c.Path 'custody.jsonl')){Copy-Item -LiteralPath (Join-Path $c.Path 'custody.jsonl') -Destination (Join-Path $dir 'custody.jsonl')}
     # key records: pinned first, then records the timeline flagged (clock, back-dated, held), at most 400
     $pinned=@($marks.Keys | Where-Object {[bool](Get-TcTlP $marks[$_] 'Pinned' $false)})
@@ -382,6 +390,15 @@ function Invoke-UiTimelineExport {
         Add-PdfHeading $D ('Records with a time warning ('+$flagged.Count+')')
         Add-PdfParagraph $D 'Clock changes, back-dated files and records written while the computer''s clock was wrong. Each keeps the time its source wrote; the note says what the real time was likely to be.' 9 '#536677'
         foreach($r in @($flagged | Select-Object -First 200)){Add-PdfParagraph $D ($r[2]+' - '+$r[4]+' - '+$r[9]) 9 '#123047' $false 0 1;if($r[13]){Add-PdfParagraph $D $r[13] 8 '#8a5a00' $false 10 5}}
+        if($null -ne $cvm -and -not $cvm.NoRun){
+            Add-PdfHeading $D 'What the evidence covers'
+            Add-PdfParagraph $D 'How far back each source reached when it was collected, which logging was switched off, and what the security software did during collection. Where a source starts after the incident window opened or was switched off, finding nothing there does not show that nothing happened.' 9 '#536677'
+            foreach($x in @($cvm.Sources)){Add-PdfParagraph $D ($x.Name+' - '+$x.Text+$(if($x.From){' (records '+$x.From+' to '+$x.To+')'}else{''})) 9 $(if($x.Status -eq 'ok'){'#123047'}else{'#8a1a10'}) ($x.Status -ne 'ok') 0 2}
+            $D.Y+=4
+            foreach($x in @($cvm.Settings)){Add-PdfParagraph $D ($x.Name+': '+$x.State+' - '+$x.Meaning) 8.5 $(if($x.Bad){'#8a5a00'}else{'#123047'}) $false 0 2}
+            $D.Y+=4;Add-PdfParagraph $D $cvm.AvNote 8.5 '#123047' $false 0 2
+            foreach($x in @($cvm.Av)){Add-PdfParagraph $D ($x.Tool+': '+$x.Result+$(if($x.When){' ('+$x.When+')'}else{''})) 8.5 '#536677' $false 10 2}
+        }
         Add-PdfHeading $D 'How to check this pack'
         Add-PdfParagraph $D 'Run "Get-FileHash -Algorithm SHA256" (Windows) or "sha256sum -c SHA256SUMS.txt" on each file and compare with SHA256SUMS.txt. The SHA-256 of SHA256SUMS.txt itself is recorded in the case custody log as "Evidence pack exported". timeline.csv opens in Excel; cells that start with = + - @ have a leading apostrophe so they cannot run as formulas.'
         Save-ReviewPdf $D | Out-Null
@@ -394,6 +411,7 @@ function Invoke-UiTimelineExport {
         '  key-records.pdf      summary, the records the examiner pinned (with notes) and every record with a time warning',
         ('  timeline.csv         all '+$n+' records, oldest first: time, UTC, what happened, account, source and where in it, record ID'),
         '  sources-sha256.csv   every source file the timeline was built from, with size and SHA-256',
+        '  coverage.csv         how far back each source reached, which logging was off, what the security software did',
         '  custody.jsonl        the case custody log (hash-chained: each entry includes the hash of the one before)',
         '  SHA256SUMS.txt       SHA-256 of every file in this folder','',
         'Notes',

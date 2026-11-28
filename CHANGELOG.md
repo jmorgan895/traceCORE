@@ -2,6 +2,21 @@
 
 ## Unreleased (7.4 work)
 
+- **What the evidence covers (Coverage page)**: a Coverage button on every case shows, for the newest incident
+  trace, how far back each source reached compared with the incident window (Security, System, PowerShell, Remote
+  Desktop, Task Scheduler, Defender, DNS and Sysmon logs, the file change journal, SRUM, Prefetch, the firewall log):
+  covers the window, starts N days late, switched off, or not there, with plain advice for next time. It also lists
+  the logging settings found (process command lines, script block logging, process, sign-in and account auditing,
+  Security log size, Remote Desktop, the clock against internet time).
+- **Antivirus compatibility record**: per run, the antivirus Windows reported, every traceCORE part it blocked,
+  every drive exclusion with the time it was added and removed (or a warning if it was never removed), and a result
+  for each part: passed, blocked, needs a check, not tested. Kept across the drive in
+  Reports\_compatibility\compatibility.csv.
+- **Incident trace**: now records logging settings and retention, read only, in logging-readiness.json (event log
+  sizes, state and oldest record; audit policy; logging policies; firewall logging; Sysmon; USN journal size;
+  Remote Desktop), and the oldest time the file change journal reaches (usn-coverage.json).
+- **Evidence pack**: adds coverage.csv and a "What the evidence covers" section in the PDF, so a reader sees the gaps
+  beside the findings and "nothing found" is never read as "nothing happened".
 - **Timeline screen**: a Timeline button on every case opens one sorted timeline of everything the case holds.
   Filter by what happened, account and source; search any text; records per hour drawn above the list with the
   incident window shaded; click an hour to zoom in to the minute. Each record opens with its source, UTC time, the

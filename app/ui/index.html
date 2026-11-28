@@ -1619,6 +1619,55 @@
         </div>
       </sc-if>
 
+      <sc-if value="{{isCoverage}}" hint-placeholder-val="{{ false }}">
+        <div style="flex: 1; min-height: 0; display: flex;">
+          <section aria-label="Coverage" style="flex: 1 1 760px; min-width: 0; min-height: 0; overflow-y: auto; padding: 20px 28px 28px; display: flex; flex-direction: column; gap: 16px; background: #f2f2f7;">
+            <div style="display: flex; flex-direction: column; gap: 6px;">
+              <button onClick="{{cvBack}}" style="align-self: flex-start; border: 0; background: transparent; padding: 0; color: #0a6cdb; font-size: 13px; font-weight: 600;">‹ {{cvCaseName}}</button>
+              <h1 style="margin: 0; font-size: 24px; line-height: 30px; font-weight: 700;">What the evidence covers</h1>
+              <span style="font-size: 13px; line-height: 18px; color: #3c3c43;">{{cvScope}}</span>
+            </div>
+            <div style="{{cvBanner.style}}"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="flex: none;"><path d="{{cvBanner.icon}}"/></svg><span>{{cvBanner.text}}</span></div>
+
+            <section style="flex: none; background: #ffffff; border-radius: 16px; padding: 16px 20px; display: flex; flex-direction: column; gap: 10px;">
+              <div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px;"><h2 style="flex: 1 1 auto; margin: 0; font-size: 18px; font-weight: 700;">How far back each source reaches</h2><span style="font-size: 12px; color: #636366;">{{cvAxisNote}}</span></div>
+              <div style="display: grid; grid-template-columns: 190px minmax(0, 1fr) 150px; gap: 12px; font-size: 11px; color: #636366;"><span></span><div style="display: flex; justify-content: space-between;"><sc-for list="{{cvTicks}}" as="ct" hint-placeholder-count="5"><span>{{ct.t}}</span></sc-for></div><span></span></div>
+              <sc-for list="{{cvSources}}" as="cs" hint-placeholder-count="12">
+                <button onClick="{{cs.pick}}" style="{{cs.style}}">
+                  <span style="display: flex; flex-direction: column; gap: 1px; min-width: 0;"><b style="font-weight: 600;">{{cs.name}}</b><span style="font-size: 12px; color: #636366;">{{cs.sub}}</span></span>
+                  <span style="position: relative; height: 22px; border-radius: 6px; background: #f2f2f7;"><span style="{{cvWinStyle}}"></span><span style="{{cs.bar}}"></span></span>
+                  <span style="{{cs.chip}}">{{cs.status}}</span>
+                </button>
+              </sc-for>
+            </section>
+
+            <section style="flex: none; background: #ffffff; border-radius: 16px; padding: 16px 20px; display: flex; flex-direction: column; gap: 4px;">
+              <h2 style="margin: 0 0 6px; font-size: 18px; font-weight: 700;">Logging settings on this computer</h2>
+              <span style="font-size: 13px; line-height: 18px; color: #3c3c43; margin-bottom: 6px;">Read at collection. When a record type was switched off, "nothing found" does not mean "nothing happened".</span>
+              <sc-for list="{{cvSettings}}" as="cg" hint-placeholder-count="8">
+                <button onClick="{{cg.pick}}" style="{{cg.style}}"><span style="{{cg.dot}}"></span><span style="display: flex; flex-direction: column; gap: 2px; min-width: 0;"><b style="font-weight: 600;">{{cg.name}}</b><span style="font-size: 12px; line-height: 17px; color: #636366;">{{cg.meaning}}</span></span><span style="{{cg.chip}}">{{cg.state}}</span></button>
+              </sc-for>
+            </section>
+
+            <section style="flex: none; background: #ffffff; border-radius: 16px; padding: 16px 20px; display: flex; flex-direction: column; gap: 8px;">
+              <h2 style="margin: 0; font-size: 18px; font-weight: 700;">Security software during collection</h2>
+              <span style="font-size: 13px; line-height: 18px; color: #3c3c43;">{{cvAvNote}}</span>
+              <div style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 130px 150px; gap: 12px; padding: 6px 0; font-size: 12px; font-weight: 600; color: #636366; border-bottom: 1px solid #f0f0f3;"><span>Product</span><span>traceCORE part</span><span>Result</span><span>When</span></div>
+              <sc-for list="{{cvAv}}" as="ca" hint-placeholder-count="5">
+                <button onClick="{{ca.pick}}" style="{{ca.style}}"><span>{{ca.product}}</span><span>{{ca.tool}}</span><span style="{{ca.chip}}">{{ca.result}}</span><span style="font-size: 12px; color: #636366;">{{ca.when}}</span></button>
+              </sc-for>
+            </section>
+          </section>
+
+          <section aria-label="Detail" style="flex: 0 1 330px; min-width: 250px; min-height: 0; overflow-y: auto; background: #ffffff; border-left: 1px solid #c6c6c8; display: flex; flex-direction: column;">
+            <div style="flex: none; padding: 16px 18px 12px; border-bottom: 1px solid #e5e5ea; display: flex; flex-direction: column; gap: 4px;"><span style="font-size: 12px; font-weight: 600; letter-spacing: 0.04em; color: #636366;">{{cvDetKind}}</span><span style="font-size: 16px; font-weight: 700;">{{cvDetTitle}}</span></div>
+            <sc-if value="{{cvHasAdvice}}" hint-placeholder-val="{{ true }}"><div style="margin: 12px 18px 0; padding: 10px 12px; border-radius: 12px; background: #e8f1fc; color: #0b3d75; font-size: 13px; line-height: 18px;"><b>For next time: </b>{{cvAdvice}}</div></sc-if>
+            <sc-for list="{{cvDetRows}}" as="cd" hint-placeholder-count="6"><div style="display: flex; flex-direction: column; gap: 2px; padding: 9px 18px; border-bottom: 1px solid #f0f0f3;"><span style="font-size: 12px; color: #636366;">{{cd.k}}</span><span style="font-size: 13px; line-height: 18px; overflow-wrap: anywhere; {{cd.style}}">{{cd.v}}</span></div></sc-for>
+            <div style="padding: 12px 18px; font-size: 12px; line-height: 17px; color: #636366;">This page goes into the evidence pack as "What the evidence covers", so readers see the gaps next to the findings.</div>
+          </section>
+        </div>
+      </sc-if>
+
       <sc-if value="{{isTimeline}}" hint-placeholder-val="{{ false }}">
         <div style="flex: 1; min-height: 0; display: flex;">
           <section aria-label="Filters" style="flex: 0 1 240px; min-width: 200px; min-height: 0; display: flex; flex-direction: column; background: #ffffff; border-right: 1px solid #c6c6c8;">
@@ -2045,7 +2094,7 @@
                 <h2 style="margin: 0; font-size: 24px; line-height: 30px; font-weight: 700;">{{cmTitle}}</h2>
                 <span style="font-size: 13px; color: #3c3c43;">{{cmSub}}</span>
               </div>
-              <sc-if value="{{cmIsCase}}" hint-placeholder-val="{{ false }}"><button onClick="{{cmTimeline}}" style="min-height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid #c6c6c8; background: #ffffff; font-weight: 600;">Timeline</button><button onClick="{{cmPersist}}" style="min-height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid #c6c6c8; background: #ffffff; font-weight: 600;">Startup items</button><button onClick="{{cmRemote}}" style="min-height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid #c6c6c8; background: #ffffff; font-weight: 600;">Remote access</button><button onClick="{{cmFindings}}" style="min-height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid #c6c6c8; background: #ffffff; font-weight: 600;">{{cmFindingsLabel}}</button><button onClick="{{cmOpenCase}}" style="min-height: 44px; padding: 0 22px; border-radius: 999px; border: 0; background: #0a6cdb; color: #ffffff; font-weight: 600;">{{cmOpenLabel}}</button></sc-if>
+              <sc-if value="{{cmIsCase}}" hint-placeholder-val="{{ false }}"><button onClick="{{cmTimeline}}" style="min-height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid #c6c6c8; background: #ffffff; font-weight: 600;">Timeline</button><button onClick="{{cmCoverage}}" style="min-height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid #c6c6c8; background: #ffffff; font-weight: 600;">Coverage</button><button onClick="{{cmPersist}}" style="min-height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid #c6c6c8; background: #ffffff; font-weight: 600;">Startup items</button><button onClick="{{cmRemote}}" style="min-height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid #c6c6c8; background: #ffffff; font-weight: 600;">Remote access</button><button onClick="{{cmFindings}}" style="min-height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid #c6c6c8; background: #ffffff; font-weight: 600;">{{cmFindingsLabel}}</button><button onClick="{{cmOpenCase}}" style="min-height: 44px; padding: 0 22px; border-radius: 999px; border: 0; background: #0a6cdb; color: #ffffff; font-weight: 600;">{{cmOpenLabel}}</button></sc-if>
               <sc-if value="{{cmIsMatter}}" hint-placeholder-val="{{ true }}"><button onClick="{{cmMatterTimeline}}" style="min-height: 44px; padding: 0 22px; border-radius: 999px; border: 0; background: #0a6cdb; color: #ffffff; font-weight: 600;">{{cmMatterTlLabel}}</button></sc-if>
             </div>
 

@@ -1,0 +1,3 @@
+"TimeLocal","TimeUtc","Computer","WindowsUser","Action","Product","Item","Result","Note","Case"
+"2026-11-25 13:47:00 -05:00","2026-11-25 18:47:00","WORKSTATION-01","WORKSTATION-01\tech","Add exclusion","Microsoft Defender","E:\traceCORE","OK","Approved by the technician",""
+"2026-11-25 14:31:00 -05:00","2026-11-25 19:31:00","WORKSTATION-01","WORKSTATION-01\tech","Remove exclusion","Microsoft Defender","E:\traceCORE","OK","",""
