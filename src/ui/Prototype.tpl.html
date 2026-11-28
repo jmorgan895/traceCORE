@@ -1522,27 +1522,31 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
             <section aria-label="Details" style="flex: 1; min-width: 0; min-height: 0; overflow-y: auto; padding: 22px 28px; display: flex; flex-direction: column; gap: 14px; background: #ffffff;">
               <sc-if value="{{uIsGh}}" hint-placeholder-val="{{ false }}">
                 <h2 style="margin: 0; font-size: 22px; line-height: 28px; font-weight: 700;">Private repo access</h2>
-                <span style="font-size: 14px; line-height: 20px; color: #3c3c43; max-width: 680px;">Internal drives get internal-only parts (Sysinternals, internal findings) from the private repo examiner895/tracecore-internal. Each technician signs in once per drive with their own GitHub account. Access is read-only: nobody can change an update from a drive, and every update must still carry Elemental's signature.</span>
+                <span style="font-size: 14px; line-height: 20px; color: #3c3c43; max-width: 680px;">Internal drives get internal-only parts (Sysinternals, internal findings) from the private repo jmorgan895/tracecore-internal. Each technician signs in once per drive with their own GitHub account. Access is read-only: nobody can change an update from a drive, and every update must still carry Elemental's signature.</span>
                 <sc-if value="{{ghOff}}" hint-placeholder-val="{{ true }}">
+                  <sc-if value="{{ghNotReady}}" hint-placeholder-val="{{ false }}"><div style="padding: 12px 14px; border-radius: 12px; background: #fff4e5; color: #5c3b00; font-size: 13px; line-height: 18px; max-width: 680px;">Sign-in is not set up in this build yet: the traceCORE Internal GitHub App has to be created once (docs\UPDATES.md, "Setting up the GitHub App").</div></sc-if>
+                  <label style="display: flex; flex-direction: column; gap: 4px; max-width: 360px; font-size: 12px; font-weight: 600; color: #636366;">Drive passphrase (the sign-in is saved encrypted with it)<input type="password" value="{{ghPass}}" onInput="{{ghOnPass}}" style="height: 36px; border: 1px solid #c6c6c8; border-radius: 9px; padding: 0 10px; font-size: 14px; font-weight: 400; color: #1c1c1e;"/></label>
                   <button onClick="{{ghStart}}" style="%P% align-self: flex-start;">Sign in with GitHub</button>
                 </sc-if>
                 <sc-if value="{{ghWait}}" hint-placeholder-val="{{ false }}">
                   <div style="display: flex; flex-direction: column; gap: 12px; padding: 18px 20px; border-radius: 14px; background: #f2f2f7; max-width: 680px;">
                     <span style="font-weight: 600;">1. On any phone or computer, open github.com/login/device</span>
                     <span style="font-weight: 600;">2. Enter this code</span>
-                    <span style="font-family: Consolas, 'Cascadia Mono', monospace; font-size: 34px; font-weight: 700; letter-spacing: 6px;">WDJB-MJHT</span>
+                    <span style="font-family: Consolas, 'Cascadia Mono', monospace; font-size: 34px; font-weight: 700; letter-spacing: 6px;">{{ghCode}}</span>
                     <span style="font-size: 13px; color: #3c3c43;">3. Approve "traceCORE Internal". This screen continues by itself. The code expires in 15 minutes.</span>
                     <div style="display: flex; gap: 10px;"><button onClick="{{ghOpen}}" style="%P%">Open github.com/login/device</button><button onClick="{{ghCancel}}" style="%S%">Cancel</button></div>
                   </div>
                 </sc-if>
                 <sc-if value="{{ghOn}}" hint-placeholder-val="{{ false }}">
                   <div style="flex: none; display: flex; flex-direction: column; border: 1px solid #e5e5ea; border-radius: 12px; overflow: hidden; max-width: 680px;">
-                    <div style="display: grid; grid-template-columns: 150px 1fr; gap: 12px; padding: 10px 14px; border-bottom: 1px solid #f0f0f3; font-size: 13px;"><span style="color: #636366;">Signed in as</span><span>examiner895</span></div>
-                    <div style="display: grid; grid-template-columns: 150px 1fr; gap: 12px; padding: 10px 14px; border-bottom: 1px solid #f0f0f3; font-size: 13px;"><span style="color: #636366;">Can do</span><span>Read examiner895/tracecore-internal only</span></div>
+                    <div style="display: grid; grid-template-columns: 150px 1fr; gap: 12px; padding: 10px 14px; border-bottom: 1px solid #f0f0f3; font-size: 13px;"><span style="color: #636366;">Signed in as</span><span>{{ghLogin}}</span></div>
+                    <div style="display: grid; grid-template-columns: 150px 1fr; gap: 12px; padding: 10px 14px; border-bottom: 1px solid #f0f0f3; font-size: 13px;"><span style="color: #636366;">Can do</span><span>Read jmorgan895/tracecore-internal only</span></div>
                     <div style="display: grid; grid-template-columns: 150px 1fr; gap: 12px; padding: 10px 14px; border-bottom: 1px solid #f0f0f3; font-size: 13px;"><span style="color: #636366;">Sign-in</span><span>Renews itself; ends after 6 months without use</span></div>
                     <div style="display: grid; grid-template-columns: 150px 1fr; gap: 12px; padding: 10px 14px; font-size: 13px;"><span style="color: #636366;">Kept</span><span>Encrypted on this drive with the drive passphrase; never in logs, reports or cases</span></div>
                   </div>
-                  <button onClick="{{ghDisconnect}}" style="%S% align-self: flex-start; color: #a11b12;">Disconnect this drive</button>
+                  <label style="display: flex; flex-direction: column; gap: 4px; max-width: 360px; font-size: 12px; font-weight: 600; color: #636366;">Drive passphrase (unlocks the saved sign-in)<input type="password" value="{{ghPass}}" onInput="{{ghOnPass}}" style="height: 36px; border: 1px solid #c6c6c8; border-radius: 9px; padding: 0 10px; font-size: 14px; font-weight: 400; color: #1c1c1e;"/></label>
+                  <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center;"><button onClick="{{ghPack}}" style="%P%">Download the Elemental IT pack</button><button onClick="{{ghDisconnect}}" style="%S% color: #a11b12;">Disconnect this drive</button></div>
+                  <span style="font-size: 12px; color: #636366;">{{ghPackNote}}</span>
                 </sc-if>
                 <span style="font-size: 12px; line-height: 17px; color: #636366; max-width: 680px;">Lost a drive? Remove its access at github.com › Settings › Applications › traceCORE Internal, or remove the person from the repo to cut off all their drives.</span>
               </sc-if>
@@ -2946,7 +2950,7 @@ function eListRow(subject, from, level, label, cur, open) {
 }
 // ----- updates: [id, group, name, installed, latest, source, what, notes[], cases, auto]
 var UPD = [
-  ['app', 'APP', 'traceCORE', '7.2.2', '7.2.3', 'github.com/examiner895/tracecore · Releases', 'The program, its scripts and this interface.', ['Email check with offline and online sender checks', 'Full-window layout with side-by-side panes', 'Updates screen, version freeze per case', 'Fix: stop button on the progress page responds immediately'], '', false],
+  ['app', 'APP', 'traceCORE', '7.2.2', '7.2.3', 'github.com/jmorgan895/tracecore · Releases', 'The program, its scripts and this interface.', ['Email check with offline and online sender checks', 'Full-window layout with side-by-side panes', 'Updates screen, version freeze per case', 'Fix: stop button on the progress page responds immediately'], '', false],
   ['velo', 'ENGINES', 'Velociraptor', '0.77.3', '0.77.3', 'Velocidex · GitHub release, maker signature checked', 'Collects and reads Windows evidence: event logs, registry, browser and file-system records.', ['No change'], '', false],
   ['ez', 'ENGINES', 'EZ Tools (EvtxECmd, RECmd, MFTECmd…)', '2026.10.30', '2026.11.21', 'Eric Zimmerman · maker signature checked', 'Parses event logs, registry hives and the NTFS file table into timelines.', ['EvtxECmd: faster on large Security logs', 'MFTECmd: reads $LogFile records from newer Windows 11 builds'], 'Used by 1 case: CASE-2026-0001', false],
   ['hind', 'ENGINES', 'Hindsight', '2025.07', '2025.07', 'obsidianforensics · GitHub release', 'Reads Chrome and Edge history, downloads, cookies and sessions.', ['No change'], '', false],
@@ -3445,6 +3449,11 @@ class Component extends DCLogic {
   raOpen(m, k) { this.go('remote', { raSel: 'sc2', raRec: '' }); }
   tlOpen(m, k) { this.go('timeline', { tlSel: 't7', tlPage: 1 }); }
   cvOpen(m, k) { this.go('coverage', { cvSel: 'src:Security' }); }
+  ghBegin() { this.setState({ ghState: 'wait' }); }
+  ghOpenPage() { var self = this; this.say(OTHER_NOTE + 'github.com/login/device in the browser. Enter the code there and approve "traceCORE Internal".'); setTimeout(function () { if (self.state.ghState === 'wait') { self.setState({ ghState: 'on', toast: 'Signed in as jmorgan895. This drive can now read jmorgan895/tracecore-internal; the sign-in is saved encrypted on the drive.' }); } }, 2500); }
+  ghCancelFlow() { this.setState({ ghState: 'off' }); }
+  ghDisconnectDrive() { this.setState({ ghState: 'off', toast: 'This drive is disconnected and its saved sign-in was erased. To cut it off from another computer, revoke "traceCORE Internal" at github.com › Settings › Applications.' }); }
+  ghFetchPack() { this.say('Elemental IT pack downloaded and checked (prototype).'); }
   tlFilter(o) { this.setState(o); }
   tlZoom(b) { this.say('Zooms the list to that hour (prototype).'); }
   tlPageBy(d) { this.say((d < 0 ? 'Earlier' : 'Later') + ' page (prototype).'); }
@@ -4292,18 +4301,18 @@ class Component extends DCLogic {
     var uVals = {
       uFootnote: 'Every download is checked against the signed list of fingerprints before it is used, then tested on the built-in sample case. The previous version stays on the drive for rollback and for cases that used it. Nothing is installed on this computer, and nothing changes while a run is in progress.',
       isUpdates: s.screen === 'upd', uIsGh: s.uSel === 'gh' && internal, uIsPart: !(s.uSel === 'gh' && internal),
-      ghOff: s.ghState === 'off', ghWait: s.ghState === 'wait', ghOn: s.ghState === 'on',
-      ghStart: function () { self.setState({ ghState: 'wait' }); },
-      ghOpen: function () { self.say(OTHER_NOTE + 'github.com/login/device in the browser. Enter the code there and approve "traceCORE Internal".'); setTimeout(function () { if (self.state.ghState === 'wait') { self.setState({ ghState: 'on', toast: 'Signed in as examiner895. This drive can now read examiner895/tracecore-internal; the sign-in is saved encrypted on the drive.' }); } }, 2500); },
-      ghCancel: function () { self.setState({ ghState: 'off' }); },
-      ghDisconnect: function () { self.setState({ ghState: 'off', toast: 'This drive is disconnected and its saved sign-in was erased. To cut it off from another computer, revoke "traceCORE Internal" at github.com › Settings › Applications.' }); },
+      ghOff: s.ghState === 'off', ghWait: s.ghState === 'wait', ghOn: s.ghState === 'on', ghNotReady: s.ghReady === false,
+      ghCode: s.ghCode || 'WDJB-MJHT', ghLogin: s.ghLogin || 'jmorgan895', ghPass: s.ghPass || '', ghOnPass: function (e) { self.setState({ ghPass: e.target.value }); },
+      ghPackNote: s.ghPackNote || 'The Elemental IT pack (your instances of ScreenConnect, Microsoft 365 and the rest) is read from the private repo, read only.',
+      ghStart: function () { self.ghBegin(); }, ghOpen: function () { self.ghOpenPage(); }, ghCancel: function () { self.ghCancelFlow(); },
+      ghDisconnect: function () { self.ghDisconnectDrive(); }, ghPack: function () { self.ghFetchPack(); },
       uSummary: 'Running traceCORE ' + uInstalled(UPDX[0]) + (uPending(UPDX[0]) ? ' · ' + UPDX[0][4] + ' available' : ' · newest') + ' · checked today 10:58 · ' + UPDX.filter(uAutoToday).length + ' definitions updated automatically at start',
       uHasPending: uPendingList.length > 0, uInstallAllLabel: 'Install ' + uPendingList.length + ' update' + (uPendingList.length === 1 ? '' : 's'),
       uInstallAll: function () { if (self.updInstall) { self.updInstall(uPendingList.map(function (u) { return u[0]; })); return; } uRun(uPendingList.map(function (u) { return u[0]; }), 'Installing ' + uPendingList.length + ' updates'); },
-      uCheck: function () { if (self.updCheck) { self.updCheck(); return; } self.say('Checked github.com/examiner895/tracecore: the signed update list is valid. ' + uPendingList.length + ' updates available.'); },
+      uCheck: function () { if (self.updCheck) { self.updCheck(); return; } self.say('Checked github.com/jmorgan895/tracecore: the signed update list is valid. ' + uPendingList.length + ' updates available.'); },
       uFromFile: function () { if (self.updFromFile) { self.updFromFile(); return; } self.say(OTHER_NOTE + 'a file picker for a signed .tcupdate file, for drives that are never online.'); },
       uBusy: !!s.uBusy, uBusyText: s.uBusy, uPct: s.uPct,
-      uGroups: (internal ? [{ title: 'INTERNAL UPDATES', items: [{ name: 'Private repo access', ver: s.ghState === 'on' ? 'Signed in as examiner895 · read-only' : 'examiner895/tracecore-internal', state: s.ghState === 'on' ? 'CONNECTED' : 'SIGN IN', sel: s.uSel === 'gh', pick: function () { self.setState({ uSel: 'gh' }); },
+      uGroups: (internal ? [{ title: 'INTERNAL UPDATES', items: [{ name: 'Private repo access', ver: s.ghState === 'on' ? 'Signed in as ' + (s.ghLogin || 'jmorgan895') + ' · read-only' : 'jmorgan895/tracecore-internal', state: s.ghState === 'on' ? 'CONNECTED' : 'SIGN IN', sel: s.uSel === 'gh', pick: function () { self.setState({ uSel: 'gh' }); },
         pill: 'flex: none; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; ' + (s.ghState === 'on' ? 'background: #e3f6e8; color: #1c6b31;' : 'background: #fff4e5; color: #8a5a00;'),
         style: 'width: 100%; display: flex; align-items: center; gap: 10px; min-height: 54px; padding: 6px 18px; border: 0; border-bottom: 1px solid #f0f0f3; text-align: left; ' + (s.uSel === 'gh' ? 'background: #e8f1fc; box-shadow: inset 3px 0 0 #0a6cdb;' : 'background: transparent;') }] }] : []).concat(['APP', 'ENGINES', 'DEFINITIONS'].map(function (g) { return { title: g + (g === 'DEFINITIONS' ? ' · INSTALL AUTOMATICALLY' : ' · ASK BEFORE INSTALLING'), items: UPDX.filter(function (u) { return u[1] === g; }).map(function (u) {
         var st = uStateOf(u); var sel = u[0] === s.uSel;

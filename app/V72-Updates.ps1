@@ -28,7 +28,7 @@ function Get-UiUpdStatus {
     return [pscustomobject]@{App=$ver;Edition=$ed;Definitions=$defs;Components=$comps}
 }
 function Invoke-UiUpdCheck {
-    $repo=$(if((Get-UiUpdStatus).Edition -like 'Internal*'){'examiner895/tracecore-internal'}else{'examiner895/traceCORE'})
-    $pub=Invoke-TcMailEngine -Arguments @('release-check','--repo','examiner895/traceCORE') -TimeoutSec 30 | ConvertFrom-Json
+    $repo=$(if((Get-UiUpdStatus).Edition -like 'Internal*'){'jmorgan895/tracecore-internal'}else{'jmorgan895/traceCORE'})
+    $pub=Invoke-TcMailEngine -Arguments @('release-check','--repo','jmorgan895/traceCORE') -TimeoutSec 30 | ConvertFrom-Json
     return [pscustomobject]@{Public=$pub;Repo=$repo;Checked=(Get-Date).ToString('yyyy-MM-dd HH:mm')}
 }

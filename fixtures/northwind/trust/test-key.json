@@ -1,0 +1,6 @@
+{
+ "about": "TEST KEY ONLY - used by dev/tests/trust.ps1; never trusted by a real drive",
+ "KeyId": "test-only",
+ "Algorithm": "Ed25519",
+ "PublicKey": "UVMhAfzWMv1jQ/DiQSCZPnfUyl8FS3VA7G557An5G9I="
+}

@@ -1,0 +1,36 @@
+{
+ "Kind": "traceCORE update manifest",
+ "Version": "7.4.0",
+ "Edition": "public",
+ "KeyId": "test-only",
+ "Published": "2026-11-28 01:48:08",
+ "Parts": [
+  {
+   "Id": "app",
+   "Kind": "App",
+   "Version": "7.4.0",
+   "File": "app.zip",
+   "Sha256": "a28fddb6e64fdfe6793380efcbed7c60bea5085d779cada778b38746017fc404",
+   "Size": 8,
+   "Url": "https://github.com/jmorgan895/traceCORE/releases/download/v7.4.0/app.zip"
+  },
+  {
+   "Id": "itcatalog",
+   "Kind": "Definitions",
+   "Version": "2026.11.27",
+   "File": "catalog.json",
+   "Sha256": "068046d67bb879aaf97437d3a0a38cdaf6495f2253b01f03a69a089800bf2239",
+   "Size": 8188,
+   "Url": "https://github.com/jmorgan895/traceCORE/releases/download/v7.4.0/catalog.json"
+  },
+  {
+   "Id": "sbom",
+   "Kind": "Document",
+   "Version": "7.4.0",
+   "File": "sbom.cdx.json",
+   "Sha256": "998cc80b988bdb64690bfa0df126195a9e6fbca6edef6099ce7bb6fb0ba85f53",
+   "Size": 13907,
+   "Url": "https://github.com/jmorgan895/traceCORE/releases/download/v7.4.0/sbom.cdx.json"
+  }
+ ]
+}

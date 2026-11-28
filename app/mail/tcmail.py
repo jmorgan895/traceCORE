@@ -889,7 +889,7 @@ def kind_of(path, data):
 
 def main(argv):
     ap = argparse.ArgumentParser()
-    ap.add_argument('action', choices=['analyze', 'online', 'render', 'testkey', 'defs-update', 'defs-status', 'release-check'])
+    ap.add_argument('action', choices=['analyze', 'online', 'render', 'testkey', 'defs-update', 'defs-status', 'release-check', 'verify-manifest', 'part-fetch', 'gh-start', 'gh-poll', 'gh-refresh', 'gh-user', 'gh-fetch'])
     ap.add_argument('--repo')
     ap.add_argument('--id')
     ap.add_argument('--in', dest='inp'); ap.add_argument('--out'); ap.add_argument('--kind'); ap.add_argument('--name')
@@ -926,11 +926,50 @@ def main(argv):
         sys.stdout.write(json.dumps(st))
     elif a.action == 'release-check':
         try:
-            j = http_json('https://api.github.com/repos/%s/releases/latest' % (a.repo or 'examiner895/traceCORE'), {'Accept': 'application/vnd.github+json'})
-            sys.stdout.write(json.dumps({'Ok': True, 'Tag': j.get('tag_name', ''), 'Name': j.get('name', ''), 'Published': j.get('published_at', ''), 'Url': j.get('html_url', ''), 'Notes': (j.get('body') or '')[:4000],
-                                         'Assets': [{'Name': x.get('name'), 'Size': x.get('size'), 'Url': x.get('browser_download_url')} for x in j.get('assets', [])]}))
+            j = http_json('https://api.github.com/repos/%s/releases/latest' % (a.repo or 'jmorgan895/traceCORE'), {'Accept': 'application/vnd.github+json'})
+            out = {'Ok': True, 'Tag': j.get('tag_name', ''), 'Name': j.get('name', ''), 'Published': j.get('published_at', ''), 'Url': j.get('html_url', ''), 'Notes': (j.get('body') or '')[:4000],
+                   'Assets': [{'Name': x.get('name'), 'Size': x.get('size'), 'Url': x.get('browser_download_url')} for x in j.get('assets', [])]}
+            import tctrust
+            try:
+                v = tctrust.release_manifest(j)
+            except Exception as e:
+                v = {'Signed': 'bad', 'Message': 'The signed manifest could not be read: %s' % e}
+            out['Signed'] = v.get('Signed'); out['SignedMessage'] = v.get('Message', '')
+            if v.get('Signed') == 'ok':
+                m = v['Manifest']; out['KeyId'] = v.get('KeyId', ''); out['ManifestSha256'] = v.get('ManifestSha256', '')
+                out['ManifestVersion'] = m.get('Version', ''); out['Parts'] = [{'Id': x.get('Id'), 'Kind': x.get('Kind'), 'Version': x.get('Version'), 'Sha256': x.get('Sha256'), 'Size': x.get('Size')} for x in m.get('Parts', [])]
+            sys.stdout.write(json.dumps(out))
         except Exception as e:
             sys.stdout.write(json.dumps({'Ok': False, 'Message': 'No release published yet' if '404' in str(e) else str(e)}))
+    elif a.action == 'verify-manifest':
+        import tctrust
+        r = tctrust.check_manifest(open(a.inp, 'rb').read(), open(a.out, encoding='ascii', errors='replace').read(), a.report or os.path.join(os.path.dirname(HERE), 'addons', 'update-key.json'))
+        if r.get('Ok'): r = {'Ok': True, 'KeyId': r['KeyId'], 'Version': r['Manifest'].get('Version', ''), 'Parts': len(r['Manifest'].get('Parts', []))}
+        sys.stdout.write(json.dumps(r))
+    elif a.action == 'part-fetch':
+        import tctrust
+        j = http_json('https://api.github.com/repos/%s/releases/latest' % (a.repo or 'jmorgan895/traceCORE'), {'Accept': 'application/vnd.github+json'})
+        v = tctrust.release_manifest(j)
+        if v.get('Signed') != 'ok':
+            sys.stdout.write(json.dumps({'Ok': False, 'Signed': v.get('Signed'), 'Message': v.get('Message', '')}))
+        else:
+            r = tctrust.fetch_part(v['Manifest'], a.id, a.out); r['Signed'] = 'ok'; r['KeyId'] = v.get('KeyId', ''); r['Release'] = j.get('tag_name', '')
+            sys.stdout.write(json.dumps(r))
+    elif a.action in ('gh-start', 'gh-poll', 'gh-refresh', 'gh-user', 'gh-fetch'):
+        import tctrust
+        secret = '' if sys.stdin.isatty() else sys.stdin.read().strip()
+        try:
+            if a.action == 'gh-start': r = tctrust.gh_device_start(a.id)
+            elif a.action == 'gh-poll': r = tctrust.gh_device_poll(a.id, secret)
+            elif a.action == 'gh-refresh': r = tctrust.gh_refresh(a.id, secret)
+            elif a.action == 'gh-user': r = {'Ok': True, 'Login': tctrust.gh_user(secret)}
+            else: r = tctrust.gh_fetch(secret, a.repo, a.name, a.out)
+        except Exception as e:
+            msg = str(e)
+            if '401' in msg: msg = 'GitHub did not accept the saved sign-in. Sign in again.'
+            elif '404' in msg: msg = 'Not found, or this GitHub account has no access to the private repository.'
+            r = {'Ok': False, 'Message': msg}
+        sys.stdout.write(json.dumps(r))
     elif a.action == 'testkey':
         key = sys.stdin.read().strip()
         sys.stdout.write(json.dumps(test_key(a.id, key)))

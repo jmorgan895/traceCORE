@@ -1,0 +1,6 @@
+{
+ "about": "The public half of the Elemental Enterprise update key (Ed25519). Releases are signed with the private half, which lives only in the private repository's protected release environment. All zeros = a development build with no key yet.",
+ "KeyId": "",
+ "Algorithm": "Ed25519",
+ "PublicKey": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="
+}

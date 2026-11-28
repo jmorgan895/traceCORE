@@ -2,6 +2,15 @@
 
 ## Unreleased (7.4 work)
 
+- **Signed updates**: releases now carry `update.json` (every part with its SHA-256), an Ed25519 signature by
+  Elemental Enterprise (`update.json.sig`) and a bill of materials (`sbom.cdx.json`, CycloneDX 1.5). traceCORE checks
+  the signature with its own checker (no extra software) and refuses a release, or a download, that does not match.
+  The Updates screen shows "Verified: signed by Elemental Enterprise". The IT app catalog now updates from the signed
+  release; until the first signed release it says that the copy it used was not signed.
+- **Automatic tests**: every push runs the script checks and all test suites on the made-up Northwind case.
+- **Technician sign-in (internal edition)**: Updates > Private repo access signs a technician in with GitHub
+  (device code; read-only access to the private repository). The sign-in is kept encrypted with the drive passphrase
+  and can be disconnected at any time; "Download the Elemental IT pack" fetches the private IT profiles pack.
 - **What the evidence covers (Coverage page)**: a Coverage button on every case shows, for the newest incident
   trace, how far back each source reached compared with the incident window (Security, System, PowerShell, Remote
   Desktop, Task Scheduler, Defender, DNS and Sysmon logs, the file change journal, SRUM, Prefetch, the firewall log):

@@ -1,0 +1,7 @@
+{
+ "about": "Where updates come from. GitHubAppClientId is the public client ID of the traceCORE Internal GitHub App (internal drives only; there is no client secret).",
+ "PublicRepo": "jmorgan895/traceCORE",
+ "InternalRepo": "jmorgan895/tracecore-internal",
+ "GitHubAppClientId": "",
+ "ElementalPackPath": "app/itcatalog/elemental.json"
+}

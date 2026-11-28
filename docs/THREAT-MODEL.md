@@ -37,7 +37,7 @@ on the drive. This page lists what we protect, who could attack it, and how each
 | Lies from a compromised PC (rootkits, cleared logs) | Report log-clearing and tampering events; offline examination from WinPE reads the disk without the PC's Windows running | Partly built; logging readiness and retention shown per case and in the evidence pack (7.4) |
 | Secrets leaked | Passwords and BitLocker keys never saved or logged; API keys encrypted (AES-256 + HMAC, PBKDF2 200k); keys never on the command line | Built |
 | Stolen drive | Drive passphrase protects keys; BitLocker To Go recommended for the case partition | Partly built |
-| Fake update | Ed25519-signed update manifest; signing happens in a protected GitHub environment after the owner approves | Phase 10 |
+| Fake update | Ed25519-signed update manifest; signing happens in a protected GitHub environment after the owner starts it; every download is checked against the signed SHA-256 list; a bill of materials ships with each release | Built (7.4); the key is created once by the owner |
 | Antivirus blocks a tool | The block is recorded and reported. Defender exclusions only for the drive's own folders, only with the technician's approval, logged and removed after the run, and stated in the report | Built; every block and exclusion kept in the compatibility record per run and across the drive (7.4) |
 | Misuse | Authority, scope and consent recorded before collection; run log on the drive | Built (7.4) |
 | An attacker's copy of an IT tool passed off as the client's own | IT profiles match remote-support and management tools on their instance and signer, never on the name; Quick Assist is never marked as yours; a tool without recorded instance details never matches | Built (7.4) |

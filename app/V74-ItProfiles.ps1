@@ -26,6 +26,8 @@ function Get-TcItCatalog {
     $dl=Read-TcItJson (Join-Path $here 'definitions\itcatalog\catalog.json')
     $pub=$base;if($null -ne $dl -and [string]$dl.Version -gt [string](Get-TcItP $base 'Version' '')){$pub=$dl}
     $el=Read-TcItJson (Join-Path $here 'itcatalog\elemental.json')
+    $eldl=Read-TcItJson (Join-Path $here 'definitions\itcatalog\elemental.json')   # 7.4: downloaded by a signed-in internal drive
+    if($null -ne $eldl -and ($null -eq $el -or [string](Get-TcItP $eldl 'Version' '') -ge [string](Get-TcItP $el 'Version' ''))){$el=$eldl}
     $apps=@{};$order=New-Object 'System.Collections.Generic.List[string]'
     foreach($layer in @($pub,$el)){if($null -eq $layer){continue};foreach($a in (Get-TcItList $layer.Apps)){if(-not $apps.ContainsKey([string]$a.Id)){$order.Add([string]$a.Id)};$apps[[string]$a.Id]=$a}}
     return [pscustomobject]@{Apps=@($order | ForEach-Object {$apps[$_]});ById=$apps;Version=[string](Get-TcItP $pub 'Version' '');Source=$(if($pub -eq $dl){'downloaded'}else{'built in'});ElementalVersion=$(if($null -ne $el){[string]$el.Version}else{''});ElementalProfiles=@(Get-TcItList (Get-TcItP $el 'Profiles' @()))}
@@ -205,14 +207,24 @@ function Invoke-UiItExport {
 }
 function Invoke-UiItCatalogUpdate {
     # Downloads the public catalog from the public repository; kept only when it is valid and newer.
-    $url='https://raw.githubusercontent.com/examiner895/traceCORE/main/app/itcatalog/catalog.json'
+    # 7.4: taken from the newest signed release (update.json lists it with its SHA-256) whenever this build has the
+    # update key and a signed release exists; a bad signature or a mismatching download is refused. Before the first
+    # signed release, the copy in the public repository is used and the result says it was not signed.
+    $url='https://raw.githubusercontent.com/jmorgan895/traceCORE/main/app/itcatalog/catalog.json'
     $d=Join-Path (Get-TcItHere) 'definitions\itcatalog';[void](New-Item -ItemType Directory -Force -Path $d)
-    $tmp=Join-Path $d 'catalog.json.new'
-    try{[Net.ServicePointManager]::SecurityProtocol=[Net.SecurityProtocolType]::Tls12;Invoke-WebRequest -Uri $url -OutFile $tmp -UseBasicParsing -TimeoutSec 30 -ErrorAction Stop}catch{throw ('Could not download the catalog: '+$_.Exception.Message)}
+    $tmp=Join-Path $d 'catalog.json.new';$signed=$false;$note=''
+    $haveKey=$false;if(Get-Command Get-TcUpdateKeyInfo -ErrorAction SilentlyContinue){$haveKey=(Get-TcUpdateKeyInfo).Present}
+    if($haveKey){
+        $r=Invoke-TcMailEngine -Arguments @('part-fetch','--repo','jmorgan895/traceCORE','--id','itcatalog','--out',$tmp) -TimeoutSec 60 | ConvertFrom-Json
+        if($r.Ok){$signed=$true;$note=('Signed by Elemental Enterprise ('+[string]$r.KeyId+'), release '+[string]$r.Release)}
+        elseif([string]$r.Signed -eq 'bad' -or [string]$r.Signed -eq 'ok'){Remove-Item -LiteralPath $tmp -Force -ErrorAction SilentlyContinue;throw ('Catalog update refused: '+[string]$r.Message)}
+        else{$note='No signed release yet: taken from the public repository, not signed.'}
+    }else{$note='This build has no update key: taken from the public repository, not signed.'}
+    if(-not $signed){try{[Net.ServicePointManager]::SecurityProtocol=[Net.SecurityProtocolType]::Tls12;Invoke-WebRequest -Uri $url -OutFile $tmp -UseBasicParsing -TimeoutSec 30 -ErrorAction Stop}catch{throw ('Could not download the catalog: '+$_.Exception.Message)}}
     $j=$null;try{$j=Read-TcItJson $tmp}catch{}
     if($null -eq $j -or [string]$j.Kind -ne 'traceCORE IT app catalog' -or [string]$j.Layer -ne 'public' -or -not @(Get-TcItList $j.Apps).Count){Remove-Item -LiteralPath $tmp -Force -ErrorAction SilentlyContinue;throw 'The downloaded catalog is not valid; the current one is kept.'}
     $cur=Get-TcItCatalog
-    if([string]$j.Version -le $cur.Version){Remove-Item -LiteralPath $tmp -Force -ErrorAction SilentlyContinue;return [pscustomobject]@{Updated=$false;Version=$cur.Version}}
+    if([string]$j.Version -le $cur.Version){Remove-Item -LiteralPath $tmp -Force -ErrorAction SilentlyContinue;return [pscustomobject]@{Updated=$false;Version=$cur.Version;Signed=$signed;Note=$note}}
     Move-Item -LiteralPath $tmp -Destination (Join-Path $d 'catalog.json') -Force
-    return [pscustomobject]@{Updated=$true;Version=[string]$j.Version}
+    return [pscustomobject]@{Updated=$true;Version=[string]$j.Version;Signed=$signed;Note=$note}
 }

@@ -9,14 +9,10 @@ permissions:
   contents: read
 
 jobs:
-  build:
+  tests:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Install Mono (C# compiler)
-        run: sudo apt-get update && sudo apt-get install -y mono-mcs
-      - name: Build app (without the third-party toolkit)
-        run: python3 build/build.py
       - name: Check PowerShell scripts parse and are ASCII
         shell: pwsh
         run: |
@@ -30,6 +26,29 @@ jobs:
             for ($i = $start; $i -lt $bytes.Length; $i++) { if ($bytes[$i] -gt 127) { $bad++; Write-Host "::error file=$($_.FullName)::non-ASCII byte"; break } }
           }
           if ($bad) { exit 1 }
+      - name: Run the test suites (made-up Northwind case)
+        shell: pwsh
+        run: |
+          $env:TC_PYTHON = (Get-Command python3).Source
+          $failed = @()
+          foreach ($t in Get-ChildItem dev/tests -Filter *.ps1 | Sort-Object Name) {
+            Write-Host "::group::$($t.Name)"
+            & pwsh -NoProfile -File $t.FullName (Resolve-Path app) (Resolve-Path fixtures/northwind)
+            $code = $LASTEXITCODE
+            Write-Host "::endgroup::"
+            if ($code -ne 0) { $failed += $t.Name; Write-Host "::error::$($t.Name) failed" } else { Write-Host "$($t.Name): passed" }
+          }
+          if ($failed) { exit 1 }
+
+  build:
+    needs: tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Mono (C# compiler)
+        run: sudo apt-get update && sudo apt-get install -y mono-mcs
+      - name: Build app (without the third-party toolkit)
+        run: python3 build/build.py
       - uses: actions/upload-artifact@v4
         with:
           name: traceCORE-app-only

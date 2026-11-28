@@ -112,7 +112,7 @@
       if (screen === 'settings') { this.loadComponents(); this.loadSettings(); this.loadKeys(); }
       if (screen === 'email') { this.loadEmailList(); this.checkNet(); if (!extra || !extra.eQuick) { this.setState({ eQuick: false }); } }
       if (screen === 'cases') { this.loadCases(); }
-      if (screen === 'upd') { this.loadUpd(); }
+      if (screen === 'upd') { this.loadUpd(); this.loadGh(); }
       if (screen === 'reports' || screen === 'home') { var me = this; call('reports').then(function (r) { me.setState({ appReports: r.Items || [] }); }).catch(function () {}); }
     }
     // ----- settings: components (7.2.2) and general
@@ -541,8 +541,9 @@
     updModel() {
       var u = this.state.appUpd || {}, r = this.state.appRel && this.state.appRel.Public, d = u.Definitions || {};
       var latest = r && r.Ok ? String(r.Tag || '').replace(/^v/i, '').replace(/-.*$/, '') : (u.App || '7.3.0');
+      var sig = r && r.Ok ? (r.Signed === 'ok' ? 'Verified: signed by Elemental Enterprise (key ' + (r.KeyId || '') + ').' : (r.Signed === 'bad' ? 'NOT TRUSTED: ' + (r.SignedMessage || 'the signature does not match.') + ' Do not install this release.' : 'This release is not signed yet.')) : '';
       var notes = r && r.Ok ? String(r.Notes || '').split(/\r?\n/).map(function (l) { return l.replace(/^[-*#\s]+/, ''); }).filter(function (l) { return l; }).slice(0, 6) : [r && r.Message ? r.Message : 'Press Check now to look for a newer release.'];
-      var list = [['app', 'APP', 'traceCORE', u.App || '7.3.0', latest || u.App, 'github.com/examiner895/traceCORE · Releases', 'The program, its scripts and this interface.', notes.length ? notes : ['No notes.'], '', false],
+      var list = [['app', 'APP', 'traceCORE', u.App || '7.3.0', latest || u.App, 'github.com/jmorgan895/traceCORE · Releases', 'The program, its scripts and this interface.', (sig ? [sig] : []).concat(notes.length ? notes : ['No notes.']), '', false],
         ['defs', 'DEFINITIONS', 'Mail Intel definitions', d.Version || 'not downloaded', d.Version || 'not downloaded', 'Spamhaus DROP, OpenPhish, Phishing.Database, iptoasn, LOLRMM', 'What Email check knows offline: phishing links and domains, criminal server ranges, who runs each server, remote-access tools.', (d.Errors && d.Errors.length ? d.Errors : ['Updated automatically when traceCORE starts with internet and they are more than a day old.']), '', d.AgeDays === 0],
         ['mailengine', 'ENGINES', 'Email check engine', d.Engine || '1.0.0', d.Engine || '1.0.0', 'Ships with traceCORE', 'Reads .eml, .msg and headers and makes the report.', ['Updated with the program.'], '', false]];
       (u.Components || []).forEach(function (c) { list.push(['c:' + c.Id, 'ENGINES', c.Name, c.Status, c.Status, c.Maker, c.Policy === 'GetAndLink' ? 'Not shipped with traceCORE; get it from the maker in Settings › Components.' : 'Ships with traceCORE.', ['Status: ' + c.Status], '', false]); });
@@ -560,6 +561,36 @@
     }
     updFromFile() { this.say('Signed .tcupdate files come with signed updates in the next step. For now copy the release ZIP to the drive.'); }
 
+    // ----- technician sign-in to the private repo (Phase 10)
+    loadGh() { var self = this; call('ghStatus').then(function (g) { self.setState({ ghReady: !!g.Ready, ghState: g.SignedIn ? 'on' : 'off', ghLogin: g.Login || '' }); }).catch(function () {}); }
+    ghBegin() {
+      var self = this, pass = this.state.ghPass || '';
+      call('ghStart', { Passphrase: pass }).then(function (r) {
+        self.setState({ ghState: 'wait', ghCode: r.UserCode, ghHandle: r.Handle, ghUrl: r.Url });
+        var started = Date.now(), wait = Math.max(5, r.Interval || 5) * 1000;
+        var poll = function () {
+          if (self.state.ghState !== 'wait' || self.state.ghHandle !== r.Handle) { return; }
+          if (Date.now() - started > (r.ExpiresIn || 900) * 1000) { self.setState({ ghState: 'off' }); self.say('The code expired. Start again.'); return; }
+          call('ghPoll', { Handle: r.Handle, Passphrase: pass }).then(function (p) {
+            if (p.Done) { self.setState({ ghState: 'on', ghLogin: p.Login, ghHandle: '', ghPass: '' }); self.say('Signed in as ' + p.Login + '. This drive can now read the private repo; the sign-in is saved encrypted on the drive.'); return; }
+            if (p.State === 'expired_token' || p.State === 'access_denied') { self.setState({ ghState: 'off', ghHandle: '' }); self.say(p.Message); return; }
+            if (p.State === 'slow_down') { wait += 5000; }
+            setTimeout(poll, wait);
+          }, function (e) { self.setState({ ghState: 'off', ghHandle: '' }); self.say(e.message); });
+        };
+        setTimeout(poll, wait);
+      }, function (e) { self.say(e.message); });
+    }
+    ghOpenPage() { call('openUrl', { Url: this.state.ghUrl || 'https://github.com/login/device' }).catch(function () {}); this.say('Enter the code at github.com/login/device and approve "traceCORE Internal". This screen continues by itself.'); }
+    ghCancelFlow() { this.setState({ ghState: 'off', ghHandle: '' }); }
+    ghDisconnectDrive() {
+      var self = this; if (!this.state.ghPass) { this.say('Type the drive passphrase first; it is needed to erase the saved sign-in.'); return; }
+      call('ghDisconnect', { Passphrase: this.state.ghPass }).then(function () { self.setState({ ghState: 'off', ghLogin: '', ghPass: '' }); self.say('This drive is disconnected and its saved sign-in was erased. To cut it off from another computer, revoke "traceCORE Internal" at github.com › Settings › Applications.'); }, function (e) { self.say(e.message); });
+    }
+    ghFetchPack() {
+      var self = this; if (!this.state.ghPass) { this.say('Type the drive passphrase first; it unlocks the saved sign-in.'); return; }
+      call('ghFetchPack', { Passphrase: this.state.ghPass }).then(function (r) { self.setState({ ghPackNote: 'Elemental IT pack downloaded: SHA-256 ' + String(r.Sha256).slice(0, 16) + '…, ' + r.Size + ' bytes. Your IT profiles use it from now on.' }); self.say('Elemental IT pack downloaded.'); if (self.loadIt) { self.loadIt(); } }, function (e) { self.say(e.message); });
+    }
     // ----- online lookup keys (7.3)
     loadKeys() {
       var self = this;
@@ -690,6 +721,7 @@
     }
 
     renderVals() {
+      this.props.edition = (this.state.appInfo || {}).Edition === 'Internal' ? 'Internal' : 'Public';
       var v = super.renderVals(), s = this.state, self = this;
       var info = s.appInfo || {}, setup = s.appSetup || {};
       var internal = info.Edition === 'Internal';
@@ -859,7 +891,7 @@
       v.udUpdateLabel = su[0] === 'app' ? 'Get traceCORE ' + su[4] : (su[0] === 'defs' ? 'Update now' : 'Open Components');
       v.udCanUpdate = su[0] === 'defs' || (su[0] === 'app' && su[3] !== su[4]) || su[0].indexOf('c:') === 0;
       v.udUpdate = function () { self.updInstall([su[0]]); };
-      v.uGroups = (v.uGroups || []).filter(function (g) { return g.title !== 'INTERNAL UPDATES'; });
+      if (!internal) { v.uGroups = (v.uGroups || []).filter(function (g) { return g.title !== 'INTERNAL UPDATES'; }); }
       v.uHasPending = pend > 0; v.uInstallAllLabel = 'Get the new release';
       // ----- settings > online lookups (7.3)
       var oid = s.olSel;
