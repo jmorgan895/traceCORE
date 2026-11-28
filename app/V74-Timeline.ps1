@@ -376,6 +376,8 @@ function Invoke-UiTimelineExport {
     if($acqs.Count){$acqs | Export-Csv -LiteralPath (Join-Path $dir 'acquisitions.csv') -NoTypeInformation -Encoding UTF8}
     if(Get-Command Get-TcImports -ErrorAction SilentlyContinue){$imr=@(foreach($im in (Get-TcImports $c)){foreach($f in @($im.Files)){[pscustomobject]@{Import=[string]$im.Id;Imported=[string]$im.When;ImportedBy=[string]$im.ImportedBy;RanBy=[string]$im.RanBy;On=[string]$im.On;File=[string]$f.Name;Original=[string]$f.Original;Format=[string]$f.FormatName;Records=[string]$f.Rows;Size=[string]$f.Size;Sha256=[string]$f.Sha256}}})
         if($imr.Count){$imr | Export-Csv -LiteralPath (Join-Path $dir 'imports.csv') -NoTypeInformation -Encoding UTF8}}
+    $m3r=@();if(Get-Command Get-TcM365PackRows -ErrorAction SilentlyContinue){try{$m3r=@(Get-TcM365PackRows $c)}catch{$m3r=@()}}
+    if($m3r.Count){$m3r | Export-Csv -LiteralPath (Join-Path $dir 'm365-collections.csv') -NoTypeInformation -Encoding UTF8}
     $cx=$null;if(Get-Command Get-TcCompromiseModel -ErrorAction SilentlyContinue){try{$cx=Get-TcCompromiseModel $c $m}catch{$cx=$null}}
     if($null -ne $cx -and -not $cx.NoRun){$cxe=@{};foreach($e in @($cx.Evidence)){$cxe[[string]$e.Id]=$e}
         $cxr=New-Object 'System.Collections.Generic.List[object]'
@@ -401,6 +403,11 @@ function Invoke-UiTimelineExport {
         if($acqs.Count){Add-PdfHeading $D 'How the evidence was collected'
             foreach($g in @($acqs | Group-Object Acquisition)){$a=$g.Group[0];Add-PdfParagraph $D ($a.Kind+' on '+$a.Computer+', '+$a.StartUtc+' to '+$a.EndUtc+' UTC, by '+$a.Operator) 9.5 '#123047' $true 0 2
                 Add-PdfParagraph $D ($a.Method+'. Tool: '+$a.Tool+'. '+@($g.Group | Where-Object {$_.File}).Count+' file(s), each listed with its SHA-256 in acquisitions.csv.'+$(if($a.Notes){' '+$a.Notes}else{''})) 8.5 '#536677' $false 10 6}}
+        if($m3r.Count){Add-PdfHeading $D 'Microsoft 365'
+            Add-PdfParagraph $D 'Collected read only through Microsoft Graph after the client''s administrator signed in; nothing in the tenant was changed. An item that could not be collected is listed with Microsoft''s reason: where an item is missing, finding nothing in it does not show that nothing happened.' 9 '#536677'
+            foreach($g in @($m3r | Group-Object Collection)){$a=$g.Group[0];Add-PdfParagraph $D ('Collection '+$a.Collection+' ('+$a.Acquisition+'): '+$a.Tenant+', '+$a.From+' to '+$a.To+', signed in as '+$a.SignedInAs+', by '+$a.Examiner) 9.5 '#123047' $true 0 2
+                foreach($x in $g.Group){Add-PdfParagraph $D ($x.Item+': '+$(if($x.State -eq 'ok'){$x.Count+' collected'}else{'not collected'+$(if($x.Note){' - '+$x.Note}else{''})})+$(if($x.State -eq 'ok' -and $x.Note){' ('+$x.Note+')'}else{''})) 8.5 $(if($x.State -eq 'ok'){'#333333'}else{'#8a1a10'}) $false 10 1}
+                $D.Y+=4}}
         if($null -ne $cx -and -not $cx.NoRun){Add-PdfHeading $D 'Compromise check'
             $cxw=@{confirmed='CONFIRMED';likely='LIKELY';possible='POSSIBLE';clear='CLEAR';unknown='CAN''T TELL'}
             Add-PdfParagraph $D ($cxw[[string]$cx.Overall]+': '+[string]$cx.Headline) 10 '#7a140c' $true 0 4
@@ -444,6 +451,7 @@ function Invoke-UiTimelineExport {
         '  coverage.csv         how far back each source reached, which logging was off, what the security software did',
         '  acquisitions.csv     each collection (live response, memory capture): method, tool, operator, times, files and SHA-256',
         '  compromise-check.csv the three questions (accessed? how? still here?) with confidence, ATT&CK techniques and the evidence',
+        '  m365-collections.csv each Microsoft 365 collection: tenant, who signed in, range, and every item with its count or why it is missing',
         '  imports.csv          tool output imported into the case (Hayabusa, Chainsaw, Plaso, KAPE): who ran it, on what, SHA-256',
         '  custody.jsonl        the case custody log (hash-chained: each entry includes the hash of the one before)',
         '  SHA256SUMS.txt       SHA-256 of every file in this folder','',

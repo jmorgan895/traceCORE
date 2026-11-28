@@ -445,7 +445,7 @@
       var self = this, c = this.state.cxCase || {};
       call('compromiseTodo', { Matter: c.Matter, Case: c.Case, Id: id, Title: title, Done: !!on }).then(function (r) { self.setState({ cxDone: r.Done || {} }); }, function (e) { self.say(e.message); });
     }
-    cxJump(kind) { var c = this.state.cxCase || {}; if (kind === 'persist') { this.peOpen(c.m, c.k); } else if (kind === 'remote') { this.raOpen(c.m, c.k); } else if (kind === 'coverage') { this.cvOpen(c.m, c.k); } else { this.tlOpen(c.m, c.k); } }
+    cxJump(kind) { var c = this.state.cxCase || {}; if (kind === 'persist') { this.peOpen(c.m, c.k); } else if (kind === 'remote') { this.raOpen(c.m, c.k); } else if (kind === 'coverage') { this.cvOpen(c.m, c.k); } else if (kind === 'm365') { this.m3Open(c.m, c.k); } else { this.tlOpen(c.m, c.k); } }
     cxModel() {
       var t = this.state.appCx; var list = function (a) { return a ? (Array.isArray(a) ? a : [a]) : []; };
       if (!t) { return { caseName: (this.state.cxCase && this.state.cxCase.k) ? this.state.cxCase.k.name || '' : '', scope: 'Working out the answers from the records in the case…', zoneHead: 'TIME', overall: 'loading', headline: 'Working out the answers…', basis: '', gaps: '', parts: [], recs: {}, techs: {}, todo: [] }; }
@@ -453,7 +453,7 @@
       var fmt = function (w) { if (!w) { return 'No time'; } var h = +w.slice(11, 13), mi = w.slice(14, 16); return (+w.slice(8, 10)) + ' ' + M[+w.slice(5, 7) - 1] + (w.slice(0, 4) !== String(new Date().getFullYear()) ? ' ' + w.slice(0, 4) : '') + ' ' + (h % 12 || 12) + ':' + mi + ' ' + (h < 12 ? 'AM' : 'PM'); };
       var ev = {}; list(t.Evidence).forEach(function (e) { ev[e.Id] = e; });
       var recs = {}; list(t.Evidence).forEach(function (e) { recs[e.Id] = [e.Title, e.Why, list(e.Rows).map(function (r) { return list(r); }), e.False, e.Open]; });
-      return { caseName: t.CaseName, scope: t.Scope, zoneHead: String(t.Zone || '').toUpperCase() + ' TIME', overall: t.Overall, headline: t.Headline, basis: t.Basis, gaps: t.Gaps, techs: t.Techs || {}, recs: recs,
+      return { caseName: t.CaseName, scope: t.Scope, zoneHead: String(t.Zone || '').toUpperCase() + ' TIME', overall: t.Overall, headline: t.Headline, basis: t.Basis, gaps: t.Gaps, m365: t.Kind === 'M365', techs: t.Techs || {}, recs: recs,
         parts: list(t.Parts).map(function (p) { return { id: p.Id, q: p.Q, v: p.V, answer: p.Answer, limit: p.Limit || '', tech: list(p.Tech).map(function (x) { return list(x); }),
           ev: list(p.Ev).map(function (id) { var e = ev[id] || {}; return [id, fmt(e.When), e.What, e.Detail, e.Src]; }) }; }),
         todo: list(t.Todo).map(function (x) { return list(x); }) };

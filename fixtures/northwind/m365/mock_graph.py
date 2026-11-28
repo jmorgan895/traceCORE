@@ -15,6 +15,12 @@ def jwt(c):
 
 
 SIGNINS1 = [
+    {'id': 's0a', 'createdDateTime': '2026-10-21T13:00:00Z', 'userPrincipalName': 'sam@northwind.example', 'appDisplayName': 'Office 365 Exchange Online', 'ipAddress': '198.51.100.20',
+     'clientAppUsed': 'Browser', 'location': {'city': 'Pittsburgh', 'state': 'Pennsylvania', 'countryOrRegion': 'US'}, 'status': {'errorCode': 0, 'failureReason': 'Other.'},
+     'authenticationRequirement': 'multiFactorAuthentication', 'conditionalAccessStatus': 'success', 'riskLevelDuringSignIn': 'none', 'deviceDetail': {'operatingSystem': 'Windows 10', 'browser': 'Edge 130'}},
+    {'id': 's0b', 'createdDateTime': '2026-10-28T13:30:00Z', 'userPrincipalName': 'sam@northwind.example', 'appDisplayName': 'Office 365 Exchange Online', 'ipAddress': '198.51.100.20',
+     'clientAppUsed': 'Browser', 'location': {'city': 'Pittsburgh', 'state': 'Pennsylvania', 'countryOrRegion': 'US'}, 'status': {'errorCode': 0, 'failureReason': 'Other.'},
+     'authenticationRequirement': 'multiFactorAuthentication', 'conditionalAccessStatus': 'success', 'riskLevelDuringSignIn': 'none', 'deviceDetail': {'operatingSystem': 'Windows 10', 'browser': 'Edge 130'}},
     {'id': 's1', 'createdDateTime': '2026-11-02T14:05:11Z', 'userPrincipalName': 'sam@northwind.example', 'appDisplayName': 'Office 365 Exchange Online', 'ipAddress': '198.51.100.20',
      'clientAppUsed': 'Browser', 'location': {'city': 'Pittsburgh', 'state': 'Pennsylvania', 'countryOrRegion': 'US'}, 'status': {'errorCode': 0, 'failureReason': 'Other.'},
      'authenticationRequirement': 'multiFactorAuthentication', 'conditionalAccessStatus': 'success', 'riskLevelDuringSignIn': 'none', 'deviceDetail': {'operatingSystem': 'Windows 10', 'browser': 'Edge 130'}},
@@ -22,6 +28,18 @@ SIGNINS1 = [
      'clientAppUsed': 'Browser', 'location': {'city': 'Lagos', 'state': 'Lagos', 'countryOrRegion': 'NG'}, 'status': {'errorCode': 50126, 'failureReason': 'Invalid username or password.'},
      'authenticationRequirement': 'singleFactorAuthentication', 'conditionalAccessStatus': 'notApplied', 'riskLevelDuringSignIn': 'medium', 'deviceDetail': {'operatingSystem': 'Linux', 'browser': 'Chrome 129'}}]
 SIGNINS2 = [
+    {'id': 's2b', 'createdDateTime': '2026-11-03T09:01:00Z', 'userPrincipalName': 'sam@northwind.example', 'appDisplayName': 'OfficeHome', 'ipAddress': '102.89.40.17',
+     'clientAppUsed': 'Browser', 'location': {'city': 'Lagos', 'state': 'Lagos', 'countryOrRegion': 'NG'}, 'status': {'errorCode': 50126, 'failureReason': 'Invalid username or password.'},
+     'authenticationRequirement': 'singleFactorAuthentication', 'conditionalAccessStatus': 'notApplied', 'riskLevelDuringSignIn': 'medium', 'deviceDetail': {'operatingSystem': 'Linux', 'browser': 'Chrome 129'}},
+    {'id': 's2c', 'createdDateTime': '2026-11-03T09:04:00Z', 'userPrincipalName': 'sam@northwind.example', 'appDisplayName': 'OfficeHome', 'ipAddress': '102.89.40.17',
+     'clientAppUsed': 'Browser', 'location': {'city': 'Lagos', 'state': 'Lagos', 'countryOrRegion': 'NG'}, 'status': {'errorCode': 50126, 'failureReason': 'Invalid username or password.'},
+     'authenticationRequirement': 'singleFactorAuthentication', 'conditionalAccessStatus': 'notApplied', 'riskLevelDuringSignIn': 'medium', 'deviceDetail': {'operatingSystem': 'Linux', 'browser': 'Chrome 129'}},
+    {'id': 's2d', 'createdDateTime': '2026-11-03T09:07:00Z', 'userPrincipalName': 'sam@northwind.example', 'appDisplayName': 'OfficeHome', 'ipAddress': '102.89.40.17',
+     'clientAppUsed': 'Browser', 'location': {'city': 'Lagos', 'state': 'Lagos', 'countryOrRegion': 'NG'}, 'status': {'errorCode': 50126, 'failureReason': 'Invalid username or password.'},
+     'authenticationRequirement': 'singleFactorAuthentication', 'conditionalAccessStatus': 'notApplied', 'riskLevelDuringSignIn': 'medium', 'deviceDetail': {'operatingSystem': 'Linux', 'browser': 'Chrome 129'}},
+    {'id': 's2e', 'createdDateTime': '2026-11-03T09:10:00Z', 'userPrincipalName': 'sam@northwind.example', 'appDisplayName': 'OfficeHome', 'ipAddress': '102.89.40.17',
+     'clientAppUsed': 'Browser', 'location': {'city': 'Lagos', 'state': 'Lagos', 'countryOrRegion': 'NG'}, 'status': {'errorCode': 50126, 'failureReason': 'Invalid username or password.'},
+     'authenticationRequirement': 'singleFactorAuthentication', 'conditionalAccessStatus': 'notApplied', 'riskLevelDuringSignIn': 'medium', 'deviceDetail': {'operatingSystem': 'Linux', 'browser': 'Chrome 129'}},
     {'id': 's3', 'createdDateTime': '2026-11-03T09:12:03Z', 'userPrincipalName': 'sam@northwind.example', 'appDisplayName': 'OfficeHome', 'ipAddress': '102.89.40.17',
      'clientAppUsed': 'Browser', 'location': {'city': 'Lagos', 'state': 'Lagos', 'countryOrRegion': 'NG'}, 'status': {'errorCode': 0, 'failureReason': 'Other.'},
      'authenticationRequirement': 'multiFactorAuthentication', 'conditionalAccessStatus': 'success', 'riskLevelDuringSignIn': 'high', 'deviceDetail': {'operatingSystem': 'Linux', 'browser': 'Chrome 129'}}]

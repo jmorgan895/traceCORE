@@ -39,8 +39,15 @@ $script:TcCxTech=[ordered]@{
     'T1068'='Exploitation for Privilege Escalation: loading a vulnerable driver to get full control of Windows or switch off security software.'
     'T1105'='Ingress Tool Transfer: bringing tools onto the computer, often with built-in Windows programs.'
     'T1218'='System Binary Proxy Execution: running the attacker''s code through a signed Windows program.'
+    'T1078.004'='Valid Accounts, cloud accounts: signing in to Microsoft 365 with a real user''s sign-in.'
+    'T1110.003'='Password spraying and guessing: trying passwords until one works.'
+    'T1557'='Adversary in the middle: a fake sign-in page that passes the password and multi-factor code on to Microsoft and keeps the session.'
+    'T1098.005'='Device registration: adding the attacker''s own phone or key as a sign-in method.'
+    'T1528'='Steal application access token: an app the user consented to that can read or send their mail.'
+    'T1114.003'='Email forwarding rule: mail copied or forwarded to the attacker, often hidden from the user.'
+    'T1098.002'='Additional email delegate permissions: access to more mailboxes.'
 }
-$script:TcCxTechName=@{'T1219'='Remote Access Software';'T1021.001'='Remote Desktop Protocol';'T1078'='Valid Accounts';'T1110'='Brute Force';'T1566'='Phishing';'T1566.004'='Phishing: voice';'T1204.002'='User Execution: malicious file';'T1204.004'='User Execution: copy and paste';'T1543.003'='Windows Service';'T1547.001'='Run keys';'T1053.005'='Scheduled Task';'T1546.012'='Image File Execution Options';'T1546.003'='WMI subscription';'T1546.015'='COM hijacking';'T1547.004'='Winlogon helper';'T1547.005'='Security support provider';'T1546.010'='AppInit DLLs';'T1547.010'='Port monitor';'T1197'='BITS jobs';'T1137.006'='Office add-in';'T1176'='Browser extension';'T1036.005'='Masquerading: Windows name';'T1059.001'='PowerShell';'T1068'='Exploitation for Privilege Escalation';'T1105'='Ingress Tool Transfer';'T1218'='System Binary Proxy Execution';'T1140'='Deobfuscate/Decode Files';'T1027'='Obfuscated Files';'T1564.004'='NTFS Alternate Data Streams';'T1127'='Trusted Developer Utilities';'T1003'='OS Credential Dumping'}
+$script:TcCxTechName=@{'T1078.004'='Valid Accounts: cloud accounts';'T1110.003'='Brute Force: password spraying';'T1557'='Adversary-in-the-Middle (fake sign-in page)';'T1098.005'='Account Manipulation: device registration';'T1528'='Steal Application Access Token';'T1114.003'='Email Forwarding Rule';'T1098.002'='Additional email delegate permissions';'T1219'='Remote Access Software';'T1021.001'='Remote Desktop Protocol';'T1078'='Valid Accounts';'T1110'='Brute Force';'T1566'='Phishing';'T1566.004'='Phishing: voice';'T1204.002'='User Execution: malicious file';'T1204.004'='User Execution: copy and paste';'T1543.003'='Windows Service';'T1547.001'='Run keys';'T1053.005'='Scheduled Task';'T1546.012'='Image File Execution Options';'T1546.003'='WMI subscription';'T1546.015'='COM hijacking';'T1547.004'='Winlogon helper';'T1547.005'='Security support provider';'T1546.010'='AppInit DLLs';'T1547.010'='Port monitor';'T1197'='BITS jobs';'T1137.006'='Office add-in';'T1176'='Browser extension';'T1036.005'='Masquerading: Windows name';'T1059.001'='PowerShell';'T1068'='Exploitation for Privilege Escalation';'T1105'='Ingress Tool Transfer';'T1218'='System Binary Proxy Execution';'T1140'='Deobfuscate/Decode Files';'T1027'='Obfuscated Files';'T1564.004'='NTFS Alternate Data Streams';'T1127'='Trusted Developer Utilities';'T1003'='OS Credential Dumping'}
 $script:TcCxPeTech=@{run='T1547.001';startup='T1547.001';svc='T1543.003';task='T1053.005';ifeo='T1546.012';wmi='T1546.003';com='T1546.015';winlogon='T1547.004';lsa='T1547.005';appinit='T1546.010';print='T1547.010';bits='T1197';office='T1137.006';ext='T1176'}
 
 function Get-TcCxP {param($O,[string]$N,$D=$null) if($null -ne $O -and $O.PSObject.Properties[$N] -and $null -ne $O.$N){return $O.$N};return $D}
@@ -76,6 +83,7 @@ function Read-TcCxTodo {param($C) $p=Join-Path $C.Path 'compromise-todo.json';if
 
 function Get-TcCompromiseModel {
     param($C,$M)
+    if(@('M365','Microsoft 365') -contains [string](Get-TcCxP $C 'Kind' '') -and (Get-Command Get-TcM365CompromiseModel -ErrorAction SilentlyContinue)){return (Get-TcM365CompromiseModel $C $M)}
     $tz=Get-RcTz $M;$zw=Get-RcZoneWord $tz
     $from=[string](Get-TcCxP $M 'PeriodStart' '');$to=[string](Get-TcCxP $M 'PeriodEnd' '')
     $w0=$(if($from){$from+' 00:00:00'}else{'0000'});$w1=$(if($to){$to+' 23:59:59'}else{'9999'})
@@ -333,8 +341,10 @@ function Get-TcCompromiseModel {
         & $addTodo 'pack' 'Export the evidence pack, then clean up' ('Only after the pack is exported'+$(if($rm.Count){': remove '+($rm -join ', ')}else{''})+', or reinstall Windows.') 'q3'}
     $offSet=@();if($null -ne $cv){$offSet=@(@($cv.Settings) | Where-Object {[bool](Get-TcCxP $_ 'Bad' $false) -and [string]$_.Name -notmatch '(?i)clock'} | ForEach-Object {[string]$_.Name})}
     if($gaps.Count -or $offSet.Count){& $addTodo 'log' 'Turn on the logging that was off' (((@($offSet)+@($gaps | Where-Object {[string]$_.Status -eq 'off'} | ForEach-Object {[string]$_.Name}) | Select-Object -Unique -First 5) -join ', ')+$(if(@($gaps | Where-Object {[string]$_.Status -eq 'gap'}).Count){'; make logs that ran out bigger (see Coverage).'}else{' (see Coverage).'})) 'q2'}
+    $m3c=@();try{$m3c=@(Get-ChildItem -LiteralPath (Join-Path $M.Path 'cases') -Directory -ErrorAction SilentlyContinue | ForEach-Object {Read-TcJsonFile (Join-Path $_.FullName 'case.json')} | Where-Object {@('M365','Microsoft 365') -contains [string](Get-TcCxP $_ 'Kind' '')})}catch{}
     if(-not $bad){& $addTodo 'keep' 'Keep the evidence pack with the case' 'Export it from the Timeline so the result can be shown later, with what was and was not covered.' 'q1'
-        & $addTodo 'cloud' 'Check the accounts, not just this computer' 'If money moved or email was read, the attacker may have used the accounts from elsewhere: check the email and bank sign-in history.' 'q1'}
+        & $addTodo 'cloud' 'Check the accounts, not just this computer' ('If money moved or email was read, the attacker may have used the accounts from elsewhere: '+$(if($m3c.Count){'see the compromise check of '+(($m3c | ForEach-Object {'"'+[string]$_.Name+'"'}) -join ', ')+' in this matter, and the bank sign-in history.'}else{'check the email and bank sign-in history (add a Microsoft 365 case to this matter to collect it).'})) 'q1'}
+    elseif($m3c.Count){& $addTodo 'cloud' 'Check the Microsoft 365 accounts too' ('See the compromise check of '+(($m3c | ForEach-Object {'"'+[string]$_.Name+'"'}) -join ', ')+' in this matter: an attacker on this computer may also have the user''s email sign-in.') 'q1'}
     $done=Read-TcCxTodo $C
     $tech=@{};foreach($k in $script:TcCxTech.Keys){$tech[$k]=$script:TcCxTech[$k]}
     $part={param([string]$Id,[string]$Q,[string]$V,[string]$Ans,[string]$Lim,$Tech,$Ids,[bool]$Keep=$false)

@@ -920,7 +920,7 @@ class Component extends DCLogic {
   m3Run(list) { this.setState({ toast: 'Collecting ' + list.length + ' items from Microsoft 365 (the audit log search can take several minutes)…' }); }
   imPick(kind) { this.setState({ toast: 'Choose a ' + kind + ' (the app opens the Windows picker here).' }); }
   imImport(list) { this.setState({ toast: 'Imported ' + list.length + ' files into the case: copied, made read-only and fingerprinted; recorded in the custody log. The timeline was rebuilt.' }); }
-  cxJump(kind) { this.go(kind === 'persist' ? 'persist' : kind === 'remote' ? 'remote' : kind === 'coverage' ? 'coverage' : 'timeline'); }
+  cxJump(kind) { this.go(kind === 'persist' ? 'persist' : kind === 'remote' ? 'remote' : kind === 'coverage' ? 'coverage' : kind === 'm365' ? 'm365' : 'timeline'); }
   cxRecheck() { this.setState({ toast: 'Checked again from the records in the case: same answers.' }); }
   cxMakeFindings() { this.setState({ toast: '3 findings made as hypotheses, one per question, each linked to its evidence. Review them in Findings.' }); }
   cxToggle(id, title, on) { var o = copy(this.state.cxDone); if (on) { o[id] = 'now · ' + this.state.examiner; } else { delete o[id]; } this.setState({ cxDone: o }); }
@@ -1685,7 +1685,7 @@ class Component extends DCLogic {
     var cxR = cxTechSel ? null : (CXX.recs[s.cxSel] || CXX.recs[cxAll[0]]);
     var cxHeroBad = CXX.overall === 'confirmed' || CXX.overall === 'likely';
     var cxVals = {
-      isCompromise: s.screen === 'compromise', cxCaseName: CXX.caseName, cxScope: CXX.scope, cxBack: function () { self.go('cases'); }, cxGoCoverage: function () { self.cxJump('coverage'); },
+      isCompromise: s.screen === 'compromise', cxCaseName: CXX.caseName, cxScope: CXX.scope, cxBack: function () { self.go('cases'); }, cxGoCoverage: function () { self.cxJump(CXX.m365 ? 'm365' : 'coverage'); },
       cxRecheck: function () { self.cxRecheck(); }, cxMakeFindings: function () { self.cxMakeFindings(); },
       cxHero: { label: (CX_V[CXX.overall] || CX_V.unknown)[0].toUpperCase(), chip: cxChip(CXX.overall, true), text: CXX.headline, basis: CXX.basis, gaps: CXX.gaps,
         style: 'flex: none; display: flex; flex-direction: column; gap: 8px; padding: 18px 20px; border-radius: 16px; ' + (cxHeroBad ? 'background: #fdecea; color: #7a140c;' : CXX.overall === 'clear' ? 'background: #e3f6e8; color: #1c6b31;' : 'background: #fff4e5; color: #5c3b00;') },
@@ -1707,7 +1707,7 @@ class Component extends DCLogic {
       cxDetRows: cxTechSel ? CXX.parts.filter(function (q) { return q.tech.some(function (x) { return x[0] === cxTechSel; }); }).map(function (q) { return { k: 'Used in', v: q.q, style: '' }; })
         : (cxR ? cxR[2].map(function (r) { return { k: r[0], v: r[1], style: /Records|File|HostUrl|SHA|Program|Runs|Where|Acquisition|Instance/.test(r[0]) ? 'font-family: ui-monospace, Consolas, monospace; font-size: 12px;' : '' }; }) : []),
       cxDetHasFalse: !cxTechSel && !!cxR, cxDetFalse: cxR ? cxR[3] : '',
-      cxDetOpenLabel: cxTechSel ? 'Show its evidence' : (cxR && cxR[4] === 'persist' ? 'Open in Startup items' : cxR && cxR[4] === 'remote' ? 'Open in Remote access' : 'Open in Timeline'),
+      cxDetOpenLabel: cxTechSel ? 'Show its evidence' : (cxR && cxR[4] === 'persist' ? 'Open in Startup items' : cxR && cxR[4] === 'remote' ? 'Open in Remote access' : cxR && cxR[4] === 'm365' ? 'Open Microsoft 365' : 'Open in Timeline'),
       cxDetOpen: function () { if (cxTechSel) { var q = CXX.parts.filter(function (q) { return q.tech.some(function (x) { return x[0] === cxTechSel; }); })[0]; if (q && q.ev.length) { self.setState({ cxSel: q.ev[0][0] }); } return; } self.cxJump(cxR ? cxR[4] : 'timeline'); },
       cmCompromise: function () { self.cxOpen(cmM, cmK); }
     };

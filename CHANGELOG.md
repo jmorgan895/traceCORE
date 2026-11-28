@@ -2,6 +2,24 @@
 
 ## Unreleased (7.4 work)
 
+- **Compromise check for Microsoft 365 cases**: three tenant questions, worked out from what was collected (nothing
+  is read from the tenant again): Was this account used by someone else? How did they get in? Do they still have
+  access? A sign-in counts when it comes from a country the account had not used before the incident window and an
+  address that is not one of the client's office or home addresses; it is confirmed when the same address or account
+  then changed the account or mailbox. Failed sign-ins before a success point to password guessing; multi-factor
+  passed from a new country names the fake-sign-in-page (adversary in the middle) possibility. Still having access:
+  sign-in methods added after the suspicious sign-in and still registered at collection, apps with mail access still
+  granted, inbox rules that forward outside or hide mail, mailbox forwarding outside, and mailbox permissions added.
+  Each with its ATT&CK technique, why it counts and what a false alarm looks like. Without the sign-ins (no Entra ID
+  P1) or the audit log, the answers say "Can't tell" and why.
+- **What to do now for a tenant**: sign the account out and reset the password, remove the sign-in method and app
+  consent they added, remove the forwarding and rules, block the address, call the bank and warn payers, export the
+  pack first, check the user's computers. Named with the account, device, app and rule. Advice only: traceCORE still
+  changes nothing in the tenant.
+- **Computer cases** in a matter that has a Microsoft 365 case point to its compromise check.
+- **Evidence pack**: m365-collections.csv (every collection and item, with its count or why it is missing) and a
+  "Microsoft 365" section in the PDF; a Microsoft 365 case's compromise check goes into compromise-check.csv and the
+  PDF like a computer's.
 - **Microsoft 365 collection**: a case can now be a Microsoft 365 tenant (New case > "A Microsoft 365 tenant", with
   its domain). Its Microsoft 365 screen signs in with a code that the client's admin enters on their own device, then
   collects, read only, sign-ins, directory changes, the mailbox audit log (inbox rules, forwarding, mailbox

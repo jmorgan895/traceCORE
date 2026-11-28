@@ -55,6 +55,7 @@ on the drive. This page lists what we protect, who could attack it, and how each
 | A cloud sign-in token leaked | Microsoft 365 tokens are held in memory only and passed to the collector on its standard input; never written to the drive, logs, cases or diagnostics; forgotten on sign-out or close; the app registration has no secret | Built (7.4) |
 | Changing a client's tenant | Only read permissions are requested; the collector issues no write calls; actions in the tenant are left to the client's IT | Built (7.4) |
 | Collecting the wrong tenant | The signed-in tenant must own the case's domain or the collection stops before anything is read | Built (7.4) |
+| A cloud verdict that blames a traveller | A new-country sign-in is "likely", not "confirmed", until the same address or account changes the account or mailbox; every piece of evidence says what a false alarm looks like (travel, VPN, a new phone, IT changes); verdicts become findings only as hypotheses | Built (7.4) |
 | Client data published | Export scripts scrub names and stop if a known client name, IP or address is still present | Built |
 
 ## Out of scope
