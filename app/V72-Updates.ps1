@@ -25,7 +25,8 @@ function Get-UiUpdStatus {
     $e=Join-Path $script:TcUpdHere 'edition.json';if(Test-Path -LiteralPath $e){try{$x=[IO.File]::ReadAllText($e) | ConvertFrom-Json;if($x.PSObject.Properties['Version']){$ver=[string]$x.Version};$ed=[string]$x.Edition}catch{}}
     $defs=$null;try{$defs=Get-UiDefsStatus}catch{}
     $comps=@();try{$comps=@(Get-TcComponentStatus | ForEach-Object {[pscustomobject]@{Id=[string]$_.Id;Name=[string]$_.Name;Status=[string]$_.Status;Policy=[string]$_.Policy;Maker=[string]$_.Maker}})}catch{}
-    return [pscustomobject]@{App=$ver;Edition=$ed;Definitions=$defs;Components=$comps}
+    $packs=@();try{if(Get-Command Get-TcRulePackInfo -ErrorAction SilentlyContinue){$packs=@(Get-TcRulePackInfo)}}catch{}
+    return [pscustomobject]@{App=$ver;Edition=$ed;Definitions=$defs;Components=$comps;Packs=$packs}
 }
 function Invoke-UiUpdCheck {
     $repo=$(if((Get-UiUpdStatus).Edition -like 'Internal*'){'jmorgan895/tracecore-internal'}else{'jmorgan895/traceCORE'})

@@ -1,0 +1,60 @@
+[
+ {
+  "Id": "11111111-0000-4000-8000-000000000001",
+  "Tags": [
+   "hidrv.sys"
+  ],
+  "Verified": "TRUE",
+  "Author": "made-up",
+  "Created": "2026-01-01",
+  "MitreID": "T1068",
+  "Category": "malicious",
+  "KnownVulnerableSamples": [
+   {
+    "Filename": "hidrv.sys",
+    "SHA256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+    "OriginalFilename": "hidrv.sys",
+    "Authentihash": {
+     "SHA256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+    }
+   }
+  ]
+ },
+ {
+  "Id": "11111111-0000-4000-8000-000000000002",
+  "Tags": [
+   "fanctl64.sys"
+  ],
+  "MitreID": "T1068",
+  "Category": "vulnerable driver",
+  "KnownVulnerableSamples": [
+   {
+    "Filename": "fanctl64.sys",
+    "SHA256": "1111111111111111111111111111111111111111111111111111111111111111",
+    "OriginalFilename": "FanCtl64.sys",
+    "Authentihash": {
+     "SHA256": "2222222222222222222222222222222222222222222222222222222222222222"
+    }
+   }
+  ]
+ },
+ {
+  "Id": "11111111-0000-4000-8000-000000000003",
+  "Tags": [
+   "oldio.sys"
+  ],
+  "MitreID": "T1068",
+  "Category": "vulnerable driver",
+  "KnownVulnerableSamples": [
+   {
+    "Filename": "oldio.sys",
+    "SHA256": "3333333333333333333333333333333333333333333333333333333333333333"
+   }
+  ]
+ },
+ {
+  "Id": "bad-entry-without-samples",
+  "Tags": [],
+  "Category": "vulnerable driver"
+ }
+]

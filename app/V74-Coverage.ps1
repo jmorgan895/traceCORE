@@ -144,6 +144,14 @@ function Get-TcCoverageModel {
             & $addSrc 'Memory' 'Memory (RAM)' 'Everything in memory at collection' $(if($ok){'ok'}else{'none'}) $null $null @(@('Result',((@(Get-TcCvList (Get-TcCvP $x 'Notes' $null))) -join '; ')),@('Tool',[string](Get-TcCvP $x 'Tool' '')),@('Taken',([string]$x.StartUtc+' to '+[string]$x.EndUtc+' UTC'))) $(if($ok){'Captured'}else{'Skipped: '+((@(Get-TcCvList (Get-TcCvP $x 'Notes' $null))) -join '; ')})}
         else{& $addSrc 'Memory' 'Memory (RAM)' 'Everything in memory at collection' 'none' $null $null @(,@('State','Memory capture was not chosen for this trace')) 'Not captured (not chosen)'}
     }
+    if(Get-Command Get-TcRulePackInfo -ErrorAction SilentlyContinue){
+        $yj=Join-Path $dir 'yara-unsigned.json'
+        if(Test-Path -LiteralPath $yj){$y=$null;try{$y=[IO.File]::ReadAllText($yj) | ConvertFrom-Json}catch{}
+            if($null -ne $y){& $addSrc 'YaraUnsigned' 'YARA on unsigned programs' 'Unsigned programs running, loaded or set to start' $(if([bool]$y.Ran -and -not [string]$y.Why){'ok'}elseif([bool]$y.Ran){'review'}else{'none'}) $null $null @(@('Checked',([string]@($y.Files).Count+' unsigned program(s)')),@('Matches',[string]@($y.Matches).Count),@('Result',$(if([string]$y.Why){[string]$y.Why}else{'Every selected file was checked'})),@('Rules',[string]$y.Rules)) $(if([bool]$y.Ran){[string]@($y.Files).Count+' checked, '+@($y.Matches).Count+' match(es)'}else{'Not run: '+[string]$y.Why})}}
+        else{& $addSrc 'YaraUnsigned' 'YARA on unsigned programs' 'Unsigned programs running, loaded or set to start' 'none' $null $null @(,@('State','This trace was made before YARA on unsigned programs, or YARA was not on the drive')) 'Not run'}
+        foreach($pk in @(Get-TcRulePackInfo)){
+            & $addSrc ('Pack-'+$pk.Id) ($pk.Name+' rule pack') $(if($pk.Id -eq 'loldrivers'){'Known vulnerable and malicious drivers'}else{'Windows programs attackers misuse'}) $(if($pk.Present){'ok'}else{'none'}) $null $null @(@('Version',$(if($pk.Present){'Downloaded '+$pk.Fetched+' UTC from '+$pk.Source}else{'Not on this drive'})),@('Entries',[string]$pk.Entries),@('Feed SHA-256',$pk.SourceSha256),@('Licence',$pk.Licence)) $(if($pk.Present){[string]$pk.Entries+' entries, '+([string]$pk.Fetched).Substring(0,10)}else{'Not on this drive: Updates > '+$pk.Name})}
+    }
     $model.Sources=$sources.ToArray()
     # axis: 30 days before the window to the collection day
     $ax0=$(if($null -ne $w0){$w0.AddDays(-30)}else{$(if($null -ne $collected){$collected.AddDays(-60)}else{(Get-Date).ToUniversalTime().AddDays(-60)})})

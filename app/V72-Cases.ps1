@@ -19,6 +19,7 @@ if(-not (Get-Command New-RcCase -ErrorAction SilentlyContinue)){. (Join-Path $sc
 . (Join-Path $script:TcCasesHere 'V74-LiveResponse.ps1')
 . (Join-Path $script:TcCasesHere 'V74-Compromise.ps1')
 . (Join-Path $script:TcCasesHere 'V74-Import.ps1')
+. (Join-Path $script:TcCasesHere 'V74-RulePacks.ps1')
 
 function Get-TcCasesRoot {
     $r=$(if($env:RAR_DATA -and (Test-Path -LiteralPath $env:RAR_DATA)){$env:RAR_DATA.TrimEnd('\','/')}else{$script:TcCasesHere})

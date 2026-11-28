@@ -889,7 +889,7 @@ def kind_of(path, data):
 
 def main(argv):
     ap = argparse.ArgumentParser()
-    ap.add_argument('action', choices=['analyze', 'online', 'render', 'testkey', 'defs-update', 'defs-status', 'release-check', 'verify-manifest', 'part-fetch', 'gh-start', 'gh-poll', 'gh-refresh', 'gh-user', 'gh-fetch'])
+    ap.add_argument('action', choices=['analyze', 'online', 'render', 'testkey', 'defs-update', 'defs-status', 'release-check', 'verify-manifest', 'part-fetch', 'gh-start', 'gh-poll', 'gh-refresh', 'gh-user', 'gh-fetch', 'rulepack-update'])
     ap.add_argument('--repo')
     ap.add_argument('--id')
     ap.add_argument('--in', dest='inp'); ap.add_argument('--out'); ap.add_argument('--kind'); ap.add_argument('--name')
@@ -955,6 +955,13 @@ def main(argv):
         else:
             r = tctrust.fetch_part(v['Manifest'], a.id, a.out); r['Signed'] = 'ok'; r['KeyId'] = v.get('KeyId', ''); r['Release'] = j.get('tag_name', '')
             sys.stdout.write(json.dumps(r))
+    elif a.action == 'rulepack-update':
+        import tcpacks
+        try:
+            r = tcpacks.update(a.name, a.out, a.inp, int(a.kind) if a.kind else None)
+        except Exception as e:
+            r = {'Ok': False, 'Message': 'Could not download the %s feed: %s' % (a.name, e)}
+        sys.stdout.write(json.dumps(r))
     elif a.action in ('gh-start', 'gh-poll', 'gh-refresh', 'gh-user', 'gh-fetch'):
         import tctrust
         secret = '' if sys.stdin.isatty() else sys.stdin.read().strip()

@@ -2,6 +2,22 @@
 
 ## Unreleased (7.4 work)
 
+- **Rule packs (LOLDrivers, LOLBAS)**: two new rows on the Updates screen download the packs from their makers ("Download
+  from the maker"); neither ships with traceCORE (LOLBAS is GPL-3.0). The drive keeps a compact copy with the source
+  address, download time, SHA-256 of the downloaded feed and the licence, and refuses a download that is not the feed
+  or is far smaller than it (the pack already on the drive is kept).
+- **Drivers checked against LOLDrivers**: the drivers live response saw, and driver services among startup items. A
+  known malicious driver by hash is evidence for "Are they still here?" (confirmed, T1068); a known vulnerable driver,
+  or a name-only match, is "possible", with what a false alarm looks like (legitimate hardware and overclocking tools).
+- **Misused Windows programs (LOLBAS)**: command lines from live response, startup items, the timeline and the Run box
+  history. A match needs the program and its tell-tale switches together (plain "certutil" or "certutil -hashfile" is
+  not a match; "certutil -urlcache -f http..." is), and carries LOLBAS's own ATT&CK technique.
+- **YARA on unsigned programs**: during the incident trace, the bundled, integrity-checked YARA rules check every
+  unsigned program that was running, loaded as a driver or set to start (read only; at most 200 files and 5 minutes);
+  results are kept in the run (yara-unsigned.json), with each rule's author. A match counts as "possible", or "likely"
+  when the file was running or set to start.
+- **Coverage and the Compromise check** list each rule pack's version, or say it is not on the drive, and whether YARA
+  on unsigned programs ran.
 - **Import tool output**: a new Import screen per case reads the output of other tools into the case: Hayabusa
   timelines (CSV or JSONL), Chainsaw hunt results (CSV or JSON), Plaso psort (l2tcsv or dynamic CSV, UTC) and KAPE
   output folders (the Eric Zimmerman tool CSVs inside: EvtxECmd, PECmd, AmcacheParser, AppCompatCacheParser, LECmd,

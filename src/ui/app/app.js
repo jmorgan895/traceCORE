@@ -617,6 +617,10 @@
       var list = [['app', 'APP', 'traceCORE', u.App || '7.3.0', latest || u.App, 'github.com/jmorgan895/traceCORE · Releases', 'The program, its scripts and this interface.', (sig ? [sig] : []).concat(notes.length ? notes : ['No notes.']), '', false],
         ['defs', 'DEFINITIONS', 'Mail Intel definitions', d.Version || 'not downloaded', d.Version || 'not downloaded', 'Spamhaus DROP, OpenPhish, Phishing.Database, iptoasn, LOLRMM', 'What Email check knows offline: phishing links and domains, criminal server ranges, who runs each server, remote-access tools.', (d.Errors && d.Errors.length ? d.Errors : ['Updated automatically when traceCORE starts with internet and they are more than a day old.']), '', d.AgeDays === 0],
         ['mailengine', 'ENGINES', 'Email check engine', d.Engine || '1.0.0', d.Engine || '1.0.0', 'Ships with traceCORE', 'Reads .eml, .msg and headers and makes the report.', ['Updated with the program.'], '', false]];
+      (u.Packs || []).forEach(function (k) { var have = k.Present, f = String(k.Fetched || '').slice(0, 10), old = have && k.AgeDays > 7;
+        list.push(['pack:' + k.Id, 'DEFINITIONS', k.Name + ' rule pack', have ? f : 'not downloaded', have ? (old ? 'newer may be available' : f) : 'from the maker', k.Id === 'loldrivers' ? 'loldrivers.io · ' + k.Licence : 'lolbas-project.github.io · ' + k.Licence,
+          k.Id === 'loldrivers' ? 'Known vulnerable and malicious Windows drivers, checked against the drivers live response saw. Not shipped with traceCORE: downloaded from the maker.' : 'Windows programs attackers misuse and the switches they use, checked against command lines. Not shipped with traceCORE (GPL): downloaded from the maker.',
+          have ? [k.Entries + ' entries, downloaded ' + k.Fetched + ' UTC from ' + k.Source + '.', 'SHA-256 of the download: ' + k.SourceSha256] : ['Not on this drive: the Compromise check says so instead of reporting "clear".'], '', false]); });
       (u.Components || []).forEach(function (c) { list.push(['c:' + c.Id, 'ENGINES', c.Name, c.Status, c.Status, c.Maker, c.Policy === 'GetAndLink' ? 'Not shipped with traceCORE; get it from the maker in Settings › Components.' : 'Ships with traceCORE.', ['Status: ' + c.Status], '', false]); });
       return list;
     }
@@ -629,6 +633,8 @@
         else { this.updCheck(); }
       }
       if (ids.some(function (i) { return i.indexOf('c:') === 0; })) { this.go('settings', { setTab: 'components' }); }
+      ids.filter(function (i) { return i.indexOf('pack:') === 0; }).forEach(function (i) { var n = i.slice(5); self.say('Downloading the ' + (n === 'loldrivers' ? 'LOLDrivers' : 'LOLBAS') + ' rule pack from its maker …');
+        call('rulePackUpdate', { Name: n }).then(function (r) { self.say((n === 'loldrivers' ? 'LOLDrivers' : 'LOLBAS') + ' rule pack updated: ' + r.Entries + ' entries.'); self.loadUpd(); }, function (e) { self.say(e.message); }); });
     }
     updFromFile() { this.say('Signed .tcupdate files come with signed updates in the next step. For now copy the release ZIP to the drive.'); }
 
@@ -956,11 +962,11 @@
       v.defSignedText = ''; v.defUpdNote = 'Downloaded straight from each public source when traceCORE starts with internet and they are more than a day old, or when you press Update now. Each email report names the definitions version it used.';
       var su = um.filter(function (x) { return x[0] === (s.uSel || 'app'); })[0] || um[0];
       var rr = s.appRel && s.appRel.Public;
-      v.udFacts = [{ k: 'Source', v: su[5] }, { k: 'Checked', v: su[0] === 'app' ? (s.appRel ? s.appRel.Checked : 'Not yet – press Check now') : (su[0] === 'defs' ? 'Every start with internet' : 'With the program') }];
+      v.udFacts = [{ k: 'Source', v: su[5] }, { k: 'Checked', v: su[0] === 'app' ? (s.appRel ? s.appRel.Checked : 'Not yet – press Check now') : (su[0] === 'defs' ? 'Every start with internet' : (su[0].indexOf('pack:') === 0 ? 'When you press Download from the maker' : 'With the program')) }];
       if (su[0] === 'app' && rr && rr.Ok) { v.udFacts.push({ k: 'Release page', v: rr.Url }); }
       v.udInstalledWhen = su[0] === 'defs' ? (s.defAge || '') : 'On this drive'; v.udLatestWhen = su[0] === 'app' ? (rr && rr.Ok ? 'Released ' + String(rr.Published || '').slice(0, 10) : 'Press Check now') : '';
-      v.udUpdateLabel = su[0] === 'app' ? 'Get traceCORE ' + su[4] : (su[0] === 'defs' ? 'Update now' : 'Open Components');
-      v.udCanUpdate = su[0] === 'defs' || (su[0] === 'app' && su[3] !== su[4]) || su[0].indexOf('c:') === 0;
+      v.udUpdateLabel = su[0] === 'app' ? 'Get traceCORE ' + su[4] : (su[0] === 'defs' ? 'Update now' : (su[0].indexOf('pack:') === 0 ? 'Download from the maker' : 'Open Components'));
+      v.udCanUpdate = su[0] === 'defs' || su[0].indexOf('pack:') === 0 || (su[0] === 'app' && su[3] !== su[4]) || su[0].indexOf('c:') === 0;
       v.udUpdate = function () { self.updInstall([su[0]]); };
       if (!internal) { v.uGroups = (v.uGroups || []).filter(function (g) { return g.title !== 'INTERNAL UPDATES'; }); }
       v.uHasPending = pend > 0; v.uInstallAllLabel = 'Get the new release';

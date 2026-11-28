@@ -1,6 +1,6 @@
 # traceCORE threat model
 
-Version 4, 28 Nov 2026 (live response, memory capture, the compromise check and tool-output imports added). Reviewed at the start of every phase that changes collection, updates or storage.
+Version 5, 28 Nov 2026 (live response, memory capture, the compromise check, tool-output imports and rule packs added). Reviewed at the start of every phase that changes collection, updates or storage.
 
 traceCORE runs from a USB drive on a Windows PC that may be compromised, reads evidence from it, and keeps cases
 on the drive. This page lists what we protect, who could attack it, and how each risk is handled.
@@ -50,6 +50,8 @@ on the drive. This page lists what we protect, who could attack it, and how each
 | An automated verdict taken as proof | Compromise check answers become findings only as hypotheses, linked to their records, for the examiner to decide on; the check never edits records or changes the computer | Built (7.4) |
 | Third-party results of unknown origin mixed into the evidence | Imported tool output must say who ran the tool and on what; the originals are copied in read-only and hashed before reading, the import is in the custody log and listed in the evidence pack; rows for other computers are left out; rule hits count as leads ("possible"), never proof | Built (7.4) |
 | A crafted import file | Imported files are only parsed as CSV or JSON text; nothing in them is run; a file that is not recognised by its columns is refused with the reason | Built (7.4) |
+| A tampered or wrong rule pack | Packs come only from their makers' addresses over HTTPS; the SHA-256 of each download is kept and shown; a download that is not the feed, or far smaller than it, is refused and the pack already on the drive is kept; a missing pack is stated in Coverage and the Compromise check, never read as "clear" | Built (7.4) |
+| Running a scanner on the examined PC | YARA runs only from the drive, only after its files match their recorded fingerprints, only reads the unsigned programs it is given, and is time-limited | Built (7.4) |
 | Client data published | Export scripts scrub names and stop if a known client name, IP or address is still present | Built |
 
 ## Out of scope

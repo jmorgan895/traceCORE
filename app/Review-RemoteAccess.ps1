@@ -986,7 +986,7 @@ function Invoke-RemoteAccessReview {
     return $report
 }
 
-foreach ($module in @('Pdf-Writer.ps1','Case-Progress.ps1','V3-Evidence.ps1','V3-Scans.ps1','V3-Report.ps1','V35-Addons.ps1','V4-Correlation.ps1','V45-Rsa.ps1','V46-Tamper.ps1','V52-Malwarebytes.ps1','V72-Pack.ps1','V72-Exceptions.ps1','V72-Security.ps1','V72-Deleted.ps1','V5-Forensic.ps1','V5-Report.ps1','V74-Persistence.ps1','V74-Timeline.ps1','V74-Coverage.ps1','V74-LiveResponse.ps1')) {. (Join-Path $reviewScriptDirectory $module)}
+foreach ($module in @('Pdf-Writer.ps1','Case-Progress.ps1','V3-Evidence.ps1','V3-Scans.ps1','V3-Report.ps1','V35-Addons.ps1','V4-Correlation.ps1','V45-Rsa.ps1','V46-Tamper.ps1','V52-Malwarebytes.ps1','V72-Pack.ps1','V72-Exceptions.ps1','V72-Security.ps1','V72-Deleted.ps1','V5-Forensic.ps1','V5-Report.ps1','V74-Persistence.ps1','V74-Timeline.ps1','V74-Coverage.ps1','V74-LiveResponse.ps1','V74-RulePacks.ps1')) {. (Join-Path $reviewScriptDirectory $module)}
 
 if ($env:OS -ne 'Windows_NT') {throw 'This collector must run on the Windows computer being examined.'}
 if (-not $Start) {$Start=Read-Host 'Start (local time, yyyy-MM-dd HH:mm)'}

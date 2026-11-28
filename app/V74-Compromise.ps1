@@ -36,8 +36,11 @@ $script:TcCxTech=[ordered]@{
     'T1176'='Browser extension: an add-on that can read and change the websites the user visits.'
     'T1036.005'='Masquerading: a program named like a Windows file to hide it.'
     'T1059.001'='PowerShell: commands run through PowerShell.'
+    'T1068'='Exploitation for Privilege Escalation: loading a vulnerable driver to get full control of Windows or switch off security software.'
+    'T1105'='Ingress Tool Transfer: bringing tools onto the computer, often with built-in Windows programs.'
+    'T1218'='System Binary Proxy Execution: running the attacker''s code through a signed Windows program.'
 }
-$script:TcCxTechName=@{'T1219'='Remote Access Software';'T1021.001'='Remote Desktop Protocol';'T1078'='Valid Accounts';'T1110'='Brute Force';'T1566'='Phishing';'T1566.004'='Phishing: voice';'T1204.002'='User Execution: malicious file';'T1204.004'='User Execution: copy and paste';'T1543.003'='Windows Service';'T1547.001'='Run keys';'T1053.005'='Scheduled Task';'T1546.012'='Image File Execution Options';'T1546.003'='WMI subscription';'T1546.015'='COM hijacking';'T1547.004'='Winlogon helper';'T1547.005'='Security support provider';'T1546.010'='AppInit DLLs';'T1547.010'='Port monitor';'T1197'='BITS jobs';'T1137.006'='Office add-in';'T1176'='Browser extension';'T1036.005'='Masquerading: Windows name';'T1059.001'='PowerShell'}
+$script:TcCxTechName=@{'T1219'='Remote Access Software';'T1021.001'='Remote Desktop Protocol';'T1078'='Valid Accounts';'T1110'='Brute Force';'T1566'='Phishing';'T1566.004'='Phishing: voice';'T1204.002'='User Execution: malicious file';'T1204.004'='User Execution: copy and paste';'T1543.003'='Windows Service';'T1547.001'='Run keys';'T1053.005'='Scheduled Task';'T1546.012'='Image File Execution Options';'T1546.003'='WMI subscription';'T1546.015'='COM hijacking';'T1547.004'='Winlogon helper';'T1547.005'='Security support provider';'T1546.010'='AppInit DLLs';'T1547.010'='Port monitor';'T1197'='BITS jobs';'T1137.006'='Office add-in';'T1176'='Browser extension';'T1036.005'='Masquerading: Windows name';'T1059.001'='PowerShell';'T1068'='Exploitation for Privilege Escalation';'T1105'='Ingress Tool Transfer';'T1218'='System Binary Proxy Execution';'T1140'='Deobfuscate/Decode Files';'T1027'='Obfuscated Files';'T1564.004'='NTFS Alternate Data Streams';'T1127'='Trusted Developer Utilities';'T1003'='OS Credential Dumping'}
 $script:TcCxPeTech=@{run='T1547.001';startup='T1547.001';svc='T1543.003';task='T1053.005';ifeo='T1546.012';wmi='T1546.003';com='T1546.015';winlogon='T1547.004';lsa='T1547.005';appinit='T1546.010';print='T1547.010';bits='T1197';office='T1137.006';ext='T1176'}
 
 function Get-TcCxP {param($O,[string]$N,$D=$null) if($null -ne $O -and $O.PSObject.Properties[$N] -and $null -ne $O.$N){return $O.$N};return $D}
@@ -115,6 +118,12 @@ function Get-TcCompromiseModel {
         if(@($tg | Where-Object {$_ -match '^T(1219|1021|1078|1133)'}).Count -or $ti -match '(?i)logon|rdp|remote|lateral'){return 'q1'}
         return ''}
     $detBy=@{q1=@();q2=@();q3=@()};foreach($r in $detAll){$k=& $detPart $r;if($k){$detBy[$k]+=$r}}
+    $rpHits=@();if(Get-Command Get-TcRulePackHits -ErrorAction SilentlyContinue){try{$rpHits=@(Get-TcRulePackHits $C $recs $pe $runs)}catch{}}
+    $addRp={param($List,$TechList,[string]$Part)
+        $hs=@($rpHits | Where-Object {$_.Part -eq $Part} | Sort-Object @{e={$script:TcCxRank[[string]$_.Level]};Descending=$true} | Select-Object -First 8)
+        foreach($h in $hs){$mt=([string]$h.Mitre).Split('.')[0];foreach($x in @([string]$h.Mitre,$mt)){if($x -and $script:TcCxTechName.ContainsKey($x)){$TechList.Add($x);break}}
+            $List.Add((& $add (Get-TcCxT ([string]$h.When)) ([string]$h.What) ([string]$h.Detail) ([string]$h.Src) ([string]$h.Title) ([string]$h.Why) @($h.Rows) ([string]$h.False) ([string]$h.Open) ([string]$h.Ref)))}
+        return $hs}
     $addDet={param($List,$TechList,[string]$Part)
         $sorted=@($detBy[$Part] | Sort-Object @{e={if([string]$_.Detail -match '(?i)Level: critical'){0}else{1}}},@{e={[string]$_.Start}} | Select-Object -First 5)
         foreach($r in $sorted){$tg=@([regex]::Matches([string]$r.Detail,'\bT\d{4}(\.\d{3})?\b') | ForEach-Object {$_.Value});foreach($x in $tg){if($script:TcCxTechName.ContainsKey($x)){$TechList.Add($x)}}
@@ -245,6 +254,8 @@ function Get-TcCompromiseModel {
     else{$q2V='clear';$q2Answer='Nothing to explain: no access by anyone else was found.'}
 
     $nd2=& $addDet $q2 $q2Tech 'q2'
+    $rp2=@(& $addRp $q2 $q2Tech 'q2')
+    if($rp2.Count -and $script:TcCxRank[$q2V] -lt 2){$q2V='possible';$q2Limit='only rule packs point to it, not a full chain of events.';$q2Answer=('Possibly through Windows programs misused the way LOLBAS describes: '+((@($rp2 | Select-Object -First 3 | ForEach-Object {([string]$_.What) -replace '^[^:]*: ',''})) -join '; ')+'.')}
     if($nd2 -and $script:TcCxRank[$q2V] -lt 2){$q2V='possible';$q2Limit='only rule hits in imported tool output point to it.';$q2Answer=('Possibly, going by rule hits in imported tool output: '+((@($detBy['q2'] | Select-Object -First 3 | ForEach-Object {([string]$_.Action) -replace '^Rule hit: ',''})) -join '; ')+'.')}
     # ------------------------------------------------------------------ 3. are they still here?
     $q3=New-Object 'System.Collections.Generic.List[string]';$q3Tech=New-Object 'System.Collections.Generic.List[string]';$q3V='clear';$q3Bits=New-Object 'System.Collections.Generic.List[string]';$q3Limit=''
@@ -277,6 +288,7 @@ function Get-TcCompromiseModel {
             if($script:TcCxRank[$q3V] -lt 3){$q3V='likely'};$q3Bits.Add(('startup item "'+[string]$x.Name+'"'))
         }
     }
+    $rp3=@(& $addRp $q3 $q3Tech 'q3');foreach($h in $rp3){if($script:TcCxRank[[string]$h.Level] -gt $script:TcCxRank[$q3V]){$q3V=[string]$h.Level};$q3Bits.Add(([string]$h.What).Substring(0,1).ToLowerInvariant()+([string]$h.What).Substring(1))}
     $nd3=& $addDet $q3 $q3Tech 'q3';if($nd3 -and $script:TcCxRank[$q3V] -lt 2){$q3V='possible';$q3Bits.Add(([string]$nd3+' rule hit'+$(if($nd3 -eq 1){''}else{'s'})+' in imported tool output point to something set to start by itself'))}
     if(-not $live.Count -and -not $running.Count){
         if($q3V -eq 'clear'){$q3V='unknown'};$q3Limit='there was no live response in this case, so whether anyone was connected at collection is not known.'}
@@ -304,6 +316,7 @@ function Get-TcCompromiseModel {
         else{'traceCORE can''t tell whether anyone else accessed this computer: the records needed are missing.'})
     $used=New-Object 'System.Collections.Generic.List[string]'
     if($live.Count){$used.Add('live response')};if(-not $noRun){$used.Add('remote access')};if($null -ne $pe -and -not [bool]$pe.NoRun){$used.Add('startup items')};if($recs.Count){$used.Add('the timeline ('+$recs.Count+' records)')};if($null -ne $cv -and -not [bool]$cv.NoRun){$used.Add('coverage')}
+    if(Get-Command Get-TcRulePackInfo -ErrorAction SilentlyContinue){$pi=@(Get-TcRulePackInfo);$used.Add(('rule packs: '+((@($pi | ForEach-Object {[string]$_.Name+$(if($_.Present){' ('+([string]$_.Fetched).Substring(0,10)+')'}else{' not on this drive'})})) -join ', ')))}
     $todo=New-Object 'System.Collections.Generic.List[object]'
     $addTodo={param([string]$Id,[string]$Title,[string]$Why,[string]$Part) $todo.Add(@($Id,$Title,$Why,$Part))}
     $bad=($r1 -ge 2 -or $r3 -ge 2)

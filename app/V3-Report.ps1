@@ -262,6 +262,8 @@ function Invoke-V3Finalize {
     if($Options.RunDefender -or $Options.RunYara){Set-CaseProgress 'Optional current scans' 'Running'}
     $model.Scans=Invoke-V3OptionalScans $Folder $ToolRoot $Options.RunDefender $Options.RunYara $Options.ScanFolder $Options.MaxMinutes
     if($Options.RunDefender -or $Options.RunYara){Set-CaseProgress 'Optional current scans' 'Done'}
+    # 7.4: YARA on every unsigned program that was running, loaded as a driver or set to start (read only; automatic)
+    if(Get-Command Save-TcYaraUnsigned -ErrorAction SilentlyContinue){try{$yu=Save-TcYaraUnsigned $Folder $ToolRoot;Write-Host ('YARA on unsigned programs: '+@($yu.Files).Count+' file(s), '+@($yu.Matches).Count+' match(es)'+$(if($yu.Why){' - '+$yu.Why}else{''}))}catch{Write-Host ('YARA on unsigned programs skipped: '+$_.Exception.Message)}}
     $currentDefender=@($model.Scans.Matches | Where-Object {$_.Scanner -eq 'Defender'})
     $currentYara=@($model.Scans.Matches | Where-Object {$_.Scanner -eq 'YARA'})
     if($currentDefender.Count -gt 0 -and $model.HistoricalDetections.Count -eq 0 -and $model.CurrentActiveThreats.Count -eq 0){
