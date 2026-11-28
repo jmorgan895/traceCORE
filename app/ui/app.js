@@ -334,6 +334,30 @@
         self.say('Finding written as a hypothesis with ' + refs.length + ' record' + (refs.length === 1 ? '' : 's') + ' linked. Decide its status when you have checked them.'); self.loadCases();
       }, function (e) { self.say(e.message); });
     }
+    // ----- startup items / persistence explorer (Phase 6)
+    peModel() {
+      var t = this.state.appPersist; var list = function (a) { return a ? (Array.isArray(a) ? a : [a]) : []; };
+      if (!t) { return { caseName: '', scope: 'Reading the case…', window: ['', ''], profiles: '', checked: {}, items: [], recs: {} }; }
+      var recs = {}; var r = t.Recs || {}; Object.keys(r).forEach(function (k) { recs[k] = [r[k].Title, list(r[k].Rows).map(function (x) { return list(x); })]; });
+      var win = list(t.Window);
+      return { caseName: t.CaseName, run: t.Run, noRun: !!t.NoRun, scope: t.Scope, profiles: t.Profiles, window: win.length === 2 ? win : ['', ''], checked: t.Checked || {}, recs: recs,
+        items: list(t.Items).map(function (x) { return { id: x.Id, cat: x.Cat, name: x.Name, cmd: x.Cmd, status: x.Status, profile: x.Profile, when: x.When || '', signer: x.Signer, where: x.Where, sha: x.Sha, basis: x.Basis, why: list(x.Why), rec: x.Rec }; }) };
+    }
+    peOpen(m, k) {
+      var self = this; if (!m || !k) { return; }
+      this.setState({ peCase: { Matter: m.id, Case: k.caseId }, appPersist: null, peCat: 'review', peSel: '', peRec: '', peFilter: 'all' }); this.go('persist');
+      call('persistence', { Matter: m.id, Case: k.caseId }).then(function (r) { self.setState({ appPersist: JSON.parse(r.Json) }); }, function (e) { self.say(e.message); });
+    }
+    peMakeFinding(it) {
+      var self = this, c = this.state.peCase || {}, run = (this.state.appPersist || {}).Run || '';
+      var label = { review: 'needs review', notyours: 'is the same product as your IT but not your instance', unknown: 'has an unknown publisher' }[it.status];
+      var stmt = it.name + ' is set to start automatically' + (label ? ' and ' + label : '') + (it.why.length ? ': ' + it.why[0].charAt(0).toLowerCase() + it.why[0].slice(1) + '.' : '.');
+      call('findingSave', { Matter: c.Matter, Case: c.Case, Statement: stmt, Status: 'Hypothesis', Why: '', Alt: '', For: ['persist:' + run + '#' + it.id] }).then(function (r) {
+        self.fdApply(r); var l = (JSON.parse(r.Json).Findings) || []; l = Array.isArray(l) ? l : [l];
+        self.setState({ fdCase: { Matter: c.Matter, Case: c.Case }, fdSel: l.length ? l[l.length - 1].Id : '', fdRec: '', fdFilter: 'all', fdEdit: '', fdPick: '', fdReviewing: false }); self.go('findings');
+        self.say('Finding written as a hypothesis with this startup item linked. Decide its status when you have checked it.'); self.loadCases();
+      }, function (e) { self.say(e.message); });
+    }
     // ----- IT profiles (Phase 3)
     loadIt(first) { var self = this; call('itProfiles').then(function (r) { if (!r || !r.Json) { return; } var t = JSON.parse(r.Json); self.setState({ appIt: t }); if (first && t.FirstRun && !self.state.itOffered) { self.setState({ itOffered: true }); self.itStartWizard(null, 1); } }, function () {}); }
     itModel() {

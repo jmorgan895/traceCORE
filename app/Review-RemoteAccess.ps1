@@ -918,6 +918,10 @@ function Invoke-RemoteAccessReview {
     Set-CaseStepPercent 'Event logs and core evidence' 82 'Gathering current inventory (programs, services, tasks)'
     Write-Host 'Gathering current inventory ...'
     $inventory=Add-InventoryExpectations (Get-CurrentInventory) $Baseline
+    Set-CaseStepPercent 'Event logs and core evidence' 85 'Listing what starts automatically (read only)'
+    Write-Host 'Listing what starts automatically ...'
+    try {$pc=Save-TcPersistCollect $folder;$coverage.Add([pscustomobject][ordered]@{Source='What starts automatically';Log='';Status=$(if($pc.Failed.Count){'Partial'}else{'Collected'});Enabled='';OldestRetainedUtc='';NewestRetainedUtc='';WindowCoverage='Current state only';Collected=$pc.Count;ParseErrors=0;Limited=$false;Evtx='';Detail=$(if($pc.Failed.Count){'Not read: '+($pc.Failed -join ', ')}else{'persistence.json'})})}
+    catch {$coverage.Add([pscustomobject][ordered]@{Source='What starts automatically';Log='';Status='Unavailable or failed';Enabled='';OldestRetainedUtc='';NewestRetainedUtc='';WindowCoverage='';Collected=0;ParseErrors=0;Limited=$false;Evtx='';Detail=$_.Exception.Message})}
     Set-CaseStepPercent 'Event logs and core evidence' 88 'Copying antivirus and remote-tool vendor logs'
     Write-Host 'Copying known vendor logs (unfiltered snapshots) ...'
     $vendorLogs=@(Copy-ReviewVendorLogs $folder)
@@ -964,7 +968,7 @@ function Invoke-RemoteAccessReview {
     return $report
 }
 
-foreach ($module in @('Pdf-Writer.ps1','Case-Progress.ps1','V3-Evidence.ps1','V3-Scans.ps1','V3-Report.ps1','V35-Addons.ps1','V4-Correlation.ps1','V45-Rsa.ps1','V46-Tamper.ps1','V52-Malwarebytes.ps1','V72-Pack.ps1','V72-Exceptions.ps1','V72-Security.ps1','V72-Deleted.ps1','V5-Forensic.ps1','V5-Report.ps1')) {. (Join-Path $reviewScriptDirectory $module)}
+foreach ($module in @('Pdf-Writer.ps1','Case-Progress.ps1','V3-Evidence.ps1','V3-Scans.ps1','V3-Report.ps1','V35-Addons.ps1','V4-Correlation.ps1','V45-Rsa.ps1','V46-Tamper.ps1','V52-Malwarebytes.ps1','V72-Pack.ps1','V72-Exceptions.ps1','V72-Security.ps1','V72-Deleted.ps1','V5-Forensic.ps1','V5-Report.ps1','V74-Persistence.ps1')) {. (Join-Path $reviewScriptDirectory $module)}
 
 if ($env:OS -ne 'Windows_NT') {throw 'This collector must run on the Windows computer being examined.'}
 if (-not $Start) {$Start=Read-Host 'Start (local time, yyyy-MM-dd HH:mm)'}

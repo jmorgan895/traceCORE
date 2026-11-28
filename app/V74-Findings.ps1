@@ -62,6 +62,15 @@ function Get-TcCaseRecordCandidates {
             }
         }
     }
+    if(Get-Command Get-TcPersistModel -ErrorAction SilentlyContinue){
+        try{$pe=Get-TcPersistModel $C $m}catch{$pe=$null}
+        if($null -ne $pe -and -not $pe.NoRun){
+            foreach($x in @($pe.Items | Where-Object {@('review','notyours','unknown') -contains [string]$_.Status})){$rec=$pe.Recs[[string]$x.Rec]
+                $raw=@(@($rec.Rows) | ForEach-Object {New-TcKV ([string]$_[0]) ([string]$_[1])})
+                $out.Add([pscustomobject]@{Ref=(ConvertTo-TcRecRef 'persist' ($pe.Run+'#'+[string]$x.Id));Kind='Startup item';When=([string]$x.When).Replace('T',' ');Source=('Startup items - '+[string]$rec.Title);What=([string]$x.Name+' - '+[string]$x.Cmd);Raw=$raw})
+            }
+        }
+    }
     $ed=Join-Path $C.Path 'email'
     if(Test-Path -LiteralPath $ed){foreach($d in @(Get-ChildItem -LiteralPath $ed -Directory)){
         $rj=Join-Path $d.FullName 'report.json';if(-not (Test-Path -LiteralPath $rj)){continue};$rep=Read-TcJsonFile $rj

@@ -2,6 +2,14 @@
 
 ## Unreleased (7.4 work)
 
+- **Startup items (persistence explorer)**: a new screen per case listing everything set to start automatically in 12
+  places Windows starts programs from (Run keys, services, scheduled tasks, startup folders, WMI subscriptions,
+  Winlogon, Image File Execution Options, per-user COM overrides, BITS jobs, browser extensions, Office add-ins, LSA,
+  AppInit and print monitors). Each item is checked for its signature and hash, compared with the client's IT profiles,
+  and given plain reasons when it needs review: encoded or hidden PowerShell, Windows look-alikes outside the Windows
+  folder, unsigned programs in folders any program can write to, fake Microsoft tasks, sign-in screen back doors,
+  extensions outside the web store that read every site. Microsoft items are kept but shown quietly. Collected read
+  only by the incident trace into persistence.json; older traces fall back to what they kept.
 - **Remote access audit**: a new screen per case listing every remote tool the incident trace found (catalog
   remote-support tools, Quick Assist, Remote Desktop), each checked against the client's IT profiles: your IT, same
   product but not your instance, not in your IT, or built into Windows. For the selected tool: instance, signer, state,
