@@ -34,7 +34,7 @@ this PC and when", and everyday IT health checks. We use it ourselves and give i
 | **Computer usage timeline** | For one user and a period: when the computer was in use, which programs and websites were in front, and a check against a claimed schedule. |
 | **Evidence timeline** | Bring in sign-in logs, phone records and statements (files or screenshots, read with OCR) and build one timeline that compares them. |
 | **Case timeline** | One case folder: add evidence and collection runs, let traceCORE draft the timeline, review every row, and publish versioned PDFs with an evidence index. |
-| **Incident trace** | Remote-access tools, sign-ins, browser, email and Teams traces, deleted files, security software and malware history, compared with bank or provider records, sealed with a chain of custody. |
+| **Incident trace** | Starts with live response (running programs, connections, signed-in users, DNS and ARP caches, services and drivers) before anything else touches the computer; optional memory capture. Then remote-access tools, sign-ins, browser, email and Teams traces, deleted files, security software and malware history, compared with bank or provider records, sealed with a chain of custody. |
 | **Unified timeline** | Every source in one sorted timeline per case: sign-ins, remote sessions, programs, files created, renamed and deleted, startup items, email, bank and phone records. Filter, search, zoom by the hour, pin and note what matters. Clock changes and back-dated files are flagged, never silently corrected. |
 | **Evidence pack** | One click writes a pack for police or an insurer: the full timeline (CSV), a PDF of the key records with your notes, every source file with its SHA-256, the custody log, and a SHA256SUMS file to check it all. |
 | **Offline examination** | Unlock BitLocker, copy evidence and run the health check on a Windows disk that is not running (boot the drive with Windows PE). |
@@ -48,6 +48,8 @@ this PC and when", and everyday IT health checks. We use it ourselves and give i
   tools run on copies.
 - **Hashed as it goes.** Every collected file is fingerprinted (SHA-256) and packed into verified ZIPs with a
   manifest, so a 128 GB drive holds the evidence and the original disk stays untouched.
+- **Every collection is recorded.** Each live response or memory capture gets an acquisition record (who, when,
+  how, tool hash, every file's SHA-256, and whether it changed the PC), added to the case custody log.
 - **It says what it could not see.** Gaps, partial steps and limits are printed in the report rather than hidden.
 - **No secrets decrypted.** Password stores and authenticator tokens are hashed and listed, never opened.
 - **Logs you can send.** Diagnostics > Save diagnostics makes a ZIP of the logs only, for support.
@@ -74,7 +76,7 @@ have; on Windows PE traceCORE opens its classic windows instead.
 
 ## Optional tools from their makers
 
-Four programs cannot be shipped in a free download. traceCORE gets them for you, from their makers, when you ask:
+Some programs cannot be shipped in a free download, or are kept out of it on purpose. traceCORE gets them for you, from their makers, when you ask:
 open **Settings > Components**, accept the maker's licence and click **Download**. Every file is checked (signature
 or published SHA-256) when it arrives and again before every run, and is stored on the drive so it stays portable.
 
@@ -84,6 +86,7 @@ or published SHA-256) when it arrives and again before every run, and is stored 
 | Velociraptor | AGPL-3.0 | fallback raw NTFS copies |
 | libpff | LGPL-3.0 | reading classic Outlook PST/OST files |
 | bulk_extractor | GPL-3.0 | page-file memory remnants |
+| WinPmem | Apache-2.0; kept optional because memory capture changes the PC | memory capture (RAM), off by default |
 
 Everything else (Eric Zimmerman's tools, Hindsight, SQLite Dissect, CCL Chromium Reader, YARA, Tesseract, private
 Python and .NET runtimes) is in the release ZIP under its own licence; see `app/THIRD-PARTY-NOTICES.txt`.

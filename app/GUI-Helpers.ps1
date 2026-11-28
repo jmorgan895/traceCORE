@@ -70,6 +70,7 @@ function New-GuiJob {
         $request | Add-Member NoteProperty SkipAddons (-not [bool]$Case.RunAddons)
         $request | Add-Member NoteProperty NoHostChanges (-not [bool]$Case.DeepCollection)
         $request | Add-Member NoteProperty CreatePackage ([bool]$Case.CreatePackage)
+        if($Case.PSObject.Properties['MemoryCapture']){$request | Add-Member NoteProperty MemoryCapture ([bool]$Case.MemoryCapture)}
         if($Case.PSObject.Properties['BankSessionsPath'] -and $Case.BankSessionsPath){$request | Add-Member NoteProperty BankSessionsPath ([string]$Case.BankSessionsPath)}
         if($Case.PSObject.Properties['V5'] -and $Case.V5){$request | Add-Member NoteProperty V5 $Case.V5}
         if($Case.PSObject.Properties['Preset'] -and $Case.Preset){$request | Add-Member NoteProperty Preset ([string]$Case.Preset)}

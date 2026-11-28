@@ -204,6 +204,7 @@ function Add-TcTimelineRunParts {
     $mft=@(Find-TcTlFile $Run '*MFTECmd*Output*.csv');if($mft.Count){& $add 'Files created ($MFT, MFTECmd)' {ConvertFrom-TcMftecmd $Case $mft[0].FullName 'Laptop $MFT'}}else{$Parts.Add([pscustomobject]@{Part='Files created ($MFT, MFTECmd)';Records='not read: the forensic toolkit did not run MFTECmd'})}
     $am=@(Find-TcTlFile $Run 'Amcache.hve');if($am.Count){& $add 'Programs Windows recorded (Amcache)' {ConvertFrom-TcAmcache $Case $am[0].FullName 'Laptop Amcache'}}
     $pj=@(Find-TcTlFile $Run 'persistence.json' 1);if($pj.Count){& $add 'Startup items first seen' {ConvertFrom-TcPersistTimeline $Case $pj[0].FullName 'Laptop startup items'}}
+    if(Get-Command ConvertFrom-TcLiveTimeline -ErrorAction SilentlyContinue){if(Test-Path -LiteralPath (Join-Path $Run 'live-response')){& $add 'Live response: running, connected and signed in at collection' {ConvertFrom-TcLiveTimeline $Case $Run 'Laptop live response'}}}
     $have=@($Recs | Where-Object {[string]$_.Kind -eq 'Remote session' -and [string]$_.Action -match '^(AnyDesk|TeamViewer)'})
     if(-not $have.Count){& $add 'AnyDesk and TeamViewer connection logs' {ConvertFrom-TcRemoteLogs $Case $Run 'Laptop remote-tool logs'}}
     $ev=Join-Path $Run 'events.csv';$changes=@();if(Test-Path -LiteralPath $ev){$changes=@(Get-TcClockChanges $ev)}
@@ -269,6 +270,7 @@ function Invoke-UiTimelineBuild {
         catch{$runs.Add([pscustomobject]@{Run=$d.Name;Records=0;Parts=@([pscustomobject]@{Part='Run';Records=('failed: '+$_.Exception.Message)})})}
     }
     $em=@(Add-TcCaseEmailTimeline $m $c)
+    if(Get-Command Sync-TcAcquisitions -ErrorAction SilentlyContinue){try{[void](Sync-TcAcquisitions $c)}catch{}}
     $counts=@(Update-RcRecords $m)
     $n=Update-TcTimelineIndex $m
     try{[void](Add-TcCustody $c.Path 'Timeline built' ([string]$runs.Count+' run(s), '+[string]$n+' records indexed') '')}catch{}
@@ -363,6 +365,12 @@ function Invoke-UiTimelineExport {
         foreach($x in @($cvm.Av)){$cr.Add([pscustomobject]@{Area='Security software';Item=$x.Tool;Status=$x.State;Result=$x.Result;From=$x.When;To='';Detail=((@($x.Rows) | ForEach-Object {$_[0]+': '+$_[1]}) -join '; ');Advice=$x.Product})}
         $cr | Export-Csv -LiteralPath (Join-Path $dir 'coverage.csv') -NoTypeInformation -Encoding UTF8
     }
+    $acqs=New-Object 'System.Collections.Generic.List[object]'
+    if(Get-Command Read-TcAcquisitions -ErrorAction SilentlyContinue){try{[void](Sync-TcAcquisitions $c)}catch{}
+        foreach($d in (Get-TcCaseRunFolders $c)){foreach($a in (Read-TcAcquisitions $d.FullName)){
+            $fl=@(@(Get-TcTlP $a 'Files' @()) | ForEach-Object {$_});if(-not $fl.Count){$fl=@([pscustomobject]@{File='';Sha256=''})}
+            foreach($f in $fl){$acqs.Add([pscustomobject]@{Acquisition=[string]$a.Id;Kind=[string]$a.Kind;Computer=[string]$a.Computer;Operator=[string]$a.Operator;StartUtc=[string]$a.StartUtc;EndUtc=[string]$a.EndUtc;Method=[string]$a.Method;Tool=[string](Get-TcTlP $a 'Tool' '');ChangedThePc=[string](Get-TcTlP $a 'ChangedThePc' '');File=$(if([string]$f.File){'runs\'+$d.Name+'\'+[string]$f.File}else{''});Sha256=[string]$f.Sha256;Notes=((@(Get-TcTlP $a 'Notes' @())) -join '; ')})}}}}
+    if($acqs.Count){$acqs | Export-Csv -LiteralPath (Join-Path $dir 'acquisitions.csv') -NoTypeInformation -Encoding UTF8}
     $cu=Read-TcCustody $c.Path;if(Test-Path -LiteralPath (Join-Path $c.Path 'custody.jsonl')){Copy-Item -LiteralPath (Join-Path $c.Path 'custody.jsonl') -Destination (Join-Path $dir 'custody.jsonl')}
     # key records: pinned first, then records the timeline flagged (clock, back-dated, held), at most 400
     $pinned=@($marks.Keys | Where-Object {[bool](Get-TcTlP $marks[$_] 'Pinned' $false)})
@@ -379,6 +387,9 @@ function Invoke-UiTimelineExport {
         Add-PdfParagraph $D ('A timeline of '+$n+' records gathered by traceCORE from '+@(Get-TcCaseRunFolders $c).Count+' collection run(s) and the matter''s outside sources, for '+[string]$c.Name+'. Times are shown in '+$zw+' time; every record also keeps its UTC time and the time exactly as its source showed it. Nothing in the evidence was changed: notes and pins are the examiner''s, kept beside the records.')
         Add-PdfParagraph $D ('Matter period: '+[string](Get-TcTlP $m 'PeriodStart' '')+' to '+[string](Get-TcTlP $m 'PeriodEnd' '')+'. Authority: '+(Format-TcAuthorityText $auth)+'. Consent: '+(Format-TcConsentText $cons)+'.')
         Add-PdfParagraph $D ('Custody log: '+$cu.Count+' entries, '+$(if($cu.Ok){'hash chain checks out'}else{'CHAIN BROKEN at entry '+$cu.BrokenAt+': '+$cu.Problem})+'. Source files hashed: '+$src.Count+'. Every file in this pack is listed with its SHA-256 in SHA256SUMS.txt.')
+        if($acqs.Count){Add-PdfHeading $D 'How the evidence was collected'
+            foreach($g in @($acqs | Group-Object Acquisition)){$a=$g.Group[0];Add-PdfParagraph $D ($a.Kind+' on '+$a.Computer+', '+$a.StartUtc+' to '+$a.EndUtc+' UTC, by '+$a.Operator) 9.5 '#123047' $true 0 2
+                Add-PdfParagraph $D ($a.Method+'. Tool: '+$a.Tool+'. '+@($g.Group | Where-Object {$_.File}).Count+' file(s), each listed with its SHA-256 in acquisitions.csv.'+$(if($a.Notes){' '+$a.Notes}else{''})) 8.5 '#536677' $false 10 6}}
         Add-PdfHeading $D ('Records the examiner pinned ('+$rows.Count+')')
         if(-not $rows.Count){Add-PdfParagraph $D 'None pinned.'}
         foreach($r in $rows){$mk=$marks[$r[12]]
@@ -412,6 +423,7 @@ function Invoke-UiTimelineExport {
         ('  timeline.csv         all '+$n+' records, oldest first: time, UTC, what happened, account, source and where in it, record ID'),
         '  sources-sha256.csv   every source file the timeline was built from, with size and SHA-256',
         '  coverage.csv         how far back each source reached, which logging was off, what the security software did',
+        '  acquisitions.csv     each collection (live response, memory capture): method, tool, operator, times, files and SHA-256',
         '  custody.jsonl        the case custody log (hash-chained: each entry includes the hash of the one before)',
         '  SHA256SUMS.txt       SHA-256 of every file in this folder','',
         'Notes',

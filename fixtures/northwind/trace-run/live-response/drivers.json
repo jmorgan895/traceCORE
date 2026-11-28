@@ -1,0 +1,10 @@
+[
+ {
+  "Name": "hidrv",
+  "DisplayName": "hidrv",
+  "Path": "C:\\Windows\\Temp\\hidrv.sys",
+  "Sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+  "Signer": "",
+  "SignStatus": "NotSigned"
+ }
+]

@@ -907,6 +907,19 @@ function Invoke-RemoteAccessReview {
     $evtxFolder=Join-Path $folder 'evtx';[void](New-Item -Path $evtxFolder -ItemType Directory)
     $all=New-Object 'System.Collections.Generic.List[object]'
     $coverage=New-Object 'System.Collections.Generic.List[object]'
+    # 7.4: live response first, before any log is read (what is running, connected and signed in is gone at restart)
+    $req=$null;try{$rq=Join-Path $Destination 'request.json';if(Test-Path -LiteralPath $rq){$req=Get-Content -LiteralPath $rq -Raw | ConvertFrom-Json}}catch{}
+    $examiner='';if($null -ne $req -and $req.PSObject.Properties['Examiner']){$examiner=[string]$req.Examiner}
+    Set-CaseStepPercent 'Event logs and core evidence' 0 'Live response: what is running, connected and signed in right now'
+    Write-Host 'Live response (first): processes, connections, DNS cache, sessions, services, drivers ...'
+    try{$lr=Save-TcLiveResponse $folder $examiner;$coverage.Add([pscustomobject][ordered]@{Source='Live response';Log='';Status=$(if(@($lr.Notes).Count){'Partial'}else{'Collected'});Enabled='';OldestRetainedUtc=$lr.StartUtc;NewestRetainedUtc=$lr.EndUtc;WindowCoverage='At collection';Collected=[int]$lr.Counts.Processes;ParseErrors=0;Limited=$false;Evtx='';Detail=('live-response folder; '+(@($lr.Notes) -join '; '))})}
+    catch{$coverage.Add([pscustomobject][ordered]@{Source='Live response';Log='';Status='Unavailable or failed';Enabled='';OldestRetainedUtc='';NewestRetainedUtc='';WindowCoverage='';Collected=0;ParseErrors=0;Limited=$false;Evtx='';Detail=$_.Exception.Message})}
+    if($null -ne $req -and $req.PSObject.Properties['MemoryCapture'] -and [bool]$req.MemoryCapture){
+        Set-CaseStepPercent 'Event logs and core evidence' 1 'Memory capture (WinPmem): copying all of RAM to the drive'
+        Write-Host 'Memory capture (WinPmem) ...'
+        try{$mc=Save-TcMemoryCapture $folder $examiner (Get-ReviewIsAdmin);$coverage.Add([pscustomobject][ordered]@{Source='Memory capture';Log='';Status=$(if($mc.Kind -like '*skipped*'){'Skipped'}else{'Collected'});Enabled='';OldestRetainedUtc=$mc.StartUtc;NewestRetainedUtc=$mc.EndUtc;WindowCoverage='At collection';Collected=@($mc.Files).Count;ParseErrors=0;Limited=$false;Evtx='';Detail=(@($mc.Notes) -join '; ')})}
+        catch{$coverage.Add([pscustomobject][ordered]@{Source='Memory capture';Log='';Status='Unavailable or failed';Enabled='';OldestRetainedUtc='';NewestRetainedUtc='';WindowCoverage='';Collected=0;ParseErrors=0;Limited=$false;Evtx='';Detail=$_.Exception.Message})}
+    }
     $discovery=Get-ScreenConnectSpecs
     $avDiscovery=Get-V3AVSpecs
     $specList=@(@(Get-ReviewSpecs)+@($discovery.Specs)+@($avDiscovery.Specs));$specNo=0
@@ -973,7 +986,7 @@ function Invoke-RemoteAccessReview {
     return $report
 }
 
-foreach ($module in @('Pdf-Writer.ps1','Case-Progress.ps1','V3-Evidence.ps1','V3-Scans.ps1','V3-Report.ps1','V35-Addons.ps1','V4-Correlation.ps1','V45-Rsa.ps1','V46-Tamper.ps1','V52-Malwarebytes.ps1','V72-Pack.ps1','V72-Exceptions.ps1','V72-Security.ps1','V72-Deleted.ps1','V5-Forensic.ps1','V5-Report.ps1','V74-Persistence.ps1','V74-Timeline.ps1','V74-Coverage.ps1')) {. (Join-Path $reviewScriptDirectory $module)}
+foreach ($module in @('Pdf-Writer.ps1','Case-Progress.ps1','V3-Evidence.ps1','V3-Scans.ps1','V3-Report.ps1','V35-Addons.ps1','V4-Correlation.ps1','V45-Rsa.ps1','V46-Tamper.ps1','V52-Malwarebytes.ps1','V72-Pack.ps1','V72-Exceptions.ps1','V72-Security.ps1','V72-Deleted.ps1','V5-Forensic.ps1','V5-Report.ps1','V74-Persistence.ps1','V74-Timeline.ps1','V74-Coverage.ps1','V74-LiveResponse.ps1')) {. (Join-Path $reviewScriptDirectory $module)}
 
 if ($env:OS -ne 'Windows_NT') {throw 'This collector must run on the Windows computer being examined.'}
 if (-not $Start) {$Start=Read-Host 'Start (local time, yyyy-MM-dd HH:mm)'}

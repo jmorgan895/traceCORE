@@ -1015,6 +1015,7 @@
             <div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start;">
               <section aria-label="What should be checked?" style="flex: 2 1 480px; min-width: 0; background: #ffffff; border-radius: 18px; padding: 24px; display: flex; flex-direction: column; gap: 16px; box-sizing: border-box;">
                 <h2 style="margin: 0; font-size: 17px; font-weight: 600;">What should be checked?</h2>
+                <div style="display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border-radius: 10px; background: #e8f1fc; color: #0858b3; font-size: 13px; line-height: 18px;"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="flex: none; margin-top: 1px;"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span><b>Live response always runs first.</b> Before anything else touches this computer, traceCORE records what is running, open network connections, who is signed in, DNS and ARP caches, routes, shares, services and drivers. Read only; every file is fingerprinted and listed in the case's acquisition record.</span></div>
                 <sc-for list="{{fChecks}}" as="fc" hint-placeholder-count="6">
                   <label style="display: flex; align-items: flex-start; gap: 10px; padding: 8px 0; border-top: 1px solid #e5e5ea;">
                     <input type="checkbox" checked="{{fc.on}}" disabled="{{fc.disabled}}" onChange="{{fc.toggle}}" style="width: 18px; height: 18px; accent-color: #0a6cdb; flex: none; margin: 1px 0 0; margin-top: 3px;">
@@ -1804,6 +1805,14 @@
 
           <section aria-label="Tool" style="flex: 1 1 560px; min-width: 0; min-height: 0; overflow-y: auto; padding: 22px 28px; display: flex; flex-direction: column; gap: 16px; background: #f2f2f7;">
             <div style="{{raBanner.style}}"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="flex: none;"><path d="{{raBanner.icon}}"/></svg><span>{{raBanner.text}}</span></div>
+            <sc-if value="{{raHasRunning}}" hint-placeholder-val="{{ true }}"><section aria-label="Running when traceCORE arrived" style="flex: none; display: flex; flex-direction: column; border-radius: 14px; background: #ffffff; border: 1px solid #f3c7c2;">
+              <div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; padding: 12px 16px 6px;"><span style="font-size: 12px; font-weight: 700; letter-spacing: 0.04em; color: #a11b12;">RUNNING WHEN TRACECORE ARRIVED</span><span style="font-size: 12px; color: #636366;">{{raRunningTaken}}</span></div>
+              <sc-for list="{{raRunning}}" as="rn" hint-placeholder-count="2"><div style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 4px 12px; padding: 8px 16px; border-top: 1px solid #f7e1de; font-size: 13px; line-height: 18px;">
+                <div style="display: flex; flex-direction: column; gap: 2px;"><span style="font-weight: 600;">{{rn.app}}</span><span style="color: #636366;">{{rn.proc}}</span></div>
+                <span style="{{rn.connStyle}}">{{rn.conn}}</span>
+              </div></sc-for>
+              <div style="padding: 8px 16px 12px; border-top: 1px solid #f7e1de; font-size: 12px; line-height: 17px; color: #636366;">From the live response, taken before anything else on this computer. An open connection means someone may still be connected.</div>
+            </section></sc-if>
             <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px;">
               <div style="flex: 1 1 320px; display: flex; flex-direction: column; gap: 4px;"><h2 style="margin: 0; font-size: 22px; font-weight: 700;">{{raName}}</h2><span style="{{raVerdictStyle}}">{{raVerdictText}}</span></div>
               <button onClick="{{raMakeFinding}}" style="min-height: 44px; padding: 0 22px; border-radius: 999px; border: 0; background: #0a6cdb; color: #ffffff; font-weight: 600;">Make a finding…</button>

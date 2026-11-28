@@ -236,6 +236,7 @@ var F_STEP_NAMES = ['Case and people', 'Dates', 'Checks', 'Review and run', 'Pro
 var F_CHECKS = [
   { id: 'Core', name: 'Browsers, all users, remote tools, ClickFix, proxies, known-bad files, RSA app', plain: 'Needed by most checks below.', on: true, locked: true },
   { id: 'Deep', name: 'Shadow copies for locked files, logged-off users, Sysinternals', plain: 'All logged.', on: true, sys: true },
+  { id: 'MemoryCapture', name: 'Memory capture (RAM)', plain: 'Copies all of memory to the drive with WinPmem, after live response. Loads a signed driver for the capture and removes it after; Windows records that (System 7045). Off unless you choose it. Needs administrator and free space of RAM + 1 GB.', on: false },
   { id: 'Defender', name: 'Built-in Microsoft Defender custom scan of the scan folder', plain: 'No clean-up requested.', on: true },
   { id: 'Yara', name: 'Bundled YARA rules on the scan folder', plain: 'About 1,800 malware rules; the rule author is shown with every match.', on: false },
   { id: 'Deleted', name: 'Files deleted in the case period', plain: 'Change journal, file table and Recycle Bin. History, user files, temp files and programs are recovered where possible (Recycle Bin, shadow copies, free clusters); routine updates are summarized.', on: true },
@@ -479,7 +480,7 @@ var PE_RECS = {
   pr5: ['Browser extension', [['Source', 'runs\\20261125-1349\\browser\\Chrome\\Default\\Preferences (copy)'], ['Extension ID', 'jhd…kqp'], ['Name', 'PDF Helper'], ['Install source', 'External (not the Web Store)'], ['Permissions', '<all_urls>, tabs, webRequest'], ['Installed (UTC)', '2026-11-02 21:30:05']]]
 };
 var PE_STATUS = { review: ['Needs review', '#a11b12', '#fdecea'], notyours: ['Not your instance', '#a11b12', '#fdecea'], unknown: ['Unknown publisher', '#5c3b00', '#fff4e5'], known: ['Known vendor', '#3c3c43', '#e5e5ea'], yours: ['Your IT', '#3c3c43', '#e5e5ea'], microsoft: ['Microsoft', '#636366', '#f2f2f7'] };
-var RA_SAMPLE = { caseName: 'WORKSTATION-01 – incident trace', window: ['2026-11-02T00:00', '2026-11-05T23:59'], axis: ['2026-10-28T00:00', '2026-11-08T00:00'], windowLabel: 'Incident window 2–5 Nov',
+var RA_SAMPLE = { caseName: 'WORKSTATION-01 – incident trace', runningTaken: '2026-11-07T14:20', running: [{ app: 'AnyDesk', process: 'AnyDesk.exe', path: 'C:\\Users\\dbach\\Downloads\\AnyDesk.exe', pid: 5120, started: '2026-11-07T09:02', connections: ['198.51.100.77:6568'], verdict: 'not-yours' }, { app: 'ScreenConnect', process: 'ScreenConnect.ClientService.exe', pid: 2244, started: '2026-11-06T08:11', connections: [], verdict: 'yours' }], window: ['2026-11-02T00:00', '2026-11-05T23:59'], axis: ['2026-10-28T00:00', '2026-11-08T00:00'], windowLabel: 'Incident window 2–5 Nov',
   scope: 'This computer · 28 Oct – 7 Nov 2026 · every remote tool in the catalog, Remote Desktop, Quick Assist, WinRM and SSH', profiles: 'Compared with: Elemental Enterprise – MSP (default). Change in the client\'s IT profiles.',
   tools: [
     { id: 'sc2', group: 'Remote tools', name: 'ScreenConnect', verdict: 'not-yours', instance: 'relay attacker-relay.screenconnect.com · thumbprint 9b17…0c44', signer: 'ConnectWise, LLC (valid)', state: 'Installed 2 Nov 4:12 PM · still installed', how: 'Installer from Downloads, run by user1',
@@ -1668,6 +1669,10 @@ class Component extends DCLogic {
         return { src: x[1], what: x[2], dot: 'flex: none; width: 10px; height: 10px; border-radius: 50%; margin-top: 4px; background: ' + (x[0] === 'ok' ? '#34c759' : '#c6c6c8') + ';', pick: function () { if (x[3]) { self.setState({ raRec: x[3] }); } },
           style: 'width: 100%; display: grid; grid-template-columns: 14px 180px minmax(0, 1fr); gap: 10px; align-items: baseline; padding: 10px 20px; border: 0; border-top: 1px solid #f0f0f3; text-align: left; font-size: 13px; line-height: 18px; ' + (on ? 'background: #e8f1fc;' : 'background: transparent;') + (x[3] ? '' : ' color: #636366;') }; }) : [],
       raRecTitle: raR ? raR[0] : 'Pick a session or a source', raRecRows: raR ? raR[1].map(function (r) { return { k: r[0], v: r[1], style: /ImagePath|SHA|HostUrl|Record/.test(r[0]) ? 'font-family: ui-monospace, Consolas, monospace; font-size: 12px;' : (r[0] === 'IT profile check' ? 'font-weight: 600; color: ' + (/does not/.test(r[1]) ? '#a11b12' : '#1c6b31') + ';' : '') }; }) : [],
+      raHasRunning: !!(RAX.running && RAX.running.length), raRunningTaken: RAX.runningTaken ? 'Live response ' + raFmt(RAX.runningTaken) : '',
+      raRunning: (RAX.running || []).map(function (x) { var c = x.connections || [];
+        return { app: x.app + (x.verdict === 'yours' ? ' · your IT' : x.verdict ? '' : ' · more than one copy found; the path shows which one'), proc: (x.path || x.process) + ' · PID ' + x.pid + (x.started ? ' · running since ' + raFmt(x.started) : ''), conn: c.length ? 'Connected to ' + c.join(', ') : 'Running, no open connection',
+          connStyle: 'font-family: ui-monospace, Consolas, monospace; font-size: 12px; color: ' + (c.length && x.verdict !== 'yours' ? '#a11b12; font-weight: 700;' : '#3c3c43;') }; }),
       raMakeFinding: function () { if (raCur) { self.raMakeFinding(raCur, inWin); } },
       cmRemote: function () { self.raOpen(cmM, cmK); }
     };

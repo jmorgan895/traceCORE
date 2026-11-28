@@ -1,0 +1,80 @@
+[
+ {
+  "Pid": 4,
+  "ParentPid": 0,
+  "Name": "System",
+  "Path": "",
+  "CommandLine": "",
+  "Owner": "",
+  "SessionId": 1,
+  "StartUtc": "2026-11-25 12:00:01",
+  "Sha256": "",
+  "Signer": "",
+  "SignStatus": ""
+ },
+ {
+  "Pid": 812,
+  "ParentPid": 640,
+  "Name": "svchost.exe",
+  "Path": "C:\\Windows\\System32\\svchost.exe",
+  "CommandLine": "C:\\Windows\\system32\\svchost.exe -k netsvcs",
+  "Owner": "NT AUTHORITY\\SYSTEM",
+  "SessionId": 1,
+  "StartUtc": "2026-11-25 12:00:09",
+  "Sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "Signer": "Microsoft Windows",
+  "SignStatus": "Valid"
+ },
+ {
+  "Pid": 5120,
+  "ParentPid": 4400,
+  "Name": "AnyDesk.exe",
+  "Path": "C:\\Users\\user1\\Downloads\\AnyDesk.exe",
+  "CommandLine": "\"C:\\Users\\user1\\Downloads\\AnyDesk.exe\" --control",
+  "Owner": "WORKSTATION-01\\user1",
+  "SessionId": 1,
+  "StartUtc": "2026-11-25 17:58:40",
+  "Sha256": "ad11ad11ad11ad11ad11ad11ad11ad11ad11ad11ad11ad11ad11ad11ad11ad11",
+  "Signer": "AnyDesk Software GmbH",
+  "SignStatus": "Valid"
+ },
+ {
+  "Pid": 2204,
+  "ParentPid": 640,
+  "Name": "ScreenConnect.ClientService.exe",
+  "Path": "C:\\Program Files (x86)\\ScreenConnect Client (9b17aa00bb110c44)\\ScreenConnect.ClientService.exe",
+  "CommandLine": "\"...ScreenConnect.ClientService.exe\" \"?e=Access&y=Guest&h=attacker-relay.screenconnect.com&p=443\"",
+  "Owner": "NT AUTHORITY\\SYSTEM",
+  "SessionId": 1,
+  "StartUtc": "2026-11-25 12:00:30",
+  "Sha256": "8f218f218f218f218f218f218f218f218f218f218f218f218f218f218f218f21",
+  "Signer": "ConnectWise, LLC",
+  "SignStatus": "Valid"
+ },
+ {
+  "Pid": 6010,
+  "ParentPid": 4400,
+  "Name": "svchost.exe",
+  "Path": "C:\\Users\\user1\\AppData\\Roaming\\Microsoft\\updater\\svchost.exe",
+  "CommandLine": "C:\\Users\\user1\\AppData\\Roaming\\Microsoft\\updater\\svchost.exe",
+  "Owner": "WORKSTATION-01\\user1",
+  "SessionId": 1,
+  "StartUtc": "2026-11-25 12:01:15",
+  "Sha256": "3c9a3c9a3c9a3c9a3c9a3c9a3c9a3c9a3c9a3c9a3c9a3c9a3c9a3c9a3c9a3c9a",
+  "Signer": "",
+  "SignStatus": "NotSigned"
+ },
+ {
+  "Pid": 7000,
+  "ParentPid": 4400,
+  "Name": "powershell.exe",
+  "Path": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+  "CommandLine": "powershell.exe -File E:\\traceCORE\\app\\Run-Collection.ps1",
+  "Owner": "WORKSTATION-01\\tech",
+  "SessionId": 1,
+  "StartUtc": "2026-11-25 18:48:50",
+  "Sha256": "cc33cc33cc33cc33cc33cc33cc33cc33cc33cc33cc33cc33cc33cc33cc33cc33",
+  "Signer": "Microsoft Windows",
+  "SignStatus": "Valid"
+ }
+]

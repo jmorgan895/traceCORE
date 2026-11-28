@@ -135,6 +135,15 @@ function Get-TcCoverageModel {
     $fw=@(Get-TcCvList (Get-TcCvP $rd 'Firewall' $null))
     if($fw.Count){$on=@($fw | Where-Object {[string]$_.LogAllowed -eq 'True' -or [string]$_.LogBlocked -eq 'True'})
         & $addSrc 'Firewall' 'Firewall log' 'Connections allowed and blocked' $(if($on.Count){'ok'}else{'off'}) $null $null @(@('Profiles',((@($fw | ForEach-Object {[string]$_.Profile+': '+$(if([string]$_.LogAllowed -eq 'True' -or [string]$_.LogBlocked -eq 'True'){'on'+$(if([string]$_.LogBlocked -eq 'True' -and [string]$_.LogAllowed -ne 'True'){' (blocked only)'}else{''})}else{'off'})})) -join ' / ')),@('Log file',[string]$fw[0].File)) $(if($on.Count){'Logging on (retention not measured)'}else{'Logging switched off'})}
+    if(Get-Command Read-TcAcquisitions -ErrorAction SilentlyContinue){
+        $aq=@(Read-TcAcquisitions $dir);$lr=@($aq | Where-Object {[string]$_.Kind -eq 'Live response'});$mc=@($aq | Where-Object {[string]$_.Kind -like 'Memory capture*'})
+        if($lr.Count){$x=$lr[-1];$cn=$x.Counts
+            & $addSrc 'Live' 'Live response' 'Running programs, connections, sessions at collection' 'ok' $null $null @(@('Taken',([string]$x.StartUtc+' to '+[string]$x.EndUtc+' UTC by '+[string]$x.Operator)),@('Captured',('{0} programs, {1} connections, {2} DNS entries, {3} sessions, {4} drivers' -f [int](Get-TcCvP $cn 'Processes' 0),[int](Get-TcCvP $cn 'Connections' 0),[int](Get-TcCvP $cn 'DnsCache' 0),[int](Get-TcCvP $cn 'Sessions' 0),[int](Get-TcCvP $cn 'Drivers' 0))),@('Not read',((@(Get-TcCvList (Get-TcCvP $x 'Notes' $null))) -join '; ')),@('Method',[string]$x.Method)) 'Taken first, at collection'}
+        else{& $addSrc 'Live' 'Live response' 'Running programs, connections, sessions at collection' 'unknown' $null $null @(,@('State','This trace was made before 7.4 and did not take a live response')) 'Not taken (older trace)'}
+        if($mc.Count){$x=$mc[-1];$ok=([string]$x.Kind -eq 'Memory capture' -and @(Get-TcCvList $x.Files | Where-Object {[string]$_.File -like '*memory.raw'}).Count)
+            & $addSrc 'Memory' 'Memory (RAM)' 'Everything in memory at collection' $(if($ok){'ok'}else{'none'}) $null $null @(@('Result',((@(Get-TcCvList (Get-TcCvP $x 'Notes' $null))) -join '; ')),@('Tool',[string](Get-TcCvP $x 'Tool' '')),@('Taken',([string]$x.StartUtc+' to '+[string]$x.EndUtc+' UTC'))) $(if($ok){'Captured'}else{'Skipped: '+((@(Get-TcCvList (Get-TcCvP $x 'Notes' $null))) -join '; ')})}
+        else{& $addSrc 'Memory' 'Memory (RAM)' 'Everything in memory at collection' 'none' $null $null @(,@('State','Memory capture was not chosen for this trace')) 'Not captured (not chosen)'}
+    }
     $model.Sources=$sources.ToArray()
     # axis: 30 days before the window to the collection day
     $ax0=$(if($null -ne $w0){$w0.AddDays(-30)}else{$(if($null -ne $collected){$collected.AddDays(-60)}else{(Get-Date).ToUniversalTime().AddDays(-60)})})
@@ -197,6 +206,7 @@ function Update-TcCompatibilityRecord {
 function Get-UiCoverage {
     param($A)
     $c=Get-TcCaseObj ([string]$A.Matter) ([string]$A.Case);$m=Get-TcMatter ([string]$A.Matter)
+    if(Get-Command Sync-TcAcquisitions -ErrorAction SilentlyContinue){try{[void](Sync-TcAcquisitions $c)}catch{}}
     $x=Get-TcCoverageModel $c $m
     try{Update-TcCompatibilityRecord $x}catch{}
     return [pscustomobject]@{Json=(ConvertTo-Json -InputObject $x -Depth 8)}

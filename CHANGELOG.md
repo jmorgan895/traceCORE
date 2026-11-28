@@ -2,6 +2,27 @@
 
 ## Unreleased (7.4 work)
 
+- **Live response (always first)**: every incident trace now starts by recording what is happening on the computer
+  right now, before anything else touches it, read only: running programs (with SHA-256 and signer), open network
+  connections and the program behind each, the DNS cache, ARP neighbours, routes, shared folders and open sessions,
+  who is signed in, running services and drivers. Every file is hashed and listed in an acquisition record
+  (acquisitions.jsonl: who, when, how, tool hash, files and their SHA-256s, whether it changed the PC); each
+  acquisition is added to the case custody log once.
+- **Memory capture (optional)**: a new "Memory capture (RAM)" check copies all of memory to the drive with WinPmem
+  4.0 after live response. Off unless the technician chooses it; needs administrator and free space of RAM + 1 GB;
+  the check says why when it cannot run. It is the one step that changes the examined computer (WinPmem loads its
+  signed driver for the capture and removes it; Windows records System 7045), and every record says so. WinPmem is
+  fetched from its maker in Settings > Components and runs only when its SHA-256 matches the one pinned in the
+  components list; it is never in the repositories.
+- **Remote access: "Running when traceCORE arrived"**: remote tools that were running at collection, with their PID,
+  folder, start time and open connections (an open connection means someone may still be connected). When the same
+  product is there twice (your IT and someone else's), the instance ID in the program's folder decides which one is
+  running; each tool's state line now includes the live result.
+- **Timeline**: live response adds "Program running" (at its start time; Microsoft-signed Windows programs left
+  out), "Connection open" and "Signed in at collection" records; they are kept even when outside the matter period.
+- **Coverage page**: lists live response and memory capture as sources, with what was collected or why it was
+  skipped.
+- **Evidence pack**: adds acquisitions.csv and a "How the evidence was collected" section in the PDF.
 - **Signed updates**: releases now carry `update.json` (every part with its SHA-256), an Ed25519 signature by
   Elemental Enterprise (`update.json.sig`) and a bill of materials (`sbom.cdx.json`, CycloneDX 1.5). traceCORE checks
   the signature with its own checker (no extra software) and refuses a release, or a download, that does not match.

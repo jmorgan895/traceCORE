@@ -268,8 +268,10 @@ function Add-RcCollected {
     $recs=@(@($Records) | Where-Object {$_})
     # Collection always covers the whole case period (plus the day after the end, for late records).
     $ps=[string](Get-RcProp $Case 'PeriodStart' '');$pe=[string](Get-RcProp $Case 'PeriodEnd' '')
-    if($ps){$recs=@($recs | Where-Object {[string]$_.Start -ge $ps})}
-    if($pe){$cut=([datetime]::ParseExact($pe,'yyyy-MM-dd',$null)).AddDays(2).ToString('yyyy-MM-dd');$recs=@($recs | Where-Object {[string]$_.Start -lt $cut})}
+    # 7.4: what live response saw at collection is kept whatever the period ("are they still here?").
+    $keep=@('Program running','Connection open','Signed in at collection','Clock check')
+    if($ps){$recs=@($recs | Where-Object {[string]$_.Start -ge $ps -or $keep -contains [string]$_.Kind})}
+    if($pe){$cut=([datetime]::ParseExact($pe,'yyyy-MM-dd',$null)).AddDays(2).ToString('yyyy-MM-dd');$recs=@($recs | Where-Object {[string]$_.Start -lt $cut -or $keep -contains [string]$_.Kind})}
     foreach($r in $recs){if(-not $r.Computer){$r.Computer=$Computer};[void](Complete-RcRecord $r);if(-not $r.Checked){$r.Checked='yes'}}
     Save-RcCsv $recs $rp $script:RcRecordColumns
     $info=[pscustomobject]@{Computer=$Computer;Run=$RunName;Description=$Description;Origin=$Origin;Records=$recs.Count;Added=(Get-Date).ToString('yyyy-MM-dd HH:mm:ss')}

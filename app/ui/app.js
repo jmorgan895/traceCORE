@@ -312,7 +312,8 @@
       if (!t) { return { caseName: '', noRun: true, scope: 'Reading the case…', window: ['2026-01-01T00:00', '2026-01-02T00:00'], axis: ['2026-01-01T00:00', '2026-01-02T00:00'], windowLabel: '', profiles: '', tools: [], recs: {} }; }
       var recs = {}; var r = t.Recs || {}; Object.keys(r).forEach(function (k) { recs[k] = [r[k].Title, list(r[k].Rows).map(function (x) { return list(x); })]; });
       var win = list(t.Window), axis = list(t.Axis);
-      return { caseName: t.CaseName, noRun: !!t.NoRun, run: t.Run, scope: t.Scope, profiles: t.Profiles, windowLabel: t.WindowLabel, window: win.length ? win : ['2026-01-01T00:00', '2026-01-02T00:00'], axis: axis.length ? axis : ['2026-01-01T00:00', '2026-01-02T00:00'], recs: recs,
+      return { caseName: t.CaseName, noRun: !!t.NoRun, run: t.Run, scope: t.Scope, profiles: t.Profiles, windowLabel: t.WindowLabel, runningTaken: (list(t.RunningNow)[0] || {}).Taken ? String(list(t.RunningNow)[0].Taken).replace(' ', 'T').slice(0, 16) : '',
+        running: list(t.RunningNow).map(function (x) { return { app: x.App, process: x.Process, pid: x.Pid, path: x.Path || '', started: x.Started ? String(x.Started).replace(' ', 'T').slice(0, 16) : '', connections: list(x.Connections), verdict: x.Verdict }; }), window: win.length ? win : ['2026-01-01T00:00', '2026-01-02T00:00'], axis: axis.length ? axis : ['2026-01-01T00:00', '2026-01-02T00:00'], recs: recs,
         tools: list(t.Tools).map(function (x) { return { id: x.Id, group: x.Group, name: x.Name, verdict: x.Verdict, profile: x.Profile, instance: x.Instance, signer: x.Signer, state: x.State, how: x.How,
           sessions: list(x.Sessions).map(function (s) { return list(s); }), sources: list(x.Sources).map(function (s) { return list(s); }) }; }) };
     }

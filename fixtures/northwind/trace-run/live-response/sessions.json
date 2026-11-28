@@ -1,0 +1,22 @@
+[
+ {
+  "Kind": "Windows session",
+  "User": "user1",
+  "Session": "console",
+  "Id": 1,
+  "State": "Active",
+  "Idle": "none",
+  "SignedIn": "11/25/2026 7:00 AM",
+  "ThisSession": false
+ },
+ {
+  "Kind": "Windows session",
+  "User": "tech",
+  "Session": "rdp-tcp#2",
+  "Id": 3,
+  "State": "Active",
+  "Idle": ".",
+  "SignedIn": "11/25/2026 1:40 PM",
+  "ThisSession": true
+ }
+]

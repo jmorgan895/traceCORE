@@ -95,6 +95,8 @@ function Get-UiTraceChecks {
     $add={param($Id,$Name,$Plain,$Ready,$Why) $list.Add([pscustomobject]@{Id=$Id;Name=$Name;Plain=$Plain;Ready=$Ready;Why=$Why})}
     & $add 'Addons' 'Banking-compromise checks' 'Browsers, all users, remote tools, ClickFix, proxies, known-bad files, RSA app (needed by most checks below)' $true $(if($HasBank){''}else{'No bank log: RSA review off'})
     & $add 'Deep' 'Deep collection' 'Shadow copies for locked files, logged-off users, Sysinternals (all logged)' $admin $(if($admin){''}else{'Needs administrator'})
+    $mcr=$null;try{$mcr=Test-TcMemoryCapture (Get-UiDataRoot) $admin}catch{}
+    & $add 'MemoryCapture' 'Memory capture (RAM)' 'Copies all of memory to the drive with WinPmem, after live response. Loads a signed driver for the capture and removes it after; Windows records that (System 7045). Off unless you choose it.' $(if($null -ne $mcr){[bool]$mcr.Ready}else{$false}) $(if($null -ne $mcr){[string]$mcr.Why}else{'Not available'})
     foreach($m in (Get-V5ModuleCatalog)){
         $ok=$true;$why=''
         if(-not $kit){$ok=$false;$why=$(if($zip){'Toolkit not set up'}else{'Toolkit missing'})}
@@ -190,6 +192,7 @@ function Start-UiTrace {
     $o=Resolve-UiTraceOptions $A
     $v5=[pscustomobject]@{Modules=@($o.Mods);Profiles=@($o.Users);StatementsPath=$o.Statements;FocusTimes=([string](Get-UiProp $A 'Times' '')).Trim();ToolTimeoutMinutes=[int](Get-UiProp $A 'Limit' 30);KeepPagefileCopy=[bool](Get-UiProp $A 'KeepPage' $false);MailTerms=([string](Get-UiProp $A 'Terms' '')).Trim();MailTempCopy=[bool](Get-UiProp $A 'MailCopy' $true)}
     $case=[pscustomobject]@{CaseNumber=[string](Get-UiProp $A 'Case' '');Examiner=[string](Get-UiProp $A 'Examiner' '');Notes=[string](Get-UiProp $A 'Notes' '');RunAddons=$o.On.Contains('Addons');DeepCollection=($o.On.Contains('Addons') -and $o.On.Contains('Deep'));CreatePackage=$o.On.Contains('Package');BankSessionsPath=$o.Bank;V5=$v5;Preset=[string](Get-UiProp $A 'Preset' 'Custom')}
+    $case | Add-Member -NotePropertyName MemoryCapture -NotePropertyValue ([bool]$o.On.Contains('MemoryCapture')) -Force
     # 7.3: a run that does not fit the open case is stopped until the examiner confirms it.
     $oc=$null;try{$oc=Get-TcOpenCase}catch{}
     Assert-TcCollectAllowed $oc

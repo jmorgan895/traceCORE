@@ -1,0 +1,46 @@
+[
+ {
+  "Protocol": "TCP",
+  "State": "Established",
+  "Local": "192.168.1.20:52114",
+  "Remote": "198.51.100.77:6568",
+  "RemoteAddress": "198.51.100.77",
+  "RemotePort": 6568,
+  "Pid": 5120,
+  "Process": "AnyDesk.exe",
+  "SinceUtc": "2026-11-25 18:02:11"
+ },
+ {
+  "Protocol": "TCP",
+  "State": "Established",
+  "Local": "192.168.1.20:52090",
+  "Remote": "203.0.113.30:443",
+  "RemoteAddress": "203.0.113.30",
+  "RemotePort": 443,
+  "Pid": 2204,
+  "Process": "ScreenConnect.ClientService.exe",
+  "SinceUtc": "2026-11-25 12:00:40"
+ },
+ {
+  "Protocol": "TCP",
+  "State": "Listen",
+  "Local": "0.0.0.0:135",
+  "Remote": "0.0.0.0:0",
+  "RemoteAddress": "0.0.0.0",
+  "RemotePort": 0,
+  "Pid": 812,
+  "Process": "svchost.exe",
+  "SinceUtc": ""
+ },
+ {
+  "Protocol": "TCP",
+  "State": "Established",
+  "Local": "127.0.0.1:50001",
+  "Remote": "127.0.0.1:50002",
+  "RemoteAddress": "127.0.0.1",
+  "RemotePort": 50002,
+  "Pid": 812,
+  "Process": "svchost.exe",
+  "SinceUtc": ""
+ }
+]

@@ -188,6 +188,38 @@
    ]
   },
   {
+   "id": "winpmem",
+   "name": "WinPmem 4.0 rc1 (optional, memory capture)",
+   "maker": "Velocidex (Michael Cohen and contributors)",
+   "policy": "GetAndLink",
+   "licence": "Apache-2.0",
+   "why": "Memory capture is the one step that changes the examined computer (it loads WinPmem's signed driver for the capture), so it is opt-in and the program is fetched from its maker only when a technician wants it. traceCORE runs it only when its SHA-256 matches the one pinned here.",
+   "usedBy": [
+    "Incident trace > Memory capture (RAM)"
+   ],
+   "purpose": "Copies all of physical memory (RAM) to the drive as a raw image, after live response.",
+   "page": "https://github.com/Velocidex/WinPmem/releases/tag/v4.0.rc1",
+   "terms": "https://github.com/Velocidex/WinPmem/blob/master/LICENSE",
+   "folder": "Tools\\WinPmem",
+   "files": [
+    {
+     "name": "winpmem_mini_x64_rc2.exe",
+     "url": "https://github.com/Velocidex/WinPmem/releases/download/v4.0.rc1/winpmem_mini_x64_rc2.exe",
+     "downloadSha256": "a4d516b6fcaf3b5b1d4ee709ce86f8eabf1d8028b3a83101479b7568b933d21b",
+     "sha256": "a4d516b6fcaf3b5b1d4ee709ce86f8eabf1d8028b3a83101479b7568b933d21b"
+    }
+   ],
+   "optional": true,
+   "parts": [
+    {
+     "part": "winpmem_mini_x64_rc2.exe",
+     "step": "Incident trace > Memory capture (RAM)",
+     "reads": "Physical memory, through WinPmem's signed driver (loaded for the capture and removed after; Windows records the service install, System 7045)",
+     "gives": "memory.raw on the drive, hashed and listed in the case's acquisition record, for analysis with Volatility or similar tools"
+    }
+   ]
+  },
+  {
    "id": "libpff",
    "name": "libpff 20261030 (pypff for Python 3.13)",
    "maker": "Joachim Metz",

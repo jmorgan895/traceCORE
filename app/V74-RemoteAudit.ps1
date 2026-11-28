@@ -85,6 +85,15 @@ function Get-TcRaRun {
 }
 
 # ---------------------------------------------------------------- the model for the Remote access screen
+function Get-TcRaLiveMatch {
+    # The trace tools a running program belongs to. When the same product is there twice (your IT and someone else's),
+    # the instance ID in the program's folder decides; if nothing decides, both are returned and the screen says so.
+    param($Hit,$Tools)
+    $c=@($Tools | Where-Object {($_.App -and [string]$Hit.AppId -eq [string]$_.App) -or [string]$Hit.App -eq [string]$_.Name})
+    if($c.Count -le 1){return $c}
+    $byPath=@($c | Where-Object {$tl=$_;@(@($tl.Values.Values) | Where-Object {([string]$_).Length -ge 6 -and ([string]$Hit.Path).IndexOf([string]$_,[StringComparison]::OrdinalIgnoreCase) -ge 0}).Count})
+    if($byPath.Count -eq 1){return $byPath};return $c
+}
 function Get-TcRemoteAuditModel {
     param($C,$M)
     $tz=Get-RcTz $M;$clientId=[string](Get-TcRaP $M 'ClientId' '')
@@ -195,6 +204,7 @@ function Get-TcRemoteAuditModel {
     $model.WindowLabel=$(if($from){'Incident window '+$from+$(if($to -and $to -ne $from){' to '+$to}else{''})}else{'No matter period set: the window spans what was found'})
     $model.Scope=('Run '+$model.Run+' - '+(Get-RcZoneWord $tz)+' time - remote-support tools in the catalog, Remote Desktop and Quick Assist')
     # verdicts and the screen's shape
+    $liveRun=@();if(Get-Command Get-TcRunningRemote -ErrorAction SilentlyContinue){try{$liveRun=@(Get-TcRunningRemote $dir (Get-TcItCatalog))}catch{}}
     $list=New-Object 'System.Collections.Generic.List[object]'
     foreach($t in $tools.Values){
         $isNever=($t.App -and $null -ne $cat.ById[$t.App] -and [string]$cat.ById[$t.App].Match -eq 'never')
@@ -208,10 +218,16 @@ function Get-TcRemoteAuditModel {
         $builtin=($t.App -and $null -ne $cat.ById[$t.App] -and [string]$cat.ById[$t.App].Match -eq 'never')
         if($builtin){$t.Group='Built into Windows';$t.How='Part of Windows'}
         $state=(@($t.State | Select-Object -Unique) -join ' - ');if(-not $state -and $runs.Count -and $builtin){$state=('opened '+(Format-TcRaLocal $runs[-1].Utc $tz).Replace('T',' '))}elseif(-not $state -and $runs.Count){$state=('ran '+(Format-TcRaLocal $runs[-1].Utc $tz).Replace('T',' ')+'; not installed or running now (portable or removed)')}
+        $lrHit=@($liveRun | Where-Object {$m=@(Get-TcRaLiveMatch $_ @($tools.Values));$m.Count -eq 1 -and [object]::ReferenceEquals($m[0],$t)})
+        if($lrHit.Count){$lrw='live response: PID '+$lrHit[0].Pid+$(if(@($lrHit[0].Connections).Count){', connected to '+(@($lrHit[0].Connections) -join ', ')}else{', no open connection'})
+            $state=$(if($state -like '*; not installed or running now (portable or removed)'){$state.Replace('; not installed or running now (portable or removed)','; not installed (portable) - running at collection ('+$lrw+')')}elseif($state){$state+' ('+$lrw+')'}else{'running at collection ('+$lrw+')'})}
         $inst=$(if($t.Values.Count){(@($t.Values.Keys | ForEach-Object {$_+' '+$t.Values[$_]}) -join ' - ')}elseif($t.Id -eq 'rdp' -or $builtin){'Windows, built in'}else{'no instance details found'})
         $list.Add([pscustomobject]@{Id=$t.Id;Group=$t.Group;Name=$t.Name;Verdict=$verdict;VerdictText=$vt;Profile=[string](Get-TcRaP $t 'Profile' '');Instance=$inst;Signer=$(if($t.Publisher){$t.Publisher+' ('+$t.PublisherBasis+')'}elseif($t.Id -eq 'rdp'){'Windows'}else{'not checked'});State=$(if($state){$state}else{'seen in the trace'});How=$(if($t.How){$t.How}elseif($t.Runs.Count -and -not $t.State.Count){'Portable: never installed'}else{'Found in the trace'});Sessions=@($sess);Sources=@($t.Sources | ForEach-Object {,@($_)})})
     }
     $model.Tools=@($list | Sort-Object @{e={if($_.Group -eq 'Remote tools'){0}else{1}}},@{e={@{'not-yours'=0;'unknown'=1;'never'=2;'yours'=3;'none'=4}[[string]$_.Verdict]}},Name)
+    $model['RunningNow']=@()
+    if(Get-Command Get-TcRunningRemote -ErrorAction SilentlyContinue){try{$model['RunningNow']=@($liveRun | ForEach-Object {$x=$_;$v=@(Get-TcRaLiveMatch $x @($tools.Values) | ForEach-Object {$tid=[string]$_.Id;$model.Tools | Where-Object {[string]$_.Id -eq $tid}})
+        [pscustomobject]@{App=$x.App;Process=$x.Process;Pid=$x.Pid;Path=[string]$x.Path;Connections=@($x.Connections);Started=(Format-TcRaLocal (ConvertTo-TcRaUtc ([string]$x.Started)) $tz);Taken=(Format-TcRaLocal (ConvertTo-TcRaUtc ([string]$x.Taken)) $tz);Verdict=$(if(@($v | ForEach-Object {[string]$_.Verdict} | Select-Object -Unique).Count -eq 1){[string]$v[0].Verdict}else{''})}})}catch{}}
     return [pscustomobject]$model
 }
 function Get-UiRemoteAudit {

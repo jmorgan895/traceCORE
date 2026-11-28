@@ -1,0 +1,14 @@
+[
+ {
+  "Name": "relay-7a1b.net.anydesk.com",
+  "Type": "A",
+  "Data": "198.51.100.77",
+  "TtlSeconds": 120
+ },
+ {
+  "Name": "attacker-relay.screenconnect.com",
+  "Type": "A",
+  "Data": "203.0.113.30",
+  "TtlSeconds": 300
+ }
+]
