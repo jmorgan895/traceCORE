@@ -1,7 +1,8 @@
 {
- "about": "Where updates come from. GitHubAppClientId is the public client ID of the traceCORE Internal GitHub App (internal drives only; there is no client secret).",
+ "about": "Where updates come from. GitHubAppClientId is the public client ID of the traceCORE Internal GitHub App (internal drives only; there is no client secret). M365ClientId is the public client ID of the Elemental 'traceCORE Reader' app for Microsoft 365 collection (no secret; see docs/M365.md).",
  "PublicRepo": "jmorgan895/traceCORE",
  "InternalRepo": "jmorgan895/tracecore-internal",
  "GitHubAppClientId": "",
- "ElementalPackPath": "app/itcatalog/elemental.json"
+ "ElementalPackPath": "app/itcatalog/elemental.json",
+ "M365ClientId": ""
 }

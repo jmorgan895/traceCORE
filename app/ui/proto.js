@@ -404,6 +404,23 @@ var IT_PROFILES = [
   { id: 'ee', name: 'Elemental Enterprise – MSP', kind: 'MSP · DEFAULT FOR NEW CLIENTS', badge: 'From the Elemental private repository', source: 'elemental', isDefault: true, usedBy: 'Used by every client by default · 2 clients', tools: IT_FOUND.filter(function (f) { return f[2].indexOf('Not installed') < 0; }).map(function (f) { return [f[1], f[0], f[3], f[4], 'Elemental pack 2026.11.27']; }) },
   { id: 'nw', name: 'Northwind Shelters – in-house IT', kind: 'IN-HOUSE IT', badge: 'Made on this drive', source: 'drive', isDefault: false, usedBy: 'Used by Northwind Shelters', tools: [['Datto RMM', 'dt', 'Site', 'northwind (site ID 4471)', 'Detected on NW-IT-01, 20 Nov'], ['Microsoft Defender for Endpoint', 'mde', 'Organisation ID', 'c91d…0b7e', 'Detected on NW-IT-01, 20 Nov'], ['Google Chrome', 'chrome', 'Publisher', 'Google LLC', 'Typed in, 20 Nov']] }
 ];
+var M3_SAMPLE = { caseName: 'Northwind Shelters – Microsoft 365', scope: 'northwind.example · incident window 2 Nov – 5 Nov 2026 · read only: nothing in the tenant is changed',
+  who: 'it-admin@northwind.example (Global Reader, Audit Reader)', tenant: 'Northwind Shelters · northwind.example · 1f6c2a3b-…-77d0', code: 'F7K2-9QPL',
+  granted: 'Sign-ins and directory changes, users and apps, sign-in methods, the audit log (Exchange and Entra), your own mailbox rules',
+  items: [
+    { id: 'signins', name: 'Sign-ins', sub: 'Every sign-in in the range: account, IP address, location, app, result, multi-factor', state: 'Needs Entra ID P1', warn: true,
+      det: ['Kept by Microsoft for 30 days with Entra ID P1, 7 days without; older sign-ins are gone. Without P1 the sign-in log cannot be read through the API: traceCORE records that as a gap and the audit log below still shows Exchange and Entra activity.', [['Read from', 'GET /auditLogs/signIns (Microsoft Graph v1.0)'], ['Becomes', 'Cloud sign-in, Cloud sign-in failed'], ['Kept', '30 days (P1) · 7 days (free)']]] },
+    { id: 'dir', name: 'Directory changes', sub: 'Multi-factor methods added, password resets, role changes, app consents', state: 'Ready', warn: false,
+      det: ['Changes to accounts and apps recorded by Entra ID.', [['Read from', 'GET /auditLogs/directoryAudits'], ['Becomes', 'Cloud account change, App consent'], ['Kept', '30 days (P1) · 7 days (free)']]] },
+    { id: 'ual', name: 'Audit log: mailboxes', sub: 'Inbox rules created or changed (forward, move, delete), mailbox forwarding, mailbox permissions', state: 'Searched by Microsoft', warn: false,
+      det: ['Microsoft searches its audit log in the background; traceCORE starts the search, waits and reads the results. It can take several minutes.', [['Read from', 'POST /security/auditLog/queries, then its records'], ['Looks for', 'New-InboxRule, Set-InboxRule, UpdateInboxRules, Set-Mailbox (forwarding), Add-MailboxPermission'], ['Becomes', 'Mailbox rule changed, Mailbox forwarding set, Mailbox permission added'], ['Kept', '180 days (Audit Standard)']]] },
+    { id: 'methods', name: 'Sign-in methods of every user', sub: 'Phone numbers and authenticator apps registered, to spot one an attacker added', state: 'Ready', warn: false,
+      det: ['What each user can sign in with now. An authenticator or phone added during the incident is a common way to stay in.', [['Read from', 'GET /users/{id}/authentication/methods'], ['Becomes', 'Listed with the user; additions also appear in Directory changes']]] },
+    { id: 'apps', name: 'App permissions granted', sub: 'Apps users or admins consented to, and what each may read or send', state: 'Ready', warn: false,
+      det: ['Consent phishing gives an attacker an app that keeps access after the password is changed.', [['Read from', 'GET /oauth2PermissionGrants, /servicePrincipals'], ['Becomes', 'App consent (when the grant date is known)']]] } ],
+  runs: [{ title: 'Collected 26 Nov 2026 10:42 AM by tech1', sub: '19 Oct – 26 Nov 2026 · M365-20261126154212 · list SHA-256 9c4e…a170',
+    parts: [['ok', 'Sign-ins', '', '1,248 records'], ['ok', 'Directory changes', '', '37 records'], ['ok', 'Audit log: mailboxes', ' · search took 4 min', '212 records'], ['ok', 'Sign-in methods', '', '14 users'], ['gap', 'App permissions', ' · not allowed: the admin did not consent to Directory.Read.All', 'not collected']] }],
+  scopes: [['AuditLog.Read.All', 'Sign-ins and directory changes'], ['Directory.Read.All', 'Users, groups and apps'], ['UserAuthenticationMethod.Read.All', 'Sign-in methods of each user'], ['AuditLogsQuery-Exchange.Read.All', 'Mailbox activity in the audit log'], ['AuditLogsQuery-Entra.Read.All', 'Entra activity in the audit log'], ['MailboxSettings.Read', 'The signed-in admin’s own mailbox rules'], ['offline_access', 'Keep the sign-in while traceCORE is open (memory only)']] };
 var IM_SAMPLE = { caseName: 'WORKSTATION-01', scope: 'Wire fraud · times read from each file and shown in Eastern time · originals are kept unchanged in the case',
   path: 'E:\\IR\\WORKSTATION-01 (folder, 6 files found)',
   files: [
@@ -709,7 +726,7 @@ class Component extends DCLogic {
       oEvid: true, oBrowser: true, oWu: false, oDel: true, oHealth: true, oDays: '30', oCase: '', oMsg: '', oMsgKind: '', oProgress: 0,
       // other screens
       guideOpen: 'Five ways to use one drive', repFilter: 'all', diagFilter: 'all',
-      cmSel: 'm:dbach', cmNew: '', cmErr: '', cmCustody: false, itVals: {}, cmItEditing: false, cmItPick: [], itSel: 'ee', itStep: 2, itRole: 'msp', itPick: {}, itFoundOff: {}, itNameIn: 'Elemental Enterprise – MSP', itUseFor: 'Every new client (default)', raSel: 'sc2', raRec: '', peCat: 'review', peFilter: 'all', peSel: 'p1', peRec: '', cvSel: 'src:Security', cxSel: 'e1', imSel: 'f1', imOff: { f6: true }, imWho: 'R. Alvarez, Keystone Incident Response', imOn: 'Copy of WORKSTATION-01 event logs and KAPE triage, 25 Nov 2026', cxDone: { t1: '25 Nov 2:02 PM · tech1' }, tlKinds: [], tlAccts: [], tlSrcs: [], tlText: '', tlRange: 'window', tlSel: 't7', tlPins: { t4: true, t7: true }, tlNotes: { t7: 'Signed in at the keyboard while the clock was moved ahead; real time about 10:20 AM.' }, tlPage: 1, fdSel: 'f1', fdFilter: 'all', fdRec: '', fdStatusX: {}, eQuick: false, cmOpen: 'c1', cmIn: { c1: true, c2: true, c3: false, c4: false }, cmUses: {}, ghState: 'off', uInst: {}, uSel: 'app', uPct: 0, uBusy: '', uPrev: {}, defVer: '2026.11.25', defAge: '2 days old', defAgeDays: 2, defLearned: 37, defMsg: '', defUpd: -1, eFrom: 'file', eStage: 'pick', eTab: 'checks', eRowSel: '', eChecked: {}, olSel: 'when', kpExists: false, kpUnlocked: false, kpPass: '', kpPass2: '', kpErr: '', eSel: 'phish', ePasted2: false, ePct: 0, eNet: true, eUpdated: {}, eUpdating: false, eUpdPct: 0, eWhy: {}, ePasted: E_PASTE_SAMPLE, ePasteErr: '',
+      cmSel: 'm:dbach', cmNew: '', cmErr: '', cmCustody: false, itVals: {}, cmItEditing: false, cmItPick: [], itSel: 'ee', itStep: 2, itRole: 'msp', itPick: {}, itFoundOff: {}, itNameIn: 'Elemental Enterprise – MSP', itUseFor: 'Every new client (default)', raSel: 'sc2', raRec: '', peCat: 'review', peFilter: 'all', peSel: 'p1', peRec: '', cvSel: 'src:Security', cxSel: 'e1', imSel: 'f1', m3Step: 'in', m3Sel: 'signins', m3Off: { methods: false }, m3From: '2026-10-19', m3To: '2026-11-28', imOff: { f6: true }, imWho: 'R. Alvarez, Keystone Incident Response', imOn: 'Copy of WORKSTATION-01 event logs and KAPE triage, 25 Nov 2026', cxDone: { t1: '25 Nov 2:02 PM · tech1' }, tlKinds: [], tlAccts: [], tlSrcs: [], tlText: '', tlRange: 'window', tlSel: 't7', tlPins: { t4: true, t7: true }, tlNotes: { t7: 'Signed in at the keyboard while the clock was moved ahead; real time about 10:20 AM.' }, tlPage: 1, fdSel: 'f1', fdFilter: 'all', fdRec: '', fdStatusX: {}, eQuick: false, cmOpen: 'c1', cmIn: { c1: true, c2: true, c3: false, c4: false }, cmUses: {}, ghState: 'off', uInst: {}, uSel: 'app', uPct: 0, uBusy: '', uPrev: {}, defVer: '2026.11.25', defAge: '2 days old', defAgeDays: 2, defLearned: 37, defMsg: '', defUpd: -1, eFrom: 'file', eStage: 'pick', eTab: 'checks', eRowSel: '', eChecked: {}, olSel: 'when', kpExists: false, kpUnlocked: false, kpPass: '', kpPass2: '', kpErr: '', eSel: 'phish', ePasted2: false, ePct: 0, eNet: true, eUpdated: {}, eUpdating: false, eUpdPct: 0, eWhy: {}, ePasted: E_PASTE_SAMPLE, ePasteErr: '',
       fTopics: { bank: true }, fBanks: 'Example Bank', fApprovers: 'Approver A, Approver B', fPayees: 'Vendor A, Vendor B', fPayChange: '',
       olOffer: true, olAsk: true, olUsSubmit: false, olKeys: { vt: '', us: '', mx: '' }, olDraft: { vt: '', us: '', mx: '' }, olErr: {},
       setTab: 'components', comp: 'sysinternals', accepted: false, linked: { sysinternals: false, velociraptor: false, libpff: false, bulk_extractor: false }, dl: -1, dlFor: ''
@@ -897,6 +914,10 @@ class Component extends DCLogic {
   cvOpen(m, k) { this.go('coverage', { cvSel: 'src:Security' }); }
   cxOpen(m, k) { this.go('compromise', { cxSel: 'e1' }); }
   imOpen(m, k) { this.go('import', { imSel: 'f1' }); }
+  m3Open(m, k) { this.go('m365', { m3Sel: 'signins' }); }
+  m3SignIn() { var self = this; this.setState({ m3Step: 'code' }); setTimeout(function () { if (self.state.m3Step === 'code') { self.setState({ m3Step: 'in', toast: 'Signed in as it-admin@northwind.example.' }); } }, 2500); }
+  m3SignOut() { this.setState({ m3Step: 'out', toast: 'Signed out: the sign-in was forgotten.' }); }
+  m3Run(list) { this.setState({ toast: 'Collecting ' + list.length + ' items from Microsoft 365 (the audit log search can take several minutes)…' }); }
   imPick(kind) { this.setState({ toast: 'Choose a ' + kind + ' (the app opens the Windows picker here).' }); }
   imImport(list) { this.setState({ toast: 'Imported ' + list.length + ' files into the case: copied, made read-only and fingerprinted; recorded in the custody log. The timeline was rebuilt.' }); }
   cxJump(kind) { this.go(kind === 'persist' ? 'persist' : kind === 'remote' ? 'remote' : kind === 'coverage' ? 'coverage' : 'timeline'); }
@@ -969,7 +990,7 @@ class Component extends DCLogic {
 
     // ===== navigation
     function navItem(label, icon, key) {
-      var on = s.screen === key || (key === 'cases' && (s.screen === 'findings' || s.screen === 'remote' || s.screen === 'persist' || s.screen === 'timeline' || s.screen === 'coverage' || s.screen === 'compromise' || s.screen === 'import'));
+      var on = s.screen === key || (key === 'cases' && (s.screen === 'findings' || s.screen === 'remote' || s.screen === 'persist' || s.screen === 'timeline' || s.screen === 'coverage' || s.screen === 'compromise' || s.screen === 'import' || s.screen === 'm365'));
       return {
         label: label, icon: ICONS[icon],
         style: 'display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px; border-radius: 999px; border: 0; text-align: left; width: 100%; ' + (on ? 'background: #0a6cdb; color: #ffffff; font-weight: 600;' : 'background: transparent; color: #000000;'),
@@ -985,7 +1006,7 @@ class Component extends DCLogic {
     var titles = {
       home: 'traceCORE 7.3', health: 'IT health check - traceCORE 7.3', usage: 'traceCORE 7.3 | Computer usage timeline', evidence: 'Evidence timeline - traceCORE 7.3',
       case: 'Case timeline - Example Bank ACH Matter', fraud: 'traceCORE 7.3 | Incident trace', offline: 'Offline examination - traceCORE 7.3',
-      checks: 'What this tool checks - traceCORE', reports: 'Reports - traceCORE', diag: 'Diagnostics - traceCORE', cases: 'Cases - traceCORE', findings: 'Findings - traceCORE', remote: 'Remote access - traceCORE', persist: 'Startup items - traceCORE', timeline: 'Timeline - traceCORE', coverage: 'Coverage - traceCORE', compromise: 'Compromise check - traceCORE', import: 'Import tool output - traceCORE', itwiz: 'IT profile - traceCORE', upd: 'Updates - traceCORE', settings: 'traceCORE - Settings', email: 'Email check - traceCORE 7.3'
+      checks: 'What this tool checks - traceCORE', reports: 'Reports - traceCORE', diag: 'Diagnostics - traceCORE', cases: 'Cases - traceCORE', findings: 'Findings - traceCORE', remote: 'Remote access - traceCORE', persist: 'Startup items - traceCORE', timeline: 'Timeline - traceCORE', coverage: 'Coverage - traceCORE', compromise: 'Compromise check - traceCORE', import: 'Import tool output - traceCORE', m365: 'Microsoft 365 - traceCORE', itwiz: 'IT profile - traceCORE', upd: 'Updates - traceCORE', settings: 'traceCORE - Settings', email: 'Email check - traceCORE 7.3'
     };
 
     // ===== home
@@ -1494,7 +1515,7 @@ class Component extends DCLogic {
       cmChainStyle: 'display: inline-flex; align-items: center; gap: 6px; font-weight: 600; ' + (cmK && cmK.custody && cmK.custody.length ? (cmK.chainOk === false ? 'color: #a11b12;' : 'color: #1c6b31;') : 'color: #636366;'),
       cmCustodyShow: !!s.cmCustody && !!(cmK && cmK.custody && cmK.custody.length), cmCustodyLabel: s.cmCustody ? 'Hide custody log' : 'Show custody log',
       cmToggleCustody: function () { self.setState({ cmCustody: !self.state.cmCustody }); },
-      cmCustodyRows: cmK && cmK.custody ? cmK.custody.map(function (r) { return { when: r[0], who: r[1], what: r[2], item: r[3], hash: r[4] }; }) : [], knMailbox: s.knMailbox || '', knSetMailbox: set('knMailbox'), knIsMailbox: (s.knKind || 'Computer') === 'Mailbox',
+      cmCustodyRows: cmK && cmK.custody ? cmK.custody.map(function (r) { return { when: r[0], who: r[1], what: r[2], item: r[3], hash: r[4] }; }) : [], knMailbox: s.knMailbox || '', knSetMailbox: set('knMailbox'), knIsM365: s.knKind === 'M365', knNotM365: s.knKind !== 'M365', knIsMailbox: (s.knKind || 'Computer') === 'Mailbox',
       cmCreateClient: function () { self.cmCreate('client'); }, cmCreateMatter: function () { self.cmCreate('matter'); }, cmCreateCase: function () { self.cmCreate('case'); },
       cmFind: function () { self.say('Search all cases is the next step: an IP, domain, phone or account across every case, read-only, listed by case.'); },
       hasOpenCase: !!cmOpenX && s.screen !== 'cases' && s.screen !== 'upd' && s.screen !== 'settings',
@@ -1597,6 +1618,34 @@ class Component extends DCLogic {
 
 
 
+    // ===== Microsoft 365 (prototype: M3_SAMPLE; the app supplies the real one through m3Model())
+    var M3X = self.m3Model ? self.m3Model() : M3_SAMPLE;
+    var m3Cur = M3X.items.filter(function (x) { return x.id === s.m3Sel; })[0] || M3X.items[0] || null;
+    var m3On = M3X.items.filter(function (x) { return !s.m3Off[x.id]; });
+    var m3Signed = s.m3Step === 'in';
+    var m3Vals = {
+      isM365: s.screen === 'm365', m3CaseName: M3X.caseName, m3Scope: M3X.scope, m3Back: function () { self.go('cases'); },
+      m3IsOut: s.m3Step === 'out', m3IsCode: s.m3Step === 'code', m3IsIn: m3Signed, m3Code: M3X.code, m3Who: M3X.who, m3Tenant: M3X.tenant, m3Granted: M3X.granted,
+      m3SignChip: m3Signed ? { text: 'SIGNED IN', style: 'font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 999px; color: #1c6b31; background: #e3f6e8;' } : s.m3Step === 'code' ? { text: 'WAITING', style: 'font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 999px; color: #0858b3; background: #e8f1fc;' } : { text: 'NOT SIGNED IN', style: 'font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 999px; color: #636366; background: #f2f2f7;' },
+      m3Start: function () { self.m3SignIn(); }, m3Cancel: function () { self.setState({ m3Step: 'out' }); }, m3SignOut: function () { self.m3SignOut(); },
+      m3From: s.m3From, m3To: s.m3To, m3SetFrom: function (e) { self.setState({ m3From: e.target.value }); }, m3SetTo: function (e) { self.setState({ m3To: e.target.value }); },
+      m3Items: M3X.items.map(function (x) { var on = !s.m3Off[x.id], sel = s.m3Sel === x.id;
+        return { name: x.name, sub: x.sub, state: x.state, tick: on ? '✓' : '',
+          chip: 'flex: none; align-self: center; font-size: 11px; font-weight: 700; padding: 2px 9px; border-radius: 999px; ' + (x.warn ? 'color: #5c3b00; background: #fff0d1;' : 'color: #3c3c43; background: #f2f2f7;'),
+          box: 'width: 20px; height: 20px; border-radius: 6px; display: grid; place-items: center; font-size: 12px; font-weight: 700; color: #ffffff; border: 2px solid ' + (on ? '#0a6cdb' : '#c6c6c8') + '; background: ' + (on ? '#0a6cdb' : '#ffffff') + ';',
+          pick: function () { var o = copy(s.m3Off); if (sel) { o[x.id] = !o[x.id]; } self.setState({ m3Sel: x.id, m3Off: o }); },
+          style: 'width: 100%; display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; gap: 12px; align-items: start; padding: 10px 20px; border: 0; border-top: 1px solid #f0f0f3; text-align: left; font-size: 13px; line-height: 18px; ' + (sel ? 'background: #e8f1fc; box-shadow: inset 3px 0 0 #0a6cdb;' : 'background: transparent;') }; }),
+      m3RangeNote: 'Microsoft keeps sign-ins and directory changes for 7 days (30 with Entra ID P1) and the audit log for 180 days: collect as early as possible.',
+      m3CollectLabel: m3On.length ? 'Collect ' + m3On.length + ' item' + (m3On.length === 1 ? '' : 's') : 'Collect',
+      m3Collect: function () { if (!m3Signed) { self.setState({ toast: 'Sign in to the client’s tenant first.' }); return; } if (!m3On.length) { return; } self.m3Run(m3On); },
+      m3Runs: M3X.runs.map(function (r) { return { title: r.title, sub: r.sub, parts: r.parts.map(function (p) { var ok = p[0] === 'ok', run = p[0] === 'run';
+        return { icon: ok ? '✓' : run ? '…' : '!', name: p[1], note: p[2], count: p[3], countStyle: ok ? '' : 'color: #5c3b00;',
+          dot: 'width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; font-size: 11px; font-weight: 700; color: #ffffff; background: ' + (ok ? '#34a853' : run ? '#0a6cdb' : '#f0a020') + ';' }; }) }; }), m3NoRuns: !M3X.runs.length,
+      m3DetKind: 'WHAT THIS READS', m3DetTitle: m3Cur ? m3Cur.name : '', m3DetText: m3Cur ? m3Cur.det[0] : '',
+      m3DetRows: m3Cur ? m3Cur.det[1].map(function (r) { return { k: r[0], v: r[1], style: /Read from|Looks for/.test(r[0]) ? 'font-family: ui-monospace, Consolas, monospace; font-size: 12px;' : '' }; }) : [],
+      m3Scopes: M3X.scopes.map(function (x) { return { scope: x[0], why: x[1] }; }),
+      cmIsM365: !!(cmK && (cmK.kind === 'M365' || cmK.kind === 'Microsoft 365')), cmM365: function () { self.m3Open(cmM, cmK); }
+    };
     // ===== import tool output (prototype: IM_SAMPLE; the app supplies the real one through imModel())
     var IMX = self.imModel ? self.imModel() : IM_SAMPLE;
     var imFmtN = function (n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ','); };
@@ -1903,10 +1952,10 @@ class Component extends DCLogic {
     };
     var olKv = olK ? olVals.olKeys.filter(function (x, i) { return OL_KEYS[i][0] === olK[0]; })[0] : null;
     olVals.olDetSetDraft = olKv ? olKv.setDraft : null; olVals.olDetSave = olKv ? olKv.save : null; olVals.olDetGet = olKv ? olKv.get : null; olVals.olDetTest = olKv ? olKv.test : null; olVals.olDetRemove = olKv ? olKv.remove : null;
-    var ws = s.screen === 'email' || s.screen === 'upd' || s.screen === 'cases' || s.screen === 'findings' || s.screen === 'remote' || s.screen === 'persist' || s.screen === 'timeline' || s.screen === 'coverage' || s.screen === 'compromise' || s.screen === 'import' || (s.screen === 'settings' && (s.setTab === 'online' || s.setTab === 'itp')) || s.screen === 'itwiz';
+    var ws = s.screen === 'email' || s.screen === 'upd' || s.screen === 'cases' || s.screen === 'findings' || s.screen === 'remote' || s.screen === 'persist' || s.screen === 'timeline' || s.screen === 'coverage' || s.screen === 'compromise' || s.screen === 'import' || s.screen === 'm365' || (s.screen === 'settings' && (s.setTab === 'online' || s.setTab === 'itp')) || s.screen === 'itwiz';
     var shellVals = { mainWs: ws ? 'yes' : 'no', mainStyle: 'flex: 1; min-width: 0; min-height: 0; box-sizing: border-box; display: flex; flex-direction: column; ' + (ws ? 'overflow: hidden; padding: 0; gap: 0;' : 'overflow-y: auto; padding: 28px 32px; gap: 24px;'),
       setRootStyle: (s.setTab === 'online' || s.setTab === 'itp') ? 'flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 16px; padding: 24px 28px; box-sizing: border-box;' : 'display: flex; flex-direction: column; gap: 20px;' };
-    return Object.assign(eVals, fVals, olVals, shellVals, uVals, cmVals, fdVals, itVals, raVals, peVals, tlVals, cvVals, cxVals, imVals, {
+    return Object.assign(eVals, fVals, olVals, shellVals, uVals, cmVals, fdVals, itVals, raVals, peVals, tlVals, cvVals, cxVals, imVals, m3Vals, {
       internal: internal, windowTitle: titles[s.screen] + (internal ? ' - Internal edition' : ''),
       toast: s.toast, closeToast: function () { self.setState({ toast: '' }); },
       navMain: navMain, navMore: navMore,

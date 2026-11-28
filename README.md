@@ -39,6 +39,7 @@ this PC and when", and everyday IT health checks. We use it ourselves and give i
 | **Unified timeline** | Every source in one sorted timeline per case: sign-ins, remote sessions, programs, files created, renamed and deleted, startup items, email, bank and phone records. Filter, search, zoom by the hour, pin and note what matters. Clock changes and back-dated files are flagged, never silently corrected. |
 | **Evidence pack** | One click writes a pack for police or an insurer: the full timeline (CSV), a PDF of the key records with your notes, every source file with its SHA-256, the custody log, and a SHA256SUMS file to check it all. |
 | **Import tool output** | Bring Hayabusa, Chainsaw, Plaso and KAPE (Eric Zimmerman tools) results into the case: recognised by their columns, copied in read-only and fingerprinted, with who ran the tool kept in the custody log. Rule hits join the timeline as leads. |
+| **Microsoft 365 collection** | Sign in with a code the client's admin approves, then collect sign-ins, directory changes, mailbox rules and forwarding, sign-in methods and app consents, read only, into the case and its timeline. See [docs/M365.md](docs/M365.md). |
 | **Offline examination** | Unlock BitLocker, copy evidence and run the health check on a Windows disk that is not running (boot the drive with Windows PE). |
 
 <p align="center"><img src="docs/screenshot-run.png" width="860" alt="Incident trace progress with phases, steps and a Stop run button"></p>

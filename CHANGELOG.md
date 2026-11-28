@@ -2,6 +2,20 @@
 
 ## Unreleased (7.4 work)
 
+- **Microsoft 365 collection**: a case can now be a Microsoft 365 tenant (New case > "A Microsoft 365 tenant", with
+  its domain). Its Microsoft 365 screen signs in with a code that the client's admin enters on their own device, then
+  collects, read only, sign-ins, directory changes, the mailbox audit log (inbox rules, forwarding, mailbox
+  permissions), every user's sign-in methods and the app permissions granted. Nothing in the tenant is changed.
+- **Gaps are said, not hidden**: an item that cannot be read (no Entra ID P1 for sign-ins, a permission not granted,
+  the sign-in ended half way) is recorded with Microsoft's reason; a tenant that does not own the case's domain is
+  stopped before anything is read.
+- **Evidence**: each collection is kept in the case with an acquisition record (who signed in, what was allowed, the
+  range, every file's SHA-256), added to the custody log once and listed in the evidence pack's acquisitions.csv.
+- **Timeline**: new record kinds Cloud sign-in, Cloud sign-in failed, Cloud account change, App consent, Mailbox rule
+  changed, Mailbox forwarding set, Mailbox permission added and Sign-in method registered, with the account, address
+  and place.
+- **Sign-in kept in memory only**: never written to the drive, logs, cases or diagnostics; "Sign out and forget the
+  sign-in" or closing traceCORE drops it. Setup of the "traceCORE Reader" app: docs/M365.md.
 - **Rule packs (LOLDrivers, LOLBAS)**: two new rows on the Updates screen download the packs from their makers ("Download
   from the maker"); neither ships with traceCORE (LOLBAS is GPL-3.0). The drive keeps a compact copy with the source
   address, download time, SHA-256 of the downloaded feed and the licence, and refuses a download that is not the feed

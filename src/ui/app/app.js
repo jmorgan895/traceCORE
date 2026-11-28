@@ -336,6 +336,58 @@
       }, function (e) { self.say(e.message); });
     }
     // ----- what the evidence covers (Phase 9)
+    // ----- Microsoft 365 (Phase 14a)
+    m3Open(m, k) {
+      if (!m || !k) { return; }
+      this.setState({ m3Case: { Matter: m.id, Case: k.caseId, m: m, k: k }, appM3: null, m3Step: 'out', m3Code: '', m3Sel: 'signins', m3Off: {}, m3From: '', m3To: '' }); this.go('m365'); this.m3Load();
+    }
+    m3Load() {
+      var self = this, c = this.state.m3Case || {};
+      call('m365Status', { Matter: c.Matter, Case: c.Case }).then(function (r) { var t = JSON.parse(r.Json), s = self.state, pad = function (n) { return (n < 10 ? '0' : '') + n; };
+        var iso = function (d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
+        var from = s.m3From, to = s.m3To; if (!from) { var d0 = t.PeriodStart ? new Date(t.PeriodStart + 'T00:00:00') : new Date(); d0.setDate(d0.getDate() - 14); from = iso(d0); } if (!to) { to = iso(new Date()); }
+        var runs = t.Runs ? (Array.isArray(t.Runs) ? t.Runs : [t.Runs]) : []; t.Runs = runs;
+        self.setState({ appM3: t, m3Step: t.SignedIn ? 'in' : (s.m3Step === 'code' ? 'code' : 'out'), m3From: from, m3To: to });
+        if (runs.some(function (x) { return x.State === 'running' || x.State === 'starting'; }) && self.state.screen === 'm365') { clearTimeout(self.m3Timer); self.m3Timer = setTimeout(function () { if (self.state.screen === 'm365') { self.m3Load(); } }, 3000); }
+      }, function (e) { self.say(e.message); });
+    }
+    m3SignIn() {
+      var self = this, c = this.state.m3Case || {};
+      call('m365Start', { Matter: c.Matter, Case: c.Case }).then(function (r) {
+        self.setState({ m3Step: 'code', m3Code: r.UserCode }); var until = Date.now() + (r.ExpiresIn || 900) * 1000;
+        var poll = function () { if (self.state.m3Step !== 'code' || self.state.screen !== 'm365') { return; }
+          if (Date.now() > until) { self.setState({ m3Step: 'out' }); self.say('The code expired. Start again.'); return; }
+          call('m365Poll', {}).then(function (p) { if (p.Done) { self.setState({ m3Step: 'in', toast: 'Signed in as ' + p.User + '.' }); self.m3Load(); }
+            else if (p.State && p.State !== 'authorization_pending' && p.State !== 'slow_down') { self.setState({ m3Step: 'out' }); self.say(p.Message); } else { self.m3Timer = setTimeout(poll, Math.max(2, r.Interval || 5) * 1000); } },
+            function (e) { self.setState({ m3Step: 'out' }); self.say(e.message); }); };
+        self.m3Timer = setTimeout(poll, Math.max(2, r.Interval || 5) * 1000);
+      }, function (e) { self.say(e.message); });
+    }
+    m3SignOut() { var self = this; call('m365SignOut', {}).then(function () { self.setState({ m3Step: 'out', toast: 'Signed out: the sign-in was forgotten.' }); self.m3Load(); }, function (e) { self.say(e.message); }); }
+    m3Run(list) {
+      var self = this, c = this.state.m3Case || {};
+      call('m365Collect', { Matter: c.Matter, Case: c.Case, Items: list.map(function (x) { return x.id; }), From: this.state.m3From, To: this.state.m3To }).then(function () {
+        self.setState({ toast: 'Collecting from Microsoft 365. The audit log search can take several minutes; you can leave this screen.' }); self.m3Load(); }, function (e) { self.say(e.message); });
+    }
+    m3Model() {
+      var s = this.state, t = s.appM3, S = typeof M3_SAMPLE !== 'undefined' ? M3_SAMPLE : { items: [], scopes: [] };
+      var M = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      var day = function (w) { return w ? (+w.slice(8, 10)) + ' ' + M[+w.slice(5, 7) - 1] + ' ' + w.slice(0, 4) : ''; };
+      var when = function (w) { if (!w) { return ''; } var d = new Date(w.replace(' ', 'T') + 'Z'); var h = d.getHours(); return d.getDate() + ' ' + M[d.getMonth()] + ' ' + d.getFullYear() + ' ' + (h % 12 || 12) + ':' + ('0' + d.getMinutes()).slice(-2) + ' ' + (h < 12 ? 'AM' : 'PM'); };
+      var c = s.m3Case || {};
+      if (!t) { return { caseName: c.k ? c.k.name || '' : '', scope: 'Reading this case…', who: '', tenant: '', code: s.m3Code, granted: '', items: S.items, runs: [], scopes: S.scopes }; }
+      var plain = { 'AuditLog.Read.All': 'sign-ins and directory changes', 'Directory.Read.All': 'users and apps', 'UserAuthenticationMethod.Read.All': 'sign-in methods', 'AuditLogsQuery-Exchange.Read.All': 'the mailbox audit log', 'AuditLogsQuery-Entra.Read.All': 'the Entra audit log', 'MailboxSettings.Read': 'your own mailbox rules' };
+      var sc = (t.Scopes ? (Array.isArray(t.Scopes) ? t.Scopes : [t.Scopes]) : []).filter(function (x) { return plain[x]; });
+      return { caseName: t.CaseName, scope: t.Domain + (t.PeriodStart ? ' · incident window ' + day(t.PeriodStart) + ' – ' + day(t.PeriodEnd) : '') + ' · read only: nothing in the tenant is changed',
+        who: t.User, tenant: t.TenantId + ' (signed in for ' + t.Domain + ')', code: s.m3Code,
+        granted: sc.length ? sc.map(function (x) { return plain[x]; }).join(', ') : 'nothing yet: the admin must consent to the permissions on the right',
+        items: S.items, scopes: S.scopes,
+        runs: t.Runs.map(function (r) { var it = r.Items ? (Array.isArray(r.Items) ? r.Items : [r.Items]) : []; var going = r.State === 'running' || r.State === 'starting';
+          var parts = it.map(function (x) { var st = x.State === 'ok' ? 'ok' : (x.State === 'running' ? 'run' : (x.State === 'waiting' && going ? 'run' : 'gap'));
+            return [st, x.Name, x.Note ? ' · ' + x.Note : '', x.State === 'ok' ? x.Count + (x.Id === 'methods' ? ' users' : x.Id === 'apps' ? ' consents' : ' records') : x.State === 'running' ? 'reading…' : x.State === 'waiting' ? (going ? 'waiting' : 'not tried') : 'not collected']; });
+          if (r.Message) { parts.unshift(['gap', r.State === 'stopped' ? 'Stopped' : 'Failed', ' · ' + r.Message, '']); }
+          return { title: (going ? 'Collecting… started ' : 'Collected ') + when(r.Started) + (r.Examiner ? ' by ' + r.Examiner : ''), sub: day(r.From) + ' – ' + day(r.To) + (r.Acquisition ? ' · ' + r.Acquisition + ' · list SHA-256 ' + String(r.ListSha256).slice(0, 4) + '…' + String(r.ListSha256).slice(-4) : ''), parts: parts }; }) };
+    }
     // ----- import tool output (Phase 13a)
     imOpen(m, k) {
       if (!m || !k) { return; }

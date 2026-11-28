@@ -52,6 +52,9 @@ on the drive. This page lists what we protect, who could attack it, and how each
 | A crafted import file | Imported files are only parsed as CSV or JSON text; nothing in them is run; a file that is not recognised by its columns is refused with the reason | Built (7.4) |
 | A tampered or wrong rule pack | Packs come only from their makers' addresses over HTTPS; the SHA-256 of each download is kept and shown; a download that is not the feed, or far smaller than it, is refused and the pack already on the drive is kept; a missing pack is stated in Coverage and the Compromise check, never read as "clear" | Built (7.4) |
 | Running a scanner on the examined PC | YARA runs only from the drive, only after its files match their recorded fingerprints, only reads the unsigned programs it is given, and is time-limited | Built (7.4) |
+| A cloud sign-in token leaked | Microsoft 365 tokens are held in memory only and passed to the collector on its standard input; never written to the drive, logs, cases or diagnostics; forgotten on sign-out or close; the app registration has no secret | Built (7.4) |
+| Changing a client's tenant | Only read permissions are requested; the collector issues no write calls; actions in the tenant are left to the client's IT | Built (7.4) |
+| Collecting the wrong tenant | The signed-in tenant must own the case's domain or the collection stops before anything is read | Built (7.4) |
 | Client data published | Export scripts scrub names and stop if a known client name, IP or address is still present | Built |
 
 ## Out of scope

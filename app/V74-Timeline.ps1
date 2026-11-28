@@ -270,12 +270,13 @@ function Invoke-UiTimelineBuild {
         catch{$runs.Add([pscustomobject]@{Run=$d.Name;Records=0;Parts=@([pscustomobject]@{Part='Run';Records=('failed: '+$_.Exception.Message)})})}
     }
     $em=@(Add-TcCaseEmailTimeline $m $c)
+    $m3=@();if(Get-Command Add-TcCaseM365 -ErrorAction SilentlyContinue){try{$m3=@(Add-TcCaseM365 $m $c)}catch{$m3=@([pscustomobject]@{Collection='all';Records=('failed: '+$_.Exception.Message)})}}
     $imp=@();if(Get-Command Add-TcCaseImports -ErrorAction SilentlyContinue){try{$imp=@(Add-TcCaseImports $m $c)}catch{$imp=@([pscustomobject]@{Import='all';Records=('failed: '+$_.Exception.Message)})}}
     if(Get-Command Sync-TcAcquisitions -ErrorAction SilentlyContinue){try{[void](Sync-TcAcquisitions $c)}catch{}}
     $counts=@(Update-RcRecords $m)
     $n=Update-TcTimelineIndex $m
     try{[void](Add-TcCustody $c.Path 'Timeline built' ([string]$runs.Count+' run(s), '+[string]$n+' records indexed') '')}catch{}
-    return [pscustomobject]@{Json=(ConvertTo-Json -InputObject ([pscustomobject]@{Runs=$runs.ToArray();Email=$em.Count;Imports=$imp;Indexed=$n;Sources=$counts;Window=@([string](Get-TcTlP $m 'PeriodStart' ''),[string](Get-TcTlP $m 'PeriodEnd' ''))}) -Depth 6)}
+    return [pscustomobject]@{Json=(ConvertTo-Json -InputObject ([pscustomobject]@{Runs=$runs.ToArray();Email=$em.Count;Imports=$imp;M365=$m3;Indexed=$n;Sources=$counts;Window=@([string](Get-TcTlP $m 'PeriodStart' ''),[string](Get-TcTlP $m 'PeriodEnd' ''))}) -Depth 6)}
 }
 function Get-TcTimelineQuery {
     param($M,$A)
@@ -368,7 +369,8 @@ function Invoke-UiTimelineExport {
     }
     $acqs=New-Object 'System.Collections.Generic.List[object]'
     if(Get-Command Read-TcAcquisitions -ErrorAction SilentlyContinue){try{[void](Sync-TcAcquisitions $c)}catch{}
-        foreach($d in (Get-TcCaseRunFolders $c)){foreach($a in (Read-TcAcquisitions $d.FullName)){
+        $adirs=@(Get-TcCaseRunFolders $c);if(Get-Command Get-TcM365Runs -ErrorAction SilentlyContinue){$adirs+=@(Get-TcM365Runs $c)}
+        foreach($d in $adirs){foreach($a in (Read-TcAcquisitions $d.FullName)){
             $fl=@(@(Get-TcTlP $a 'Files' @()) | ForEach-Object {$_});if(-not $fl.Count){$fl=@([pscustomobject]@{File='';Sha256=''})}
             foreach($f in $fl){$acqs.Add([pscustomobject]@{Acquisition=[string]$a.Id;Kind=[string]$a.Kind;Computer=[string]$a.Computer;Operator=[string]$a.Operator;StartUtc=[string]$a.StartUtc;EndUtc=[string]$a.EndUtc;Method=[string]$a.Method;Tool=[string](Get-TcTlP $a 'Tool' '');ChangedThePc=[string](Get-TcTlP $a 'ChangedThePc' '');File=$(if([string]$f.File){'runs\'+$d.Name+'\'+[string]$f.File}else{''});Sha256=[string]$f.Sha256;Notes=((@(Get-TcTlP $a 'Notes' @())) -join '; ')})}}}}
     if($acqs.Count){$acqs | Export-Csv -LiteralPath (Join-Path $dir 'acquisitions.csv') -NoTypeInformation -Encoding UTF8}

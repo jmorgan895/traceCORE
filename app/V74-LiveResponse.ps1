@@ -129,7 +129,8 @@ function Sync-TcAcquisitions {
     param($C)
     $have=@{};foreach($e in @((Read-TcCustody $C.Path).Entries)){if([string]$e.Action -like 'Acquisition*' -and [string]$e.Item -match '^(\S+)'){$have[$Matches[1]]=$true}}
     $n=0
-    foreach($d in @(Get-TcCaseRunFolders $C)){foreach($a in (Read-TcAcquisitions $d.FullName)){
+    $dirs=@(Get-TcCaseRunFolders $C);if(Get-Command Get-TcM365Runs -ErrorAction SilentlyContinue){$dirs+=@(Get-TcM365Runs $C)}
+    foreach($d in $dirs){foreach($a in (Read-TcAcquisitions $d.FullName)){
         if($have.ContainsKey([string]$a.Id)){continue}
         $files=@(Get-TcLrP $a 'Files' @());$ix=((@($files | ForEach-Object {[string]$_.File+' '+[string]$_.Sha256}) -join "`n"))
         $item=([string]$a.Id+' '+[string]$a.Kind+' on '+[string]$a.Computer+', '+[string]$a.StartUtc+' to '+[string]$a.EndUtc+' UTC; '+$files.Count+' file(s), list SHA-256 '+(Get-RcHash $ix).Substring(0,16).ToLowerInvariant())
