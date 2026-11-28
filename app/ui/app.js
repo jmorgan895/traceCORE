@@ -336,6 +336,38 @@
       }, function (e) { self.say(e.message); });
     }
     // ----- what the evidence covers (Phase 9)
+    // ----- compromise check (Phase 12)
+    cxOpen(m, k) {
+      if (!m || !k) { return; }
+      this.setState({ cxCase: { Matter: m.id, Case: k.caseId, m: m, k: k }, appCx: null, cxSel: '', cxDone: {} }); this.go('compromise'); this.cxLoad(false);
+    }
+    cxLoad(rebuild) {
+      var self = this, c = this.state.cxCase || {};
+      call('compromise', { Matter: c.Matter, Case: c.Case, Rebuild: !!rebuild }).then(function (r) { var t = JSON.parse(r.Json); var ev = t.Evidence ? (Array.isArray(t.Evidence) ? t.Evidence : [t.Evidence]) : [];
+        self.setState({ appCx: t, cxDone: t.Done || {}, cxSel: ev.length ? ev[0].Id : '', toast: rebuild ? 'Checked again from the records in the case.' : '' }); }, function (e) { self.say(e.message); });
+    }
+    cxRecheck() { this.setState({ appCx: null }); this.cxLoad(true); }
+    cxMakeFindings() {
+      var self = this, c = this.state.cxCase || {};
+      call('compromiseFindings', { Matter: c.Matter, Case: c.Case }).then(function (r) { self.setState({ toast: r.Added ? r.Added + ' finding' + (r.Added === 1 ? '' : 's') + ' made as hypotheses, each linked to its evidence. Review them in Findings.' : 'These answers are already in Findings.' }); }, function (e) { self.say(e.message); });
+    }
+    cxToggle(id, title, on) {
+      var self = this, c = this.state.cxCase || {};
+      call('compromiseTodo', { Matter: c.Matter, Case: c.Case, Id: id, Title: title, Done: !!on }).then(function (r) { self.setState({ cxDone: r.Done || {} }); }, function (e) { self.say(e.message); });
+    }
+    cxJump(kind) { var c = this.state.cxCase || {}; if (kind === 'persist') { this.peOpen(c.m, c.k); } else if (kind === 'remote') { this.raOpen(c.m, c.k); } else if (kind === 'coverage') { this.cvOpen(c.m, c.k); } else { this.tlOpen(c.m, c.k); } }
+    cxModel() {
+      var t = this.state.appCx; var list = function (a) { return a ? (Array.isArray(a) ? a : [a]) : []; };
+      if (!t) { return { caseName: (this.state.cxCase && this.state.cxCase.k) ? this.state.cxCase.k.name || '' : '', scope: 'Working out the answers from the records in the case…', zoneHead: 'TIME', overall: 'loading', headline: 'Working out the answers…', basis: '', gaps: '', parts: [], recs: {}, techs: {}, todo: [] }; }
+      var M = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      var fmt = function (w) { if (!w) { return 'No time'; } var h = +w.slice(11, 13), mi = w.slice(14, 16); return (+w.slice(8, 10)) + ' ' + M[+w.slice(5, 7) - 1] + (w.slice(0, 4) !== String(new Date().getFullYear()) ? ' ' + w.slice(0, 4) : '') + ' ' + (h % 12 || 12) + ':' + mi + ' ' + (h < 12 ? 'AM' : 'PM'); };
+      var ev = {}; list(t.Evidence).forEach(function (e) { ev[e.Id] = e; });
+      var recs = {}; list(t.Evidence).forEach(function (e) { recs[e.Id] = [e.Title, e.Why, list(e.Rows).map(function (r) { return list(r); }), e.False, e.Open]; });
+      return { caseName: t.CaseName, scope: t.Scope, zoneHead: String(t.Zone || '').toUpperCase() + ' TIME', overall: t.Overall, headline: t.Headline, basis: t.Basis, gaps: t.Gaps, techs: t.Techs || {}, recs: recs,
+        parts: list(t.Parts).map(function (p) { return { id: p.Id, q: p.Q, v: p.V, answer: p.Answer, limit: p.Limit || '', tech: list(p.Tech).map(function (x) { return list(x); }),
+          ev: list(p.Ev).map(function (id) { var e = ev[id] || {}; return [id, fmt(e.When), e.What, e.Detail, e.Src]; }) }; }),
+        todo: list(t.Todo).map(function (x) { return list(x); }) };
+    }
     cvOpen(m, k) {
       var self = this; if (!m || !k) { return; }
       this.setState({ cvCase: { Matter: m.id, Case: k.caseId }, appCv: null, cvSel: '' }); this.go('coverage');

@@ -404,6 +404,45 @@ var IT_PROFILES = [
   { id: 'ee', name: 'Elemental Enterprise – MSP', kind: 'MSP · DEFAULT FOR NEW CLIENTS', badge: 'From the Elemental private repository', source: 'elemental', isDefault: true, usedBy: 'Used by every client by default · 2 clients', tools: IT_FOUND.filter(function (f) { return f[2].indexOf('Not installed') < 0; }).map(function (f) { return [f[1], f[0], f[3], f[4], 'Elemental pack 2026.11.27']; }) },
   { id: 'nw', name: 'Northwind Shelters – in-house IT', kind: 'IN-HOUSE IT', badge: 'Made on this drive', source: 'drive', isDefault: false, usedBy: 'Used by Northwind Shelters', tools: [['Datto RMM', 'dt', 'Site', 'northwind (site ID 4471)', 'Detected on NW-IT-01, 20 Nov'], ['Microsoft Defender for Endpoint', 'mde', 'Organisation ID', 'c91d…0b7e', 'Detected on NW-IT-01, 20 Nov'], ['Google Chrome', 'chrome', 'Publisher', 'Google LLC', 'Typed in, 20 Nov']] }
 ];
+var CX_SAMPLE = { caseName: 'WORKSTATION-01', scope: 'Wire fraud · incident window 2 Nov to 5 Nov 2026 · from run 20261125-1349 (live response 25 Nov 1:48 PM) · times in Eastern time', zoneHead: 'EASTERN TIME',
+  overall: 'confirmed', headline: 'Someone else accessed this computer, and was still connected when traceCORE arrived.', basis: 'Worked out from 7 sources: live response, remote access, startup items, sign-ins, downloads, installs, the timeline.', gaps: '2 gaps lower the confidence: see Coverage',
+  parts: [
+    { id: 'q1', q: 'Was this computer accessed by someone else?', v: 'confirmed', answer: 'Yes. A ScreenConnect that is not your IT\u2019s connected 3 times in the incident window, and Remote Desktop was signed into from 198.51.100.77.', limit: '',
+      tech: [['T1219', 'Remote Access Software'], ['T1021.001', 'Remote Desktop Protocol'], ['T1078', 'Valid Accounts']],
+      ev: [['e1', '3 Nov 9:41 AM', 'ScreenConnect session, 41 min', 'Operator "support" through attacker-relay.screenconnect.com (instance 9b17aa00…, not Northwind MSP\u2019s)', 'Remote access'],
+           ['e2', '4 Nov 2:12 PM', 'Remote Desktop sign-in as dbach', 'From 198.51.100.77 (outside the office); logon type 10', 'Security 4624'],
+           ['e3', '2 Nov 9:20 PM', 'ScreenConnect session, 11 min', 'Same instance, first connection 6 minutes after it was installed', 'Remote access']] },
+    { id: 'q2', q: 'How did they get in?', v: 'likely', answer: 'Probably through a link in an email: the user opened a link, downloaded a ScreenConnect installer from the attacker\u2019s relay and installed it 4 minutes later. Quick Assist had been opened 3 days before, which often means a fake support call.', limit: 'the email itself is not in the case, and browser history before 1 Nov was cleared.',
+      tech: [['T1566.002', 'Phishing: link'], ['T1204.002', 'User Execution: malicious file'], ['T1219', 'Remote Access Software']],
+      ev: [['e4', '2 Nov 9:09 PM', 'Link opened from Outlook', 'msedge.exe started by OUTLOOK.EXE with https://docs-share.example.net/invoice', 'Timeline · process'],
+           ['e5', '2 Nov 9:10 PM', 'Downloaded ScreenConnect.ClientSetup.exe', 'Downloads folder; Mark of the Web points to attacker-relay.screenconnect.com', 'Downloads · Zone.Identifier'],
+           ['e6', '2 Nov 9:14 PM', 'Service installed: ScreenConnect Client (9b17aa00bb110c44)', 'Installed by dbach, starts automatically', 'System 7045'],
+           ['e7', '30 Oct 11:02 AM', 'Quick Assist opened', 'Built into Windows; no session record is kept', 'Prefetch']] },
+    { id: 'q3', q: 'Are they still here?', v: 'confirmed', answer: 'Yes, at collection. AnyDesk, run from the Downloads folder, was connected to 198.51.100.77, the same address as the Remote Desktop sign-in. The attacker\u2019s ScreenConnect starts with Windows, and a program named svchost.exe runs from AppData at every sign-in.', limit: '',
+      tech: [['T1219', 'Remote Access Software'], ['T1543.003', 'Windows Service'], ['T1547.001', 'Run keys'], ['T1036.005', 'Masquerading: Windows name']],
+      ev: [['e8', '25 Nov 1:48 PM', 'AnyDesk running and connected', 'C:\\Users\\dbach\\Downloads\\AnyDesk.exe, PID 5120, to 198.51.100.77:6568', 'Live response'],
+           ['e9', '25 Nov 1:48 PM', 'ScreenConnect (not yours) running and connected', 'PID 2204 to 203.0.113.30:443; service starts automatically', 'Live response'],
+           ['e10', '2 Nov 9:31 PM', 'Startup item: svchost.exe in AppData', 'HKCU\\...\\Run "WindowsHost"; unsigned; a Windows name outside the Windows folder', 'Startup items']] } ],
+  recs: {
+    e1: ['ScreenConnect session', 'The instance does not match the client\u2019s IT profile (Northwind MSP uses 5f2c0a1b\u2026), and the session falls inside the incident window.', [['When (Eastern)', '3 Nov 2026 9:41 AM, 41 min'], ['Operator', 'support'], ['Relay', 'attacker-relay.screenconnect.com'], ['Instance', '9b17aa00bb110c44'], ['Records', 'Application#48211; screenconnect-sessions.json']], 'The client used a second, legitimate support company that also uses ScreenConnect. Ask the client and add that company to their IT profiles if so.', 'remote'],
+    e2: ['Remote Desktop sign-in', 'A sign-in over Remote Desktop from an address outside the office, in the incident window, with the user\u2019s own password.', [['When (Eastern)', '4 Nov 2026 2:12 PM, 33 min'], ['Account', 'NORTHWIND\\dbach'], ['From', '198.51.100.77'], ['Logon type', '10 (Remote Desktop)'], ['Records', 'Security#991245 (4624); RemoteConnectionManager#311 (1149)']], 'The user or IT signed in from home or a hotel. Ask whether 198.51.100.77 is theirs.', 'timeline'],
+    e3: ['ScreenConnect session', 'First connection from the attacker\u2019s instance, minutes after it was installed.', [['When (Eastern)', '2 Nov 2026 9:20 PM, 11 min'], ['Operator', 'support'], ['Records', 'Application#47902']], 'As above.', 'remote'],
+    e4: ['Link opened from Outlook', 'The download that followed came from the attacker\u2019s relay.', [['When (Eastern)', '2 Nov 2026 9:09 PM'], ['Process', 'msedge.exe (parent OUTLOOK.EXE)'], ['Address', 'https://docs-share.example.net/invoice'], ['Records', 'Security#880112 (4688)']], 'Any link opened from email looks like this; it only counts because of what came next.', 'timeline'],
+    e5: ['Download', 'The installer came from the attacker\u2019s relay, not from the client\u2019s IT.', [['When (Eastern)', '2 Nov 2026 9:10 PM'], ['File', 'C:\\Users\\dbach\\Downloads\\ScreenConnect.ClientSetup.exe'], ['HostUrl', 'https://attacker-relay.screenconnect.com/Bin/ScreenConnect.ClientSetup.exe'], ['SHA-256', '3c9e\u2026a41f']], 'A download from the client\u2019s own ScreenConnect server.', 'timeline'],
+    e6: ['Service installed', 'A remote tool that is not the client\u2019s was installed to start with Windows.', [['When (Eastern)', '2 Nov 2026 9:14 PM'], ['Service', 'ScreenConnect Client (9b17aa00bb110c44)'], ['Account', 'LocalSystem'], ['Records', 'System#55120 (7045)']], 'An install by the client\u2019s IT; check the instance against the IT profile.', 'remote'],
+    e7: ['Quick Assist opened', 'Fake support calls often start with Quick Assist, then install a lasting tool.', [['When (Eastern)', '30 Oct 2026 11:02 AM'], ['Records', 'Prefetch QUICKASSIST.EXE-3F9F2A1B.pf']], 'Real help from family or IT. On its own it proves nothing, so this part is only "likely".', 'remote'],
+    e8: ['AnyDesk running and connected', 'Not in the client\u2019s IT, run from Downloads, and connected to the same address that signed in over Remote Desktop.', [['Seen (Eastern)', '25 Nov 2026 1:48 PM (live response)'], ['Program', 'C:\\Users\\dbach\\Downloads\\AnyDesk.exe'], ['PID', '5120, running since 25 Nov 12:58 PM'], ['Connection', '198.51.100.77:6568, established'], ['Acquisition', 'LR-20261125184855 · network.json SHA-256 7d41\u2026']], 'The user started AnyDesk for a family member. The matching address makes that unlikely here.', 'remote'],
+    e9: ['ScreenConnect running and connected', 'The attacker\u2019s instance was connected when traceCORE arrived.', [['Seen (Eastern)', '25 Nov 2026 1:48 PM (live response)'], ['Program', 'C:\\Program Files (x86)\\ScreenConnect Client (9b17aa00bb110c44)\\ScreenConnect.ClientService.exe'], ['Connection', '203.0.113.30:443, established'], ['Acquisition', 'LR-20261125184855']], 'None when the instance is not the client\u2019s.', 'remote'],
+    e10: ['Startup item', 'An unsigned program with a Windows name, outside the Windows folder, started at every sign-in.', [['First seen (Eastern)', '2 Nov 2026 9:31 PM'], ['Where it is set', 'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run, value WindowsHost'], ['Runs', 'C:\\Users\\dbach\\AppData\\Roaming\\svchost.exe'], ['Signed by', 'Not signed'], ['SHA-256', 'b81f\u20260c2e']], 'Some software updaters live in AppData, but none are named svchost.exe.', 'persist'] },
+  techs: { T1219: 'Adversaries may use legitimate remote support software to control a computer.', 'T1021.001': 'Signing in over Remote Desktop with a valid account.', T1078: 'Using a real account\u2019s password instead of malware.', 'T1566.002': 'An email with a link that leads to the attacker\u2019s file.', 'T1204.002': 'The user runs the file they were tricked into downloading.', 'T1543.003': 'Installing a service so the tool starts with Windows.', 'T1547.001': 'A Run key so a program starts at every sign-in.', 'T1036.005': 'Naming a program like a Windows file to hide it.' },
+  todo: [
+    ['t1', 'Disconnect it from the network, but leave it on', 'AnyDesk and ScreenConnect were connected at collection. Unplug the network cable and turn off Wi-Fi. Do not shut down: memory was not captured, and what is in memory is lost at power off.', 'q3'],
+    ['t2', 'Capture memory now, if you can', 'Incident trace > Memory capture (RAM). Needs 17 GB free on the drive.', 'q3'],
+    ['t3', 'Change passwords from a different, clean device', 'dbach\u2019s Windows, email and bank passwords were usable by the attacker (Remote Desktop sign-in). Sign out every session and turn on two-step sign-in.', 'q1'],
+    ['t4', 'Call the bank\u2019s fraud line', 'Ask for a recall of the wire or ACH and give the case number. Do it today: recalls get harder by the hour.', 'q1'],
+    ['t5', 'Ask the client\u2019s IT to block the attacker', 'Block 198.51.100.77, 203.0.113.30 and attacker-relay.screenconnect.com at the firewall; confirm instance 9b17aa00\u2026 is not theirs.', 'q3'],
+    ['t6', 'Export the evidence pack, then clean up', 'Only after the pack is exported: remove AnyDesk, the attacker\u2019s ScreenConnect and the svchost.exe startup item, or reinstall Windows.', 'q3'],
+    ['t7', 'Turn on the logging that was off', 'PowerShell script block logging, and a Security log of at least 1 GB (see Coverage).', 'q2'] ] };
 var CV_SAMPLE = { caseName: 'WORKSTATION-01', scope: 'Wire fraud · incident window 2 Nov to 5 Nov 2026 · run 20261125-1349 collected 25 Nov 2026, 1:49 PM Eastern', axis: ['2026-10-01', '2026-11-26'], window: ['2026-11-02', '2026-11-06'], ticks: ['1 Oct', '15 Oct', '29 Oct', '12 Nov', '26 Nov'],
   sources: [
     { id: 'Security', name: 'Security log', sub: 'Sign-ins, accounts, services', from: '2026-11-22', to: '2026-11-25', status: 'gap', text: 'Starts 22 Nov: 20 days after the window opened', rows: [['Oldest record', '2026-11-22 03:14:09 Eastern'], ['Newest record', '2026-11-25 13:48:51 Eastern'], ['Maximum size', '20 MB (the Windows default); full, oldest records overwritten'], ['Records read', '41,208'], ['Source', 'coverage.json · Security-access, Security-changes']], advice: 'Raise the Security log to at least 1 GB (Group Policy: Event Log > Maximum security log size) so it holds months, not days.' },
@@ -654,7 +693,7 @@ class Component extends DCLogic {
       oEvid: true, oBrowser: true, oWu: false, oDel: true, oHealth: true, oDays: '30', oCase: '', oMsg: '', oMsgKind: '', oProgress: 0,
       // other screens
       guideOpen: 'Five ways to use one drive', repFilter: 'all', diagFilter: 'all',
-      cmSel: 'm:dbach', cmNew: '', cmErr: '', cmCustody: false, itVals: {}, cmItEditing: false, cmItPick: [], itSel: 'ee', itStep: 2, itRole: 'msp', itPick: {}, itFoundOff: {}, itNameIn: 'Elemental Enterprise – MSP', itUseFor: 'Every new client (default)', raSel: 'sc2', raRec: '', peCat: 'review', peFilter: 'all', peSel: 'p1', peRec: '', cvSel: 'src:Security', tlKinds: [], tlAccts: [], tlSrcs: [], tlText: '', tlRange: 'window', tlSel: 't7', tlPins: { t4: true, t7: true }, tlNotes: { t7: 'Signed in at the keyboard while the clock was moved ahead; real time about 10:20 AM.' }, tlPage: 1, fdSel: 'f1', fdFilter: 'all', fdRec: '', fdStatusX: {}, eQuick: false, cmOpen: 'c1', cmIn: { c1: true, c2: true, c3: false, c4: false }, cmUses: {}, ghState: 'off', uInst: {}, uSel: 'app', uPct: 0, uBusy: '', uPrev: {}, defVer: '2026.11.25', defAge: '2 days old', defAgeDays: 2, defLearned: 37, defMsg: '', defUpd: -1, eFrom: 'file', eStage: 'pick', eTab: 'checks', eRowSel: '', eChecked: {}, olSel: 'when', kpExists: false, kpUnlocked: false, kpPass: '', kpPass2: '', kpErr: '', eSel: 'phish', ePasted2: false, ePct: 0, eNet: true, eUpdated: {}, eUpdating: false, eUpdPct: 0, eWhy: {}, ePasted: E_PASTE_SAMPLE, ePasteErr: '',
+      cmSel: 'm:dbach', cmNew: '', cmErr: '', cmCustody: false, itVals: {}, cmItEditing: false, cmItPick: [], itSel: 'ee', itStep: 2, itRole: 'msp', itPick: {}, itFoundOff: {}, itNameIn: 'Elemental Enterprise – MSP', itUseFor: 'Every new client (default)', raSel: 'sc2', raRec: '', peCat: 'review', peFilter: 'all', peSel: 'p1', peRec: '', cvSel: 'src:Security', cxSel: 'e1', cxDone: { t1: '25 Nov 2:02 PM · tech1' }, tlKinds: [], tlAccts: [], tlSrcs: [], tlText: '', tlRange: 'window', tlSel: 't7', tlPins: { t4: true, t7: true }, tlNotes: { t7: 'Signed in at the keyboard while the clock was moved ahead; real time about 10:20 AM.' }, tlPage: 1, fdSel: 'f1', fdFilter: 'all', fdRec: '', fdStatusX: {}, eQuick: false, cmOpen: 'c1', cmIn: { c1: true, c2: true, c3: false, c4: false }, cmUses: {}, ghState: 'off', uInst: {}, uSel: 'app', uPct: 0, uBusy: '', uPrev: {}, defVer: '2026.11.25', defAge: '2 days old', defAgeDays: 2, defLearned: 37, defMsg: '', defUpd: -1, eFrom: 'file', eStage: 'pick', eTab: 'checks', eRowSel: '', eChecked: {}, olSel: 'when', kpExists: false, kpUnlocked: false, kpPass: '', kpPass2: '', kpErr: '', eSel: 'phish', ePasted2: false, ePct: 0, eNet: true, eUpdated: {}, eUpdating: false, eUpdPct: 0, eWhy: {}, ePasted: E_PASTE_SAMPLE, ePasteErr: '',
       fTopics: { bank: true }, fBanks: 'Example Bank', fApprovers: 'Approver A, Approver B', fPayees: 'Vendor A, Vendor B', fPayChange: '',
       olOffer: true, olAsk: true, olUsSubmit: false, olKeys: { vt: '', us: '', mx: '' }, olDraft: { vt: '', us: '', mx: '' }, olErr: {},
       setTab: 'components', comp: 'sysinternals', accepted: false, linked: { sysinternals: false, velociraptor: false, libpff: false, bulk_extractor: false }, dl: -1, dlFor: ''
@@ -840,6 +879,11 @@ class Component extends DCLogic {
   raOpen(m, k) { this.go('remote', { raSel: 'sc2', raRec: '' }); }
   tlOpen(m, k) { this.go('timeline', { tlSel: 't7', tlPage: 1 }); }
   cvOpen(m, k) { this.go('coverage', { cvSel: 'src:Security' }); }
+  cxOpen(m, k) { this.go('compromise', { cxSel: 'e1' }); }
+  cxJump(kind) { this.go(kind === 'persist' ? 'persist' : kind === 'remote' ? 'remote' : kind === 'coverage' ? 'coverage' : 'timeline'); }
+  cxRecheck() { this.setState({ toast: 'Checked again from the records in the case: same answers.' }); }
+  cxMakeFindings() { this.setState({ toast: '3 findings made as hypotheses, one per question, each linked to its evidence. Review them in Findings.' }); }
+  cxToggle(id, title, on) { var o = copy(this.state.cxDone); if (on) { o[id] = 'now · ' + this.state.examiner; } else { delete o[id]; } this.setState({ cxDone: o }); }
   ghBegin() { this.setState({ ghState: 'wait' }); }
   ghOpenPage() { var self = this; this.say(OTHER_NOTE + 'github.com/login/device in the browser. Enter the code there and approve "traceCORE Internal".'); setTimeout(function () { if (self.state.ghState === 'wait') { self.setState({ ghState: 'on', toast: 'Signed in as jmorgan895. This drive can now read jmorgan895/tracecore-internal; the sign-in is saved encrypted on the drive.' }); } }, 2500); }
   ghCancelFlow() { this.setState({ ghState: 'off' }); }
@@ -906,7 +950,7 @@ class Component extends DCLogic {
 
     // ===== navigation
     function navItem(label, icon, key) {
-      var on = s.screen === key || (key === 'cases' && (s.screen === 'findings' || s.screen === 'remote' || s.screen === 'persist' || s.screen === 'timeline' || s.screen === 'coverage'));
+      var on = s.screen === key || (key === 'cases' && (s.screen === 'findings' || s.screen === 'remote' || s.screen === 'persist' || s.screen === 'timeline' || s.screen === 'coverage' || s.screen === 'compromise'));
       return {
         label: label, icon: ICONS[icon],
         style: 'display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px; border-radius: 999px; border: 0; text-align: left; width: 100%; ' + (on ? 'background: #0a6cdb; color: #ffffff; font-weight: 600;' : 'background: transparent; color: #000000;'),
@@ -922,7 +966,7 @@ class Component extends DCLogic {
     var titles = {
       home: 'traceCORE 7.3', health: 'IT health check - traceCORE 7.3', usage: 'traceCORE 7.3 | Computer usage timeline', evidence: 'Evidence timeline - traceCORE 7.3',
       case: 'Case timeline - Example Bank ACH Matter', fraud: 'traceCORE 7.3 | Incident trace', offline: 'Offline examination - traceCORE 7.3',
-      checks: 'What this tool checks - traceCORE', reports: 'Reports - traceCORE', diag: 'Diagnostics - traceCORE', cases: 'Cases - traceCORE', findings: 'Findings - traceCORE', remote: 'Remote access - traceCORE', persist: 'Startup items - traceCORE', timeline: 'Timeline - traceCORE', coverage: 'Coverage - traceCORE', itwiz: 'IT profile - traceCORE', upd: 'Updates - traceCORE', settings: 'traceCORE - Settings', email: 'Email check - traceCORE 7.3'
+      checks: 'What this tool checks - traceCORE', reports: 'Reports - traceCORE', diag: 'Diagnostics - traceCORE', cases: 'Cases - traceCORE', findings: 'Findings - traceCORE', remote: 'Remote access - traceCORE', persist: 'Startup items - traceCORE', timeline: 'Timeline - traceCORE', coverage: 'Coverage - traceCORE', compromise: 'Compromise check - traceCORE', itwiz: 'IT profile - traceCORE', upd: 'Updates - traceCORE', settings: 'traceCORE - Settings', email: 'Email check - traceCORE 7.3'
     };
 
     // ===== home
@@ -1534,6 +1578,41 @@ class Component extends DCLogic {
 
 
 
+    // ===== compromise check (prototype: CX_SAMPLE; the app supplies the real one through cxModel())
+    var CXX = self.cxModel ? self.cxModel() : CX_SAMPLE;
+    var CX_V = { confirmed: ['Confirmed', '#ffffff', '#c5221f', 'A record shows it directly.'], likely: ['Likely', '#7a140c', '#fbd3cf', 'Several records point to it; none shows it directly.'], possible: ['Possible', '#5c3b00', '#fff0d1', 'One sign, or signs that have an innocent explanation.'], clear: ['Clear', '#1c6b31', '#e3f6e8', 'Looked, the sources cover the window, and nothing was found.'], unknown: ['Can\u2019t tell', '#3c3c43', '#e5e5ea', 'The records needed are missing or were switched off.'], loading: ['Working', '#3c3c43', '#e5e5ea', ''] };
+    var cxChip = function (v, big) { var c = CX_V[v] || CX_V.unknown; return 'flex: none; font-size: ' + (big ? '13' : '11') + 'px; font-weight: 700; letter-spacing: 0.02em; padding: ' + (big ? '4px 12px' : '2px 9px') + '; border-radius: 999px; color: ' + c[1] + '; background: ' + c[2] + ';'; };
+    var cxAll = []; CXX.parts.forEach(function (q) { q.ev.forEach(function (e) { cxAll.push(e[0]); }); });
+    var cxTechSel = /^tech:/.test(s.cxSel) ? s.cxSel.slice(5) : '';
+    var cxR = cxTechSel ? null : (CXX.recs[s.cxSel] || CXX.recs[cxAll[0]]);
+    var cxHeroBad = CXX.overall === 'confirmed' || CXX.overall === 'likely';
+    var cxVals = {
+      isCompromise: s.screen === 'compromise', cxCaseName: CXX.caseName, cxScope: CXX.scope, cxBack: function () { self.go('cases'); }, cxGoCoverage: function () { self.cxJump('coverage'); },
+      cxRecheck: function () { self.cxRecheck(); }, cxMakeFindings: function () { self.cxMakeFindings(); },
+      cxHero: { label: (CX_V[CXX.overall] || CX_V.unknown)[0].toUpperCase(), chip: cxChip(CXX.overall, true), text: CXX.headline, basis: CXX.basis, gaps: CXX.gaps,
+        style: 'flex: none; display: flex; flex-direction: column; gap: 8px; padding: 18px 20px; border-radius: 16px; ' + (cxHeroBad ? 'background: #fdecea; color: #7a140c;' : CXX.overall === 'clear' ? 'background: #e3f6e8; color: #1c6b31;' : 'background: #fff4e5; color: #5c3b00;') },
+      cxParts: CXX.parts.map(function (q, i) {
+        return { n: String(i + 1), q: q.q, label: (CX_V[q.v] || CX_V.unknown)[0], chip: cxChip(q.v), answer: q.answer, hasLimit: !!q.limit, limit: q.limit, zoneHead: CXX.zoneHead,
+          numStyle: 'flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-size: 14px; font-weight: 700; color: #ffffff; background: ' + (q.v === 'clear' ? '#34a853' : q.v === 'unknown' ? '#8e8e93' : q.v === 'possible' ? '#f0a020' : '#c5221f') + ';',
+          tech: q.tech.map(function (x) { var on = cxTechSel === x[0]; return { id: x[0], name: x[1], pick: function () { self.setState({ cxSel: 'tech:' + x[0] }); }, style: 'border: 1px solid ' + (on ? '#0a6cdb' : '#d1d1d6') + '; background: ' + (on ? '#e8f1fc' : '#ffffff') + '; color: #1c1c1e; border-radius: 8px; padding: 3px 8px; font-size: 12px; font-family: ui-monospace, Consolas, monospace;' }; }),
+          ev: q.ev.map(function (e) { var on = s.cxSel === e[0];
+            return { when: e[1], what: e[2], detail: e[3], src: e[4], pick: function () { self.setState({ cxSel: e[0] }); },
+              style: 'width: 100%; display: grid; grid-template-columns: 132px minmax(0, 1fr) 150px; gap: 12px; align-items: baseline; padding: 9px 20px; border: 0; border-top: 1px solid #f0f0f3; text-align: left; font-size: 13px; line-height: 18px; ' + (on ? 'background: #e8f1fc; box-shadow: inset 3px 0 0 #0a6cdb;' : 'background: transparent;') }; }) }; }),
+      cxTodoNote: 'Ticks are kept in the case with who and when',
+      cxTodo: CXX.todo.map(function (x, i) { var d = s.cxDone[x[0]];
+        return { title: (i + 1) + '. ' + x[1], why: x[2], done: d ? 'Done · ' + d : '', tick: d ? '\u2713' : '', aria: (d ? 'Mark not done: ' : 'Mark done: ') + x[1], titleStyle: 'font-size: 14px; line-height: 19px; font-weight: 600;' + (d ? ' color: #636366;' : ''),
+          box: 'width: 22px; height: 22px; margin-top: 1px; border-radius: 6px; border: 2px solid ' + (d ? '#34a853' : '#c6c6c8') + '; background: ' + (d ? '#34a853' : '#ffffff') + '; color: #ffffff; font-size: 13px; font-weight: 700; padding: 0; display: grid; place-items: center;',
+          toggle: function () { self.cxToggle(x[0], x[1], !d); } }; }),
+      cxLegend: ['confirmed', 'likely', 'possible', 'clear', 'unknown'].map(function (k) { return { label: CX_V[k][0], chip: cxChip(k), text: CX_V[k][3] }; }),
+      cxDetKind: cxTechSel ? 'MITRE ATT&CK TECHNIQUE' : 'EVIDENCE', cxDetTitle: cxTechSel ? cxTechSel + ' ' + ((CXX.parts.map(function (q) { return q.tech.filter(function (x) { return x[0] === cxTechSel; })[0]; }).filter(Boolean)[0] || ['', ''])[1]) : (cxR ? cxR[0] : ''), cxDetWhyLabel: cxTechSel ? 'What it means: ' : 'Why it counts: ',
+      cxDetHasWhy: !!(cxTechSel || cxR), cxDetWhy: cxTechSel ? (CXX.techs[cxTechSel] || '') : (cxR ? cxR[1] : ''),
+      cxDetRows: cxTechSel ? CXX.parts.filter(function (q) { return q.tech.some(function (x) { return x[0] === cxTechSel; }); }).map(function (q) { return { k: 'Used in', v: q.q, style: '' }; })
+        : (cxR ? cxR[2].map(function (r) { return { k: r[0], v: r[1], style: /Records|File|HostUrl|SHA|Program|Runs|Where|Acquisition|Instance/.test(r[0]) ? 'font-family: ui-monospace, Consolas, monospace; font-size: 12px;' : '' }; }) : []),
+      cxDetHasFalse: !cxTechSel && !!cxR, cxDetFalse: cxR ? cxR[3] : '',
+      cxDetOpenLabel: cxTechSel ? 'Show its evidence' : (cxR && cxR[4] === 'persist' ? 'Open in Startup items' : cxR && cxR[4] === 'remote' ? 'Open in Remote access' : 'Open in Timeline'),
+      cxDetOpen: function () { if (cxTechSel) { var q = CXX.parts.filter(function (q) { return q.tech.some(function (x) { return x[0] === cxTechSel; }); })[0]; if (q && q.ev.length) { self.setState({ cxSel: q.ev[0][0] }); } return; } self.cxJump(cxR ? cxR[4] : 'timeline'); },
+      cmCompromise: function () { self.cxOpen(cmM, cmK); }
+    };
     // ===== what the evidence covers (prototype: CV_SAMPLE; the app supplies the real one through cvModel())
     var CVX = self.cvModel ? self.cvModel() : CV_SAMPLE;
     var cvMs = function (d) { return d ? Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10)) : 0; };
@@ -1775,10 +1854,10 @@ class Component extends DCLogic {
     };
     var olKv = olK ? olVals.olKeys.filter(function (x, i) { return OL_KEYS[i][0] === olK[0]; })[0] : null;
     olVals.olDetSetDraft = olKv ? olKv.setDraft : null; olVals.olDetSave = olKv ? olKv.save : null; olVals.olDetGet = olKv ? olKv.get : null; olVals.olDetTest = olKv ? olKv.test : null; olVals.olDetRemove = olKv ? olKv.remove : null;
-    var ws = s.screen === 'email' || s.screen === 'upd' || s.screen === 'cases' || s.screen === 'findings' || s.screen === 'remote' || s.screen === 'persist' || s.screen === 'timeline' || s.screen === 'coverage' || (s.screen === 'settings' && (s.setTab === 'online' || s.setTab === 'itp')) || s.screen === 'itwiz';
+    var ws = s.screen === 'email' || s.screen === 'upd' || s.screen === 'cases' || s.screen === 'findings' || s.screen === 'remote' || s.screen === 'persist' || s.screen === 'timeline' || s.screen === 'coverage' || s.screen === 'compromise' || (s.screen === 'settings' && (s.setTab === 'online' || s.setTab === 'itp')) || s.screen === 'itwiz';
     var shellVals = { mainWs: ws ? 'yes' : 'no', mainStyle: 'flex: 1; min-width: 0; min-height: 0; box-sizing: border-box; display: flex; flex-direction: column; ' + (ws ? 'overflow: hidden; padding: 0; gap: 0;' : 'overflow-y: auto; padding: 28px 32px; gap: 24px;'),
       setRootStyle: (s.setTab === 'online' || s.setTab === 'itp') ? 'flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 16px; padding: 24px 28px; box-sizing: border-box;' : 'display: flex; flex-direction: column; gap: 20px;' };
-    return Object.assign(eVals, fVals, olVals, shellVals, uVals, cmVals, fdVals, itVals, raVals, peVals, tlVals, cvVals, {
+    return Object.assign(eVals, fVals, olVals, shellVals, uVals, cmVals, fdVals, itVals, raVals, peVals, tlVals, cvVals, cxVals, {
       internal: internal, windowTitle: titles[s.screen] + (internal ? ' - Internal edition' : ''),
       toast: s.toast, closeToast: function () { self.setState({ toast: '' }); },
       navMain: navMain, navMore: navMore,

@@ -2,6 +2,21 @@
 
 ## Unreleased (7.4 work)
 
+- **Compromise check**: a new screen per case that answers three questions in plain English: Was this computer
+  accessed by someone else? How did they get in? Are they still here? Each answer has a confidence (Confirmed, Likely,
+  Possible, Clear, Can't tell), the MITRE ATT&CK techniques it involves, a "why not higher" line, and its evidence;
+  click any piece of evidence for the record, why it counts and what a false alarm would look like, and jump to it in
+  Remote access, Startup items or the Timeline. "Clear" is only given when the logs that would show it cover the
+  incident window; otherwise the answer is "Can't tell" and says which source was missing. Worked out from records
+  already in the case: remote tool sessions checked against the client's IT profiles, Remote Desktop sign-ins from
+  outside, live response, startup items, downloads with their Mark of the Web, Run box commands (ClickFix), Quick
+  Assist, installs, and bursts of failed sign-ins before a success (password guessing).
+- **What to do now**: an ordered checklist built from the answers (disconnect but leave on, capture memory, change
+  passwords from a clean device, call the bank, block the attacker's addresses, export the evidence pack before any
+  clean-up, turn on the logging that was off). Each tick is kept in the case with who and when, and in the custody log.
+- **Make findings from this**: one hypothesis per answer, linked to its evidence records; never made twice.
+- **Evidence pack**: adds compromise-check.csv and a "Compromise check" section in the PDF.
+- **Timeline**: failed sign-ins (Security 4625) are now records ("Failed sign-in"), with the address and logon type.
 - **Live response (always first)**: every incident trace now starts by recording what is happening on the computer
   right now, before anything else touches it, read only: running programs (with SHA-256 and signer), open network
   connections and the program behind each, the DNS cache, ARP neighbours, routes, shared folders and open sessions,

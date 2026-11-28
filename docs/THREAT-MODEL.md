@@ -1,6 +1,6 @@
 # traceCORE threat model
 
-Version 2, 28 Nov 2026 (live response and memory capture added). Reviewed at the start of every phase that changes collection, updates or storage.
+Version 3, 28 Nov 2026 (live response, memory capture and the compromise check added). Reviewed at the start of every phase that changes collection, updates or storage.
 
 traceCORE runs from a USB drive on a Windows PC that may be compromised, reads evidence from it, and keeps cases
 on the drive. This page lists what we protect, who could attack it, and how each risk is handled.
@@ -46,6 +46,8 @@ on the drive. This page lists what we protect, who could attack it, and how each
 | Examiner opinion mixed into evidence | Pins, tags and notes are stored beside the records (timeline-marks.json) and shown as the examiner's; records are never edited | Built (7.4) |
 | Volatile evidence lost before collection | Live response always runs first, read only, before any other check: processes (with hashes and signers), connections, DNS and ARP caches, routes, shares, sessions, services and drivers, each file hashed and listed in an acquisition record that goes into the custody log | Built (7.4) |
 | A collection step that changes the examined PC | The one step that does (memory capture: WinPmem loads its driver, Windows records System 7045) is off by default, needs administrator and room for all of RAM, runs only a WinPmem whose SHA-256 matches the pinned one, and is recorded as "changed the PC: yes" in the acquisition record, custody log and evidence pack; a skipped capture is recorded with the reason | Built (7.4) |
+| A "nothing found" read as "nothing happened" | The compromise check gives "Clear" only when the logs that would show access cover the incident window; otherwise "Can't tell" with the missing source named. Every answer carries its confidence, a "why not higher" line and what a false alarm looks like | Built (7.4) |
+| An automated verdict taken as proof | Compromise check answers become findings only as hypotheses, linked to their records, for the examiner to decide on; the check never edits records or changes the computer | Built (7.4) |
 | Client data published | Export scripts scrub names and stop if a known client name, IP or address is still present | Built |
 
 ## Out of scope

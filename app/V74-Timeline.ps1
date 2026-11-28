@@ -371,6 +371,12 @@ function Invoke-UiTimelineExport {
             $fl=@(@(Get-TcTlP $a 'Files' @()) | ForEach-Object {$_});if(-not $fl.Count){$fl=@([pscustomobject]@{File='';Sha256=''})}
             foreach($f in $fl){$acqs.Add([pscustomobject]@{Acquisition=[string]$a.Id;Kind=[string]$a.Kind;Computer=[string]$a.Computer;Operator=[string]$a.Operator;StartUtc=[string]$a.StartUtc;EndUtc=[string]$a.EndUtc;Method=[string]$a.Method;Tool=[string](Get-TcTlP $a 'Tool' '');ChangedThePc=[string](Get-TcTlP $a 'ChangedThePc' '');File=$(if([string]$f.File){'runs\'+$d.Name+'\'+[string]$f.File}else{''});Sha256=[string]$f.Sha256;Notes=((@(Get-TcTlP $a 'Notes' @())) -join '; ')})}}}}
     if($acqs.Count){$acqs | Export-Csv -LiteralPath (Join-Path $dir 'acquisitions.csv') -NoTypeInformation -Encoding UTF8}
+    $cx=$null;if(Get-Command Get-TcCompromiseModel -ErrorAction SilentlyContinue){try{$cx=Get-TcCompromiseModel $c $m}catch{$cx=$null}}
+    if($null -ne $cx -and -not $cx.NoRun){$cxe=@{};foreach($e in @($cx.Evidence)){$cxe[[string]$e.Id]=$e}
+        $cxr=New-Object 'System.Collections.Generic.List[object]'
+        foreach($p in @($cx.Parts)){$ids=@($p.Ev);if(-not $ids.Count){$ids=@('')}
+            foreach($i in $ids){$e=$cxe[$i];$cxr.Add([pscustomobject]@{Question=[string]$p.Q;Confidence=[string]$p.V;Answer=[string]$p.Answer;WhyNotHigher=[string]$p.Limit;Techniques=((@($p.Tech) | ForEach-Object {[string]$_[0]}) -join ' ');When=$(if($e){[string]$e.When}else{''});Evidence=$(if($e){[string]$e.What}else{''});Detail=$(if($e){[string]$e.Detail}else{''});Source=$(if($e){[string]$e.Src}else{''});WhyItCounts=$(if($e){[string]$e.Why}else{''});FalseAlarm=$(if($e){[string]$e.False}else{''});Record=$(if($e){[string]$e.Ref}else{''})})}}
+        $cxr | Export-Csv -LiteralPath (Join-Path $dir 'compromise-check.csv') -NoTypeInformation -Encoding UTF8}
     $cu=Read-TcCustody $c.Path;if(Test-Path -LiteralPath (Join-Path $c.Path 'custody.jsonl')){Copy-Item -LiteralPath (Join-Path $c.Path 'custody.jsonl') -Destination (Join-Path $dir 'custody.jsonl')}
     # key records: pinned first, then records the timeline flagged (clock, back-dated, held), at most 400
     $pinned=@($marks.Keys | Where-Object {[bool](Get-TcTlP $marks[$_] 'Pinned' $false)})
@@ -390,6 +396,14 @@ function Invoke-UiTimelineExport {
         if($acqs.Count){Add-PdfHeading $D 'How the evidence was collected'
             foreach($g in @($acqs | Group-Object Acquisition)){$a=$g.Group[0];Add-PdfParagraph $D ($a.Kind+' on '+$a.Computer+', '+$a.StartUtc+' to '+$a.EndUtc+' UTC, by '+$a.Operator) 9.5 '#123047' $true 0 2
                 Add-PdfParagraph $D ($a.Method+'. Tool: '+$a.Tool+'. '+@($g.Group | Where-Object {$_.File}).Count+' file(s), each listed with its SHA-256 in acquisitions.csv.'+$(if($a.Notes){' '+$a.Notes}else{''})) 8.5 '#536677' $false 10 6}}
+        if($null -ne $cx -and -not $cx.NoRun){Add-PdfHeading $D 'Compromise check'
+            $cxw=@{confirmed='CONFIRMED';likely='LIKELY';possible='POSSIBLE';clear='CLEAR';unknown='CAN''T TELL'}
+            Add-PdfParagraph $D ($cxw[[string]$cx.Overall]+': '+[string]$cx.Headline) 10 '#7a140c' $true 0 4
+            Add-PdfParagraph $D ([string]$cx.Basis+' '+[string]$cx.Gaps+'.') 8.5 '#536677'
+            foreach($p in @($cx.Parts)){Add-PdfParagraph $D ([string]$p.Q+' '+$cxw[[string]$p.V]) 9.5 '#123047' $true 0 2
+                Add-PdfParagraph $D ([string]$p.Answer+$(if([string]$p.Limit){' Why not higher: '+[string]$p.Limit}else{''})+$(if(@($p.Tech).Count){' ATT&CK: '+((@($p.Tech) | ForEach-Object {[string]$_[0]+' '+[string]$_[1]}) -join '; ')+'.'}else{''})) 8.5 '#333333' $false 10 2
+                foreach($i in @($p.Ev | Select-Object -First 8)){$e=$cxe[$i];Add-PdfParagraph $D ($(if($e.When){$e.When+'  '}else{''})+$e.What+' - '+$e.Detail+' ('+$e.Src+')') 8 '#536677' $false 20 1}}
+            Add-PdfParagraph $D 'Every answer, with each piece of evidence, why it counts and what a false alarm would look like, is in compromise-check.csv.' 8 '#536677' $false 0 8}
         Add-PdfHeading $D ('Records the examiner pinned ('+$rows.Count+')')
         if(-not $rows.Count){Add-PdfParagraph $D 'None pinned.'}
         foreach($r in $rows){$mk=$marks[$r[12]]
@@ -424,6 +438,7 @@ function Invoke-UiTimelineExport {
         '  sources-sha256.csv   every source file the timeline was built from, with size and SHA-256',
         '  coverage.csv         how far back each source reached, which logging was off, what the security software did',
         '  acquisitions.csv     each collection (live response, memory capture): method, tool, operator, times, files and SHA-256',
+        '  compromise-check.csv the three questions (accessed? how? still here?) with confidence, ATT&CK techniques and the evidence',
         '  custody.jsonl        the case custody log (hash-chained: each entry includes the hash of the one before)',
         '  SHA256SUMS.txt       SHA-256 of every file in this folder','',
         'Notes',

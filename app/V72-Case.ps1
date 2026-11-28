@@ -294,6 +294,7 @@ function ConvertFrom-RcCaseReviewEvents {
         elseif($e.Source -eq 'RDP-sessions' -and $e.EventId -in '21','22','24','25'){$kind='Remote session';$action=@{'21'='Remote Desktop session signed in';'22'='Remote Desktop shell started';'24'='Remote Desktop session disconnected';'25'='Remote Desktop session reconnected'}[[string]$e.EventId]}
         elseif($e.EventId -in '11707','11724'){$kind='Install';$action=$(if($e.EventId -eq '11707'){'Software installed'}else{'Software removed'})}
         elseif($e.EventId -eq '7045'){$kind='Service install';$action='New service installed'}
+        elseif($e.EventId -eq '4625' -and $acct -notmatch '\$$'){$kind='Failed sign-in';$action=('Sign-in failed'+$(if([string]$e.LogonType -eq '10'){' (Remote Desktop)'}elseif([string]$e.LogonType -eq '3'){' (network)'}else{''}))}
         else{continue}
         $t=[DateTimeOffset]::MinValue;if(-not [DateTimeOffset]::TryParse([string]$e.TimeLocal,[ref]$t)){continue}
         $r=New-RcRecord;$r.Side='Computer';$r.Kind=$kind;$r.RecordLabel='Laptop';$r.Start=Format-RcTime (ConvertTo-RcCaseTime $t $tz);$r.Precision='second'
