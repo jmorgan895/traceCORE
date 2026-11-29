@@ -5,7 +5,11 @@
   'use strict';
 
   // ---------------------------------------------------------------- bridge to traceCORE.exe
+  // Windows: WebView2 (window.chrome.webview). macOS and Linux (7.5): the native host's webview (window.external), same messages.
   var host = window.chrome && window.chrome.webview ? window.chrome.webview : null;
+  if (!host && window.external && typeof window.external.sendMessage === 'function' && typeof window.external.receiveMessage === 'function') {
+    host = { postMessage: function (m) { window.external.sendMessage(m); }, addEventListener: function (t, f) { if (t === 'message') { window.external.receiveMessage(function (d) { f({ data: d }); }); } } };
+  }
   var pending = {}, seq = 0;
   function call(cmd, args) {
     return new Promise(function (resolve, reject) {

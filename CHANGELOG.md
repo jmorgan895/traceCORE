@@ -1,6 +1,16 @@
 # Changelog
 
-## Unreleased (7.4 work)
+## Unreleased (7.4 and 7.5 work)
+
+Nothing after 7.3.0 has been released. The 7.4 work below was never published as a release; it ships in the first
+release, which will be 7.5.0. The edition files stay at 7.3.0 until the 7.5.0 release candidate.
+
+### 7.5 (in progress)
+
+- The interface can now also talk to a native window on macOS and Linux (a small transport addition; Windows is
+  unchanged). This is groundwork: there is no macOS or Linux release yet.
+
+### 7.4 (unreleased)
 
 - **Documentation site** (GitHub Pages, https://jmorgan895.github.io/traceCORE/): setting up the drive, your first
   incident, one page per task, four pages for police and insurers (reading a report, chain of custody and hashes,

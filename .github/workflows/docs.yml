@@ -1,7 +1,8 @@
 name: docs
 
 # Builds the documentation site (docs/site/build.py: plain HTML, fails on a broken link) and publishes it to
-# GitHub Pages from main. Pages must be turned on once: Settings > Pages > Source: GitHub Actions.
+# GitHub Pages from main. Pages must be turned on once (Settings > Pages > Source: GitHub Actions) and the repository
+# variable PAGES_ENABLED set to true (Settings > Secrets and variables > Actions > Variables); until then it only builds.
 
 on:
   push:
@@ -26,12 +27,12 @@ jobs:
       - name: Build the site and check every link
         run: python3 docs/site/build.py _site
       - uses: actions/upload-pages-artifact@v3
-        if: github.event_name != 'pull_request'
+        if: github.event_name != 'pull_request' && vars.PAGES_ENABLED == 'true'
         with:
           path: _site
 
   deploy:
-    if: github.event_name != 'pull_request'
+    if: github.event_name != 'pull_request' && vars.PAGES_ENABLED == 'true'
     needs: build
     runs-on: ubuntu-latest
     permissions:
