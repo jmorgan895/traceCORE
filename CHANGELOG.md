@@ -10,6 +10,20 @@ release, which will be 7.5.0. The edition files stay at 7.3.0 until the 7.5.0 re
 - The interface can now also talk to a native window on macOS and Linux (a small transport addition; Windows is
   unchanged). This is groundwork: there is no macOS or Linux release yet.
 
+### 7.5 Phase E2: Linux packages in the case timeline
+
+- A Linux package added to a case is read into the case timeline as one run named after the computer, with a part
+  per source: the sign-in log (auth.log / secure, rotated .gz copies too: SSH accepted and failed, sudo, su, new
+  users and groups), the journal export (SSH, sudo, sessions, user changes, with boot IDs), wtmp sign-ins and
+  sign-outs and btmp failed sign-ins, the audit log, software installed (apt with the command and who asked, dnf),
+  startup items (cron, systemd units, autostart, authorised keys), Terminal commands with times, recently opened
+  documents and files sent to the Trash, and browser history.
+- Classic Linux logs have no year and no zone: the year comes from the collection date, and the time is placed with
+  the computer's own zone, which the collector now records (from /etc/localtime). Without it the case zone is used
+  and the record says so. Windows PowerShell maps common Linux zone names to Windows ones.
+- Lines without times (shell history without HISTTIMEFORMAT) and entries not understood are counted, not dropped.
+- Reader: `app/exchange/tclinux.py` (Python standard library, sharing tcmac.py's package and database helpers).
+
 ### 7.5 Phase E1: Linux collector
 
 - **tccollect now also collects from Linux** (one tool, `src/collectors/tccollect`, renamed from `macos`), built as one

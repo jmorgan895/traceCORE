@@ -9,6 +9,7 @@ def put(rel, data, mode=None):
     if mode is not None: os.chmod(p, mode)
     return p
 put('/etc/hostname', 'nw-files\n')
+os.symlink('../usr/share/zoneinfo/America/New_York', os.path.join(R, 'etc/localtime'))   # the computer's zone, as on a real system (link not followed)
 put('/etc/os-release', 'PRETTY_NAME="Ubuntu 24.04.1 LTS"\nNAME="Ubuntu"\nVERSION_ID="24.04"\nID=ubuntu\n')
 os.makedirs(os.path.join(R, 'run/systemd/system'), exist_ok=True)
 put('/var/log/auth.log', 'Nov  2 16:20:40 nw-files sshd[2211]: Accepted password for svc-backup from 198.51.100.23 port 40122 ssh2\n'
@@ -41,6 +42,9 @@ put('/etc/shadow', 'root:$6$MADE-UP-HASH-MUST-NEVER-BE-COLLECTED:19000:0:99999:7
 put('/var/log/journal/0123456789abcdef0123456789abcdef/system.journal', b'LPKSHHRH' + b'\0' * 248)
 put('/var/log/audit/audit.log', 'type=USER_LOGIN msg=audit(1793654440.123:410): pid=2211 uid=0 auid=1001 ses=5 msg=\'op=login acct="svc-backup" exe="/usr/sbin/sshd" hostname=? addr=198.51.100.23 terminal=ssh res=success\'\n')
 put('/var/log/nginx/access.log', '198.51.100.23 - - [02/Nov/2026:16:31:00 -0500] "GET /payroll HTTP/1.1" 200 512\n')
+# file times as the startup items would have them (2 Nov 2026 21:24 UTC), so they fall in the case period
+for rel in ('etc/crontab', 'etc/cron.d/nw-sync', 'etc/systemd/system/nw-sync.service', 'home/svc-backup/.ssh/authorized_keys'):
+    os.utime(os.path.join(R, rel), (1793654640, 1793654640))
 os.makedirs(B, exist_ok=True)
 def prog(name, body):
     p = os.path.join(B, name)

@@ -119,6 +119,7 @@ final class Collector {
         r["TestMode"] = o.testMode
         r["Platform"] = o.platform
         r["Offline"] = o.offline
+        r["TimeZone"] = zoneOfTarget()
         if o.offline || !macOS {
             r["RootReadOnly"] = Collector.readOnlyMount(o.root)
         }
@@ -162,6 +163,14 @@ final class Collector {
         let (ds, _) = FileStat.of(outParent), (rs, _) = FileStat.of(o.root)
         r["DestinationOnTargetVolume"] = ds != nil && rs != nil && ds!.dev == rs!.dev
         return r
+    }
+
+    /// The examined computer's time zone (IANA name) from /etc/localtime (a link into zoneinfo) or /etc/timezone.
+    /// Classic Linux text logs carry local times without a zone; the reader needs this to place them.
+    func zoneOfTarget() -> String {
+        if let l = try? fm.destinationOfSymbolicLink(atPath: target("/etc/localtime")), let r = l.range(of: "zoneinfo/") { return String(l[r.upperBound...]) }
+        let t = ((try? String(contentsOfFile: target("/etc/timezone"), encoding: .utf8)) ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        return t.isEmpty ? "" : t
     }
 
     /// true when the file system holding path is mounted read-only.
@@ -504,7 +513,7 @@ final class Collector {
         }
         var src: [String: Any] = ["Os": o.platform, "Device": device, "Volume": o.root, "Account": users.joined(separator: ", ")]
         src["OsVersion"] = pre["Version"] ?? pre["OsVersion"] ?? ""
-        for k in ["Build", "Chip", "FileVault", "Systemd", "Journal", "BootId", "Container", "Kernel", "SELinux", "AppArmor"] { if let v = pre[k] { src[k] = v } }
+        for k in ["Build", "Chip", "FileVault", "Systemd", "Journal", "BootId", "Container", "Kernel", "SELinux", "AppArmor", "TimeZone"] { if let v = pre[k] { src[k] = v } }
         let limits: String = (o.offline ? "Offline collection from a mounted disk: nothing that only exists while the computer runs (running state, volatile journal) is included. "
                                         : "Live collection from a running " + place + ": files in use may change while they are read, and databases are copied with their journals but not atomically. ")
                              + "Not a disk image. Access that was refused is recorded, never worked around. Hashes show the files are unchanged since packaging, not who packaged them."

@@ -43,10 +43,11 @@ class Out:
     def __init__(self, path):
         self.f = open(path, 'w', encoding='utf-8', newline='\n'); self.parts = {}; self.unread = {}
 
-    def add(self, part, utc, kind, action, detail='', account='', address='', ref='', precision='second', limit=''):
-        if utc is None:
+    def add(self, part, utc, kind, action, detail='', account='', address='', ref='', precision='second', limit='', local=None, zone=''):
+        """utc: a UTC time; or local + zone (IANA name) for a time written without its offset (converted by the caller)."""
+        if utc is None and local is None:
             self.unread[part] = self.unread.get(part, 0) + 1; return
-        r = {'Utc': fmt(utc), 'Kind': kind, 'Action': action[:300], 'Detail': detail[:600], 'Account': account, 'Address': address,
+        r = {'Utc': fmt(utc), 'Local': fmt(local) if utc is None else '', 'Zone': zone if utc is None else '', 'Kind': kind, 'Action': action[:300], 'Detail': detail[:600], 'Account': account, 'Address': address,
              'Ref': ref, 'Part': part, 'Precision': precision, 'Limit': limit}
         self.f.write(json.dumps(r, ensure_ascii=False) + '\n'); self.parts[part] = self.parts.get(part, 0) + 1
 
@@ -55,12 +56,12 @@ class Out:
 
 
 class Pkg:
-    def __init__(self, root):
+    def __init__(self, root, platform='macos'):
         self.root = os.path.abspath(root)
         with open(os.path.join(self.root, 'manifest.json'), encoding='utf-8') as f:
             self.m = json.load(f)
-        if self.m.get('Format') != 'traceCORE exchange package' or (self.m.get('Source') or {}).get('Os') != 'macos':
-            raise SystemExit('not a macOS exchange package')
+        if self.m.get('Format') != 'traceCORE exchange package' or (self.m.get('Source') or {}).get('Os') != platform:
+            raise SystemExit('not a %s exchange package' % platform)
         self.tmp = tempfile.mkdtemp(prefix='tcmac-')
 
     def files(self, defn):
@@ -86,7 +87,7 @@ class Pkg:
     def user_of(self, f):
         u = f.get('User') or ''
         if not u:
-            m = re.match(r'^/Users/([^/]+)/', f.get('Original', ''))
+            m = re.match(r'^/(?:Users|home)/([^/]+)/', f.get('Original', ''))
             u = m.group(1) if m else ''
         return u
 

@@ -70,6 +70,46 @@ Check ($r.Code -eq 0 -and [string]$mo.Source.Device -eq 'nw-files' -and [string]
 Check ((Last (& $env:TC_PYTHON -B -s -I (Join-Path $app 'exchange/tcx.py') verify $off)).Ok -and @($mo.Files | Where-Object {[string]$_.Path -like 'files/var/log/journal/*'}).Count -eq 1) 'offline package verifies and holds the raw journal'
 $e=Tc @('collect','--defs',$pack,'--platform','macos','--out',(Join-Path $work 'pm'),'--examiner','x');Check ($e.Code -eq 2 -and [string]$e.R.Refused -like '*only applies to an offline disk*') 'another platform can only be read from an offline disk'
 
+# E2: the Linux package in the case timeline (case zone Eastern; the computer's own zone America/New_York)
+$pk3=Join-Path $work 'pkg3';$r=Tc @('collect','--defs',$pack,'--root',$root,'--platform','linux','--out',$pk3,'--examiner','tech1 (made up)','--include','TC-LNX-USR-0001','--include','TC-LNX-USR-0002','--include','TC-LNX-LOG-0004') $T
+Check ([string](([IO.File]::ReadAllText((Join-Path $pk3 'manifest.json')) | ConvertFrom-Json).Source.TimeZone) -eq 'America/New_York') 'the collector records the computer''s time zone (from /etc/localtime, link not followed)'
+$env:RAR_DATA=Join-Path $work 'data';[void](New-Item -ItemType Directory -Path $env:RAR_DATA)
+function Get-UiProp {param($O,[string]$N,$D=$null) if($null -ne $O -and $O.PSObject.Properties[$N]){return $O.$N};return $D}
+. (Join-Path $app 'V72-Diag.ps1');. (Join-Path $app 'V72-Mail.ps1');. (Join-Path $app 'V72-Cases.ps1');. (Join-Path $app 'V73-CsvSafe.ps1');$env:RAR_ROOT=$app
+if(-not (Get-Command Get-TcPython -ErrorAction SilentlyContinue)){function Get-TcPython {$env:TC_PYTHON}}
+$cfgp=Get-TcItConfigPath;$keep=$null;if(Test-Path -LiteralPath $cfgp){$keep=[IO.File]::ReadAllText($cfgp);Remove-Item -LiteralPath $cfgp}
+try{
+[void](Invoke-UiCaseNewClient ([pscustomobject]@{Name='Northwind Shelters'}))
+[void](Invoke-UiCaseNewMatter ([pscustomobject]@{ClientId='Northwind-Shelters';Name='Wire fraud';PeriodStart='2026-10-15';PeriodEnd='2026-11-05';TimeZone='Eastern Standard Time';AuthBy='Owner';AuthHow='Signed engagement letter';Scope='Office computers'}))
+$ms=(Get-TcMatterDirs)[0].Name
+[void](Invoke-UiCaseNewCase ([pscustomobject]@{Matter=$ms;Name='NW-FILES';Kind='Computer';Computer='nw-files';Custodian='IT';Owner='The client company';ConsentBasis='Custodian consented in writing'}))
+$oc=Get-TcOpenCase;[void](Import-TcPackage $oc.CaseObj.Path $pk3)
+$b=(Invoke-UiTimelineBuild ([pscustomobject]@{Matter=$ms;Case=$oc.Case})).Json | ConvertFrom-Json;$parts=@(@($b.Runs)[0].Parts)
+function P([string]$n){$x=@($parts | Where-Object {[string]$_.Part -like $n});if($x.Count){return [string]$x[0].Records};return 'none'}
+Check ((P 'Linux: Sign-in log*') -eq '6' -and (P 'Linux: Journal*') -eq '3' -and (P 'Linux: Sign-ins and sign-outs (wtmp)') -eq '2' -and (P 'Linux: Failed sign-ins (btmp)') -eq '1' -and (P 'Linux: Software installed*') -eq '1' -and (P 'Linux: Startup items*') -eq '4' -and (P 'Linux: Recent files and Trash') -eq '2' -and (P 'Linux: Audit log*') -eq '1') ('the Linux package is read as one run with a part per source ('+(@($parts | Where-Object {[string]$_.Part -like 'Linux:*'} | ForEach-Object {[string]$_.Part+' '+[string]$_.Records}) -join '; ')+')')
+$recs=@(Import-Csv -LiteralPath (Join-Path (Get-TcMatter $ms).Path 'records.csv'))
+function RL([string]$like){return ,@($recs | Where-Object {$_.Action -like $like -and $_.SourceCode -eq 'Linux package'})}
+$x=RL 'SSH sign-in accepted (password)';Check ($x.Count -eq 2 -and @($x | Where-Object {$_.Start -eq '2026-11-02 16:20:40'}).Count -eq 2 -and @($x | Where-Object {$_.Address -eq '198.51.100.23' -and $_.Account -eq 'svc-backup'}).Count -eq 2) 'the same SSH sign-in from auth.log (local time, zone from the computer) and the journal (UTC) lands at the same case time'
+$x=RL 'SSH sign-in accepted (publickey)';Check ($x.Count -eq 1 -and $x[0].Start -eq '2026-10-20 09:00:00') 'a rotated, compressed auth.log is read (the year is inferred from the collection date)'
+$x=RL 'New user created: support2';Check ($x.Count -eq 1 -and $x[0].Kind -eq 'Account change' -and $x[0].Start -eq '2026-11-02 16:25:00') 'a new user created over SSH is in the timeline'
+$x=RL 'Installed: rclone*';Check ($x.Count -eq 1 -and $x[0].Start -eq '2026-11-02 16:22:31' -and $x[0].Detail -like '*requested by svc-backup*') 'apt install with the command and who asked for it'
+$x=RL 'Sent to Trash: /home/alex/Documents/payroll-2026.ods';Check ($x.Count -eq 1 -and $x[0].Start -eq '2026-11-02 16:40:00' -and $x[0].Kind -eq 'File deleted') 'a file sent to the Trash, at its local deletion time'
+$x=RL 'Opened (recent files)*';Check ($x.Count -eq 1 -and $x[0].Start -eq '2026-11-02 16:10:00') 'a recently opened document (UTC in the desktop record)'
+$x=RL 'Typed: scp*';Check ($x.Count -eq 1 -and $x[0].Start -eq '2026-11-02 16:21:40') 'a bash command with its HISTTIMEFORMAT time'
+$x=RL 'Failed sign-in admin*';Check ($x.Count -eq 1 -and $x[0].Address -eq '198.51.100.77') 'a failed sign-in from btmp with its source address'
+$x=RL 'SSH authorised keys*';Check ($x.Count -eq 1 -and $x[0].Start -eq '2026-11-02 16:24:00' -and $x[0].Detail -like '*1 key(s): drop@northwind.example*' -and $x[0].Detail -like '*not proof it ran*') 'authorised keys listed by comment, with the limit'
+Check (@($recs | Where-Object {($_.Detail+$_.Action) -match 'MUST.NEVER'}).Count -eq 0) 'no secret text in any record'
+# a computer whose time zone was not recorded: local times use the case zone, and say so
+Remove-Item -LiteralPath (Join-Path $root 'etc/localtime') -Force
+$pk4=Join-Path $work 'pkg4';$r=Tc @('collect','--defs',$pack,'--root',$root,'--platform','linux','--out',$pk4,'--examiner','tech1') $T
+[void](Invoke-UiCaseNewCase ([pscustomobject]@{Matter=$ms;Name='NW-FILES-2';Kind='Computer';Computer='nw-files';Custodian='IT';Owner='The client company';ConsentBasis='Custodian consented in writing'}))
+$oc2=Get-TcOpenCase;[void](Import-TcPackage $oc2.CaseObj.Path $pk4);[void](Invoke-UiTimelineBuild ([pscustomobject]@{Matter=$ms;Case=$oc2.Case}))
+$recs=@(Import-Csv -LiteralPath (Join-Path (Get-TcMatter $ms).Path 'records.csv'))
+$x=@($recs | Where-Object {$_.Action -eq 'New user created: support2' -and $_.Detail -like '*computer time zone unknown: case zone assumed*'})
+Check ($x.Count -eq 1) 'without the computer''s zone, local times use the case zone and the record says so'
+[void](Invoke-UiCaseClose)
+}finally{if($null -ne $keep){[IO.File]::WriteAllText($cfgp,$keep)}else{Remove-Item -LiteralPath $cfgp -Force -ErrorAction SilentlyContinue}}
+
 # static single-file builds (Swift static Linux SDK), when installed here
 $sdk=@(& $swift sdk list 2>$null | Where-Object {$_ -like '*static-linux*'})
 if($sdk.Count){

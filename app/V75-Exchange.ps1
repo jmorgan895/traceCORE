@@ -11,7 +11,7 @@ function Get-TcxRoot {if($env:RAR_ROOT -and (Test-Path -LiteralPath (Join-Path $
 
 function Invoke-TcxTool {
     # Runs tcx.py with fixed arguments; returns the last output line parsed as JSON. Throws when Python is missing.
-    param([string[]]$Arguments,[int]$TimeoutSec=3600,[ValidateSet('tcx.py','tcmac.py')][string]$Tool='tcx.py')
+    param([string[]]$Arguments,[int]$TimeoutSec=3600,[ValidateSet('tcx.py','tcmac.py','tclinux.py')][string]$Tool='tcx.py')
     $py=$null;try{$py=Get-TcPython}catch{};if(-not $py){throw 'Python is not available on this drive, so packages cannot be checked.'}
     $toolPath=Join-Path (Join-Path (Get-TcxRoot) 'exchange') $Tool   # not $tool: PowerShell names ignore case
     $info=New-Object System.Diagnostics.ProcessStartInfo;$info.FileName=$py
