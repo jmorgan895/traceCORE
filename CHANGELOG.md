@@ -10,6 +10,26 @@ release, which will be 7.5.0. The edition files stay at 7.3.0 until the 7.5.0 re
 - The interface can now also talk to a native window on macOS and Linux (a small transport addition; Windows is
   unchanged). This is groundwork: there is no macOS or Linux release yet.
 
+### 7.5 Phase B1: artifact definitions
+
+- **Artifact definitions** (`app/artifacts/artifacts-pack.json`): 713 definitions of where evidence is kept on
+  Windows (360), macOS (195) and Linux (158), and how traceCORE may read it. Each says what the source can and
+  cannot establish, its sensitivity, privilege and timestamp meaning, and its validation status. 39 are
+  traceCORE's own definitions of what it already collects (10 fixture-tested on the made-up Northwind case); 674 are
+  locations mapped from the ForensicArtifacts project (Apache-2.0, commit 069e812), all **proposed** and none
+  collected by default.
+- **Definitions are data, never code.** `app/artifacts/tcdefs.py` (Python standard library) refuses commands,
+  scripts, unsafe paths (`..`, fixed drive letters, unknown variables, shell characters), unknown parsers, non-SELECT
+  WMI queries, registry keys outside HKEY, unsupported validation claims, secret sources collected by default and
+  duplicate IDs. A pack changed after it was built is refused.
+- **Pinned per case.** The first time a case uses definitions (an incident trace, an evidence pack), their version
+  and hashes are written to `definitions-pin.json` and the custody log; a newer pack never changes that case. The
+  evidence pack README names the pinned definitions.
+- **Updates only from a signed release.** A newer pack is fetched as a part of the signed update manifest and
+  checked again before use; there is no unsigned fallback.
+- The release tool lists the pack as a signed part of `update.json`. NOTICE and THIRD-PARTY-NOTICES credit
+  ForensicArtifacts.
+
 ### 7.4 (unreleased)
 
 - **Documentation site** (GitHub Pages, https://jmorgan895.github.io/traceCORE/): setting up the drive, your first

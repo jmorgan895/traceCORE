@@ -440,10 +440,12 @@ function Invoke-UiTimelineExport {
         Add-PdfParagraph $D 'Run "Get-FileHash -Algorithm SHA256" (Windows) or "sha256sum -c SHA256SUMS.txt" on each file and compare with SHA256SUMS.txt. The SHA-256 of SHA256SUMS.txt itself is recorded in the case custody log as "Evidence pack exported". timeline.csv opens in Excel; cells that start with = + - @ have a leading apostrophe so they cannot run as formulas.'
         Save-ReviewPdf $D | Out-Null
     }catch{[IO.File]::WriteAllText((Join-Path $dir 'key-records-PDF-FAILED.txt'),('The PDF could not be written: '+$_.Exception.Message))}
+    $dpin=$null;if(Get-Command Add-TcDefinitionPin -ErrorAction SilentlyContinue){try{$dpin=Add-TcDefinitionPin $c.Path 'Evidence pack exported'}catch{}}
     $readme=@(
         'traceCORE evidence pack','',
         ('Case:      '+[string]$c.Name),('Matter:    '+[string]$m.Name),('Exported:  '+(Get-Date).ToUniversalTime().ToString('yyyy-MM-dd HH:mm:ss')+' UTC by '+(Get-TcCustodyWho)),
-        ('Time zone: times are shown in '+$zw+' time ('+$tz.Id+'); every record also carries UTC.'),'',
+        ('Time zone: times are shown in '+$zw+' time ('+$tz.Id+'); every record also carries UTC.'),
+        $(if($null -ne $dpin){'Definitions: artifact definitions '+[string]$dpin.Version+' (content SHA-256 '+[string]$dpin.ContentSha256+'), pinned to this case '+[string]$dpin.PinnedUtc}else{'Definitions: none pinned'}),'',
         'Files',
         '  key-records.pdf      summary, the records the examiner pinned (with notes) and every record with a time warning',
         ('  timeline.csv         all '+$n+' records, oldest first: time, UTC, what happened, account, source and where in it, record ID'),

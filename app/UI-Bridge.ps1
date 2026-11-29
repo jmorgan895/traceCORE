@@ -22,6 +22,7 @@ $script:UiHere=[IO.Path]::GetDirectoryName($PSCommandPath)
 . (Join-Path $script:UiHere 'V74-EvidenceUi.ps1')
 . (Join-Path $script:UiHere 'V74-OfflineUi.ps1')
 . (Join-Path $script:UiHere 'V74-CaseTimelineUi.ps1')
+. (Join-Path $script:UiHere 'V75-Definitions.ps1')
 
 function Get-UiDataRoot {
     # Where Reports, Cases and the case inputs live: the drive root next to traceCORE.exe (RAR_DATA), or the app folder.
@@ -211,6 +212,7 @@ function Start-UiTrace {
     Write-RarLog 'Info' 'Trace' ('Incident trace started: '+$job.Folder) @{Pid=$p.Id;Checks=(@($o.On) -join ',')}
     if($null -ne $oc){$itp=@(Get-TcClientItProfiles ([string](Get-TcCaseProp $oc.MatterObj 'ClientId' '')));$itc=Get-TcItCatalog;[void](Add-TcCustody $oc.CaseObj.Path 'IT profiles applied' ($(if($itp.Count){(@($itp | ForEach-Object {$_.Name+' ('+$_.Source+' '+$_.Version+')'}) -join '; ')}else{'none'})+'; app catalog '+$itc.Version+$(if($itc.ElementalVersion){' + Elemental '+$itc.ElementalVersion}else{''})) 'Tools in these profiles are marked Your IT only when their instance or publisher matches')}
     if($null -ne $oc){[void](Add-TcCustody $oc.CaseObj.Path 'Collection started' ('Incident trace on '+$env:COMPUTERNAME+' into '+$job.Folder+'; checks: '+(@($o.On) -join ', ')) $(if($mismatchOk){'Examiner confirmed this computer belongs to the case although its name differs'}else{''}))}
+    if($null -ne $oc){try{[void](Add-TcDefinitionPin $oc.CaseObj.Path 'Incident trace started')}catch{}}
     [pscustomobject]@{Folder=$job.Folder;Pid=$p.Id;Added=@($o.Added);Window=$o.Window.Preview}
 }
 function Get-UiTraceProgress {
@@ -360,7 +362,7 @@ $script:UiCommands=@{
     open={param($a) Open-UiPath $a};classic={param($a) Open-UiClassic $a};diagnostics={Save-UiDiagnostics};diagSummary={Get-UiDiagnostics}
     healthSetup={Get-UiHealthSetup};healthStart={param($a) Invoke-UiHealthStart $a};healthStatus={param($a) Get-UiHealthStatus $a};healthStop={param($a) Invoke-UiHealthStop $a};healthResult={param($a) Get-UiHealthResult $a};healthRebuild={param($a) Invoke-UiHealthRebuild $a}
     usageSetup={Get-UiUsageSetup};usageStart={param($a) Invoke-UiUsageStart $a};usageStatus={param($a) Get-UiUsageStatus $a};usageStop={param($a) Invoke-UiUsageStop $a};usageResult={param($a) Get-UiUsageResult $a};usageTemplate={Invoke-UiUsageTemplate}
-    ctList={Get-UiCtList};ctNew={param($a) Invoke-UiCtNew $a};ctCase={param($a) Get-UiCtCase $a};ctSettings={param($a) Invoke-UiCtSettings $a};ctAddSource={param($a) Invoke-UiCtAddSource $a};ctReread={param($a) Invoke-UiCtReread $a};ctZone={param($a) Invoke-UiCtSourceZone $a};ctRuns={Get-UiCtRuns};ctAddRun={param($a) Invoke-UiCtAddRun $a};ctLabels={param($a) Invoke-UiCtLabels $a};ctDraft={param($a) Invoke-UiCtDraft $a};ctRow={param($a) Get-UiCtRow $a};ctSaveRow={param($a) Invoke-UiCtRow $a};ctLink={param($a) Invoke-UiCtLink $a};ctPublish={param($a) Invoke-UiCtPublish $a}
+    artifactsInfo={Get-UiArtifactsInfo};artifactsUpdate={Invoke-UiArtifactsUpdate};ctList={Get-UiCtList};ctNew={param($a) Invoke-UiCtNew $a};ctCase={param($a) Get-UiCtCase $a};ctSettings={param($a) Invoke-UiCtSettings $a};ctAddSource={param($a) Invoke-UiCtAddSource $a};ctReread={param($a) Invoke-UiCtReread $a};ctZone={param($a) Invoke-UiCtSourceZone $a};ctRuns={Get-UiCtRuns};ctAddRun={param($a) Invoke-UiCtAddRun $a};ctLabels={param($a) Invoke-UiCtLabels $a};ctDraft={param($a) Invoke-UiCtDraft $a};ctRow={param($a) Get-UiCtRow $a};ctSaveRow={param($a) Invoke-UiCtRow $a};ctLink={param($a) Invoke-UiCtLink $a};ctPublish={param($a) Invoke-UiCtPublish $a}
     offSetup={Get-UiOfflineSetup};offUnlock={param($a) Invoke-UiOfflineUnlock $a};offStart={param($a) Invoke-UiOfflineStart $a};offStatus={param($a) Get-UiOfflineStatus $a};offStop={param($a) Invoke-UiOfflineStop $a};offResult={param($a) Get-UiOfflineResult $a}
     evSetup={Get-UiEvidenceSetup};evGuess={param($a) Get-UiEvidenceGuess $a};evRead={param($a) Invoke-UiEvidenceRead $a};evStatus={param($a) Get-UiEvidenceStatus $a};evStop={param($a) Invoke-UiEvidenceStop $a};evRecords={param($a) Get-UiEvidenceRecords $a}
     evSave={param($a) Invoke-UiEvidenceSave $a};evPicture={param($a) Get-UiEvidencePicture $a};evKnown={param($a) Invoke-UiEvidenceKnown $a};evUnlisted={param($a) Get-UiEvidenceUnlisted $a};evBuild={param($a) Invoke-UiEvidenceBuild $a};evResult={param($a) Get-UiEvidenceResult $a};evToCase={param($a) Invoke-UiEvidenceToCase $a}

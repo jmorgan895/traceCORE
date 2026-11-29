@@ -1,0 +1,4 @@
+[
+ {"Name": "traceCORE", "Files": "native/*.json", "License": "Apache-2.0", "Notes": "traceCORE's own definitions for what it already collects; fixture-tested only where a Northwind test covers it."},
+ {"Name": "ForensicArtifacts", "Url": "https://github.com/ForensicArtifacts/artifacts", "Commit": "069e81263c5a480e6fc8f73c21771dc388a6df6c", "License": "Apache-2.0", "Files": "forensicartifacts/forensicartifacts.json", "Notes": "Locations mapped by import_forensicartifacts.py; all proposed, none collected by default."}
+]

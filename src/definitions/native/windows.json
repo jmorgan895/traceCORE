@@ -1,0 +1,1848 @@
+{
+ "definitions": [
+  {
+   "id": "TC-WIN-EXE-0001",
+   "version": "1.0.0",
+   "name": "Prefetch files",
+   "platform": "windows",
+   "source_type": "file",
+   "selectors": [
+    {
+     "path": "%SystemRoot%/Prefetch/*.pf"
+    }
+   ],
+   "adapter": "file_copy",
+   "parser": {
+    "id": "prefetch",
+    "version": "1.0.0"
+   },
+   "privilege": "admin",
+   "sensitivity": "normal",
+   "volatility": "rotating",
+   "categories": [
+    "execution"
+   ],
+   "profiles": [
+    "triage",
+    "ransomware",
+    "remote-access",
+    "insider"
+   ],
+   "questions": [
+    "remote-control",
+    "document-activity"
+   ],
+   "establishes": "A program with this name ran from this path; up to the last eight run times and a run count (Windows 8 and later).",
+   "limitations": "Prefetch may be off (servers, some SSD setups); entries age out at 1,024 files; a run does not say which user ran it.",
+   "validation": "fixture-tested",
+   "fixtures": [
+    "fixtures/northwind/trace-run/rsa-authenticator-v4.5/prefetch-all-program-runs.csv (collector output, dev/tests/persistence.ps1)"
+   ],
+   "forensicartifacts": [
+    "WindowsPrefetchFiles"
+   ],
+   "citations": [
+    "https://learn.microsoft.com/en-us/windows-hardware/drivers/devtest/"
+   ],
+   "origin": "traceCORE",
+   "license": "Apache-2.0",
+   "default_collect": true,
+   "collected_by": "V45-Rsa.ps1",
+   "timestamps": [
+    {
+     "field": "LastRunTimes",
+     "meaning": "last run (up to 8)",
+     "basis": "UTC FILETIME",
+     "precision": "100 ns"
+    }
+   ]
+  },
+  {
+   "id": "TC-WIN-EXE-0002",
+   "version": "1.0.0",
+   "name": "Amcache",
+   "platform": "windows",
+   "source_type": "file",
+   "selectors": [
+    {
+     "path": "%SystemRoot%/AppCompat/Programs/Amcache.hve",
+     "supporting": [
+      "%SystemRoot%/AppCompat/Programs/Amcache.hve.LOG1",
+      "%SystemRoot%/AppCompat/Programs/Amcache.hve.LOG2"
+     ]
+    }
+   ],
+   "adapter": "raw_ntfs",
+   "parser": {
+    "id": "amcache",
+    "version": "1.0.0"
+   },
+   "privilege": "admin",
+   "sensitivity": "normal",
+   "volatility": "persistent",
+   "categories": [
+    "execution",
+    "registry"
+   ],
+   "profiles": [
+    "triage",
+    "ransomware",
+    "remote-access"
+   ],
+   "questions": [
+    "remote-control"
+   ],
+   "establishes": "A program file was present on the computer, with its path, SHA-1 and the time Windows first recorded it.",
+   "limitations": "Presence in Amcache is not proof the program ran. Key times are when Windows wrote the entry, not when the file was created.",
+   "validation": "fixture-tested",
+   "fixtures": [
+    "fixtures/northwind/make_amcache.py (raw hive, dev/tests/timeline.ps1)"
+   ],
+   "forensicartifacts": [
+    "WindowsAMCacheHveFile"
+   ],
+   "citations": [],
+   "origin": "traceCORE",
+   "license": "Apache-2.0",
+   "default_collect": true,
+   "collected_by": "V5-Forensic.ps1"
+  },
+  {
+   "id": "TC-WIN-EXE-0003",
+   "version": "1.0.0",
+   "name": "SRUM application and network usage",
+   "platform": "windows",
+   "source_type": "ese",
+   "selectors": [
+    {
+     "path": "%SystemRoot%/System32/sru/SRUDB.dat",
+     "supporting": [
+      "%SystemRoot%/System32/sru/SRU.log",
+      "%SystemRoot%/System32/sru/SRUtmp.log"
+     ]
+    }
+   ],
+   "adapter": "raw_ntfs",
+   "parser": {
+    "id": "srum",
+    "version": "1.0.0"
+   },
+   "privilege": "admin",
+   "sensitivity": "restricted",
+   "volatility": "rotating",
+   "categories": [
+    "execution",
+    "network"
+   ],
+   "profiles": [
+    "triage",
+    "insider",
+    "ip-loss",
+    "remote-access"
+   ],
+   "questions": [
+    "remote-control",
+    "document-activity"
+   ],
+   "establishes": "Which programs were in use per user in hourly slots, with bytes sent and received per program.",
+   "limitations": "Aggregated in roughly hourly slots with a margin; does not prove a particular file was sent or say what it contained. About 30 to 60 days are kept. SRUM is an ESE database, not SQLite.",
+   "validation": "proposed",
+   "fixtures": [],
+   "forensicartifacts": [
+    "WindowsSystemResourceUsageMonitorDatabaseFile"
+   ],
+   "citations": [
+    "https://learn.microsoft.com/en-us/windows/win32/extensible-storage-engine/extensible-storage-engine"
+   ],
+   "origin": "traceCORE",
+   "license": "Apache-2.0",
+   "default_collect": true,
+   "collected_by": "V5-Forensic.ps1 (SrumECmd)"
+  },
+  {
+   "id": "TC-WIN-FS-0001",
+   "version": "1.0.0",
+   "name": "NTFS file table ($MFT)",
+   "platform": "windows",
+   "source_type": "file",
+   "selectors": [
+    {
+     "path": "%SystemDrive%/$MFT"
+    }
+   ],
+   "adapter": "raw_ntfs",
+   "parser": {
+    "id": "mft",
+    "version": "1.0.0"
+   },
+   "privilege": "admin",
+   "sensitivity": "normal",
+   "volatility": "persistent",
+   "categories": [
+    "filesystem"
+   ],
+   "profiles": [
+    "triage",
+    "evidence-destruction",
+    "document-manipulation",
+    "ip-loss"
+   ],
+   "questions": [
+    "document-activity",
+    "evidence-destruction"
+   ],
+   "establishes": "Every file and folder with its $STANDARD_INFORMATION and $FILE_NAME times, size and whether the record is in use.",
+   "limitations": "Times can be changed by programs ($SI) and records are reused after deletion; a time is when NTFS recorded it, not who did it.",
+   "validation": "fixture-tested",
+   "fixtures": [
+    "fixtures/northwind/trace-run/forensic-v5/mft (MFTECmd output, dev/tests/timeline.ps1)"
+   ],
+   "forensicartifacts": [
+    "NTFSMFTFiles"
+   ],
+   "citations": [],
+   "origin": "traceCORE",
+   "license": "Apache-2.0",
+   "default_collect": true,
+   "collected_by": "addons/TcNtfs.cs + MFTECmd"
+  },
+  {
+   "id": "TC-WIN-FS-0002",
+   "version": "1.0.0",
+   "name": "NTFS change journal ($UsnJrnl:$J)",
+   "platform": "windows",
+   "source_type": "file",
+   "selectors": [
+    {
+     "path": "%SystemDrive%/$Extend/$UsnJrnl:$J"
+    }
+   ],
+   "adapter": "raw_ntfs",
+   "parser": {
+    "id": "usn",
+    "version": "1.0.0"
+   },
+   "privilege": "admin",
+   "sensitivity": "normal",
+   "volatility": "rotating",
+   "categories": [
+    "filesystem"
+   ],
+   "profiles": [
+    "triage",
+    "evidence-destruction",
+    "ransomware",
+    "document-manipulation"
+   ],
+   "questions": [
+    "document-activity",
+    "evidence-destruction"
+   ],
+   "establishes": "Files created, renamed, changed and deleted, in order, with the reason flags NTFS recorded.",
+   "limitations": "The journal wraps (often days to weeks on busy disks); it records the file name, not the content; it does not say which user.",
+   "validation": "fixture-tested",
+   "fixtures": [
+    "fixtures/northwind/trace-run/forensic-v5/raw-ntfs/usn-journal-case-window.jsonl (collector output, dev/tests/timeline.ps1)"
+   ],
+   "forensicartifacts": [
+    "NTFSUSNJournal"
+   ],
+   "citations": [],
+   "origin": "traceCORE",
+   "license": "Apache-2.0",
+   "default_collect": true,
+   "collected_by": "addons/TcNtfs.cs"
+  },
+  {
+   "id": "TC-WIN-FS-0003",
+   "version": "1.0.0",
+   "name": "Recycle Bin",
+   "platform": "windows",
+   "source_type": "directory",
+   "selectors": [
+    {
+     "path": "%SystemDrive%/$Recycle.Bin"
+    }
+   ],
+   "adapter": "raw_ntfs",
+   "parser": {
+    "id": "deleted_files",
+    "version": "1.0.0"
+   },
+   "privilege": "admin",
+   "sensitivity": "restricted",
+   "volatility": "persistent",
+   "categories": [
+    "filesystem"
+   ],
+   "profiles": [
+    "evidence-destruction",
+    "document-manipulation"
+   ],
+   "questions": [
+    "evidence-destruction"
+   ],
+   "establishes": "Files a user sent to the Recycle Bin, with the original path and deletion time ($I files).",
+   "limitations": "Files deleted with Shift+Delete, from the command line or by programs do not go to the Recycle Bin.",
+   "validation": "proposed",
+   "fixtures": [],
+   "forensicartifacts": [
+    "WindowsRecycleBin"
+   ],
+   "citations": [],
+   "origin": "traceCORE",
+   "license": "Apache-2.0",
+   "default_collect": true,
+   "collected_by": "V72-Deleted.ps1"
+  },
+  {
+   "id": "TC-WIN-FS-0004",
+   "version": "1.0.0",
+   "name": "Download origin (Zone.Identifier)",
+   "platform": "windows",
+   "source_type": "file",
+   "selectors": [
+    {
+     "path": "%UserProfile%/Downloads/*:Zone.Identifier"
+    }
+   ],
+   "adapter": "raw_ntfs",
+   "parser": null,
+   "privilege": "user",
+   "sensitivity": "normal",
+   "volatility": "persistent",
+   "categories": [
+    "browser",
+    "filesystem"
+   ],
+   "profiles": [
+    "bec",
+    "ransomware",
+    "account-takeover"
+   ],
+   "questions": [
+    "document-activity"
+   ],
+   "establishes": "A file came from the internet zone, often with the page and download address it came from.",
+   "limitations": "Not every program writes it; copying to exFAT or FAT32 removes it; it does not show the file was opened.",
+   "validation": "proposed",
+   "fixtures": [],
+   "forensicartifacts": [],
+   "citations": [],
+   "origin": "traceCORE",
+   "license": "Apache-2.0",
+   "default_collect": true,
+   "collected_by": "V35-Addons.ps1"
+  },
+  {
+   "id": "TC-WIN-REG-0001",
+   "version": "1.0.0",
+   "name": "SYSTEM registry hive",
+   "platform": "windows",
+   "source_type": "file",
+   "selectors": [
+    {
+     "path": "%SystemRoot%/System32/config/SYSTEM",
+     "supporting": [
+      "%SystemRoot%/System32/config/SYSTEM.LOG1",
+      "%SystemRoot%/System32/config/SYSTEM.LOG2"
+     ]
+    }
+   ],
+   "adapter": "registry_hive",
+   "parser": {
+    "id": "registry_values",
+    "version": "1.0.0"
+   },
+   "privilege": "admin",
+   "sensitivity": "normal",
+   "volatility": "persistent",
+   "categories": [
+    "registry",
+    "system",
+    "devices",
+    "services"
+   ],
+   "profiles": [
+    "triage"
+   ],
+   "questions": [
+    "external-storage",
+    "remote-control"
+   ],
+   "establishes": "Services, devices that were connected, time zone, computer name and network interfaces.",
+   "limitations": "Transaction logs must be applied for recent changes; last-write times are per key, not per value.",
+   "validation": "proposed",
+   "fixtures": [],
+   "forensicartifacts": [
+    "WindowsSystemRegistryFiles",
+    "WindowsSystemRegistryFilesBackup"
+   ],
+   "citations": [],
+   "origin": "traceCORE",
+   "license": "Apache-2.0",
+   "default_collect": true,
+   "collected_by": "V7-Offline.ps1"
+  },
+  {
+   "id": "TC-WIN-REG-0002",
+   "version": "1.0.0",
+   "name": "SOFTWARE registry hive",
+   "platform": "windows",
+   "source_type": "file",
+   "selectors": [
+    {
+     "path": "%SystemRoot%/System32/config/SOFTWARE",
+     "supporting": [
+      "%SystemRoot%/System32/config/SOFTWARE.LOG1",
+      "%SystemRoot%/System32/config/SOFTWARE.LOG2"
+     ]
+    }
+   ],
+   "adapter": "registry_hive",
+   "parser": {
+    "id": "registry_values",
+    "version": "1.0.0"
+   },
+   "privilege": "admin",
+   "sensitivity": "normal",
+   "volatility": "persistent",
+   "categories": [
+    "registry",
+    "system",
+    "packages",
+    "persistence"
+   ],
+   "profiles": [
+    "triage"
+   ],
+   "questions": [
+    "remote-control"
+   ],
+   "establishes": "Installed programs, Windows version, network profiles, start-up entries for all users.",
+   "limitations": "Uninstalled programs may leave or remove entries; last-write times are per key.",
+   "validation": "proposed",
+   "fixtures": [],
+   "forensicartifacts": [],
+   "citations": [],
+   "origin": "traceCORE",
+   "license": "Apache-2.0",
+   "default_collect": true,
+   "collected_by": "V7-Offline.ps1"
+  },
+  {
+   "id": "TC-WIN-REG-0003",
+   "version": "1.0.0",
+   "name": "User registry (NTUSER.DAT)",
+   "platform": "windows",
+   "source_type": "file",
+   "selectors": [
+    {
+     "path": "%UserProfile%/NTUSER.DAT",
+     "supporting": [
+      "%UserProfile%/ntuser.dat.LOG1",
+      "%UserProfile%/ntuser.dat.LOG2"
+     ]
+    }
+   ],
+   "adapter": "registry_hive",
+   "parser": {
+    "id": "registry_values",
+    "version": "1.0.0"
+   },
+   "privilege": "admin",
+   "sensitivity": "restricted",
+   "volatility": "persistent",
+   "categories": [
+    "registry",
+    "user-activity",
+    "persistence"
+   ],
+   "profiles": [
+    "triage",
+    "insider",
+    "misconduct"
+   ],
+   "questions": [
+    "document-activity"
+   ],
+   "establishes": "Per-user settings: recently used files and commands, UserAssist, start-up entries, mapped drives.",
+   "limitations": "Recent lists show references, not proof a file was opened on purpose; values have no per-value time.",
+   "validation": "proposed",
+   "fixtures": [],
+   "forensicartifacts": [
+    "WindowsUserRegistryFiles"
+   ],
+   "citations": [],
+   "origin": "traceCORE",
+   "license": "Apache-2.0",
+   "default_collect": true,
+   "collected_by": "V35-Addons.ps1"
+  },
+  {
+   "id": "TC-WIN-REG-0004",
+   "version": "1.0.0",
+   "name": "User class registry (UsrClass.dat)",
+   "platform": "windows",
+   "source_type": "file",
+   "selectors": [
+    {
+     "path": "%LocalAppData%/Microsoft/Windows/UsrClass.dat",
+     "supporting": [
+      "%LocalAppData%/Microsoft/Windows/UsrClass.dat.LOG1",
+      "%LocalAppData%/Microsoft/Windows/UsrClass.dat.LOG2"
+     ]
+    }
+   ],
+   "adapter": "registry_hive",
+   "parser": {
+    "id": "registry_values",
+    "version": "1.0.0"
+   },
+   "privilege": "admin",
+   "sensitivity": "restricted",
+   "volatility": "persistent",
+   "categories": [
+    "registry",
+    "user-activity"
+   ],
+   "profiles": [
+    "insider",
+    "ip-loss",
+    "misconduct"
+   ],
+   "questions": [
+    "document-activity",
+    "external-storage"
+   ],
+   "establishes": "Folder views (ShellBags) and file associations for one user.",
+   "limitations": "A ShellBag shows a folder was browsed in Explorer at some time, not what was done in it. Not parsed yet (Phase B2 or later).",
+   "validation": "proposed",
+   "fixtures": [],
+   "forensicartifacts": [],
+   "citations": [],
+   "origin": "traceCORE",
+   "license": "Apache-2.0",
+   "default_collect": true,
+   "collected_by": ""
+  },
+  {
+   "id": "TC-WIN-REG-0005",
+   "version": "1.0.0",
+   "name": "SAM registry hive (restricted)",
+   "platform": "windows",
+   "source_type": "file",
+   "selectors": [
+    {
+     "path": "%SystemRoot%/System32/config/SAM"
+    }
+   ],
+   "adapter": "registry_hive",
+   "parser": null,
+   "privilege": "admin",
+   "sensitivity": "secret",
+   "volatility": "persistent",
+   "categories": [
+    "registry",
+    "accounts"
+   ],
+   "profiles": [],
+   "questions": [],
+   "establishes": "Local accounts, their creation and last logon times, group membership.",
+   "limitations": "Holds password hashes: only collected under a separately approved restricted acquisition; traceCORE never extracts credentials.",
+   "validation": "proposed",
+   "fixtures": [],
+   "forensicartifacts": [],
+   "citations": [],
+   "origin": "traceCORE",
+   "license": "Apache-2.0",
+   "default_collect": false,
+   "collected_by": ""
+  },
+  {
+   "id": "TC-WIN-REG-0006",
+   "version": "1.0.0",
+   "name": "SECURITY registry hive (restricted)",
+   "platform": "windows",
+   "source_type": "file",
+   "selectors": [
+    {
+     "path": "%SystemRoot%/System32/config/SECURITY"
+    }
+   ],
+   "adapter": "registry_hive",
+   "parser": null,
+   "privilege": "admin",
+   "sensitivity": "secret",
+   "volatility": "persistent",
+   "categories": [
+    "registry",
+    "accounts"
+   ],
+   "profiles": [],
+   "questions": [],
+   "establishes": "Audit policy and security settings.",
+   "limitations": "Holds LSA secrets and cached credentials: only under a separately approved restricted acquisition; never decrypted.",
+   "validation": "proposed",
+   "fixtures": [],
+   "forensicartifacts": [],
+   "citations": [],
+   "origin": "traceCORE",
+   "license": "Apache-2.0",
+   "default_collect": false,
+   "collected_by": ""
+  },
+  {
+   "id": "TC-WIN-EVT-0001",
+   "version": "1.0.0",
+   "name": "Sign-ins and sign-outs (Security)",
+   "platform": "windows",
+   "source_type": "event_log",
+   "selectors": [
+    {
+     "channel": "Security",
+     "event_ids": [
+      4624,
+      4625,
+      4634,
+      4647,
+      4648,
+      4672
+     ]
+    }
+   ],
+   "adapter": "event_log_copy",
+   "parser": {
+    "id": "evtx",
+    "version": "1.0.0"
+   },
+   "privilege": "admin",
+   "sensitivity": "normal",
+   "volatility": "rotating",
+   "categories": [
+    "events",
+    "accounts"
+   ],
+   "profiles": [
+    "triage",
+    "account-takeover",
+    "remote-access",
+    "insider"
+   ],
+   "questions": [
+    "who-accessed",
+    "remote-control"
+   ],
+   "establishes": "Who signed in, how (logon type), from which address, and when; failed sign-ins and special privileges.",
+   "limitations": "Needs auditing to be on; the Security log rolls over (often days); 4624 type 3 is frequent background noise; addresses can be NAT, VPN or empty.",
+   "validation": "fixture-tested",
+   "fixtures": [
+    "fixtures/northwind/trace-run/events.csv (collector output, dev/tests/timeline.ps1, compromise.ps1)"
+   ],
+   "forensicartifacts": [],
+   "citations": [
+    "https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4624"
+   ],
+   "origin": "traceCORE",
+   "license": "Apache-2.0",
+   "default_collect": true,
+   "collected_by": "V3-Evidence.ps1"
+  },
+  {
+   "id": "TC-WIN-EVT-0002",
+   "version": "1.0.0",
+   "name": "Process creation (Security 4688)",
+   "platform": "windows",
+   "source_type": "event_log",
+   "selectors": [
+    {
+     "channel": "Security",
+     "event_ids": [
+      4688
+     ]
+    }
+   ],
+   "adapter": "event_log_copy",
+   "parser": {
+    "id": "evtx",
+    "version": "1.0.0"
+   },
+   "privilege": "admin",
+   "sensitivity": "normal",
+   "volatility": "rotating",
+   "categories": [
+    "events",
+    "execution"
+   ],
+   "profiles": [
+    "triage",
+    "ransomware",
+    "remote-access"
+   ],
+   "questions": [
+    "remote-control"
+   ],
+   "establishes": "A process started, by which account and parent; with the command line when that policy is on.",
+   "limitations": "Off by default; command lines only when \"Include command line\" is enabled. Absence is not proof nothing ran.",
+   "validation": "proposed",
+   "fixtures": [],
+   "forensicartifacts": [],
+   "citations": [
+    "https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4688"
+   ],
+   "origin": "traceCORE",
+   "license": "Apache-2.0",
+   "default_collect": true,
+   "collected_by": "V74-Coverage.ps1"
+  },
+  {
+   "id": "TC-WIN-EVT-0003",
+   "version": "1.0.0",
+   "name": "Services and scheduled tasks created",
+   "platform": "windows",
+   "source_type": "event_log",
+   "selectors": [
+    {
+     "channel": "System",
+     "event_ids": [
+      7045
+     ]
+    },
+    {
+     "channel": "Security",
+     "event_ids": [
+      4697,
+      4698,
+      4702
+     ]
+    }
+   ],
+   "adapter": "event_log_copy",
+   "parser": {
+    "id": "evtx",
+    "version": "1.0.0"
+   },
+   "privilege": "admin",
+   "sensitivity": "normal",
+   "volatility": "rotating",
+   "categories": [
+    "events",
+    "persistence"
+   ],
+   "profiles": [
+    "triage",
+    "ransomware",
+    "remote-access"
+   ],
+   "questions": [
+    "remote-control"
+   ],
+   "establishes": "A service was installed or a scheduled task created or changed, with its name and program.",
+   "limitations": "4697/4698/4702 need object-access auditing; legitimate installers produce these too.",
+   "validation": "proposed",
+   "fixtures": [],
+   "forensicartifacts": [],
+   "citations": [],
+   "origin": "traceCORE",
+   "license": "Apache-2.0",
+   "default_collect": true,
+   "collected_by": "V74-Persistence.ps1"
+  },
+  {
+   "id": "TC-WIN-EVT-0004",
+   "version": "1.0.0",
+   "name": "Logs cleared",
+   "platform": "windows",
+   "source_type": "event_log",
+   "selectors": [
+    {
+     "channel": "Security",
+     "event_ids": [
+      1102
+     ]
+    },
+    {
+     "channel": "System",
+     "event_ids": [
+      104
+     ]
+    }
+   ],
+   "adapter": "event_log_copy",
+   "parser": {
+    "id": "evtx",
+    "version": "1.0.0"
+   },
+   "privilege": "admin",
+   "sensitivity": "normal",
+   "volatility": "rotating",
+   "categories": [
+    "events",
+    "logs"
+   ],
+   "profiles": [
+    "evidence-destruction",
+    "ransomware",
+    "triage"
+   ],
+   "questions": [
+    "evidence-destruction"
+   ],
+   "establishes": "An event log was cleared, and by which account.",
+   "limitations": "Only the clearing is recorded, not what was in the log; logs that rolled over normally leave no such event.",
+   "validation": "proposed",
+   "fixtures": [],
+   "forensicartifacts": [],
+   "citations": [],
+   "origin": "traceCORE",
+   "license": "Apache-2.0",
+   "default_collect": true,
+   "collected_by": "V46-Tamper.ps1"
+  },
+  {
+   "id": "TC-WIN-EVT-0005",
+   "version": "1.0.0",
+   "name": "Account and group changes",
+   "platform": "windows",
+   "source_type": "event_log",
+   "selectors": [
+    {
+     "channel": "Security",
+     "event_ids": [
+      4720,
+      4722,
+      4724,
+      4728,
+      4732,
+      4738,
+      4756
+     ]
+    }
+   ],
+   "adapter": "event_log_copy",
+   "parser": {
+    "id": "evtx",
+    "version": "1.0.0"
+   },
+   "privilege": "admin",
+   "sensitivity": "normal",
+   "volatility": "rotating",
+   "categories": [
+    "events",
+    "accounts"
+   ],
+   "profiles": [
+    "account-takeover",
+    "insider",
+    "ransomware"
+   ],
+   "questions": [
+    "who-accessed"
+   ],
+   "establishes": "An account was created, enabled, had its password reset or was added to a group, and by whom.",
+   "limitations": "Domain accounts are changed on domain controllers, not on this computer.",
+   "validation": "proposed",
+   "fixtures": [],
+   "forensicartifacts": [],
+   "citations": [],
+   "origin": "traceCORE",
+   "license": "Apache-2.0",
+   "default_collect": true,
+   "collected_by": ""
+  },
+  {
+   "id": "TC-WIN-EVT-0006",
+   "version": "1.0.0",
+   "name": "Clock changes",
+   "platform": "windows",
+   "source_type": "event_log",
+   "selectors": [
+    {
+     "channel": "Security",
+     "event_ids": [
+      4616
+     ]
+    },
+    {
+     "channel": "System",
+     "event_ids": [
+      1
+     ]
+    }
+   ],
+   "adapter": "event_log_copy",
+   "parser": {
+    "id": "evtx",
+    "version": "1.0.0"
+   },
+   "privilege": "admin",
+   "sensitivity": "normal",
+   "volatility": "rotating",
+   "categories": [
+    "events",
+    "system"
+   ],
+   "profiles": [
+    "triage"
+   ],
+   "questions": [
+    "incident-awareness"
+   ],
+   "establishes": "The system time was changed, from what to what and by which process.",
+   "limitations": "Routine time synchronisation also logs these; Kernel-General 1 is the System-log record of the change.",
+   "validation": "fixture-tested",
+   "fixtures": [
+    "fixtures/northwind/trace-run/events.csv (collector output, dev/tests/timeline.ps1)"
+   ],
+   "forensicartifacts": [],
+   "citations": [],
+   "origin": "traceCORE",
+   "license": "Apache-2.0",
+   "default_collect": true,
+   "collected_by": "V3-Evidence.ps1"
+  },
+  {
+   "id": "TC-WIN-EVT-0007",
+   "version": "1.0.0",
+   "name": "Remote Desktop sessions",
+   "platform": "windows",
+   "source_type": "event_log",
+   "selectors": [
+    {
+     "channel": "Microsoft-Windows-TerminalServices-LocalSessionManager/Operational",
+     "event_ids": [
+      21,
+      22,
+      23,
+      24,
+      25
+     ]
+    },
+    {
+     "channel": "Microsoft-Windows-TerminalServices-RemoteConnectionManager/Operational",
+     "event_ids": [
+      1149
+     ]
+    },
+    {
+     "channel": "Security",
+     "event_ids": [
+      4778,
+      4779
+     ]
+    }
+   ],
+   "adapter": "event_log_copy",
+   "parser": {
+    "id": "evtx",
+    "version": "1.0.0"
+   },
+   "privilege": "admin",
+   "sensitivity": "normal",
+   "volatility": "rotating",
+   "categories": [
+    "events",
+    "remote-access"
+   ],
+   "profiles": [
+    "remote-access",
+    "account-takeover",
+    "triage"
+   ],
+   "questions": [
+    "remote-control",
+    "who-accessed"
+   ],
+   "establishes": "Remote Desktop sessions: sign-in, disconnect, reconnect and sign-out, with the client address.",
+   "limitations": "1149 records a successful network authentication, not necessarily a full session; logs roll over.",
+   "validation": "proposed",
+   "fixtures": [],
+   "forensicartifacts": [],
+   "citations": [],
+   "origin": "traceCORE",
+   "license": "Apache-2.0",
+   "default_collect": true,
+   "collected_by": "V3-Evidence.ps1"
+  },
+  {
+   "id": "TC-WIN-EVT-0008",
+   "version": "1.0.0",
+   "name": "Lock and unlock",
+   "platform": "windows",
+   "source_type": "event_log",
+   "selectors": [
+    {
+     "channel": "Security",
+     "event_ids": [
+      4800,
+      4801
+     ]
+    }
+   ],
+   "adapter": "event_log_copy",
+   "parser": {
+    "id": "evtx",
+    "version": "1.0.0"
+   },
+   "privilege": "admin",
+   "sensitivity": "normal",
+   "volatility": "rotating",
+   "categories": [
+    "events",
+    "user-activity"
+   ],
+   "profiles": [
+    "insider",
+    "misconduct",
+    "triage"
+   ],
+   "questions": [
+    "who-accessed"
+   ],
+   "establishes": "The workstation was locked or unlocked by a user.",
+   "limitations": "Needs \"Other Logon/Logoff Events\" auditing; screen savers without lock do not log.",
+   "validation": "proposed",
+   "fixtures": [],
+   "forensicartifacts": [],
+   "citations": [],
+   "origin": "traceCORE",
+   "license": "Apache-2.0",
+   "default_collect": true,
+   "collected_by": ""
+  },
+  {
+   "id": "TC-WIN-EVT-0009",
+   "version": "1.0.0",
+   "name": "PowerShell script blocks",
+   "platform": "windows",
+   "source_type": "event_log",
+   "selectors": [
+    {
+     "channel": "Microsoft-Windows-PowerShell/Operational",
+     "event_ids": [
+      4103,
+      4104
+     ]
+    }
+   ],
+   "adapter": "event_log_copy",
+   "parser": {
+    "id": "evtx",
+    "version": "1.0.0"
+   },
+   "privilege": "admin",
+   "sensitivity": "restricted",
+   "volatility": "rotating",
+   "categories": [
+    "events",
+    "execution",
+    "shell"
+   ],
+   "profiles": [
+    "ransomware",
+    "remote-access",
+    "triage"
+   ],
+   "questions": [
+    "remote-control"
+   ],
+   "establishes": "PowerShell code that ran, as Windows logged it.",
+   "limitations": "Script block logging is partly automatic (suspicious blocks only) unless the policy is on; may include secrets typed into scripts.",
+   "validation": "proposed",
+   "fixtures": [],
+   "forensicartifacts": [],
+   "citations": [],
+   "origin": "traceCORE",
+   "license": "Apache-2.0",
+   "default_collect": true,
+   "collected_by": ""
+  },
+  {
+   "id": "TC-WIN-EVT-0010",
+   "version": "1.0.0",
+   "name": "Microsoft Defender detections and changes",
+   "platform": "windows",
+   "source_type": "event_log",
+   "selectors": [
+    {
+     "channel": "Microsoft-Windows-Windows Defender/Operational",
+     "event_ids": [
+      1116,
+      1117,
+      5001,
+      5007,
+      5013
+     ]
+    }
+   ],
+   "adapter": "event_log_copy",
+   "parser": {
+    "id": "evtx",
+    "version": "1.0.0"
+   },
+   "privilege": "admin",
+   "sensitivity": "normal",
+   "volatility": "rotating",
+   "categories": [
+    "events",
+    "security-software"
+   ],
+   "profiles": [
+    "ransomware",
+    "remote-access",
+    "triage"
+   ],
+   "questions": [
+    "incident-awareness"
+   ],
+   "establishes": "Malware detected and what was done; real-time protection or settings changed.",
+   "limitations": "Other antivirus products log elsewhere; Defender may be passive when another product is registered.",
+   "validation": "proposed",
+   "fixtures": [],
+   "forensicartifacts": [],
+   "citations": [],
+   "origin": "traceCORE",
+   "license": "Apache-2.0",
+   "default_collect": true,
+   "collected_by": "V72-Security.ps1"
+  },
+  {
+   "id": "TC-WIN-EVT-0011",
+   "version": "1.0.0",
+   "name": "Scheduled task activity",
+   "platform": "windows",
+   "source_type": "event_log",
+   "selectors": [
+    {
+     "channel": "Microsoft-Windows-TaskScheduler/Operational",
+     "event_ids": [
+      106,
+      140,
+      141,
+      200,
+      201
+     ]
+    }
+   ],
+   "adapter": "event_log_copy",
+   "parser": {
+    "id": "evtx",
+    "version": "1.0.0"
+   },
+   "privilege": "admin",
+   "sensitivity": "normal",
+   "volatility": "rotating",
+   "categories": [
+    "events",
+    "persistence"
+   ],
+   "profiles": [
+    "ransomware",
+    "remote-access"
+   ],
+   "questions": [
+    "remote-control"
+   ],
+   "establishes": "Tasks registered, updated, deleted and run.",
+   "limitations": "This log is often disabled or small.",
+   "validation": "proposed",
+   "fixtures": [],
+   "forensicartifacts": [],
+   "citations": [],
+   "origin": "traceCORE",
+   "license": "Apache-2.0",
+   "default_collect": true,
+   "collected_by": ""
+  },
+  {
+   "id": "TC-WIN-PER-0001",
+   "version": "1.0.0",
+   "name": "Scheduled tasks (files)",
+   "platform": "windows",
+   "source_type": "directory",
+   "selectors": [
+    {
+     "path": "%SystemRoot%/System32/Tasks"
+    }
+   ],
+   "adapter": "directory_listing",
+   "parser": {
+    "id": "task_xml",
+    "version": "1.0.0"
+   },
+   "privilege": "admin",
+   "sensitivity": "normal",
+   "volatility": "persistent",
+   "categories": [
+    "persistence"
+   ],
+   "profiles": [
+    "triage",
+    "ransomware",
+    "remote-access"
+   ],
+   "questions": [
+    "remote-control"
+   ],
+   "establishes": "Each scheduled task: what it runs, when, as which account, and its registration date.",
+   "limitations": "A task existing does not show it ran; deleted tasks are gone from this folder.",
+   "validation": "fixture-tested",
+   "fixtures": [
+    "fixtures/northwind/trace-run/persistence.json (collector output, dev/tests/persistence.ps1)"
+   ],
+   "forensicartifacts": [
+    "WindowsScheduledTasks"
+   ],
+   "citations": [],
+   "origin": "traceCORE",
+   "license": "Apache-2.0",
+   "default_collect": true,
+   "collected_by": "V74-Persistence.ps1"
+  },
+  {
+   "id": "TC-WIN-PER-0002",
+   "version": "1.0.0",
+   "name": "Run keys and services (start-up items)",
+   "platform": "windows",
+   "source_type": "registry_key",
+   "selectors": [
+    {
+     "key": "HKEY_LOCAL_MACHINE\\Software\\Microsoft\\Windows\\CurrentVersion\\Run"
+    },
+    {
+     "key": "HKEY_USERS\\{sid}\\Software\\Microsoft\\Windows\\CurrentVersion\\Run"
+    },
+    {
+     "key": "HKEY_LOCAL_MACHINE\\System\\CurrentControlSet\\Services"
+    }
+   ],
+   "adapter": "registry_hive",
+   "parser": {
+    "id": "registry_values",
+    "version": "1.0.0"
+   },
+   "privilege": "admin",
+   "sensitivity": "normal",
+   "volatility": "persistent",
+   "categories": [
+    "persistence",
+    "registry"
+   ],
+   "profiles": [
+    "triage",
+    "ransomware",
+    "remote-access"
+   ],
+   "questions": [
+    "remote-control"
+   ],
+   "establishes": "Programs set to start with Windows or at sign-in, and services with their program and start type.",
+   "limitations": "Configuration is not proof of execution; many entries are legitimate.",
+   "validation": "fixture-tested",
+   "fixtures": [
+    "fixtures/northwind/trace-run/persistence.json (collector output, dev/tests/persistence.ps1)"
+   ],
+   "forensicartifacts": [
+    "WindowsRunKeys"
+   ],
+   "citations": [],
+   "origin": "traceCORE",
+   "license": "Apache-2.0",
+   "default_collect": true,
+   "collected_by": "V74-Persistence.ps1"
+  },
+  {
+   "id": "TC-WIN-NET-0001",
+   "version": "1.0.0",
+   "name": "Live network, process and session state",
+   "platform": "windows",
+   "source_type": "live_state",
+   "selectors": [
+    {
+     "what": "running processes, network connections, signed-in sessions, DNS and ARP caches, routes, services, drivers"
+    }
+   ],
+   "adapter": "live_response",
+   "parser": {
+    "id": "live_response",
+    "version": "1.0.0"
+   },
+   "privilege": "admin",
+   "sensitivity": "restricted",
+   "volatility": "volatile",
+   "categories": [
+    "network",
+    "execution",
+    "accounts"
+   ],
+   "profiles": [
+    "triage",
+    "remote-access",
+    "ransomware",
+    "account-takeover"
+   ],
+   "questions": [
+    "remote-control",
+    "who-accessed"
+   ],
+   "establishes": "What was running and connected at the moment of collection.",
+   "limitations": "A snapshot that changes the computer slightly (traceCORE runs); gone after a restart. Not a history.",
+   "validation": "fixture-tested",
+   "fixtures": [
+    "fixtures/northwind/trace-run/live-response (collector output, dev/tests/liveresponse.ps1)"
+   ],
+   "forensicartifacts": [],
+   "citations": [],
+   "origin": "traceCORE",
+   "license": "Apache-2.0",
+   "default_collect": true,
+   "collected_by": "V74-LiveResponse.ps1"
+  },
+  {
+   "id": "TC-WIN-NET-0002",
+   "version": "1.0.0",
+   "name": "Windows Firewall log",
+   "platform": "windows",
+   "source_type": "file",
+   "selectors": [
+    {
+     "path": "%SystemRoot%/System32/LogFiles/Firewall/pfirewall.log",
+     "supporting": [
+      "%SystemRoot%/System32/LogFiles/Firewall/pfirewall.log.old"
+     ]
+    }
+   ],
+   "adapter": "file_copy",
+   "parser": null,
+   "privilege": "admin",
+   "sensitivity": "normal",
+   "volatility": "rotating",
+   "categories": [
+    "network",
+    "logs"
+   ],
+   "profiles": [
+    "ransomware",
+    "ip-loss",
+    "remote-access"
+   ],
+   "questions": [
+    "remote-control"
+   ],
+   "establishes": "Allowed and dropped connections, when logging is on.",
+   "limitations": "Off by default; small and rolls over; addresses only, no process.",
+   "validation": "proposed",
+   "fixtures": [],
+   "forensicartifacts": [],
+   "citations": [],
+   "origin": "traceCORE",
+   "license": "Apache-2.0",
+   "default_collect": true,
+   "collected_by": "V3-Evidence.ps1"
+  },
+  {
+   "id": "TC-WIN-NET-0003",
+   "version": "1.0.0",
+   "name": "hosts file",
+   "platform": "windows",
+   "source_type": "file",
+   "selectors": [
+    {
+     "path": "%SystemRoot%/System32/drivers/etc/hosts"
+    }
+   ],
+   "adapter": "file_copy",
+   "parser": null,
+   "privilege": "user",
+   "sensitivity": "normal",
+   "volatility": "persistent",
+   "categories": [
+    "network",
+    "system"
+   ],
+   "profiles": [
+    "bec",
+    "account-takeover",
+    "triage"
+   ],
+   "questions": [
+    "remote-control"
+   ],
+   "establishes": "Names redirected to fixed addresses on this computer.",
+   "limitations": "Only the current content; the file time shows the last change, not what changed.",
+   "validation": "proposed",
+   "fixtures": [],
+   "forensicartifacts": [],
+   "citations": [],
+   "origin": "traceCORE",
+   "license": "Apache-2.0",
+   "default_collect": true,
+   "collected_by": "V35-Addons.ps1"
+  },
+  {
+   "id": "TC-WIN-BRW-0001",
+   "version": "1.0.0",
+   "name": "Chromium browser history (Chrome, Edge, Brave)",
+   "platform": "windows",
+   "source_type": "sqlite",
+   "selectors": [
+    {
+     "path": "%LocalAppData%/Google/Chrome/User Data/*/History",
+     "supporting": [
+      "%LocalAppData%/Google/Chrome/User Data/*/History-journal"
+     ]
+    },
+    {
+     "path": "%LocalAppData%/Microsoft/Edge/User Data/*/History",
+     "supporting": [
+      "%LocalAppData%/Google/Chrome/User Data/*/History-journal"
+     ]
+    },
+    {
+     "path": "%LocalAppData%/BraveSoftware/Brave-Browser/User Data/*/History",
+     "supporting": [
+      "%LocalAppData%/Google/Chrome/User Data/*/History-journal"
+     ]
+    }
+   ],
+   "adapter": "consistent_file_set",
+   "parser": {
+    "id": "browser_history",
+    "version": "1.0.0"
+   },
+   "privilege": "user",
+   "sensitivity": "restricted",
+   "volatility": "persistent",
+   "categories": [
+    "browser"
+   ],
+   "profiles": [
+    "triage",
+    "bec",
+    "account-takeover",
+    "insider",
+    "misconduct"
+   ],
+   "questions": [
+    "cloud-sign-ins",
+    "document-activity"
+   ],
+   "establishes": "Pages visited and downloads, per profile, with visit times and how each page was reached.",
+   "limitations": "Private browsing is not recorded; history can be cleared; synced visits from other devices may appear. Passwords, cookies and autofill are not collected.",
+   "validation": "proposed",
+   "fixtures": [],
+   "forensicartifacts": [
+    "ChromiumBasedBrowsersHistoryDatabaseFile"
+   ],
+   "citations": [],
+   "origin": "traceCORE",
+   "license": "Apache-2.0",
+   "default_collect": true,
+   "collected_by": "V35-Addons.ps1 (Hindsight, SQLECmd)"
+  },
+  {
+   "id": "TC-WIN-BRW-0002",
+   "version": "1.0.0",
+   "name": "Firefox history",
+   "platform": "windows",
+   "source_type": "sqlite",
+   "selectors": [
+    {
+     "path": "%AppData%/Mozilla/Firefox/Profiles/*/places.sqlite",
+     "supporting": [
+      "%AppData%/Mozilla/Firefox/Profiles/*/places.sqlite-wal"
+     ]
+    }
+   ],
+   "adapter": "consistent_file_set",
+   "parser": {
+    "id": "browser_history",
+    "version": "1.0.0"
+   },
+   "privilege": "user",
+   "sensitivity": "restricted",
+   "volatility": "persistent",
+   "categories": [
+    "browser"
+   ],
+   "profiles": [
+    "triage",
+    "bec",
+    "insider"
+   ],
+   "questions": [
+    "document-activity"
+   ],
+   "establishes": "Pages visited and bookmarks per profile.",
+   "limitations": "Same limits as Chromium history; logins.json and key4.db are never collected.",
+   "validation": "proposed",
+   "fixtures": [],
+   "forensicartifacts": [
+    "FirefoxHistory"
+   ],
+   "citations": [],
+   "origin": "traceCORE",
+   "license": "Apache-2.0",
+   "default_collect": true,
+   "collected_by": "V35-Addons.ps1"
+  },
+  {
+   "id": "TC-WIN-RA-0001",
+   "version": "1.0.0",
+   "name": "ScreenConnect sessions",
+   "platform": "windows",
+   "source_type": "event_log",
+   "selectors": [
+    {
+     "channel": "Application",
+     "provider": "ScreenConnect Client (*)",
+     "event_ids": []
+    }
+   ],
+   "adapter": "event_log_copy",
+   "parser": {
+    "id": "remote_tool_logs",
+    "version": "1.0.0"
+   },
+   "privilege": "admin",
+   "sensitivity": "normal",
+   "volatility": "rotating",
+   "categories": [
+    "remote-access",
+    "events"
+   ],
+   "profiles": [
+    "remote-access",
+    "account-takeover",
+    "triage"
+   ],
+   "questions": [
+    "remote-control"
+   ],
+   "establishes": "ScreenConnect (ConnectWise Control) sessions on this computer: instance, connection times, the remote user name it reported.",
+   "limitations": "Logged by the ScreenConnect Client in the Application log; an instance that is your own IT looks the same, so compare with the IT profiles.",
+   "validation": "fixture-tested",
+   "fixtures": [
+    "fixtures/northwind/trace-run/screenconnect-sessions.json (collector output, dev/tests/remoteaudit.ps1)"
+   ],
+   "forensicartifacts": [],
+   "citations": [],
+   "origin": "traceCORE",
+   "license": "Apache-2.0",
+   "default_collect": true,
+   "collected_by": "V74-RemoteAudit.ps1"
+  },
+  {
+   "id": "TC-WIN-RA-0002",
+   "version": "1.0.0",
+   "name": "AnyDesk logs",
+   "platform": "windows",
+   "source_type": "file",
+   "selectors": [
+    {
+     "path": "%AppData%/AnyDesk/ad.trace"
+    },
+    {
+     "path": "%ProgramData%/AnyDesk/ad_svc.trace"
+    },
+    {
+     "path": "%AppData%/AnyDesk/connection_trace.txt"
+    }
+   ],
+   "adapter": "file_copy",
+   "parser": {
+    "id": "remote_tool_logs",
+    "version": "1.0.0"
+   },
+   "privilege": "user",
+   "sensitivity": "normal",
+   "volatility": "rotating",
+   "categories": [
+    "remote-access"
+   ],
+   "profiles": [
+    "remote-access",
+    "account-takeover"
+   ],
+   "questions": [
+    "remote-control"
+   ],
+   "establishes": "AnyDesk connections with the remote AnyDesk ID and times.",
+   "limitations": "Trace files roll over; the remote ID does not identify a person.",
+   "validation": "proposed",
+   "fixtures": [],
+   "forensicartifacts": [
+    "AnyDeskLogFile"
+   ],
+   "citations": [],
+   "origin": "traceCORE",
+   "license": "Apache-2.0",
+   "default_collect": true,
+   "collected_by": "V74-RemoteAudit.ps1"
+  },
+  {
+   "id": "TC-WIN-RA-0003",
+   "version": "1.0.0",
+   "name": "TeamViewer connection logs",
+   "platform": "windows",
+   "source_type": "file",
+   "selectors": [
+    {
+     "path": "%ProgramFiles%/TeamViewer/Connections_incoming.txt"
+    },
+    {
+     "path": "%ProgramFiles(x86)%/TeamViewer/Connections_incoming.txt"
+    },
+    {
+     "path": "%AppData%/TeamViewer/Connections.txt"
+    }
+   ],
+   "adapter": "file_copy",
+   "parser": {
+    "id": "remote_tool_logs",
+    "version": "1.0.0"
+   },
+   "privilege": "user",
+   "sensitivity": "normal",
+   "volatility": "rotating",
+   "categories": [
+    "remote-access"
+   ],
+   "profiles": [
+    "remote-access",
+    "account-takeover"
+   ],
+   "questions": [
+    "remote-control"
+   ],
+   "establishes": "Incoming and outgoing TeamViewer sessions with the partner ID and times.",
+   "limitations": "Times are in the log writer's format; the partner ID does not identify a person.",
+   "validation": "proposed",
+   "fixtures": [],
+   "forensicartifacts": [
+    "TeamViewerConnectionLogFile",
+    "TeamViewerLogFile"
+   ],
+   "citations": [],
+   "origin": "traceCORE",
+   "license": "Apache-2.0",
+   "default_collect": true,
+   "collected_by": "V74-RemoteAudit.ps1"
+  },
+  {
+   "id": "TC-WIN-MSG-0001",
+   "version": "1.0.0",
+   "name": "Outlook mailbox files (PST/OST)",
+   "platform": "windows",
+   "source_type": "file",
+   "selectors": [
+    {
+     "path": "%LocalAppData%/Microsoft/Outlook/*.ost"
+    },
+    {
+     "path": "%LocalAppData%/Microsoft/Outlook/*.pst"
+    }
+   ],
+   "adapter": "consistent_file_set",
+   "parser": {
+    "id": "outlook_teams",
+    "version": "1.0.0"
+   },
+   "privilege": "user",
+   "sensitivity": "private-content",
+   "volatility": "persistent",
+   "categories": [
+    "email-messaging"
+   ],
+   "profiles": [
+    "bec",
+    "wire-fraud",
+    "insider"
+   ],
+   "questions": [
+    "forwarding-changes",
+    "incident-awareness"
+   ],
+   "establishes": "Messages matching the incident rules (senders, subjects, words), read in place.",
+   "limitations": "Only matching messages are exported; OST is a cache of the server mailbox and may be incomplete. Content is private: opt-in.",
+   "validation": "proposed",
+   "fixtures": [],
+   "forensicartifacts": [],
+   "citations": [],
+   "origin": "traceCORE",
+   "license": "Apache-2.0",
+   "default_collect": true,
+   "collected_by": "V5-Forensic.ps1 (libpff when linked)"
+  },
+  {
+   "id": "TC-WIN-MSG-0002",
+   "version": "1.0.0",
+   "name": "New Teams and new Outlook local data",
+   "platform": "windows",
+   "source_type": "directory",
+   "selectors": [
+    {
+     "path": "%LocalAppData%/Packages/MSTeams_8wekyb3d8bbwe/LocalCache/Microsoft/MSTeams"
+    },
+    {
+     "path": "%LocalAppData%/Packages/Microsoft.OutlookForWindows_8wekyb3d8bbwe/LocalCache"
+    }
+   ],
+   "adapter": "consistent_file_set",
+   "parser": {
+    "id": "outlook_teams",
+    "version": "1.0.0"
+   },
+   "privilege": "user",
+   "sensitivity": "private-content",
+   "volatility": "persistent",
+   "categories": [
+    "email-messaging"
+   ],
+   "profiles": [
+    "bec",
+    "insider"
+   ],
+   "questions": [
+    "incident-awareness"
+   ],
+   "establishes": "Chats and messages cached on the computer that match the incident rules.",
+   "limitations": "A cache, not the full history; format changes with app versions. Content is private: opt-in.",
+   "validation": "proposed",
+   "fixtures": [],
+   "forensicartifacts": [],
+   "citations": [],
+   "origin": "traceCORE",
+   "license": "Apache-2.0",
+   "default_collect": true,
+   "collected_by": "V5-Forensic.ps1 (CCL)"
+  },
+  {
+   "id": "TC-WIN-SEC-0001",
+   "version": "1.0.0",
+   "name": "Registered security products",
+   "platform": "windows",
+   "source_type": "wmi_query",
+   "selectors": [
+    {
+     "query": "SELECT * FROM AntivirusProduct",
+     "namespace": "root/SecurityCenter2"
+    }
+   ],
+   "adapter": "wmi_query",
+   "parser": {
+    "id": "security_products",
+    "version": "1.0.0"
+   },
+   "privilege": "user",
+   "sensitivity": "normal",
+   "volatility": "volatile",
+   "categories": [
+    "security-software"
+   ],
+   "profiles": [
+    "triage",
+    "ransomware"
+   ],
+   "questions": [
+    "incident-awareness"
+   ],
+   "establishes": "Antivirus and firewall products Windows Security Center knows, on or off and up to date.",
+   "limitations": "Not available on Windows Server or an offline disk; products may register late or not at all.",
+   "validation": "proposed",
+   "fixtures": [],
+   "forensicartifacts": [
+    "WMIAntivirusProduct"
+   ],
+   "citations": [],
+   "origin": "traceCORE",
+   "license": "Apache-2.0",
+   "default_collect": true,
+   "collected_by": "V72-Security.ps1"
+  },
+  {
+   "id": "TC-WIN-USR-0001",
+   "version": "1.0.0",
+   "name": "PowerShell command history",
+   "platform": "windows",
+   "source_type": "file",
+   "selectors": [
+    {
+     "path": "%AppData%/Microsoft/Windows/PowerShell/PSReadLine/ConsoleHost_history.txt"
+    }
+   ],
+   "adapter": "file_copy",
+   "parser": null,
+   "privilege": "user",
+   "sensitivity": "restricted",
+   "volatility": "persistent",
+   "categories": [
+    "shell",
+    "user-activity"
+   ],
+   "profiles": [
+    "ransomware",
+    "remote-access",
+    "insider"
+   ],
+   "questions": [
+    "remote-control"
+   ],
+   "establishes": "Commands typed in interactive PowerShell windows by this user.",
+   "limitations": "No times; only interactive consoles; easily deleted; may contain secrets typed on the command line.",
+   "validation": "proposed",
+   "fixtures": [],
+   "forensicartifacts": [
+    "WindowsPowerShellHistory"
+   ],
+   "citations": [],
+   "origin": "traceCORE",
+   "license": "Apache-2.0",
+   "default_collect": true,
+   "collected_by": "V35-Addons.ps1"
+  },
+  {
+   "id": "TC-WIN-USR-0002",
+   "version": "1.0.0",
+   "name": "Recent items (LNK and Jump Lists)",
+   "platform": "windows",
+   "source_type": "directory",
+   "selectors": [
+    {
+     "path": "%AppData%/Microsoft/Windows/Recent"
+    }
+   ],
+   "adapter": "directory_listing",
+   "parser": null,
+   "privilege": "user",
+   "sensitivity": "restricted",
+   "volatility": "persistent",
+   "categories": [
+    "user-activity",
+    "documents"
+   ],
+   "profiles": [
+    "insider",
+    "ip-loss",
+    "document-manipulation",
+    "misconduct"
+   ],
+   "questions": [
+    "document-activity",
+    "external-storage"
+   ],
+   "establishes": "Files and folders a user opened, including on removable drives and network shares, with the target's times and volume.",
+   "limitations": "Collected, not yet parsed (JLECmd/LECmd are not bundled); a shortcut shows a reference, not proof of intentional viewing.",
+   "validation": "proposed",
+   "fixtures": [],
+   "forensicartifacts": [
+    "WindowsUserRecentFiles"
+   ],
+   "citations": [],
+   "origin": "traceCORE",
+   "license": "Apache-2.0",
+   "default_collect": true,
+   "collected_by": "V35-Addons.ps1"
+  }
+ ]
+}

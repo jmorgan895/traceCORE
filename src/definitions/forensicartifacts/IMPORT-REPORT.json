@@ -1,0 +1,27 @@
+{
+ "Source": "https://github.com/ForensicArtifacts/artifacts",
+ "Commit": "069e81263c5a480e6fc8f73c21771dc388a6df6c",
+ "License": "Apache-2.0",
+ "Imported": 674,
+ "Skipped": {
+  "artifact group": 38,
+  "command (definitions never run programs)": 9,
+  "covered by a traceCORE definition": 19,
+  "mixed source types": 2,
+  "no supported Windows, macOS or Linux source": 2,
+  "out of scope (database_servers.yaml)": 19,
+  "out of scope (esxi.yaml)": 16,
+  "out of scope (hadoop.yaml)": 3,
+  "out of scope (ics.yaml)": 1,
+  "out of scope (installed_module_paths.yaml)": 4,
+  "out of scope (installed_modules.yaml)": 5,
+  "out of scope (java.yaml)": 1,
+  "out of scope (kaspersky_careto.yaml)": 4,
+  "out of scope (kubernetes.yaml)": 11,
+  "out of scope (legacy.yaml)": 7,
+  "out of scope (linux_proc.yaml)": 17,
+  "out of scope (tomcat.yaml)": 3,
+  "out of scope (triage.yaml)": 15,
+  "variables traceCORE cannot map": 4
+ }
+}

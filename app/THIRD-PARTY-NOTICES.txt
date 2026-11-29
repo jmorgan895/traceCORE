@@ -49,6 +49,12 @@ Shipped with traceCORE under their own licences
   Licence text: rules\LICENSE-signature-base.txt
   https://github.com/Neo23x0/signature-base
 
+* ForensicArtifacts definitions (commit 069e812, 2026-11-01) - The ForensicArtifacts.com Artifact Repository project
+  Licence: Apache-2.0
+  Licence text: artifacts\LICENSE-ForensicArtifacts.txt
+  Used for: locations in artifacts\artifacts-pack.json (mapped into traceCORE's format, marked "proposed")
+  https://github.com/ForensicArtifacts/artifacts
+
 * Eric Zimmerman tools 2026.10 (MFTECmd, SrumECmd, SQLECmd) - Eric Zimmerman
   Licence: MIT
   Licence text: tools\Forensic-Bundle\licenses\MFTECmd
