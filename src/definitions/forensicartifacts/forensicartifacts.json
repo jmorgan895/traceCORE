@@ -735,42 +735,6 @@
    "aliases": []
   },
   {
-   "id": "TC-LNX-FA-0020",
-   "version": "1.0.0",
-   "name": "Linux aptitude package manager log files",
-   "platform": "linux",
-   "source_type": "file",
-   "selectors": [
-    {
-     "path": "/var/log/aptitude*"
-    }
-   ],
-   "adapter": "file_copy",
-   "parser": null,
-   "privilege": "root",
-   "sensitivity": "normal",
-   "volatility": "rotating",
-   "categories": [
-    "logs",
-    "packages"
-   ],
-   "profiles": [
-    "triage"
-   ],
-   "questions": [],
-   "establishes": "Where this source is kept (Linux aptitude package manager log files). A location only: traceCORE does not collect or interpret it unless a profile or the examiner asks for it.",
-   "limitations": "A location from ForensicArtifacts, not validated by traceCORE: paths and formats vary by version, and the presence of a file or key is not proof of an action.",
-   "validation": "proposed",
-   "fixtures": [],
-   "citations": [
-    "https://www.debian.org/doc/manuals/aptitude/rn01re01.en.html"
-   ],
-   "origin": "ForensicArtifacts:AptitudeLogFiles@069e812",
-   "license": "Apache-2.0 (ForensicArtifacts project)",
-   "default_collect": false,
-   "aliases": []
-  },
-  {
    "id": "TC-LNX-FA-0021",
    "version": "1.0.0",
    "name": "APT package sources list",
@@ -1056,47 +1020,6 @@
    "aliases": []
   },
   {
-   "id": "TC-LNX-FA-0029",
-   "version": "1.0.0",
-   "name": "FreeDesktop.org Trash Info Files",
-   "platform": "linux",
-   "source_type": "file",
-   "selectors": [
-    {
-     "path": "{home}/.local/share/Trash/info/*.trashinfo"
-    }
-   ],
-   "adapter": "file_copy",
-   "parser": null,
-   "privilege": "user",
-   "sensitivity": "normal",
-   "volatility": "persistent",
-   "categories": [
-    "filesystem",
-    "user-activity"
-   ],
-   "profiles": [
-    "document-manipulation",
-    "evidence-destruction",
-    "insider",
-    "misconduct"
-   ],
-   "questions": [
-    "document-activity"
-   ],
-   "establishes": "Where this source is kept (FreeDesktop.org Trash Info Files). A location only: traceCORE does not collect or interpret it unless a profile or the examiner asks for it.",
-   "limitations": "A location from ForensicArtifacts, not validated by traceCORE: paths and formats vary by version, and the presence of a file or key is not proof of an action.",
-   "validation": "proposed",
-   "fixtures": [],
-   "citations": [
-    "https://specifications.freedesktop.org/trash-spec/trashspec-latest.html"
-   ],
-   "origin": "ForensicArtifacts:FreeDesktopTrashInfoFiles@069e812",
-   "license": "Apache-2.0 (ForensicArtifacts project)",
-   "default_collect": false,
-   "aliases": []
-  },
-  {
    "id": "TC-LNX-FA-0030",
    "version": "1.0.0",
    "name": "FreeDesktop.org Trash Files",
@@ -1169,42 +1092,6 @@
     "https://wiki.gnome.org/Projects/Tracker/Documentation/GettingStarted"
    ],
    "origin": "ForensicArtifacts:GnomeTracker@069e812",
-   "license": "Apache-2.0 (ForensicArtifacts project)",
-   "default_collect": false,
-   "aliases": []
-  },
-  {
-   "id": "TC-LNX-FA-0032",
-   "version": "1.0.0",
-   "name": "GTK Recent Manager database",
-   "platform": "linux",
-   "source_type": "file",
-   "selectors": [
-    {
-     "path": "{home}/.local/share/recently-used.xbel"
-    }
-   ],
-   "adapter": "file_copy",
-   "parser": null,
-   "privilege": "user",
-   "sensitivity": "restricted",
-   "volatility": "persistent",
-   "categories": [
-    "user-activity"
-   ],
-   "profiles": [
-    "insider",
-    "misconduct"
-   ],
-   "questions": [
-    "document-activity"
-   ],
-   "establishes": "Where this source is kept (GTK Recent Manager database). A location only: traceCORE does not collect or interpret it unless a profile or the examiner asks for it.",
-   "limitations": "A location from ForensicArtifacts, not validated by traceCORE: paths and formats vary by version, and the presence of a file or key is not proof of an action.",
-   "validation": "proposed",
-   "fixtures": [],
-   "citations": [],
-   "origin": "ForensicArtifacts:GTKRecentlyUsedDatabase@069e812",
    "license": "Apache-2.0 (ForensicArtifacts project)",
    "default_collect": false,
    "aliases": []
@@ -1385,75 +1272,6 @@
    "aliases": []
   },
   {
-   "id": "TC-LNX-FA-0038",
-   "version": "1.0.0",
-   "name": "Linux audit log files",
-   "platform": "linux",
-   "source_type": "file",
-   "selectors": [
-    {
-     "path": "/var/log/audit/*"
-    }
-   ],
-   "adapter": "file_copy",
-   "parser": null,
-   "privilege": "root",
-   "sensitivity": "normal",
-   "volatility": "rotating",
-   "categories": [
-    "logs"
-   ],
-   "profiles": [
-    "triage"
-   ],
-   "questions": [],
-   "establishes": "Where this source is kept (Linux audit log files). A location only: traceCORE does not collect or interpret it unless a profile or the examiner asks for it.",
-   "limitations": "A location from ForensicArtifacts, not validated by traceCORE: paths and formats vary by version, and the presence of a file or key is not proof of an action.",
-   "validation": "proposed",
-   "fixtures": [],
-   "citations": [],
-   "origin": "ForensicArtifacts:LinuxAuditLogs@069e812",
-   "license": "Apache-2.0 (ForensicArtifacts project)",
-   "default_collect": false,
-   "aliases": []
-  },
-  {
-   "id": "TC-LNX-FA-0039",
-   "version": "1.0.0",
-   "name": "Linux authentication log files",
-   "platform": "linux",
-   "source_type": "file",
-   "selectors": [
-    {
-     "path": "/var/log/auth*"
-    },
-    {
-     "path": "/var/log/secure*"
-    }
-   ],
-   "adapter": "file_copy",
-   "parser": null,
-   "privilege": "root",
-   "sensitivity": "normal",
-   "volatility": "rotating",
-   "categories": [
-    "logs"
-   ],
-   "profiles": [
-    "triage"
-   ],
-   "questions": [],
-   "establishes": "Where this source is kept (Linux authentication log files). A location only: traceCORE does not collect or interpret it unless a profile or the examiner asks for it.",
-   "limitations": "A location from ForensicArtifacts, not validated by traceCORE: paths and formats vary by version, and the presence of a file or key is not proof of an action.",
-   "validation": "proposed",
-   "fixtures": [],
-   "citations": [],
-   "origin": "ForensicArtifacts:LinuxAuthLogs@069e812",
-   "license": "Apache-2.0 (ForensicArtifacts project)",
-   "default_collect": false,
-   "aliases": []
-  },
-  {
    "id": "TC-LNX-FA-0040",
    "version": "1.0.0",
    "name": "Linux CA Certificates",
@@ -1522,46 +1340,6 @@
    "fixtures": [],
    "citations": [],
    "origin": "ForensicArtifacts:LinuxCronLogs@069e812",
-   "license": "Apache-2.0 (ForensicArtifacts project)",
-   "default_collect": false,
-   "aliases": []
-  },
-  {
-   "id": "TC-LNX-FA-0042",
-   "version": "1.0.0",
-   "name": "Crontab files",
-   "platform": "linux",
-   "source_type": "file",
-   "selectors": [
-    {
-     "path": "/etc/crontab"
-    },
-    {
-     "path": "/etc/cron.d/*"
-    },
-    {
-     "path": "/var/spool/cron/**"
-    }
-   ],
-   "adapter": "file_copy",
-   "parser": null,
-   "privilege": "root",
-   "sensitivity": "normal",
-   "volatility": "persistent",
-   "categories": [
-    "persistence"
-   ],
-   "profiles": [
-    "ransomware",
-    "remote-access"
-   ],
-   "questions": [],
-   "establishes": "Where this source is kept (Crontab files). A location only: traceCORE does not collect or interpret it unless a profile or the examiner asks for it.",
-   "limitations": "A location from ForensicArtifacts, not validated by traceCORE: paths and formats vary by version, and the presence of a file or key is not proof of an action.",
-   "validation": "proposed",
-   "fixtures": [],
-   "citations": [],
-   "origin": "ForensicArtifacts:LinuxCronTabs@069e812",
    "license": "Apache-2.0 (ForensicArtifacts project)",
    "default_collect": false,
    "aliases": []
@@ -1995,44 +1773,6 @@
    "aliases": []
   },
   {
-   "id": "TC-LNX-FA-0055",
-   "version": "1.0.0",
-   "name": "Linux lastlog file",
-   "platform": "linux",
-   "source_type": "file",
-   "selectors": [
-    {
-     "path": "/var/log/lastlog"
-    }
-   ],
-   "adapter": "file_copy",
-   "parser": null,
-   "privilege": "root",
-   "sensitivity": "normal",
-   "volatility": "rotating",
-   "categories": [
-    "accounts",
-    "logs"
-   ],
-   "profiles": [
-    "account-takeover",
-    "insider",
-    "triage"
-   ],
-   "questions": [
-    "who-accessed"
-   ],
-   "establishes": "Where this source is kept (Linux lastlog file). A location only: traceCORE does not collect or interpret it unless a profile or the examiner asks for it.",
-   "limitations": "A location from ForensicArtifacts, not validated by traceCORE: paths and formats vary by version, and the presence of a file or key is not proof of an action.",
-   "validation": "proposed",
-   "fixtures": [],
-   "citations": [],
-   "origin": "ForensicArtifacts:LinuxLastlogFile@069e812",
-   "license": "Apache-2.0 (ForensicArtifacts project)",
-   "default_collect": false,
-   "aliases": []
-  },
-  {
    "id": "TC-LNX-FA-0056",
    "version": "1.0.0",
    "name": "Linux dynamic linker/loader system-wide preload file (ld.so.preload)",
@@ -2165,44 +1905,6 @@
     "https://linux.die.net/man/1/lsb_release"
    ],
    "origin": "ForensicArtifacts:LinuxLSBRelease@069e812",
-   "license": "Apache-2.0 (ForensicArtifacts project)",
-   "default_collect": false,
-   "aliases": []
-  },
-  {
-   "id": "TC-LNX-FA-0060",
-   "version": "1.0.0",
-   "name": "Linux messages log files",
-   "platform": "linux",
-   "source_type": "file",
-   "selectors": [
-    {
-     "path": "/var/log/messages*"
-    }
-   ],
-   "adapter": "file_copy",
-   "parser": null,
-   "privilege": "root",
-   "sensitivity": "private-content",
-   "volatility": "rotating",
-   "categories": [
-    "email-messaging",
-    "logs"
-   ],
-   "profiles": [
-    "bec",
-    "triage",
-    "wire-fraud"
-   ],
-   "questions": [
-    "forwarding-changes"
-   ],
-   "establishes": "Where this source is kept (Linux messages log files). A location only: traceCORE does not collect or interpret it unless a profile or the examiner asks for it.",
-   "limitations": "A location from ForensicArtifacts, not validated by traceCORE: paths and formats vary by version, and the presence of a file or key is not proof of an action. Private content: opt-in only.",
-   "validation": "proposed",
-   "fixtures": [],
-   "citations": [],
-   "origin": "ForensicArtifacts:LinuxMessagesLogFiles@069e812",
    "license": "Apache-2.0 (ForensicArtifacts project)",
    "default_collect": false,
    "aliases": []
@@ -2645,47 +2347,6 @@
    "aliases": []
   },
   {
-   "id": "TC-LNX-FA-0072",
-   "version": "1.0.0",
-   "name": "Linux systemd journal log files",
-   "platform": "linux",
-   "source_type": "journal",
-   "selectors": [
-    {
-     "path": "/var/log/journal/*/*.journal"
-    },
-    {
-     "path": "/var/log/journal/*/*.journal~"
-    }
-   ],
-   "adapter": "file_copy",
-   "parser": null,
-   "privilege": "root",
-   "sensitivity": "normal",
-   "volatility": "rotating",
-   "categories": [
-    "persistence",
-    "logs"
-   ],
-   "profiles": [
-    "ransomware",
-    "remote-access",
-    "triage"
-   ],
-   "questions": [],
-   "establishes": "Where this source is kept (Linux systemd journal log files). A location only: traceCORE does not collect or interpret it unless a profile or the examiner asks for it.",
-   "limitations": "A location from ForensicArtifacts, not validated by traceCORE: paths and formats vary by version, and the presence of a file or key is not proof of an action.",
-   "validation": "proposed",
-   "fixtures": [],
-   "citations": [
-    "https://wiki.archlinux.org/title/Systemd/Journal"
-   ],
-   "origin": "ForensicArtifacts:LinuxSystemdJournalLogs@069e812",
-   "license": "Apache-2.0 (ForensicArtifacts project)",
-   "default_collect": false,
-   "aliases": []
-  },
-  {
    "id": "TC-LNX-FA-0073",
    "version": "1.0.0",
    "name": "Linux systemd /etc/os-release file",
@@ -2720,222 +2381,6 @@
     "https://www.freedesktop.org/software/systemd/man/os-release.html"
    ],
    "origin": "ForensicArtifacts:LinuxSystemdOSRelease@069e812",
-   "license": "Apache-2.0 (ForensicArtifacts project)",
-   "default_collect": false,
-   "aliases": []
-  },
-  {
-   "id": "TC-LNX-FA-0074",
-   "version": "1.0.0",
-   "name": "Linux systemd service unit files",
-   "platform": "linux",
-   "source_type": "file",
-   "selectors": [
-    {
-     "path": "/etc/systemd/system.control/*.service"
-    },
-    {
-     "path": "/etc/systemd/systemd.attached/*.service"
-    },
-    {
-     "path": "/etc/systemd/system/*.service"
-    },
-    {
-     "path": "/etc/systemd/user/*.service"
-    },
-    {
-     "path": "/lib/systemd/system/*.service"
-    },
-    {
-     "path": "/lib/systemd/user/*.service"
-    },
-    {
-     "path": "/run/systemd/generator.early/*.service"
-    },
-    {
-     "path": "/run/systemd/generator.late/*.service"
-    },
-    {
-     "path": "/run/systemd/generator/*.service"
-    },
-    {
-     "path": "/run/systemd/system.control/*.service"
-    },
-    {
-     "path": "/run/systemd/systemd.attached/*.service"
-    },
-    {
-     "path": "/run/systemd/system/*.service"
-    },
-    {
-     "path": "/run/systemd/transient/*.service"
-    },
-    {
-     "path": "/run/systemd/user/*.service"
-    },
-    {
-     "path": "/run/user/*/systemd/generator.early/*.service"
-    },
-    {
-     "path": "/run/user/*/systemd/generator.late/*.service"
-    },
-    {
-     "path": "/run/user/*/systemd/generator/*.service"
-    },
-    {
-     "path": "/run/user/*/systemd/transient/*.service"
-    },
-    {
-     "path": "/run/user/*/systemd/user.control/*.service"
-    },
-    {
-     "path": "/run/user/*/systemd/user/*.service"
-    },
-    {
-     "path": "/usr/lib/systemd/system/*.service"
-    },
-    {
-     "path": "/usr/lib/systemd/user/*.service"
-    },
-    {
-     "path": "{home}/.config/systemd/user.control/*.service"
-    },
-    {
-     "path": "{home}/.config/systemd/user/*.service"
-    },
-    {
-     "path": "{home}/.local/share/systemd/user/*.service"
-    }
-   ],
-   "adapter": "file_copy",
-   "parser": null,
-   "privilege": "user",
-   "sensitivity": "normal",
-   "volatility": "persistent",
-   "categories": [
-    "persistence"
-   ],
-   "profiles": [
-    "ransomware",
-    "remote-access"
-   ],
-   "questions": [],
-   "establishes": "Where this source is kept (Linux systemd service unit files). A location only: traceCORE does not collect or interpret it unless a profile or the examiner asks for it.",
-   "limitations": "A location from ForensicArtifacts, not validated by traceCORE: paths and formats vary by version, and the presence of a file or key is not proof of an action.",
-   "validation": "proposed",
-   "fixtures": [],
-   "citations": [
-    "https://www.freedesktop.org/software/systemd/man/systemd.unit.html#System%20Unit%20Search%20Path"
-   ],
-   "origin": "ForensicArtifacts:LinuxSystemdServices@069e812",
-   "license": "Apache-2.0 (ForensicArtifacts project)",
-   "default_collect": false,
-   "aliases": []
-  },
-  {
-   "id": "TC-LNX-FA-0075",
-   "version": "1.0.0",
-   "name": "Linux systemd Timer files",
-   "platform": "linux",
-   "source_type": "file",
-   "selectors": [
-    {
-     "path": "/etc/systemd/system.control/*.timer"
-    },
-    {
-     "path": "/etc/systemd/systemd.attached/*.timer"
-    },
-    {
-     "path": "/etc/systemd/system/*.timer"
-    },
-    {
-     "path": "/etc/systemd/user/*.timer"
-    },
-    {
-     "path": "/lib/systemd/system/*.timer"
-    },
-    {
-     "path": "/lib/systemd/user/*.timer"
-    },
-    {
-     "path": "/run/systemd/generator.early/*.timer"
-    },
-    {
-     "path": "/run/systemd/generator.late/*.timer"
-    },
-    {
-     "path": "/run/systemd/generator/*.timer"
-    },
-    {
-     "path": "/run/systemd/system.control/*.timer"
-    },
-    {
-     "path": "/run/systemd/systemd.attached/*.timer"
-    },
-    {
-     "path": "/run/systemd/system/*.timer"
-    },
-    {
-     "path": "/run/systemd/transient/*.timer"
-    },
-    {
-     "path": "/run/systemd/user/*.timer"
-    },
-    {
-     "path": "/run/user/*/systemd/generator.early/*.timer"
-    },
-    {
-     "path": "/run/user/*/systemd/generator.late/*.timer"
-    },
-    {
-     "path": "/run/user/*/systemd/generator/*.timer"
-    },
-    {
-     "path": "/run/user/*/systemd/transient/*.timer"
-    },
-    {
-     "path": "/run/user/*/systemd/user.control/*.timer"
-    },
-    {
-     "path": "/run/user/*/systemd/user/*.timer"
-    },
-    {
-     "path": "/usr/lib/systemd/system/*.timer"
-    },
-    {
-     "path": "/usr/lib/systemd/user/*.timer"
-    },
-    {
-     "path": "{home}/.config/systemd/user.control/*.timer"
-    },
-    {
-     "path": "{home}/.config/systemd/user/*.timer"
-    },
-    {
-     "path": "{home}/.local/share/systemd/user/*.timer"
-    }
-   ],
-   "adapter": "file_copy",
-   "parser": null,
-   "privilege": "user",
-   "sensitivity": "normal",
-   "volatility": "persistent",
-   "categories": [
-    "persistence"
-   ],
-   "profiles": [
-    "ransomware",
-    "remote-access"
-   ],
-   "questions": [],
-   "establishes": "Where this source is kept (Linux systemd Timer files). A location only: traceCORE does not collect or interpret it unless a profile or the examiner asks for it.",
-   "limitations": "A location from ForensicArtifacts, not validated by traceCORE: paths and formats vary by version, and the presence of a file or key is not proof of an action.",
-   "validation": "proposed",
-   "fixtures": [],
-   "citations": [
-    "https://www.freedesktop.org/software/systemd/man/systemd.timer.html#"
-   ],
-   "origin": "ForensicArtifacts:LinuxSystemdTimers@069e812",
    "license": "Apache-2.0 (ForensicArtifacts project)",
    "default_collect": false,
    "aliases": []
@@ -3051,52 +2496,6 @@
     "https://wiki.archlinux.org/title/Udev"
    ],
    "origin": "ForensicArtifacts:LinuxUdevRules@069e812",
-   "license": "Apache-2.0 (ForensicArtifacts project)",
-   "default_collect": false,
-   "aliases": []
-  },
-  {
-   "id": "TC-LNX-FA-0079",
-   "version": "1.0.0",
-   "name": "Linux btmp, utmp and wtmp login record files",
-   "platform": "linux",
-   "source_type": "file",
-   "selectors": [
-    {
-     "path": "/var/log/btmp*"
-    },
-    {
-     "path": "/var/log/wtmp*"
-    },
-    {
-     "path": "/var/run/utmp*"
-    }
-   ],
-   "adapter": "file_copy",
-   "parser": null,
-   "privilege": "root",
-   "sensitivity": "normal",
-   "volatility": "rotating",
-   "categories": [
-    "accounts",
-    "logs"
-   ],
-   "profiles": [
-    "account-takeover",
-    "insider",
-    "triage"
-   ],
-   "questions": [
-    "who-accessed"
-   ],
-   "establishes": "Where this source is kept (Linux btmp, utmp and wtmp login record files). A location only: traceCORE does not collect or interpret it unless a profile or the examiner asks for it.",
-   "limitations": "A location from ForensicArtifacts, not validated by traceCORE: paths and formats vary by version, and the presence of a file or key is not proof of an action.",
-   "validation": "proposed",
-   "fixtures": [],
-   "citations": [
-    "https://github.com/libyal/dtformats/blob/main/documentation/Utmp%20login%20records%20format.asciidoc"
-   ],
-   "origin": "ForensicArtifacts:LinuxUtmpFiles@069e812",
    "license": "Apache-2.0 (ForensicArtifacts project)",
    "default_collect": false,
    "aliases": []
@@ -3631,45 +3030,6 @@
    "aliases": []
   },
   {
-   "id": "TC-LNX-FA-0094",
-   "version": "1.0.0",
-   "name": "SSH authorized keys files",
-   "platform": "linux",
-   "source_type": "file",
-   "selectors": [
-    {
-     "path": "{home}/.ssh/authorized_keys"
-    },
-    {
-     "path": "{home}/.ssh/authorized_keys2"
-    }
-   ],
-   "adapter": "file_copy",
-   "parser": null,
-   "privilege": "user",
-   "sensitivity": "normal",
-   "volatility": "persistent",
-   "categories": [
-    "remote-access"
-   ],
-   "profiles": [
-    "account-takeover",
-    "remote-access"
-   ],
-   "questions": [
-    "remote-control"
-   ],
-   "establishes": "Where this source is kept (SSH authorized keys files). A location only: traceCORE does not collect or interpret it unless a profile or the examiner asks for it.",
-   "limitations": "A location from ForensicArtifacts, not validated by traceCORE: paths and formats vary by version, and the presence of a file or key is not proof of an action.",
-   "validation": "proposed",
-   "fixtures": [],
-   "citations": [],
-   "origin": "ForensicArtifacts:SSHAuthorizedKeysFiles@069e812",
-   "license": "Apache-2.0 (ForensicArtifacts project)",
-   "default_collect": false,
-   "aliases": []
-  },
-  {
    "id": "TC-LNX-FA-0095",
    "version": "1.0.0",
    "name": "SSH host public keys",
@@ -3918,50 +3278,6 @@
     "https://www.gnu.org/software/wget/manual/html_node/HTTPS-_0028SSL_002fTLS_0029-Options.html"
    ],
    "origin": "ForensicArtifacts:WgetHSTSdatabase@069e812",
-   "license": "Apache-2.0 (ForensicArtifacts project)",
-   "default_collect": false,
-   "aliases": []
-  },
-  {
-   "id": "TC-LNX-FA-0102",
-   "version": "1.0.0",
-   "name": "XDG Autostart Entries",
-   "platform": "linux",
-   "source_type": "file",
-   "selectors": [
-    {
-     "path": "/etc/xdg/autostart/*.desktop"
-    },
-    {
-     "path": "{home}/.config/autostart/*.desktop"
-    }
-   ],
-   "adapter": "file_copy",
-   "parser": null,
-   "privilege": "user",
-   "sensitivity": "normal",
-   "volatility": "persistent",
-   "categories": [
-    "persistence",
-    "user-activity"
-   ],
-   "profiles": [
-    "insider",
-    "misconduct",
-    "ransomware",
-    "remote-access"
-   ],
-   "questions": [
-    "document-activity"
-   ],
-   "establishes": "Where this source is kept (XDG Autostart Entries). A location only: traceCORE does not collect or interpret it unless a profile or the examiner asks for it.",
-   "limitations": "A location from ForensicArtifacts, not validated by traceCORE: paths and formats vary by version, and the presence of a file or key is not proof of an action.",
-   "validation": "proposed",
-   "fixtures": [],
-   "citations": [
-    "https://specifications.freedesktop.org/autostart-spec/autostart-spec-latest.html"
-   ],
-   "origin": "ForensicArtifacts:XDGAutostartEntries@069e812",
    "license": "Apache-2.0 (ForensicArtifacts project)",
    "default_collect": false,
    "aliases": []
@@ -4752,42 +4068,6 @@
    "aliases": []
   },
   {
-   "id": "TC-LNX-FA-0122",
-   "version": "1.0.0",
-   "name": "Z shell (zsh) history files",
-   "platform": "linux",
-   "source_type": "file",
-   "selectors": [
-    {
-     "path": "{home}/.zhistory"
-    },
-    {
-     "path": "{home}/.zsh_history"
-    }
-   ],
-   "adapter": "file_copy",
-   "parser": null,
-   "privilege": "user",
-   "sensitivity": "restricted",
-   "volatility": "rotating",
-   "categories": [
-    "shell"
-   ],
-   "profiles": [],
-   "questions": [],
-   "establishes": "Where this source is kept (Z shell (zsh) history files). A location only: traceCORE does not collect or interpret it unless a profile or the examiner asks for it.",
-   "limitations": "A location from ForensicArtifacts, not validated by traceCORE: paths and formats vary by version, and the presence of a file or key is not proof of an action.",
-   "validation": "proposed",
-   "fixtures": [],
-   "citations": [
-    "https://en.wikipedia.org/wiki/Z_shell"
-   ],
-   "origin": "ForensicArtifacts:ZShellHistoryFile@069e812",
-   "license": "Apache-2.0 (ForensicArtifacts project)",
-   "default_collect": false,
-   "aliases": []
-  },
-  {
    "id": "TC-LNX-FA-0123",
    "version": "1.0.0",
    "name": "Common UNIX Printing System (CUPS) job cache file",
@@ -5065,54 +4345,6 @@
    "default_collect": false,
    "aliases": [
     "UnixSudoersConfiguration"
-   ]
-  },
-  {
-   "id": "TC-LNX-FA-0131",
-   "version": "1.0.0",
-   "name": "Utmp login record files",
-   "platform": "linux",
-   "source_type": "file",
-   "selectors": [
-    {
-     "path": "/var/log/btmp"
-    },
-    {
-     "path": "/var/log/wtmp"
-    },
-    {
-     "path": "/var/run/utmp"
-    }
-   ],
-   "adapter": "file_copy",
-   "parser": null,
-   "privilege": "root",
-   "sensitivity": "normal",
-   "volatility": "rotating",
-   "categories": [
-    "accounts",
-    "logs"
-   ],
-   "profiles": [
-    "account-takeover",
-    "insider",
-    "triage"
-   ],
-   "questions": [
-    "who-accessed"
-   ],
-   "establishes": "Where this source is kept (Utmp login record files). A location only: traceCORE does not collect or interpret it unless a profile or the examiner asks for it.",
-   "limitations": "A location from ForensicArtifacts, not validated by traceCORE: paths and formats vary by version, and the presence of a file or key is not proof of an action.",
-   "validation": "proposed",
-   "fixtures": [],
-   "citations": [
-    "https://github.com/libyal/dtformats/blob/main/documentation/Utmp%20login%20records%20format.asciidoc"
-   ],
-   "origin": "ForensicArtifacts:UnixUtmpFile@069e812",
-   "license": "Apache-2.0 (ForensicArtifacts project)",
-   "default_collect": false,
-   "aliases": [
-    "MacOSUtmpFile"
    ]
   },
   {
@@ -12982,42 +12214,6 @@
    "aliases": []
   },
   {
-   "id": "TC-MAC-FA-0152",
-   "version": "1.0.0",
-   "name": "Z shell (zsh) history files",
-   "platform": "macos",
-   "source_type": "file",
-   "selectors": [
-    {
-     "path": "{home}/.zhistory"
-    },
-    {
-     "path": "{home}/.zsh_history"
-    }
-   ],
-   "adapter": "file_copy",
-   "parser": null,
-   "privilege": "user",
-   "sensitivity": "restricted",
-   "volatility": "rotating",
-   "categories": [
-    "shell"
-   ],
-   "profiles": [],
-   "questions": [],
-   "establishes": "Where this source is kept (Z shell (zsh) history files). A location only: traceCORE does not collect or interpret it unless a profile or the examiner asks for it.",
-   "limitations": "A location from ForensicArtifacts, not validated by traceCORE: paths and formats vary by version, and the presence of a file or key is not proof of an action.",
-   "validation": "proposed",
-   "fixtures": [],
-   "citations": [
-    "https://en.wikipedia.org/wiki/Z_shell"
-   ],
-   "origin": "ForensicArtifacts:ZShellHistoryFile@069e812",
-   "license": "Apache-2.0 (ForensicArtifacts project)",
-   "default_collect": false,
-   "aliases": []
-  },
-  {
    "id": "TC-MAC-FA-0153",
    "version": "1.0.0",
    "name": "Common UNIX Printing System (CUPS) job cache file",
@@ -13319,63 +12515,6 @@
    "default_collect": false,
    "aliases": [
     "UnixSudoersConfiguration"
-   ]
-  },
-  {
-   "id": "TC-MAC-FA-0161",
-   "version": "1.0.0",
-   "name": "Utmp login record files",
-   "platform": "macos",
-   "source_type": "file",
-   "selectors": [
-    {
-     "path": "/var/log/btmp"
-    },
-    {
-     "path": "/var/log/wtmp"
-    },
-    {
-     "path": "/var/run/utmp"
-    },
-    {
-     "path": "/private/var/log/btmp"
-    },
-    {
-     "path": "/private/var/log/wtmp"
-    },
-    {
-     "path": "/private/var/run/utmp"
-    }
-   ],
-   "adapter": "file_copy",
-   "parser": null,
-   "privilege": "root",
-   "sensitivity": "normal",
-   "volatility": "rotating",
-   "categories": [
-    "accounts",
-    "logs"
-   ],
-   "profiles": [
-    "account-takeover",
-    "insider",
-    "triage"
-   ],
-   "questions": [
-    "who-accessed"
-   ],
-   "establishes": "Where this source is kept (Utmp login record files). A location only: traceCORE does not collect or interpret it unless a profile or the examiner asks for it.",
-   "limitations": "A location from ForensicArtifacts, not validated by traceCORE: paths and formats vary by version, and the presence of a file or key is not proof of an action.",
-   "validation": "proposed",
-   "fixtures": [],
-   "citations": [
-    "https://github.com/libyal/dtformats/blob/main/documentation/Utmp%20login%20records%20format.asciidoc"
-   ],
-   "origin": "ForensicArtifacts:UnixUtmpFile@069e812",
-   "license": "Apache-2.0 (ForensicArtifacts project)",
-   "default_collect": false,
-   "aliases": [
-    "MacOSUtmpFile"
    ]
   },
   {
@@ -16782,43 +15921,6 @@
     "https://en.wikipedia.org/wiki/Z_shell"
    ],
    "origin": "ForensicArtifacts:ZShellConfigurationFile@069e812",
-   "license": "Apache-2.0 (ForensicArtifacts project)",
-   "default_collect": false,
-   "aliases": []
-  },
-  {
-   "id": "TC-WIN-FA-0039",
-   "version": "1.0.0",
-   "name": "Z shell (zsh) history files",
-   "platform": "windows",
-   "source_type": "file",
-   "selectors": [
-    {
-     "path": "%LocalAppData%/Packages/*/LocalState/rootfs/home/*/.zhistory"
-    },
-    {
-     "path": "%LocalAppData%/Packages/*/LocalState/rootfs/home/*/.zsh_history"
-    }
-   ],
-   "adapter": "file_copy",
-   "parser": null,
-   "privilege": "user",
-   "sensitivity": "restricted",
-   "volatility": "rotating",
-   "categories": [
-    "packages",
-    "shell"
-   ],
-   "profiles": [],
-   "questions": [],
-   "establishes": "Where this source is kept (Z shell (zsh) history files). A location only: traceCORE does not collect or interpret it unless a profile or the examiner asks for it.",
-   "limitations": "A location from ForensicArtifacts, not validated by traceCORE: paths and formats vary by version, and the presence of a file or key is not proof of an action.",
-   "validation": "proposed",
-   "fixtures": [],
-   "citations": [
-    "https://en.wikipedia.org/wiki/Z_shell"
-   ],
-   "origin": "ForensicArtifacts:ZShellHistoryFile@069e812",
    "license": "Apache-2.0 (ForensicArtifacts project)",
    "default_collect": false,
    "aliases": []

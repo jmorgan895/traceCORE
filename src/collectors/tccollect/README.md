@@ -1,6 +1,6 @@
-# tccollect - traceCORE macOS collector (7.5)
+# tccollect - traceCORE collector for macOS and Linux (7.5)
 
-Collects macOS evidence, read-only, into a traceCORE exchange package (`docs/EXCHANGE.md`) that any traceCORE
+Collects macOS or Linux evidence, read-only, into a traceCORE exchange package (`docs/EXCHANGE.md`) that any traceCORE
 examiner can verify and add to a case. Swift, Foundation only, no third-party packages. Nothing is installed on the
 Mac being examined: the tool runs from the traceCORE drive.
 
@@ -26,7 +26,7 @@ Mac being examined: the tool runs from the traceCORE drive.
 Needs Xcode 15 or later and the Elemental Enterprise Developer ID Application certificate in the login keychain.
 
 ```sh
-cd src/collectors/macos
+cd src/collectors/tccollect
 swift build -c release --arch arm64 --arch x86_64          # one universal binary for Apple silicon and Intel
 BIN=.build/apple/Products/Release/tccollect
 codesign --force --options runtime --timestamp --sign "Developer ID Application: <name> (<team id>)" "$BIN"
@@ -59,3 +59,30 @@ for every profile. Without it, Safari history, the TCC databases and Messages ar
 `dev/tests/maccollect.ps1` builds the tool (Linux or macOS) and runs it on a made-up macOS folder
 (`fixtures/northwind/macos/make_macroot.py`) with stand-in programs. `--root` and the `TCCOLLECT_TEST*` settings exist
 only for that test and are refused otherwise. These tests are not validation on a Mac: see `lab-test.sh`.
+
+## Linux (7.5 Phase E)
+
+The same tool, built for Linux as one self-contained file per chip (no Swift or other libraries needed on the
+computer being examined):
+
+```sh
+swift sdk install <static Linux SDK bundle> --checksum <sha256 from swift.org>     # once, on the build machine
+swift build -c release --swift-sdk x86_64-swift-linux-musl -Xswiftc -gnone          # -> .build/x86_64-swift-linux-musl/release/tccollect
+swift build -c release --swift-sdk aarch64-swift-linux-musl -Xswiftc -gnone         # -> .build/aarch64-swift-linux-musl/release/tccollect
+sha256sum .build/*-swift-linux-musl/release/tccollect                               # recorded in the release manifest (Phase H)
+```
+
+Linux collects sign-in logs (auth.log / secure, rotated copies kept as they are), syslog / messages, the journal (raw
+files plus a filtered journalctl export with the list of boots), wtmp / btmp / lastlog, the audit log (when chosen),
+package history (apt, dpkg, dnf), cron, systemd units, desktop autostart, SSH authorised keys, shell history, recent
+files and Trash, Firefox and Chrome history; running state (`ps`, `ss`, `ip route`, `ip neigh`, `who`, `last`)
+with `--live`; web and Samba server logs only when chosen.
+
+Without root, what the account cannot read is recorded as denied (system logs need root or the adm /
+systemd-journal group); it never asks to be run as root. Never collected on any system: /etc/shadow and gshadow,
+SSH private and host keys, browser cookies and saved passwords, keychains, NetworkManager Wi-Fi secrets, /proc and
+/sys, process environments.
+
+**Offline disk:** `tccollect collect --offline /mnt/evidence --examiner ... --out ...` reads a disk the examiner
+mounted read-only (for ext4: `mount -o ro,noload`). Nothing is run; a writable mount is refused unless
+`--allow-writable-mount` is given (record why). `--platform macos` reads a Mac disk mounted this way.

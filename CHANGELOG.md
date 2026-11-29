@@ -10,6 +10,23 @@ release, which will be 7.5.0. The edition files stay at 7.3.0 until the 7.5.0 re
 - The interface can now also talk to a native window on macOS and Linux (a small transport addition; Windows is
   unchanged). This is groundwork: there is no macOS or Linux release yet.
 
+### 7.5 Phase E1: Linux collector
+
+- **tccollect now also collects from Linux** (one tool, `src/collectors/tccollect`, renamed from `macos`), built as one
+  self-contained file for x86-64 and one for ARM64: nothing needs to be installed on the computer being examined.
+- Preflight records the distribution, kernel, systemd, whether the journal survives a reboot, root or not,
+  SELinux/AppArmor, container context and boot ID.
+- Triage collects auth.log / secure (rotated copies kept as they are), syslog / messages, the journal (raw files plus
+  a filtered journalctl export and the list of boots), wtmp / btmp / lastlog, package history (apt, dpkg, dnf),
+  cron, systemd units, desktop autostart and SSH authorised keys; shell history, recent files and Trash, browser
+  history when chosen; running state (ps, ss, ip, who, last) with `--live`; audit and server logs when chosen.
+- **Offline disk:** `--offline <mount>` reads a disk mounted read-only; nothing is run; a writable mount is refused
+  unless confirmed; the package names the examined computer from its own disk.
+- **Never collected on any system:** /etc/shadow, SSH private and host keys, browser cookies and saved passwords,
+  keychains, Wi-Fi secrets, /proc and /sys. A secret location is refused even if the examiner adds it.
+- Without root, what cannot be read is recorded as denied, never worked around.
+- 16 Linux definitions (TC-LNX-*); pack 2026.11.29.3 (723); the ForensicArtifacts entries they replace are covered.
+
 ### 7.5 Phase D2: macOS packages in the case timeline
 
 - A macOS package added to a case (from tccollect) is now read into the case timeline, as one run named after the

@@ -2,6 +2,8 @@
 import Foundation
 #if canImport(Darwin)
 import Darwin
+#elseif canImport(Musl)
+import Musl   // static Linux build
 #else
 import Glibc
 #endif

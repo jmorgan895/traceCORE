@@ -7,7 +7,7 @@ function global:ConvertFrom-Json { param([Parameter(ValueFromPipeline=$true)]$In
 $app=(Resolve-Path $(if($args.Count -ge 1){$args[0]}else{Join-Path $PSScriptRoot '../pkg60/RAR60'})).Path
 $fx=$(if($args.Count -ge 2){(Resolve-Path $args[1]).Path}else{(Resolve-Path (Join-Path $PSScriptRoot '../../fixtures/northwind')).Path})
 $repo=Split-Path (Split-Path $fx -Parent) -Parent
-$src=@((Join-Path $repo 'src/collectors/macos'),(Join-Path $repo 'collectors/macos')) | Where-Object {Test-Path -LiteralPath (Join-Path $_ 'Package.swift')} | Select-Object -First 1
+$src=@((Join-Path $repo 'src/collectors/tccollect'),(Join-Path $repo 'collectors/tccollect')) | Where-Object {Test-Path -LiteralPath (Join-Path $_ 'Package.swift')} | Select-Object -First 1
 if(-not $env:TC_PYTHON){$env:TC_PYTHON=$(if($IsWindows){'python'}else{'/usr/bin/python3'})}
 $swift=$env:TC_SWIFT;if(-not $swift){$c=Get-Command swift -ErrorAction SilentlyContinue;if($c){$swift=$c.Source}};if(-not $swift){$swift=@(Get-ChildItem -Path '/opt' -Filter 'swift*' -Directory -ErrorAction SilentlyContinue | ForEach-Object {Join-Path $_.FullName 'usr/bin/swift'} | Where-Object {Test-Path $_} | Select-Object -First 1)[0]}
 if(-not $swift -or -not $src){"SKIP Swift or the collector source is not available here: nothing tested (not a pass on a Mac)";"0 failure(s)";exit 0}
@@ -23,6 +23,7 @@ $root=Join-Path $work 'root';$bin=Join-Path $work 'bin'
 function Tc([string[]]$a,[hashtable]$envs=@{}){
     foreach($k in @('TCCOLLECT_TEST','TCCOLLECT_FAKE_BIN','TCCOLLECT_TEST_DENY')){Remove-Item "env:$k" -ErrorAction SilentlyContinue}
     foreach($k in $envs.Keys){Set-Item "env:$k" $envs[$k]}
+    if($a.Count -and $a -contains '--root' -and $a -notcontains '--platform'){$a=@($a[0])+@('--platform','macos')+@($a | Select-Object -Skip 1)}   # this test checks the macOS mode (the build here may be Linux)
     $o=& $tc @a 2>$null;$c=$LASTEXITCODE
     foreach($k in $envs.Keys){Remove-Item "env:$k" -ErrorAction SilentlyContinue}
     return [pscustomobject]@{Code=$c;R=(Last $o)}

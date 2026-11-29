@@ -1,0 +1,758 @@
+{
+ "definitions": [
+  {
+   "id": "TC-LNX-AUTH-0001",
+   "version": "1.0.0",
+   "name": "Sign-in and sudo log (auth.log / secure)",
+   "platform": "linux",
+   "source_type": "file",
+   "selectors": [
+    {
+     "path": "/var/log/auth.log*"
+    },
+    {
+     "path": "/var/log/secure*"
+    }
+   ],
+   "adapter": "file_copy",
+   "parser": null,
+   "privilege": "root",
+   "sensitivity": "restricted",
+   "volatility": "rotating",
+   "categories": [
+    "accounts",
+    "logs",
+    "remote-access"
+   ],
+   "profiles": [
+    "triage",
+    "remote-access",
+    "account-takeover",
+    "insider",
+    "ransomware"
+   ],
+   "questions": [
+    "who-accessed",
+    "remote-control"
+   ],
+   "establishes": "SSH sign-ins (accepted and failed), sudo and su use, new users and groups, with the time and source address.",
+   "limitations": "Debian/Ubuntu use auth.log, Fedora/RHEL use secure; years are missing from classic syslog lines and are inferred; rotated .gz copies are kept as they are; some systems log only to the journal.",
+   "validation": "proposed",
+   "fixtures": [],
+   "forensicartifacts": [
+    "LinuxAuthLogs"
+   ],
+   "citations": [],
+   "origin": "traceCORE",
+   "license": "Apache-2.0",
+   "default_collect": true,
+   "collected_by": "tccollect"
+  },
+  {
+   "id": "TC-LNX-LOG-0001",
+   "version": "1.0.0",
+   "name": "System log (syslog / messages)",
+   "platform": "linux",
+   "source_type": "file",
+   "selectors": [
+    {
+     "path": "/var/log/syslog*"
+    },
+    {
+     "path": "/var/log/messages*"
+    }
+   ],
+   "adapter": "file_copy",
+   "parser": null,
+   "privilege": "root",
+   "sensitivity": "restricted",
+   "volatility": "rotating",
+   "categories": [
+    "logs",
+    "system"
+   ],
+   "profiles": [
+    "triage",
+    "ransomware"
+   ],
+   "questions": [
+    "incident-awareness"
+   ],
+   "establishes": "General system messages: services started and stopped, network changes, errors.",
+   "limitations": "Not present on journal-only systems; rotated and compressed; years missing from classic lines.",
+   "validation": "proposed",
+   "fixtures": [],
+   "forensicartifacts": [
+    "LinuxMessagesLogFiles"
+   ],
+   "citations": [],
+   "origin": "traceCORE",
+   "license": "Apache-2.0",
+   "default_collect": true,
+   "collected_by": "tccollect"
+  },
+  {
+   "id": "TC-LNX-LOG-0002",
+   "version": "1.0.0",
+   "name": "systemd journal (raw files)",
+   "platform": "linux",
+   "source_type": "directory",
+   "selectors": [
+    {
+     "path": "/var/log/journal"
+    },
+    {
+     "path": "/run/log/journal"
+    }
+   ],
+   "adapter": "directory_listing",
+   "parser": null,
+   "privilege": "root",
+   "sensitivity": "restricted",
+   "volatility": "rotating",
+   "categories": [
+    "logs",
+    "accounts",
+    "system"
+   ],
+   "profiles": [
+    "triage",
+    "remote-access",
+    "account-takeover",
+    "ransomware"
+   ],
+   "questions": [
+    "who-accessed",
+    "remote-control"
+   ],
+   "establishes": "The journal files as written by systemd, kept for later reading with journalctl on any Linux machine.",
+   "limitations": "/run/log/journal is lost at reboot (volatile journal); files in use are copied while being written; needs root or the systemd-journal group.",
+   "validation": "proposed",
+   "fixtures": [],
+   "forensicartifacts": [
+    "LinuxSystemdJournalLogs"
+   ],
+   "citations": [],
+   "origin": "traceCORE",
+   "license": "Apache-2.0",
+   "default_collect": true,
+   "collected_by": "tccollect"
+  },
+  {
+   "id": "TC-LNX-LOG-0003",
+   "version": "1.0.0",
+   "name": "systemd journal (filtered export)",
+   "platform": "linux",
+   "source_type": "export",
+   "selectors": [
+    {
+     "what": "journal entries for sshd, sudo, su, systemd-logind, NetworkManager, cron and user changes over the chosen window, with boot IDs"
+    }
+   ],
+   "adapter": "native_log_export",
+   "parser": null,
+   "privilege": "user",
+   "sensitivity": "restricted",
+   "volatility": "rotating",
+   "categories": [
+    "logs",
+    "accounts",
+    "remote-access"
+   ],
+   "profiles": [
+    "triage",
+    "remote-access",
+    "account-takeover",
+    "insider"
+   ],
+   "questions": [
+    "who-accessed",
+    "remote-control"
+   ],
+   "establishes": "Sign-ins, sessions, sudo, network changes and scheduled jobs with exact times and boot IDs, from journalctl.",
+   "limitations": "Filtered, not the whole journal; without root only the user's own entries may be visible; entries age out by size and time.",
+   "validation": "proposed",
+   "fixtures": [],
+   "forensicartifacts": [],
+   "citations": [],
+   "origin": "traceCORE",
+   "license": "Apache-2.0",
+   "default_collect": true,
+   "collected_by": "tccollect"
+  },
+  {
+   "id": "TC-LNX-LOG-0004",
+   "version": "1.0.0",
+   "name": "Audit log (auditd)",
+   "platform": "linux",
+   "source_type": "file",
+   "selectors": [
+    {
+     "path": "/var/log/audit/audit.log*"
+    }
+   ],
+   "adapter": "file_copy",
+   "parser": null,
+   "privilege": "root",
+   "sensitivity": "restricted",
+   "volatility": "rotating",
+   "categories": [
+    "logs",
+    "accounts",
+    "execution"
+   ],
+   "profiles": [
+    "remote-access",
+    "account-takeover",
+    "insider",
+    "ransomware"
+   ],
+   "questions": [
+    "who-accessed",
+    "remote-control"
+   ],
+   "establishes": "Sign-ins, authentication, commands and file access recorded by the Linux audit system, with audit session IDs.",
+   "limitations": "auditd is often absent or off; what is recorded depends on its rules.",
+   "validation": "proposed",
+   "fixtures": [],
+   "forensicartifacts": [
+    "LinuxAuditLogs"
+   ],
+   "citations": [],
+   "origin": "traceCORE",
+   "license": "Apache-2.0",
+   "default_collect": true,
+   "collected_by": "tccollect"
+  },
+  {
+   "id": "TC-LNX-LOGIN-0001",
+   "version": "1.0.0",
+   "name": "Sign-in records (wtmp, btmp, lastlog)",
+   "platform": "linux",
+   "source_type": "file",
+   "selectors": [
+    {
+     "path": "/var/log/wtmp*"
+    },
+    {
+     "path": "/var/log/btmp*"
+    },
+    {
+     "path": "/var/log/lastlog"
+    },
+    {
+     "path": "/var/run/utmp"
+    }
+   ],
+   "adapter": "file_copy",
+   "parser": null,
+   "privilege": "root",
+   "sensitivity": "restricted",
+   "volatility": "rotating",
+   "categories": [
+    "accounts",
+    "remote-access"
+   ],
+   "profiles": [
+    "triage",
+    "remote-access",
+    "account-takeover",
+    "insider"
+   ],
+   "questions": [
+    "who-accessed",
+    "remote-control"
+   ],
+   "establishes": "Every sign-in and sign-out with terminal and source address (wtmp), failed sign-ins (btmp), last sign-in per account (lastlog).",
+   "limitations": "Binary files that are easy to alter; btmp needs root; some systems no longer keep wtmp (lastlog2/wtmpdb).",
+   "validation": "proposed",
+   "fixtures": [],
+   "forensicartifacts": [
+    "LinuxUtmpFiles",
+    "UnixUtmpFile",
+    "LinuxLastlogFile"
+   ],
+   "citations": [],
+   "origin": "traceCORE",
+   "license": "Apache-2.0",
+   "default_collect": true,
+   "collected_by": "tccollect"
+  },
+  {
+   "id": "TC-LNX-PKG-0001",
+   "version": "1.0.0",
+   "name": "Package history (apt, dpkg, dnf)",
+   "platform": "linux",
+   "source_type": "file",
+   "selectors": [
+    {
+     "path": "/var/log/apt/history.log*"
+    },
+    {
+     "path": "/var/log/dpkg.log*"
+    },
+    {
+     "path": "/var/log/dnf.log*"
+    },
+    {
+     "path": "/var/log/dnf.rpm.log*"
+    },
+    {
+     "path": "/var/log/yum.log*"
+    }
+   ],
+   "adapter": "file_copy",
+   "parser": null,
+   "privilege": "user",
+   "sensitivity": "normal",
+   "volatility": "rotating",
+   "categories": [
+    "packages",
+    "logs"
+   ],
+   "profiles": [
+    "triage",
+    "remote-access",
+    "ransomware"
+   ],
+   "questions": [
+    "remote-control"
+   ],
+   "establishes": "Software installed, upgraded and removed, with the command and user that asked for it (apt) and the time.",
+   "limitations": "An install is not proof the program ran; software built or copied by hand leaves no record.",
+   "validation": "proposed",
+   "fixtures": [],
+   "forensicartifacts": [
+    "AptitudeLogFiles"
+   ],
+   "citations": [],
+   "origin": "traceCORE",
+   "license": "Apache-2.0",
+   "default_collect": true,
+   "collected_by": "tccollect"
+  },
+  {
+   "id": "TC-LNX-PER-0001",
+   "version": "1.0.0",
+   "name": "Scheduled jobs (cron)",
+   "platform": "linux",
+   "source_type": "directory",
+   "selectors": [
+    {
+     "path": "/etc/crontab"
+    },
+    {
+     "path": "/etc/cron.d"
+    },
+    {
+     "path": "/etc/cron.hourly"
+    },
+    {
+     "path": "/etc/cron.daily"
+    },
+    {
+     "path": "/etc/cron.weekly"
+    },
+    {
+     "path": "/etc/cron.monthly"
+    },
+    {
+     "path": "/var/spool/cron"
+    }
+   ],
+   "adapter": "directory_listing",
+   "parser": null,
+   "privilege": "root",
+   "sensitivity": "normal",
+   "volatility": "persistent",
+   "categories": [
+    "persistence"
+   ],
+   "profiles": [
+    "triage",
+    "remote-access",
+    "ransomware"
+   ],
+   "questions": [
+    "remote-control"
+   ],
+   "establishes": "Commands set to run on a schedule, system-wide and per user.",
+   "limitations": "Configuration is not proof a job ran; user crontabs need root.",
+   "validation": "proposed",
+   "fixtures": [],
+   "forensicartifacts": [
+    "LinuxCronTabs"
+   ],
+   "citations": [],
+   "origin": "traceCORE",
+   "license": "Apache-2.0",
+   "default_collect": true,
+   "collected_by": "tccollect"
+  },
+  {
+   "id": "TC-LNX-PER-0002",
+   "version": "1.0.0",
+   "name": "systemd services and timers",
+   "platform": "linux",
+   "source_type": "directory",
+   "selectors": [
+    {
+     "path": "/etc/systemd/system"
+    },
+    {
+     "path": "{home}/.config/systemd/user"
+    }
+   ],
+   "adapter": "directory_listing",
+   "parser": null,
+   "privilege": "user",
+   "sensitivity": "normal",
+   "volatility": "persistent",
+   "categories": [
+    "persistence",
+    "services"
+   ],
+   "profiles": [
+    "triage",
+    "remote-access",
+    "ransomware"
+   ],
+   "questions": [
+    "remote-control"
+   ],
+   "establishes": "Services and timers added by administrators or users, with the program each runs.",
+   "limitations": "Configuration is not proof it ran; units shipped by packages under /usr/lib are not included.",
+   "validation": "proposed",
+   "fixtures": [],
+   "forensicartifacts": [
+    "LinuxSystemdServices",
+    "LinuxSystemdTimers"
+   ],
+   "citations": [],
+   "origin": "traceCORE",
+   "license": "Apache-2.0",
+   "default_collect": true,
+   "collected_by": "tccollect"
+  },
+  {
+   "id": "TC-LNX-PER-0003",
+   "version": "1.0.0",
+   "name": "Desktop autostart entries",
+   "platform": "linux",
+   "source_type": "directory",
+   "selectors": [
+    {
+     "path": "/etc/xdg/autostart"
+    },
+    {
+     "path": "{home}/.config/autostart"
+    }
+   ],
+   "adapter": "directory_listing",
+   "parser": null,
+   "privilege": "user",
+   "sensitivity": "normal",
+   "volatility": "persistent",
+   "categories": [
+    "persistence"
+   ],
+   "profiles": [
+    "triage",
+    "remote-access"
+   ],
+   "questions": [
+    "remote-control"
+   ],
+   "establishes": "Programs started when a user signs in to the desktop.",
+   "limitations": "Only for graphical sign-ins; configuration is not proof it ran.",
+   "validation": "proposed",
+   "fixtures": [],
+   "forensicartifacts": [
+    "XDGAutostartEntries"
+   ],
+   "citations": [],
+   "origin": "traceCORE",
+   "license": "Apache-2.0",
+   "default_collect": true,
+   "collected_by": "tccollect"
+  },
+  {
+   "id": "TC-LNX-PER-0004",
+   "version": "1.0.0",
+   "name": "SSH authorised keys",
+   "platform": "linux",
+   "source_type": "file",
+   "selectors": [
+    {
+     "path": "{home}/.ssh/authorized_keys"
+    },
+    {
+     "path": "{home}/.ssh/authorized_keys2"
+    },
+    {
+     "path": "/root/.ssh/authorized_keys"
+    }
+   ],
+   "adapter": "file_copy",
+   "parser": null,
+   "privilege": "user",
+   "sensitivity": "restricted",
+   "volatility": "persistent",
+   "categories": [
+    "persistence",
+    "accounts",
+    "remote-access"
+   ],
+   "profiles": [
+    "triage",
+    "remote-access",
+    "account-takeover"
+   ],
+   "questions": [
+    "remote-control"
+   ],
+   "establishes": "Public keys allowed to sign in as each user without a password.",
+   "limitations": "Public keys only; private keys are never collected; the file time is when it last changed, not when a key was used.",
+   "validation": "proposed",
+   "fixtures": [],
+   "forensicartifacts": [
+    "SSHAuthorizedKeysFiles"
+   ],
+   "citations": [],
+   "origin": "traceCORE",
+   "license": "Apache-2.0",
+   "default_collect": true,
+   "collected_by": "tccollect"
+  },
+  {
+   "id": "TC-LNX-USR-0001",
+   "version": "1.0.0",
+   "name": "Shell history (Linux)",
+   "platform": "linux",
+   "source_type": "file",
+   "selectors": [
+    {
+     "path": "{home}/.bash_history"
+    },
+    {
+     "path": "{home}/.zsh_history"
+    },
+    {
+     "path": "/root/.bash_history"
+    }
+   ],
+   "adapter": "file_copy",
+   "parser": null,
+   "privilege": "user",
+   "sensitivity": "restricted",
+   "volatility": "persistent",
+   "categories": [
+    "shell",
+    "user-activity"
+   ],
+   "profiles": [
+    "ransomware",
+    "remote-access",
+    "insider"
+   ],
+   "questions": [
+    "remote-control"
+   ],
+   "establishes": "Commands typed in a terminal, with times when HISTTIMEFORMAT or zsh extended history was on.",
+   "limitations": "Often no times; written at exit; easily cleared; may contain secrets typed on the command line.",
+   "validation": "proposed",
+   "fixtures": [],
+   "forensicartifacts": [
+    "ZShellHistoryFile"
+   ],
+   "citations": [],
+   "origin": "traceCORE",
+   "license": "Apache-2.0",
+   "default_collect": true,
+   "collected_by": "tccollect"
+  },
+  {
+   "id": "TC-LNX-USR-0002",
+   "version": "1.0.0",
+   "name": "Recent files and Trash (desktop)",
+   "platform": "linux",
+   "source_type": "file",
+   "selectors": [
+    {
+     "path": "{home}/.local/share/recently-used.xbel"
+    },
+    {
+     "path": "{home}/.local/share/Trash/info"
+    }
+   ],
+   "adapter": "file_copy",
+   "parser": null,
+   "privilege": "user",
+   "sensitivity": "restricted",
+   "volatility": "persistent",
+   "categories": [
+    "user-activity",
+    "documents",
+    "filesystem"
+   ],
+   "profiles": [
+    "insider",
+    "ip-loss",
+    "misconduct",
+    "evidence-destruction"
+   ],
+   "questions": [
+    "document-activity",
+    "evidence-destruction"
+   ],
+   "establishes": "Files a desktop user opened recently, and files sent to the Trash with their original path and deletion time.",
+   "limitations": "Desktop apps only; the Trash records only what went through the Trash; deleted files themselves are not collected.",
+   "validation": "proposed",
+   "fixtures": [],
+   "forensicartifacts": [
+    "GTKRecentlyUsedDatabase",
+    "FreeDesktopTrashInfoFiles"
+   ],
+   "citations": [],
+   "origin": "traceCORE",
+   "license": "Apache-2.0",
+   "default_collect": true,
+   "collected_by": "tccollect"
+  },
+  {
+   "id": "TC-LNX-BRW-0001",
+   "version": "1.0.0",
+   "name": "Firefox and Chrome history (Linux)",
+   "platform": "linux",
+   "source_type": "sqlite",
+   "selectors": [
+    {
+     "path": "{home}/.mozilla/firefox/*/places.sqlite"
+    },
+    {
+     "path": "{home}/.config/google-chrome/*/History"
+    },
+    {
+     "path": "{home}/.config/chromium/*/History"
+    }
+   ],
+   "adapter": "consistent_file_set",
+   "parser": null,
+   "privilege": "user",
+   "sensitivity": "restricted",
+   "volatility": "persistent",
+   "categories": [
+    "browser"
+   ],
+   "profiles": [
+    "triage",
+    "bec",
+    "insider",
+    "account-takeover"
+   ],
+   "questions": [
+    "cloud-sign-ins",
+    "document-activity"
+   ],
+   "establishes": "Pages visited in Firefox, Chrome and Chromium, per profile.",
+   "limitations": "Private windows are not recorded; history may sync from other devices; cookies and saved passwords are never collected.",
+   "validation": "proposed",
+   "fixtures": [],
+   "forensicartifacts": [],
+   "citations": [],
+   "origin": "traceCORE",
+   "license": "Apache-2.0",
+   "default_collect": true,
+   "collected_by": "tccollect"
+  },
+  {
+   "id": "TC-LNX-SVC-0001",
+   "version": "1.0.0",
+   "name": "Web and file server logs",
+   "platform": "linux",
+   "source_type": "directory",
+   "selectors": [
+    {
+     "path": "/var/log/nginx"
+    },
+    {
+     "path": "/var/log/apache2"
+    },
+    {
+     "path": "/var/log/httpd"
+    },
+    {
+     "path": "/var/log/samba"
+    }
+   ],
+   "adapter": "directory_listing",
+   "parser": null,
+   "privilege": "root",
+   "sensitivity": "restricted",
+   "volatility": "rotating",
+   "categories": [
+    "services",
+    "logs",
+    "network"
+   ],
+   "profiles": [
+    "ip-loss",
+    "ransomware"
+   ],
+   "questions": [
+    "remote-control"
+   ],
+   "establishes": "Requests to web servers and connections to Samba file shares, with client addresses.",
+   "limitations": "Only when chosen (may be large and hold personal data); what is logged depends on the server settings.",
+   "validation": "proposed",
+   "fixtures": [],
+   "forensicartifacts": [],
+   "citations": [],
+   "origin": "traceCORE",
+   "license": "Apache-2.0",
+   "default_collect": false,
+   "collected_by": "tccollect"
+  },
+  {
+   "id": "TC-LNX-LIVE-0001",
+   "version": "1.0.0",
+   "name": "Running state (Linux)",
+   "platform": "linux",
+   "source_type": "live_state",
+   "selectors": [
+    {
+     "what": "running processes, sockets, routes, neighbours, signed-in users, recent logins"
+    }
+   ],
+   "adapter": "live_response",
+   "parser": null,
+   "privilege": "user",
+   "sensitivity": "restricted",
+   "volatility": "volatile",
+   "categories": [
+    "execution",
+    "network",
+    "accounts"
+   ],
+   "profiles": [
+    "remote-access",
+    "ransomware",
+    "account-takeover"
+   ],
+   "questions": [
+    "remote-control",
+    "who-accessed"
+   ],
+   "establishes": "What was running, connected and signed in at the time of collection.",
+   "limitations": "Only true at that moment; without root, other users' processes and sockets may be hidden; process environments are never read.",
+   "validation": "proposed",
+   "fixtures": [],
+   "forensicartifacts": [],
+   "citations": [],
+   "origin": "traceCORE",
+   "license": "Apache-2.0",
+   "default_collect": false,
+   "collected_by": "tccollect"
+  }
+ ]
+}

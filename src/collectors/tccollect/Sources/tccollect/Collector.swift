@@ -4,6 +4,8 @@
 import Foundation
 #if canImport(Darwin)
 import Darwin
+#elseif canImport(Musl)
+import Musl   // static Linux build
 #else
 import Glibc
 #endif
@@ -23,7 +25,11 @@ struct Options {
     var authority = ""
     var defsPath = ""
     var allowTargetVolume = false
-    var testMode: Bool { root != "/" }
+    var offline = false            // --offline <mount>: a disk mounted read-only by the examiner; no commands run
+    var allowWritableMount = false
+    var platform = Collector.hostPlatform   // "macos" or "linux": which definitions apply
+    var testMode: Bool { root != "/" && !offline }
+    var prefixed: Bool { root != "/" }
 }
 
 struct Source {
@@ -76,11 +82,12 @@ final class Collector {
     }
 
     func plan() -> [PlanItem] {
-        let defs = (pack["Definitions"] as? [[String: Any]] ?? []).map(Source.init).filter { ($0.def["platform"] as? String) == "macos" }
+        let defs = (pack["Definitions"] as? [[String: Any]] ?? []).map(Source.init).filter { ($0.def["platform"] as? String) == o.platform }
         return defs.map { s in
+            if s.sensitivity == "secret" { return PlanItem(source: s, selected: false, why: "secrets: restricted acquisition only, never by this tool") }
+            if o.offline && (s.adapter == "live_response" || s.adapter == "native_log_export") { return PlanItem(source: s, selected: false, why: "offline disk: nothing is run (read the copied logs instead)") }
             if o.include.contains(s.id) { return PlanItem(source: s, selected: true, why: "chosen by the examiner") }
             if !s.native { return PlanItem(source: s, selected: false, why: "location only (not collected unless chosen with --include)") }
-            if s.sensitivity == "secret" { return PlanItem(source: s, selected: false, why: "restricted acquisition only") }
             if s.sensitivity == "private-content" && !o.privateContent { return PlanItem(source: s, selected: false, why: "private content: not chosen (--private)") }
             if s.adapter == "live_response" && !o.live { return PlanItem(source: s, selected: false, why: "running state: not chosen (--live)") }
             if !s.profiles.contains(o.profile) && !(s.sensitivity == "private-content" && o.privateContent) && !(s.adapter == "live_response" && o.live) {
@@ -91,7 +98,16 @@ final class Collector {
     }
 
     // ------------------------------------------------------------ preflight (changes nothing)
-    func target(_ p: String) -> String { o.testMode ? (o.root as NSString).appendingPathComponent(p) : p }
+    func target(_ p: String) -> String { o.prefixed ? (o.root as NSString).appendingPathComponent(p) : p }
+    var macOS: Bool { o.platform == "macos" }
+    var place: String { macOS ? "Mac" : "computer" }
+    static var hostPlatform: String {
+        #if os(macOS)
+        return "macos"
+        #else
+        return "linux"
+        #endif
+    }
 
     func preflight() -> [String: Any] {
         var r: [String: Any] = [:]
@@ -101,6 +117,27 @@ final class Collector {
         r["Host"] = ProcessInfo.processInfo.hostName
         r["Administrator"] = getuid() == 0
         r["TestMode"] = o.testMode
+        r["Platform"] = o.platform
+        r["Offline"] = o.offline
+        if o.offline || !macOS {
+            r["RootReadOnly"] = Collector.readOnlyMount(o.root)
+        }
+        if !macOS {
+            let rel = (try? String(contentsOfFile: target("/etc/os-release"), encoding: .utf8)) ?? ""
+            for line in rel.split(separator: "\n") where line.hasPrefix("PRETTY_NAME=") || line.hasPrefix("VERSION_ID=") || line.hasPrefix("ID=") {
+                let kv = line.split(separator: "=", maxSplits: 1); r["OsRelease_" + String(kv[0])] = String(kv[1]).trimmingCharacters(in: CharacterSet(charactersIn: "\""))
+            }
+            r["Version"] = r["OsRelease_PRETTY_NAME"] ?? "unknown Linux"
+            r["Systemd"] = fm.fileExists(atPath: target("/run/systemd/system")) || fm.fileExists(atPath: target("/etc/systemd/system"))
+            r["Journal"] = fm.fileExists(atPath: target("/var/log/journal")) ? "kept on disk (/var/log/journal)" : (fm.fileExists(atPath: target("/run/log/journal")) ? "volatile (/run/log/journal, lost at reboot)" : "none found")
+            if !o.offline {
+                r["Kernel"] = withUnsafeBytes(of: &u.release) { String(decoding: $0.prefix(while: { $0 != 0 }), as: UTF8.self) }
+                r["BootId"] = ((try? String(contentsOfFile: target("/proc/sys/kernel/random/boot_id"), encoding: .utf8)) ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+                r["Container"] = fm.fileExists(atPath: target("/.dockerenv")) || fm.fileExists(atPath: target("/run/.containerenv")) ? "yes (inside a container: only the container is seen)" : "no sign of a container"
+                r["SELinux"] = ((try? String(contentsOfFile: target("/sys/fs/selinux/enforce"), encoding: .utf8)).map { $0.hasPrefix("1") ? "enforcing" : "permissive" }) ?? "not present"
+                r["AppArmor"] = ((try? String(contentsOfFile: target("/sys/module/apparmor/parameters/enabled"), encoding: .utf8)).map { $0.hasPrefix("Y") ? "enabled" : "disabled" }) ?? "not present"
+            }
+        }
         #if os(macOS)
         r["OsVersion"] = ProcessInfo.processInfo.operatingSystemVersionString
         r["Chip"] = machine == "arm64" ? "Apple silicon" : "Intel"
@@ -110,19 +147,28 @@ final class Collector {
         var sf = statfs()
         if statfs(o.root, &sf) == 0 { r["RootFileSystem"] = withUnsafeBytes(of: &sf.f_fstypename) { String(decoding: $0.prefix(while: { $0 != 0 }), as: UTF8.self) } }
         #else
-        r["OsVersion"] = "not macOS (test build on " + ProcessInfo.processInfo.operatingSystemVersionString + ")"
+        r["OsVersion"] = ProcessInfo.processInfo.operatingSystemVersionString
         #endif
-        // Full Disk Access: can the system TCC database be opened for reading? (opened read-only and closed at once)
-        let tcc = target("/Library/Application Support/com.apple.TCC/TCC.db")
-        let fd = deny(tcc) == nil ? open(tcc, O_RDONLY | O_NOFOLLOW) : -1
-        if fd >= 0 { close(fd); r["FullDiskAccess"] = "yes" }
-        else { let e = deny(tcc) ?? errno; r["FullDiskAccess"] = (e == EPERM || e == EACCES) ? "no (macOS refused; Safari history, TCC and Messages will be denied)" : "unknown (\(String(cString: strerror(e))))" }
+        if macOS {
+            // Full Disk Access: can the system TCC database be opened for reading? (opened read-only and closed at once)
+            let tcc = target("/Library/Application Support/com.apple.TCC/TCC.db")
+            let fd = deny(tcc) == nil ? open(tcc, O_RDONLY | O_NOFOLLOW) : -1
+            if fd >= 0 { close(fd); r["FullDiskAccess"] = "yes" }
+            else { let e = deny(tcc) ?? errno; r["FullDiskAccess"] = (e == EPERM || e == EACCES) ? "no (macOS refused; Safari history, TCC and Messages will be denied)" : "unknown (\(String(cString: strerror(e))))" }
+        }
         // Destination
         let outParent = URL(fileURLWithPath: o.out).deletingLastPathComponent().path
         if let a = try? fm.attributesOfFileSystem(forPath: outParent) { r["DestinationFreeBytes"] = (a[.systemFreeSize] as? NSNumber)?.int64Value ?? 0 }
         let (ds, _) = FileStat.of(outParent), (rs, _) = FileStat.of(o.root)
         r["DestinationOnTargetVolume"] = ds != nil && rs != nil && ds!.dev == rs!.dev
         return r
+    }
+
+    /// true when the file system holding path is mounted read-only.
+    static func readOnlyMount(_ path: String) -> Bool {
+        var v = statvfs()
+        guard statvfs(path, &v) == 0 else { return false }
+        return (UInt(v.f_flag) & UInt(ST_RDONLY)) != 0
     }
 
     func quick(_ exe: String, _ args: [String]) -> String {
@@ -141,13 +187,14 @@ final class Collector {
 
     // ------------------------------------------------------------ users and paths
     func homes() -> [(String, String)] {
-        let base = target("/Users")
+        let home = macOS ? "/Users" : "/home"
+        let base = target(home)
         let names = ((try? fm.contentsOfDirectory(atPath: base)) ?? []).sorted().filter { n in
             !n.hasPrefix(".") && n != "Shared" && n != "Guest" && (o.users.isEmpty || o.users.contains(n))
         }
         return names.compactMap { n in
             let (st, _) = FileStat.of((base as NSString).appendingPathComponent(n))
-            return (st?.isDir ?? false) ? (n, "/Users/" + n) : nil
+            return (st?.isDir ?? false) ? (n, home + "/" + n) : nil
         }
     }
 
@@ -199,7 +246,16 @@ final class Collector {
         return rel
     }
 
+    static let neverPatterns = ["/etc/shadow", "/etc/gshadow", "/etc/shadow-", "/etc/gshadow-", "/etc/sudoers", "/.ssh/id_", "/etc/ssh/ssh_host_", "/proc/", "/sys/",
+                                "/etc/NetworkManager/system-connections/", "/Library/Keychains/", "/private/var/db/SystemPolicyConfiguration", "/var/db/dslocal/nodes/Default/users/",
+                                "/Cookies", "/Login Data", "/key4.db", "/logins.json", "/cookies.sqlite"]
+    func never(_ original: String) -> Bool {
+        if original.hasSuffix("_key") && original.contains("/.ssh/") { return true }
+        return Collector.neverPatterns.contains { original.contains($0) || original.hasPrefix($0.trimmingCharacters(in: CharacterSet(charactersIn: "/")).isEmpty ? "//" : $0) }
+    }
+
     func copyFile(_ original: String, defId: String, user: String, maxBytes: Int64 = 2 << 30) -> Got {
+        if never(original) { return .skipped("never collected (secrets or system internals)") }
         let src = target(original)
         if let e = deny(src) { return .denied(String(cString: strerror(e))) }
         let (st, e) = FileStat.of(src)
@@ -287,32 +343,66 @@ final class Collector {
         return .copied
     }
 
+    /// The first of a fixed list of locations where a program exists (never searched for along PATH).
+    func locate(_ candidates: [String]) -> String? {
+        if o.testMode, ProcessInfo.processInfo.environment["TCCOLLECT_FAKE_BIN"] != nil { return candidates.first }
+        return candidates.first { fm.isExecutableFile(atPath: $0) }
+    }
+
     func liveState(_ s: Source) -> (String, String) {
-        let cmds: [(String, String, [String])] = [
-            ("processes", "/bin/ps", ["-axo", "pid,ppid,user,lstart,command"]),
-            ("network connections", "/usr/sbin/lsof", ["-nP", "-i"]),
-            ("routes", "/usr/sbin/netstat", ["-rn"]),
-            ("signed-in users", "/usr/bin/who", []),
-            ("recent logins", "/usr/bin/last", ["-50"])]
-        var ok = 0, notes: [String] = []
+        let spec: [(String, [String], [String])] = macOS ? [
+            ("processes", ["/bin/ps"], ["-axo", "pid,ppid,user,lstart,command"]),
+            ("network connections", ["/usr/sbin/lsof"], ["-nP", "-i"]),
+            ("routes", ["/usr/sbin/netstat"], ["-rn"]),
+            ("signed-in users", ["/usr/bin/who"], []),
+            ("recent logins", ["/usr/bin/last"], ["-50"])] : [
+            ("processes", ["/usr/bin/ps", "/bin/ps"], ["-eo", "pid,ppid,user,lstart,args"]),
+            ("network connections", ["/usr/bin/ss", "/usr/sbin/ss", "/bin/ss", "/sbin/ss"], ["-tunap"]),
+            ("routes", ["/usr/sbin/ip", "/usr/bin/ip", "/sbin/ip", "/bin/ip"], ["route", "show", "table", "all"]),
+            ("neighbours", ["/usr/sbin/ip", "/usr/bin/ip", "/sbin/ip", "/bin/ip"], ["neigh", "show"]),
+            ("signed-in users", ["/usr/bin/who", "/bin/who"], []),
+            ("recent logins", ["/usr/bin/last", "/bin/last"], ["-F", "-w", "-n", "100"])]
+        var cmds: [(String, String, [String])] = []
+        var notes: [String] = []
+        for (label, cand, args) in spec { if let e = locate(cand) { cmds.append((label, e, args)) } else { notes.append("\(label): \((cand.first! as NSString).lastPathComponent) is not on this \(place) (not installed)") } }
+        var ok = 0
         for (label, exe, args) in cmds {
             if cancelled { break }
-            switch runInto(label, exe, args, rel: "files/live/" + (exe as NSString).lastPathComponent + ".txt", defId: s.id, timeout: 60) {
+            let name = (exe as NSString).lastPathComponent + (args.first.map { ["route", "neigh"].contains($0) ? "-" + $0 : "" } ?? "")
+            switch runInto(label, exe, args, rel: "files/live/" + name + ".txt", defId: s.id, timeout: 60) {
             case .copied: ok += 1
             case .denied(let w): notes.append("\(label): denied (\(w))")
             case .failed(let w), .skipped(let w): notes.append("\(label): \(w)")
             case .absent: break
             }
         }
-        return (ok == cmds.count ? "collected" : (ok > 0 ? "partial" : "failed"), notes.joined(separator: "; "))
+        return (ok == spec.count ? "collected" : (ok > 0 ? "partial" : "failed"), notes.joined(separator: "; "))
     }
 
     func systemLog(_ s: Source) -> (String, String) {
+        if !macOS { return journal(s) }
         let start = Clock.logStart.string(from: Date().addingTimeInterval(-Double(o.logDays) * 86400))
         let predicate = "process IN {\"loginwindow\", \"sshd\", \"sshd-session\", \"sudo\", \"screensharingd\", \"authd\", \"SecurityAgent\"} OR subsystem == \"com.apple.Authorization\""
         let r = runInto("system log, \(o.logDays) days, fixed filter", "/usr/bin/log", ["show", "--style", "ndjson", "--info", "--start", start, "--predicate", predicate], rel: "files/unified-log/signins-remote-sudo.ndjson", defId: s.id, timeout: 900)
         switch r {
         case .copied: return ("partial", "filtered export of \(o.logDays) days (sign-ins, screen sharing, SSH, sudo, authorisation), not the whole log")
+        case .denied(let w): return ("denied", w)
+        case .failed(let w), .skipped(let w): return ("failed", w)
+        case .absent: return ("absent", "")
+        }
+    }
+
+    func journal(_ s: Source) -> (String, String) {
+        guard let jc = locate(["/usr/bin/journalctl", "/bin/journalctl"]) else { return ("unsupported", "no systemd journal on this computer (journalctl not present); the text logs are collected instead") }
+        let since = Clock.utc.string(from: Date().addingTimeInterval(-Double(o.logDays) * 86400))
+        var notes: [String] = []
+        if case .copied = runInto("boots known to the journal", jc, ["--list-boots", "--no-pager", "-o", "json", "--utc"], rel: "files/journal-export/boots.json", defId: s.id, timeout: 120) {} else { notes.append("list of boots not read") }
+        let matches = ["sshd", "sshd-session", "sudo", "su", "systemd-logind", "NetworkManager", "cron", "CRON", "crond", "useradd", "usermod", "userdel", "groupadd", "passwd", "login", "gdm-session-worker", "xrdp", "xrdp-sesman"].map { "_COMM=" + $0 }
+        let r = runInto("journal, \(o.logDays) days, fixed filter", jc, ["--no-pager", "-o", "json", "--utc", "--since", since + " UTC"] + matches, rel: "files/journal-export/signins-sudo-network.jsonl", defId: s.id, timeout: 900)
+        switch r {
+        case .copied:
+            let note = getuid() == 0 ? "" : "; not run as root: other users' and system entries may be missing"
+            return ("partial", "filtered export of \(o.logDays) days (SSH, sudo, su, logind sessions, NetworkManager, cron, user changes), not the whole journal" + note + (notes.isEmpty ? "" : "; " + notes.joined(separator: "; ")))
         case .denied(let w): return ("denied", w)
         case .failed(let w), .skipped(let w): return ("failed", w)
         case .absent: return ("absent", "")
@@ -361,7 +451,7 @@ final class Collector {
                             case .copied:
                                 ok += 1
                                 for sp in supporting {                  // journal, WAL and SHM beside a database: same moment, same set
-                                    let sup = sp.replacingOccurrences(of: "{home}", with: user.isEmpty ? "" : "/Users/\(user)").replacingOccurrences(of: "{user}", with: user)
+                                    let sup = sp.replacingOccurrences(of: "{home}", with: user.isEmpty ? "" : (macOS ? "/Users/" : "/home/") + user).replacingOccurrences(of: "{user}", with: user)
                                     let dir = (path as NSString).deletingLastPathComponent, name = (sup as NSString).lastPathComponent
                                     let real = sup.contains("*") ? (dir as NSString).appendingPathComponent(name) : sup
                                     if case .denied(let w) = copyFile(real, defId: s.id, user: user) { bad += 1; notes.append("\(real): denied (\(w))") }
@@ -375,10 +465,10 @@ final class Collector {
                     }
                 }
                 status = ok > 0 ? (bad > 0 ? "partial" : "collected") : (bad > 0 ? (notes.contains { $0.contains("denied") } ? "denied" : "failed") : "absent")
-                if status == "denied" || notes.contains(where: { $0.contains("denied") }) { why = "macOS refused access to some items (Full Disk Access or permissions). " }
+                if status == "denied" || notes.contains(where: { $0.contains("denied") }) { why = macOS ? "macOS refused access to some items (Full Disk Access or permissions). " : "Permission denied for some items (system logs need root or the adm/systemd-journal group; not worked around). " }
                 if s.sourceType == "sqlite" && ok > 0 { why += "Live copy of a database in use: not atomic; journal files copied with it. " }
                 why += notes.prefix(20).joined(separator: "; ") + (notes.count > 20 ? "; and \(notes.count - 20) more" : "")
-                if status == "absent" && why.isEmpty { why = (seen == 0 && s.paths.allSatisfy { $0.0.contains("{home}") } && homes().isEmpty) ? "no user folders in scope" : "not found on this Mac" }
+                if status == "absent" && why.isEmpty { why = (seen == 0 && s.paths.allSatisfy { $0.0.contains("{home}") } && homes().isEmpty) ? "no user folders in scope" : "not found on this \(place)" }
             }
             coverage.append(["Definition": s.id, "Name": s.name, "Status": status, "Why": why.trimmingCharacters(in: .whitespaces)])
         }
@@ -394,18 +484,35 @@ final class Collector {
         }
         addCustody("Collection finished", "\(files.count) files; \(coverage.filter { ($0["Status"] as? String) == "denied" }.count) source(s) denied", cancelled ? "stopped by the examiner" : "")
         let users = o.users.isEmpty ? homes().map { $0.0 } : o.users
-        let manifest: [String: Any] = [
-            "Format": "traceCORE exchange package", "FormatVersion": 1, "PackageId": UUID().uuidString.lowercased(), "CreatedUtc": Clock.now(),
-            "Producer": ["Tool": "tccollect", "Version": Version.text, "Arch": (pre["Collector"] as? [String: Any])?["Arch"] ?? "", "Note": o.testMode ? "TEST RUN on a made-up folder (--root); not evidence" : ""],
-            "Acquisition": ["Os": o.testMode ? hostOs() : "macos", "Computer": computer, "Examiner": o.examiner, "StartUtc": started, "EndUtc": ended,
-                            "Method": "live collection, read-only (tccollect: files opened read-only, links not followed, fixed commands only)", "Scope": "profile \(o.profile); users \(users.joined(separator: ", ")); system log \(o.logDays) days" + (o.live ? "; running state" : "") + (o.privateContent ? "; private content" : ""),
-                            "TargetChanges": "None made by traceCORE. The log, ps, lsof, netstat, who and last programs ran on the Mac and may leave their own traces in its logs.", "Errors": errors,
-                            "Administrator": pre["Administrator"] ?? false, "FullDiskAccess": pre["FullDiskAccess"] ?? ""],
-            "Source": ["Os": "macos", "OsVersion": pre["Version"] ?? pre["OsVersion"] ?? "", "Build": pre["Build"] ?? "", "Device": computer, "Volume": o.root, "Account": users.joined(separator: ", "), "Chip": pre["Chip"] ?? "", "FileVault": pre["FileVault"] ?? ""],
-            "Case": ["CaseId": o.caseId, "EvidenceId": o.evidenceId, "Authority": o.authority],
-            "Definitions": ["Version": pack["Version"] ?? "", "ContentSha256": pack["ContentSha256"] ?? "", "FileSha256": packSha],
-            "Coverage": coverage, "Files": files,
-            "Limitations": "Live collection from a running Mac: files in use may change while they are read, and databases are copied with their journals but not atomically. Not a disk image. Access macOS refused is recorded, never worked around. Hashes show the files are unchanged since packaging, not who packaged them."]
+        let ro = Collector.readOnlyMount(o.root)
+        let programs = macOS ? "log, ps, lsof, netstat, who, last" : "journalctl, ps, ss, ip, who, last"
+        let method: String = o.offline ? "offline: a disk mounted at \(o.root) by the examiner (" + (ro ? "read-only" : "WRITABLE, confirmed by the examiner") + "); files opened read-only, links not followed, nothing run"
+                                       : "live collection, read-only (tccollect: files opened read-only, links not followed, fixed commands only)"
+        let scope: String = "profile \(o.profile); users \(users.joined(separator: ", ")); system log \(o.logDays) days" + (o.live ? "; running state" : "") + (o.privateContent ? "; private content" : "")
+        let changes: String = o.offline ? "None: the disk was read through a mount; nothing ran on it." : "None made by traceCORE. The programs it ran (" + programs + ") may leave their own traces in the " + place + "'s logs."
+        var producer: [String: Any] = ["Tool": "tccollect", "Version": Version.text]
+        producer["Arch"] = (pre["Collector"] as? [String: Any])?["Arch"] ?? ""
+        producer["Note"] = o.testMode ? "TEST RUN on a made-up folder (--root); not evidence" : ""
+        var acq: [String: Any] = ["Os": Collector.hostPlatform, "Computer": computer, "Examiner": o.examiner, "StartUtc": started, "EndUtc": ended]
+        acq["Method"] = method; acq["Scope"] = scope; acq["TargetChanges"] = changes; acq["Errors"] = errors
+        acq["Administrator"] = pre["Administrator"] ?? false
+        if macOS { acq["FullDiskAccess"] = pre["FullDiskAccess"] ?? "" }
+        var device = computer
+        if o.offline {   // the examined computer's own name, from its disk; the examiner's computer stays in Acquisition
+            let hn = ((try? String(contentsOfFile: target("/etc/hostname"), encoding: .utf8)) ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+            device = hn.isEmpty ? "not known (offline disk without /etc/hostname)" : hn
+        }
+        var src: [String: Any] = ["Os": o.platform, "Device": device, "Volume": o.root, "Account": users.joined(separator: ", ")]
+        src["OsVersion"] = pre["Version"] ?? pre["OsVersion"] ?? ""
+        for k in ["Build", "Chip", "FileVault", "Systemd", "Journal", "BootId", "Container", "Kernel", "SELinux", "AppArmor"] { if let v = pre[k] { src[k] = v } }
+        let limits: String = (o.offline ? "Offline collection from a mounted disk: nothing that only exists while the computer runs (running state, volatile journal) is included. "
+                                        : "Live collection from a running " + place + ": files in use may change while they are read, and databases are copied with their journals but not atomically. ")
+                             + "Not a disk image. Access that was refused is recorded, never worked around. Hashes show the files are unchanged since packaging, not who packaged them."
+        var manifest: [String: Any] = ["Format": "traceCORE exchange package", "FormatVersion": 1, "PackageId": UUID().uuidString.lowercased(), "CreatedUtc": Clock.now()]
+        manifest["Producer"] = producer; manifest["Acquisition"] = acq; manifest["Source"] = src
+        manifest["Case"] = ["CaseId": o.caseId, "EvidenceId": o.evidenceId, "Authority": o.authority]
+        manifest["Definitions"] = ["Version": pack["Version"] ?? "", "ContentSha256": pack["ContentSha256"] ?? "", "FileSha256": packSha]
+        manifest["Coverage"] = coverage; manifest["Files"] = files; manifest["Limitations"] = limits
         let mdata = JSON.data(manifest)
         try mdata.write(to: stage.appendingPathComponent("manifest.json"))
         addCustody("Package created", "\(files.count) files, \(files.reduce(0) { $0 + (($1["Size"] as? Int) ?? 0) }) bytes")
@@ -415,13 +522,6 @@ final class Collector {
         return ["Ok": true, "Package": o.out, "Files": files.count, "ManifestSha256": SHA256.of(mdata), "Coverage": coverage.filter { !(($0["Definition"] as? String) ?? "").isEmpty }.map { "\($0["Definition"] ?? "") \($0["Status"] ?? "")" }]
     }
 
-    func hostOs() -> String {
-        #if os(macOS)
-        return "macos"
-        #else
-        return "linux"
-        #endif
-    }
 }
 
 enum Fail: Error { case refuse(String) }

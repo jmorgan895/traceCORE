@@ -1,0 +1,84 @@
+$ErrorActionPreference='Stop'
+Set-StrictMode -Version 2.0
+function global:ConvertFrom-Json { param([Parameter(ValueFromPipeline=$true)]$InputObject) begin{$b=New-Object Text.StringBuilder} process{[void]$b.AppendLine([string]$InputObject)} end{ Microsoft.PowerShell.Utility\ConvertFrom-Json -InputObject $b.ToString() -NoEnumerate } }
+# 7.5 Phase E1: the collector's Linux mode (same tccollect as macOS) on a made-up Linux folder with stand-in programs,
+# offline mode, never-collected secrets, and the static single-file builds. Not a test on real Linux distributions.
+# Args: app folder, fixtures\northwind folder. Needs Swift (TC_SWIFT, PATH or /opt/swift-*) and Python 3.
+$app=(Resolve-Path $(if($args.Count -ge 1){$args[0]}else{Join-Path $PSScriptRoot '../pkg60/RAR60'})).Path
+$fx=$(if($args.Count -ge 2){(Resolve-Path $args[1]).Path}else{(Resolve-Path (Join-Path $PSScriptRoot '../../fixtures/northwind')).Path})
+$repo=Split-Path (Split-Path $fx -Parent) -Parent
+$src=@((Join-Path $repo 'src/collectors/tccollect'),(Join-Path $repo 'collectors/tccollect')) | Where-Object {Test-Path -LiteralPath (Join-Path $_ 'Package.swift')} | Select-Object -First 1
+if(-not $env:TC_PYTHON){$env:TC_PYTHON=$(if($IsWindows){'python'}else{'/usr/bin/python3'})}
+$swift=$env:TC_SWIFT;if(-not $swift){$c=Get-Command swift -ErrorAction SilentlyContinue;if($c){$swift=$c.Source}};if(-not $swift){$swift=@(Get-ChildItem -Path '/opt' -Filter 'swift*' -Directory -ErrorAction SilentlyContinue | ForEach-Object {Join-Path $_.FullName 'usr/bin/swift'} | Where-Object {Test-Path $_} | Select-Object -First 1)[0]}
+if($IsWindows -or -not $swift -or -not $src){"SKIP Swift on Linux or the collector source is not available here: nothing tested";"0 failure(s)";exit 0}
+$work=Join-Path ([IO.Path]::GetTempPath()) ('tclnx-'+[guid]::NewGuid());[void](New-Item -ItemType Directory -Path $work)
+$fail=0; function Check([bool]$ok,[string]$what){ if($ok){"ok   $what"}else{"FAIL $what";$script:fail++} }
+function Last($o){$l=@($o | Where-Object {"$_".Trim().StartsWith('{')} | Select-Object -Last 1);if(-not $l.Count){return $null};return ("$($l[0])" | ConvertFrom-Json)}
+try{
+$scratch=$(if($env:TC_SWIFT_CACHE){$env:TC_SWIFT_CACHE}else{Join-Path $work 'build'})
+$b=& $swift build -c release --package-path $src --scratch-path $scratch 2>&1;Check ($LASTEXITCODE -eq 0) 'the collector builds'
+$tc=Join-Path $scratch 'release/tccollect';$pack=Join-Path $app 'artifacts/artifacts-pack.json'
+& $env:TC_PYTHON (Join-Path $fx 'linux/make_linuxroot.py') $work | Out-Null
+$root=Join-Path $work 'root';$bin=Join-Path $work 'bin'
+function Tc([string[]]$a,[hashtable]$envs=@{}){
+    foreach($k in @('TCCOLLECT_TEST','TCCOLLECT_FAKE_BIN','TCCOLLECT_TEST_DENY')){Remove-Item "env:$k" -ErrorAction SilentlyContinue}
+    foreach($k in $envs.Keys){Set-Item "env:$k" $envs[$k]}
+    $o=& $tc @a 2>$null;$c=$LASTEXITCODE
+    foreach($k in $envs.Keys){Remove-Item "env:$k" -ErrorAction SilentlyContinue}
+    return [pscustomobject]@{Code=$c;R=(Last $o)}
+}
+$T=@{TCCOLLECT_TEST='1';TCCOLLECT_FAKE_BIN=$bin}
+$snap={(@(Get-ChildItem -LiteralPath $root -Recurse -Force | ForEach-Object {$_.FullName+'|'+$_.LastWriteTimeUtc.Ticks}) -join "`n")};$before=& $snap
+
+# plan and preflight
+$r=Tc @('plan','--defs',$pack,'--root',$root,'--platform','linux') $T;$col=@($r.R.Collect | ForEach-Object {[string]$_.Id})
+Check ($r.R.Ok -and $col -contains 'TC-LNX-AUTH-0001' -and $col -contains 'TC-LNX-LOGIN-0001' -and $col -contains 'TC-LNX-LOG-0003' -and $col -contains 'TC-LNX-PER-0004' -and $col -notcontains 'TC-LNX-LIVE-0001' -and $col -notcontains 'TC-LNX-SVC-0001' -and @($col | Where-Object {$_ -like 'TC-MAC-*' -or $_ -like 'TC-LNX-FA-*'}).Count -eq 0) ('Linux triage plan: '+$col.Count+' Linux sources; running state and server logs only when chosen')
+$fa=@((Get-Content -LiteralPath $pack -Raw | ConvertFrom-Json).Definitions | Where-Object {$_.platform -eq 'linux' -and $_.id -like 'TC-LNX-FA-*' -and $_.sensitivity -eq 'normal'} | Select-Object -First 1)[0].id
+$r=Tc @('plan','--defs',$pack,'--root',$root,'--platform','linux','--include',$fa) $T;Check (@($r.R.Collect | ForEach-Object {[string]$_.Id}) -contains $fa) ('a ForensicArtifacts location ('+$fa+') can be added by the examiner')
+$sh=@((Get-Content -LiteralPath $pack -Raw | ConvertFrom-Json).Definitions | Where-Object {$_.platform -eq 'linux' -and $_.sensitivity -eq 'secret'} | Select-Object -First 1)
+if($sh.Count){$r=Tc @('plan','--defs',$pack,'--root',$root,'--platform','linux','--include',[string]$sh[0].id) $T;Check (@($r.R.Collect | ForEach-Object {[string]$_.Id}) -notcontains [string]$sh[0].id) ('a secret location ('+[string]$sh[0].id+') is refused even when the examiner adds it')}
+$r=Tc @('preflight','--defs',$pack,'--root',$root,'--platform','linux','--out',(Join-Path $work 'x')) $T;$p=$r.R.Preflight
+Check ($r.R.Ok -and [string]$p.Version -eq 'Ubuntu 24.04.1 LTS' -and $p.Systemd -eq $true -and [string]$p.Journal -like 'kept on disk*' -and [string]$p.Platform -eq 'linux') 'preflight reads the distribution, systemd and whether the journal survives a reboot'
+
+# live collection
+$pk=Join-Path $work 'pkg'
+$r=Tc @('collect','--defs',$pack,'--root',$root,'--platform','linux','--out',$pk,'--examiner','tech1 (made up)','--live','--include','TC-LNX-USR-0001','--include','TC-LNX-USR-0002') (@{TCCOLLECT_TEST='1';TCCOLLECT_FAKE_BIN=$bin;TCCOLLECT_TEST_DENY='/var/log/btmp'})
+$v=Last (& $env:TC_PYTHON -B -s -I (Join-Path $app 'exchange/tcx.py') verify $pk)
+Check ($r.Code -eq 0 -and $v.Ok -and $v.Source.Os -eq 'linux' -and $v.Checked -eq $v.Files) ('the Linux package verifies ('+$v.Checked+' files)')
+$m=[IO.File]::ReadAllText((Join-Path $pk 'manifest.json')) | ConvertFrom-Json;$cov=@{};foreach($c in @($m.Coverage)){if([string]$c.Definition){$cov[[string]$c.Definition]=$c}}
+function St([string]$id){if($cov.ContainsKey($id)){return [string]$cov[$id].Status};return 'none'}
+$paths=@($m.Files | ForEach-Object {[string]$_.Path})
+Check ((St 'TC-LNX-LOGIN-0001') -eq 'partial' -and [string]$cov['TC-LNX-LOGIN-0001'].Why -like '*Permission denied*not worked around*') 'a refused btmp makes sign-in records "partial" with the reason'
+Check (($paths -contains 'files/var/log/auth.log') -and ($paths -contains 'files/var/log/auth.log.2.gz') -and ($paths -contains 'files/var/log/wtmp')) 'auth.log with its rotated, compressed copy (kept as it is) and wtmp'
+Check (($paths -contains 'files/journal-export/signins-sudo-network.jsonl') -and ($paths -contains 'files/journal-export/boots.json') -and (St 'TC-LNX-LOG-0003') -eq 'partial') 'journal export with the list of boots, marked partial (filtered)'
+$ja=Get-Content -LiteralPath (Join-Path $work 'args-journalctl.txt') -Raw
+Check ($ja -match '--no-pager -o json --utc --since \d{4}-\d\d-\d\d \d\d:\d\d:\d\d UTC _COMM=sshd' -and $ja -match '--list-boots' -and $ja -notmatch 'vacuum|rotate|flush|--setup-keys') 'journalctl gets fixed read-only arguments (never vacuum, rotate or flush)'
+Check (($paths -contains 'files/live/ss.txt') -and ($paths -contains 'files/live/ip-route.txt') -and ($paths -contains 'files/live/ip-neigh.txt') -and (St 'TC-LNX-LIVE-0001') -eq 'collected') 'running state with ss and ip (routes and neighbours)'
+$bad=@($paths | Where-Object {$_ -match 'shadow|id_ed25519|cookies\.sqlite'})
+Check ($bad.Count -eq 0 -and ($paths -contains 'files/home/svc-backup/.ssh/authorized_keys')) 'never collected: /etc/shadow, SSH private keys, browser cookies (authorised public keys are)'
+$all=(@(Get-ChildItem -LiteralPath $pk -Recurse -File | ForEach-Object {[IO.File]::ReadAllText($_.FullName)}) -join "`n");Check ($all -notmatch 'MUST-NEVER-BE-COLLECTED|MUST NEVER BE COLLECTED') 'no secret text anywhere in the package'
+Check ([string]$m.Source.Journal -like 'kept on disk*' -and [string]$m.Source.OsVersion -eq 'Ubuntu 24.04.1 LTS' -and [string]$m.Acquisition.TargetChanges -like '*journalctl, ps, ss, ip, who, last*') 'the manifest records the distribution, the journal kind and the programs that ran'
+Check ((& $snap) -eq $before) 'nothing on the (made-up) computer changed'
+
+# offline mode
+$e=Tc @('collect','--defs',$pack,'--offline',$root,'--out',(Join-Path $work 'off0'),'--examiner','tech1');Check ($e.Code -eq 2 -and [string]$e.R.Refused -like '*mounted writable*') 'offline: a writable mount is refused unless the examiner confirms it'
+$e=Tc @('collect','--defs',$pack,'--offline','/','--out',(Join-Path $work 'off1'),'--examiner','tech1');Check ($e.Code -eq 2 -and [string]$e.R.Refused -like '*not /*') 'offline: the running system root is refused'
+$off=Join-Path $work 'offline-pkg';Remove-Item env:TCCOLLECT_FAKE_BIN -ErrorAction SilentlyContinue
+$r=Tc @('collect','--defs',$pack,'--offline',$root,'--allow-writable-mount','--allow-target-volume','--out',$off,'--examiner','tech1','--live')   # here the made-up disk and the output share one disk
+$mo=[IO.File]::ReadAllText((Join-Path $off 'manifest.json')) | ConvertFrom-Json;$co=@{};foreach($c in @($mo.Coverage)){if([string]$c.Definition){$co[[string]$c.Definition]=$c}}
+Check ($r.Code -eq 0 -and [string]$mo.Source.Device -eq 'nw-files' -and [string]$mo.Acquisition.Computer -ne 'nw-files' -and [string]$mo.Acquisition.Method -like 'offline: a disk mounted at*WRITABLE, confirmed*' -and [string]$co['TC-LNX-LIVE-0001'].Why -like 'offline disk: nothing is run*' -and [string]$co['TC-LNX-LOG-0003'].Status -eq 'skipped by scope') 'offline: the examined computer is named from its disk; nothing is run (running state and journal export skipped)'
+Check ((Last (& $env:TC_PYTHON -B -s -I (Join-Path $app 'exchange/tcx.py') verify $off)).Ok -and @($mo.Files | Where-Object {[string]$_.Path -like 'files/var/log/journal/*'}).Count -eq 1) 'offline package verifies and holds the raw journal'
+$e=Tc @('collect','--defs',$pack,'--platform','macos','--out',(Join-Path $work 'pm'),'--examiner','x');Check ($e.Code -eq 2 -and [string]$e.R.Refused -like '*only applies to an offline disk*') 'another platform can only be read from an offline disk'
+
+# static single-file builds (Swift static Linux SDK), when installed here
+$sdk=@(& $swift sdk list 2>$null | Where-Object {$_ -like '*static-linux*'})
+if($sdk.Count){
+    foreach($t in @('x86_64-swift-linux-musl','aarch64-swift-linux-musl')){
+        $sb=& $swift build -c release --package-path $src --scratch-path ($scratch+'-'+$t) --swift-sdk $t 2>&1
+        $exe=Join-Path ($scratch+'-'+$t) ($t+'/release/tccollect');$f=$(if(Test-Path $exe){(& file -b $exe)}else{''})
+        Check ($LASTEXITCODE -eq 0 -and $f -match 'statically linked' -and $f -match $(if($t -like 'x86*'){'x86-64'}else{'ARM aarch64'})) ($t+': one self-contained file ('+(($f -split ',')[0..1] -join ',')+')')
+        if($t -like 'x86*' -and (Test-Path $exe)){$r2=Last (& $exe plan --defs $pack 2>$null);Check ($r2.Ok -and @($r2.Collect).Count -gt 0) 'the static x86-64 file runs here with nothing installed'}
+    }
+}else{"note the static Linux SDK is not installed here: static builds not checked"}
+}finally{Remove-Item -LiteralPath $work -Recurse -Force -ErrorAction SilentlyContinue}
+"$fail failure(s)";if($fail){exit 1}

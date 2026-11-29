@@ -11,6 +11,8 @@
 import Foundation
 #if canImport(Darwin)
 import Darwin
+#elseif canImport(Musl)
+import Musl   // static Linux build
 #else
 import Glibc
 #endif
@@ -50,10 +52,21 @@ while i < args.count {
     case "--authority": o.authority = value()
     case "--defs": o.defsPath = value()
     case "--allow-target-volume": o.allowTargetVolume = true
+    case "--offline": o.root = value(); o.offline = true
+    case "--allow-writable-mount": o.allowWritableMount = true
+    case "--platform": let v = value(); guard ["macos", "linux"].contains(v) else { usage() }; o.platform = v
     default: FileHandle.standardError.write(Data("unknown option \(args[i])\n".utf8)); usage()
     }
     i += 1
 }
+if o.offline {
+    var isDir: ObjCBool = false
+    if o.root == "/" || !FileManager.default.fileExists(atPath: o.root, isDirectory: &isDir) || !isDir.boolValue { emit(["Ok": false, "Refused": "--offline needs the folder where the examined disk is mounted (not /)."]); exit(2) }
+    if !Collector.readOnlyMount(o.root) && !o.allowWritableMount && ProcessInfo.processInfo.environment["TCCOLLECT_TEST"] != "1" {
+        emit(["Ok": false, "Refused": "\(o.root) is mounted writable. Mount the examined disk read-only (mount -o ro,noload for ext4), or add --allow-writable-mount and record why."]); exit(2)
+    }
+}
+if o.platform != Collector.hostPlatform && !o.offline && !o.testMode { emit(["Ok": false, "Refused": "--platform \(o.platform) only applies to an offline disk (--offline)."]); exit(2) }
 if o.testMode && ProcessInfo.processInfo.environment["TCCOLLECT_TEST"] != "1" {
     emit(["Ok": false, "Refused": "--root is for tests on made-up folders only (set TCCOLLECT_TEST=1)."]); exit(2)
 }
