@@ -14,6 +14,7 @@ $here=[IO.Path]::GetDirectoryName($PSCommandPath)
 . (Join-Path $here 'V7-Health-Report.ps1')
 . (Join-Path $here 'V7-FixScript.ps1')
 . (Join-Path $here 'V7-Offline.ps1')
+. (Join-Path $here 'V75-WinArtifacts.ps1')
 try{
 if($RebuildFrom){
     $r=Invoke-HealthRebuild -CollectedPath $RebuildFrom -Root $here -OutDir $OutDir

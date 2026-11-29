@@ -207,6 +207,7 @@ function Add-TcTimelineRunParts {
     if(Get-Command ConvertFrom-TcLiveTimeline -ErrorAction SilentlyContinue){if(Test-Path -LiteralPath (Join-Path $Run 'live-response')){& $add 'Live response: running, connected and signed in at collection' {ConvertFrom-TcLiveTimeline $Case $Run 'Laptop live response'}}}
     $have=@($Recs | Where-Object {[string]$_.Kind -eq 'Remote session' -and [string]$_.Action -match '^(AnyDesk|TeamViewer)'})
     if(-not $have.Count){& $add 'AnyDesk and TeamViewer connection logs' {ConvertFrom-TcRemoteLogs $Case $Run 'Laptop remote-tool logs'}}
+    if(Get-Command Add-TcWinArtifactParts -ErrorAction SilentlyContinue){Add-TcWinArtifactParts $Case $Run $add}   # 7.5: USB, networks, Remote Desktop client
     $ev=Join-Path $Run 'events.csv';$changes=@();if(Test-Path -LiteralPath $ev){$changes=@(Get-TcClockChanges $ev)}
     $check=$null;$meta=Join-Path $Run 'metadata.json';if(Test-Path -LiteralPath $meta){$check=Get-TcTlP (Read-RcJson $meta) 'ClockCheck' $null}
     & $add 'Clock changes and clock check' {Add-TcClockNotes $Case $Recs.ToArray() $changes $check}

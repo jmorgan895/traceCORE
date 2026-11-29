@@ -2,11 +2,11 @@
  "Source": "https://github.com/ForensicArtifacts/artifacts",
  "Commit": "069e81263c5a480e6fc8f73c21771dc388a6df6c",
  "License": "Apache-2.0",
- "Imported": 674,
+ "Imported": 672,
  "Skipped": {
   "artifact group": 38,
   "command (definitions never run programs)": 9,
-  "covered by a traceCORE definition": 19,
+  "covered by a traceCORE definition": 21,
   "mixed source types": 2,
   "no supported Windows, macOS or Linux source": 2,
   "out of scope (database_servers.yaml)": 19,

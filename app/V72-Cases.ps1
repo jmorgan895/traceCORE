@@ -15,6 +15,7 @@ if(-not (Get-Command New-RcCase -ErrorAction SilentlyContinue)){. (Join-Path $sc
 . (Join-Path $script:TcCasesHere 'V74-RemoteAudit.ps1')
 . (Join-Path $script:TcCasesHere 'V74-Persistence.ps1')
 . (Join-Path $script:TcCasesHere 'V74-Timeline.ps1')
+. (Join-Path $script:TcCasesHere 'V75-WinArtifacts.ps1')
 . (Join-Path $script:TcCasesHere 'V74-Coverage.ps1')
 . (Join-Path $script:TcCasesHere 'V74-LiveResponse.ps1')
 . (Join-Path $script:TcCasesHere 'V74-Compromise.ps1')

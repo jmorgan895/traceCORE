@@ -1,5 +1,6 @@
 // traceCORE 7.4 - timeline helpers, compiled on first use (or loaded from the signed TcTimeline.dll of a release build).
-//   TraceCore.Hive          read-only Windows registry hive reader (REGF), used for Amcache.hve copies on the drive.
+//   TraceCore.Hive          read-only Windows registry hive reader (REGF): Amcache.hve and (7.5) SYSTEM, SOFTWARE and
+//                           NTUSER.DAT copies on the drive. Transaction logs are not applied (see Dirty).
 //   TraceCore.TimelineIndex builds a time-sorted index of a matter's records.csv and answers filtered, paged queries.
 // C# 5 only (Windows PowerShell 5.1 compiles with the .NET Framework compiler). Reads files; never writes outside the
 // index folder it is given.
@@ -31,6 +32,15 @@ namespace TraceCore
             if (b.Length < 0x1020 || b[0] != (byte)'r' || b[1] != (byte)'e' || b[2] != (byte)'g' || b[3] != (byte)'f') throw new InvalidDataException("Not a registry hive (no regf signature).");
             Root = Key(BitConverter.ToInt32(b, 0x24));
         }
+        // 7.5: path lookup ("ControlSet001\Enum\USBSTOR") and whether the hive was closed cleanly. A hive whose two
+        // sequence numbers differ has changes still in its .LOG1/.LOG2 transaction logs; they are not applied here.
+        public HiveKey Open(string path)
+        {
+            HiveKey k = Root; if (string.IsNullOrEmpty(path)) return k;
+            foreach (string part in path.Split('\\')) { if (part.Length == 0) continue; k = k.Sub(part); if (k == null) return null; }
+            return k;
+        }
+        public bool Dirty { get { return BitConverter.ToUInt32(b, 4) != BitConverter.ToUInt32(b, 8); } }
         int Cell(int rel) { int a = 0x1000 + rel; if (rel < 0 || a + 4 > b.Length) throw new InvalidDataException("Cell outside the hive."); return a + 4; }
         HiveKey Key(int rel)
         {

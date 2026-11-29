@@ -516,7 +516,7 @@
     "external-storage"
    ],
    "establishes": "Folder views (ShellBags) and file associations for one user.",
-   "limitations": "A ShellBag shows a folder was browsed in Explorer at some time, not what was done in it. Not parsed yet (Phase B2 or later).",
+   "limitations": "A ShellBag shows a folder was browsed in Explorer at some time, not what was done in it. Not parsed yet (a later phase).",
    "validation": "proposed",
    "fixtures": [],
    "forensicartifacts": [],
@@ -1843,6 +1843,302 @@
    "license": "Apache-2.0",
    "default_collect": true,
    "collected_by": "V35-Addons.ps1"
+  },
+  {
+   "id": "TC-WIN-DEV-0001",
+   "version": "1.0.0",
+   "name": "USB storage devices",
+   "platform": "windows",
+   "source_type": "registry_key",
+   "selectors": [
+    {
+     "key": "HKEY_LOCAL_MACHINE\\System\\CurrentControlSet\\Enum\\USBSTOR"
+    },
+    {
+     "key": "HKEY_LOCAL_MACHINE\\System\\MountedDevices"
+    },
+    {
+     "key": "HKEY_USERS\\{sid}\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\MountPoints2"
+    }
+   ],
+   "adapter": "registry_hive",
+   "parser": {
+    "id": "usb_devices",
+    "version": "1.0.0"
+   },
+   "privilege": "admin",
+   "sensitivity": "normal",
+   "volatility": "persistent",
+   "categories": [
+    "devices",
+    "registry"
+   ],
+   "profiles": [
+    "triage",
+    "insider",
+    "ip-loss",
+    "misconduct"
+   ],
+   "questions": [
+    "external-storage"
+   ],
+   "establishes": "A USB storage device (name, serial) was connected, with its first install, last arrival and last removal, the drive letter it got and which user accounts used its volume.",
+   "limitations": "A connection does not show that files were copied. A serial whose second character is & was made up by Windows (the device has none). Last arrival and removal are only the most recent. Transaction logs are not applied.",
+   "validation": "fixture-tested",
+   "fixtures": [
+    "fixtures/northwind/windows-artifacts/make_hives.py (SYSTEM, NTUSER.DAT, setupapi.dev.log; dev/tests/winartifacts.ps1)"
+   ],
+   "forensicartifacts": [
+    "WindowsMountedDevices"
+   ],
+   "citations": [
+    "https://learn.microsoft.com/en-us/windows-hardware/drivers/install/devpkey-device-firstinstalldate"
+   ],
+   "origin": "traceCORE",
+   "license": "Apache-2.0",
+   "default_collect": true,
+   "collected_by": "V75-WinArtifacts.ps1",
+   "timestamps": [
+    {
+     "field": "Properties 0064",
+     "meaning": "first install",
+     "basis": "UTC FILETIME",
+     "precision": "100 ns"
+    },
+    {
+     "field": "Properties 0066",
+     "meaning": "last arrival",
+     "basis": "UTC FILETIME",
+     "precision": "100 ns"
+    },
+    {
+     "field": "Properties 0067",
+     "meaning": "last removal",
+     "basis": "UTC FILETIME",
+     "precision": "100 ns"
+    },
+    {
+     "field": "MountPoints2 key last write",
+     "meaning": "volume last used in that account",
+     "basis": "UTC FILETIME",
+     "precision": "100 ns"
+    }
+   ]
+  },
+  {
+   "id": "TC-WIN-DEV-0002",
+   "version": "1.0.0",
+   "name": "Device installation log (setupapi.dev.log)",
+   "platform": "windows",
+   "source_type": "file",
+   "selectors": [
+    {
+     "path": "%SystemRoot%/INF/setupapi.dev.log"
+    }
+   ],
+   "adapter": "file_copy",
+   "parser": {
+    "id": "usb_devices",
+    "version": "1.0.0"
+   },
+   "privilege": "admin",
+   "sensitivity": "normal",
+   "volatility": "rotating",
+   "categories": [
+    "devices",
+    "logs"
+   ],
+   "profiles": [
+    "insider",
+    "ip-loss",
+    "triage"
+   ],
+   "questions": [
+    "external-storage"
+   ],
+   "establishes": "When Windows first installed a driver for a device, in the computer's local time.",
+   "limitations": "Local time without a zone (the SYSTEM time zone is used, or the case zone with a note); rotated copies (setupapi.dev.yyyymmdd_hhmmss.log) are not read yet.",
+   "validation": "fixture-tested",
+   "fixtures": [
+    "fixtures/northwind/windows-artifacts/make_hives.py (dev/tests/winartifacts.ps1)"
+   ],
+   "forensicartifacts": [
+    "WindowsSetupApiLogs"
+   ],
+   "citations": [],
+   "origin": "traceCORE",
+   "license": "Apache-2.0",
+   "default_collect": true,
+   "collected_by": "V7-Offline.ps1",
+   "timestamps": [
+    {
+     "field": "Section start",
+     "meaning": "driver install started",
+     "basis": "local time of the computer",
+     "precision": "1 ms"
+    }
+   ]
+  },
+  {
+   "id": "TC-WIN-NET-0004",
+   "version": "1.0.0",
+   "name": "Networks joined (NetworkList)",
+   "platform": "windows",
+   "source_type": "registry_key",
+   "selectors": [
+    {
+     "key": "HKEY_LOCAL_MACHINE\\Software\\Microsoft\\Windows NT\\CurrentVersion\\NetworkList\\Profiles"
+    },
+    {
+     "key": "HKEY_LOCAL_MACHINE\\Software\\Microsoft\\Windows NT\\CurrentVersion\\NetworkList\\Signatures"
+    }
+   ],
+   "adapter": "registry_hive",
+   "parser": {
+    "id": "network_list",
+    "version": "1.0.0"
+   },
+   "privilege": "admin",
+   "sensitivity": "normal",
+   "volatility": "persistent",
+   "categories": [
+    "network",
+    "registry"
+   ],
+   "profiles": [
+    "triage",
+    "insider",
+    "remote-access",
+    "account-takeover"
+   ],
+   "questions": [
+    "who-accessed",
+    "corroboration"
+   ],
+   "establishes": "Each network the computer joined (Wi-Fi, wired, mobile), when first and last, with the gateway MAC address and DNS suffix.",
+   "limitations": "Times are local without a zone; a network name or gateway MAC does not by itself identify a place; profiles can be deleted. Transaction logs are not applied.",
+   "validation": "fixture-tested",
+   "fixtures": [
+    "fixtures/northwind/windows-artifacts/make_hives.py (SOFTWARE; dev/tests/winartifacts.ps1)"
+   ],
+   "forensicartifacts": [],
+   "citations": [],
+   "origin": "traceCORE",
+   "license": "Apache-2.0",
+   "default_collect": true,
+   "collected_by": "V75-WinArtifacts.ps1",
+   "timestamps": [
+    {
+     "field": "DateCreated",
+     "meaning": "first joined",
+     "basis": "local SYSTEMTIME",
+     "precision": "1 s"
+    },
+    {
+     "field": "DateLastConnected",
+     "meaning": "last connected",
+     "basis": "local SYSTEMTIME",
+     "precision": "1 s"
+    }
+   ]
+  },
+  {
+   "id": "TC-WIN-NET-0005",
+   "version": "1.0.0",
+   "name": "Wi-Fi profile names (keys never read)",
+   "platform": "windows",
+   "source_type": "directory",
+   "selectors": [
+    {
+     "path": "%ProgramData%/Microsoft/Wlansvc/Profiles/Interfaces"
+    }
+   ],
+   "adapter": "directory_listing",
+   "parser": {
+    "id": "wlan_profiles",
+    "version": "1.0.0"
+   },
+   "privilege": "admin",
+   "sensitivity": "restricted",
+   "volatility": "persistent",
+   "categories": [
+    "network"
+   ],
+   "profiles": [
+    "insider",
+    "triage"
+   ],
+   "questions": [
+    "corroboration"
+   ],
+   "establishes": "Wi-Fi networks saved on the computer: profile name, SSID, security type and whether it connects automatically.",
+   "limitations": "The profile files hold the network keys, so they are not copied: only name, SSID, security and connection mode go into wlan-profiles.json, with the SHA-256 of each source file. No times (see NetworkList).",
+   "validation": "fixture-tested",
+   "fixtures": [
+    "fixtures/northwind/windows-artifacts/make_hives.py (profile XML with a made-up key and a DTD case; dev/tests/winartifacts.ps1)"
+   ],
+   "forensicartifacts": [],
+   "citations": [],
+   "origin": "traceCORE",
+   "license": "Apache-2.0",
+   "default_collect": true,
+   "collected_by": "V7-Offline.ps1"
+  },
+  {
+   "id": "TC-WIN-RA-0004",
+   "version": "1.0.0",
+   "name": "Remote Desktop client history",
+   "platform": "windows",
+   "source_type": "registry_key",
+   "selectors": [
+    {
+     "key": "HKEY_USERS\\{sid}\\Software\\Microsoft\\Terminal Server Client\\Servers"
+    },
+    {
+     "key": "HKEY_USERS\\{sid}\\Software\\Microsoft\\Terminal Server Client\\Default"
+    }
+   ],
+   "adapter": "registry_hive",
+   "parser": {
+    "id": "rdp_client",
+    "version": "1.0.0"
+   },
+   "privilege": "user",
+   "sensitivity": "normal",
+   "volatility": "persistent",
+   "categories": [
+    "remote-access",
+    "registry"
+   ],
+   "profiles": [
+    "remote-access",
+    "insider",
+    "ransomware",
+    "triage"
+   ],
+   "questions": [
+    "remote-control"
+   ],
+   "establishes": "Computers this user connected to with the Windows Remote Desktop client, the user name saved for each and the most-recent list.",
+   "limitations": "The Servers key time is the last time that entry was written, not every connection; entries can be cleared; outgoing connections only. Transaction logs are not applied.",
+   "validation": "fixture-tested",
+   "fixtures": [
+    "fixtures/northwind/windows-artifacts/make_hives.py (NTUSER.DAT; dev/tests/winartifacts.ps1)"
+   ],
+   "forensicartifacts": [],
+   "citations": [],
+   "origin": "traceCORE",
+   "license": "Apache-2.0",
+   "default_collect": true,
+   "collected_by": "V75-WinArtifacts.ps1",
+   "timestamps": [
+    {
+     "field": "Servers key last write",
+     "meaning": "last saved connection",
+     "basis": "UTC FILETIME",
+     "precision": "100 ns"
+    }
+   ]
   }
  ]
 }

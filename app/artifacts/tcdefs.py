@@ -23,7 +23,7 @@ ADAPTERS = ('file_copy', 'consistent_file_set', 'directory_listing', 'registry_h
 # then collected and kept, not interpreted.
 PARSERS = ('prefetch', 'srum', 'amcache', 'mft', 'usn', 'evtx', 'browser_history', 'registry_values', 'task_xml',
            'remote_tool_logs', 'outlook_teams', 'deleted_files', 'security_products', 'live_response', 'm365_graph',
-           'evidence_import', 'tool_output_import')
+           'evidence_import', 'tool_output_import', 'usb_devices', 'network_list', 'wlan_profiles', 'rdp_client')
 STATUSES = ('proposed', 'fixture-tested', 'lab-validated', 'deprecated')
 SENSITIVITY = ('normal', 'restricted', 'private-content', 'secret')
 VOLATILITY = ('persistent', 'rotating', 'volatile')

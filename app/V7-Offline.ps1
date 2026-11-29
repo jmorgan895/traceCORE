@@ -92,6 +92,16 @@ function Invoke-OffCollect {
         $rel=$s.Path.Substring($Vol.TrimEnd('\').Length).TrimStart('\')
         [void](Copy-OffFile $s.Path (Join-Path $ev $rel) $man $s.Category)
     }
+    # 7.5: Wi-Fi profiles are not copied (they hold the network keys). Only name, SSID, security type and connection
+    # mode are written to wlan-profiles.json; the key is never read.
+    $wd=Join-Path $Vol 'ProgramData\Microsoft\Wlansvc\Profiles\Interfaces'
+    if((Test-Path -LiteralPath $wd) -and (Get-Command Get-TcWlanProfiles -ErrorAction SilentlyContinue)){
+        try{$wp=@(Get-TcWlanProfiles $wd);$wj=Join-Path $ev 'wlan-profiles.json'
+            [IO.File]::WriteAllText($wj,(ConvertTo-Json -Depth 4 -InputObject ([pscustomobject]@{Kind='traceCORE Wi-Fi profile names';Note='Network keys are not read or kept.';Source=$wd;Profiles=$wp})),(New-Object Text.UTF8Encoding $false))
+            $fi=Get-Item -LiteralPath $wj;$h=Get-OffSha $wj
+            $man.Add([pscustomobject]@{Category='Wi-Fi profile names (keys not read)';Source=$wd;Copy=$wj;Bytes=$fi.Length;CreatedUtc=$fi.CreationTimeUtc.ToString('o');ModifiedUtc=$fi.LastWriteTimeUtc.ToString('o');AccessedUtc='';SHA256=$h;CopyVerified=('extract of '+$wp.Count+' profile(s); the SHA-256 of each source file is in the extract')})
+        }catch{$man.Add([pscustomobject]@{Category='Wi-Fi profile names (keys not read)';Source=$wd;Copy='';Bytes=0;CreatedUtc='';ModifiedUtc='';AccessedUtc='';SHA256='';CopyVerified=('Not read: '+$_.Exception.Message)})}
+    }
     $man.ToArray() | Export-Csv -LiteralPath (Join-Path $Out 'evidence-manifest.csv') -NoTypeInformation -Encoding UTF8
     return $man.ToArray()
 }

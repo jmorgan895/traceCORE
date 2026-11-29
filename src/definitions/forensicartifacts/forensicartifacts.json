@@ -24027,44 +24027,6 @@
    "aliases": []
   },
   {
-   "id": "TC-WIN-FA-0179",
-   "version": "1.0.0",
-   "name": "Windows mounted devices",
-   "platform": "windows",
-   "source_type": "registry_key",
-   "selectors": [
-    {
-     "key": "HKEY_LOCAL_MACHINE\\System\\MountedDevices"
-    }
-   ],
-   "adapter": "registry_hive",
-   "parser": null,
-   "privilege": "admin",
-   "sensitivity": "normal",
-   "volatility": "persistent",
-   "categories": [
-    "devices"
-   ],
-   "profiles": [
-    "insider",
-    "ip-loss"
-   ],
-   "questions": [
-    "external-storage"
-   ],
-   "establishes": "Where this source is kept (Windows mounted devices). traceCORE keeps a copy; it does not interpret it yet.",
-   "limitations": "A location from ForensicArtifacts, not validated by traceCORE: paths and formats vary by version, and the presence of a file or key is not proof of an action.",
-   "validation": "proposed",
-   "fixtures": [],
-   "citations": [
-    "https://winreg-kb.readthedocs.io/en/latest/sources/system-keys/Mounted-devices.html"
-   ],
-   "origin": "ForensicArtifacts:WindowsMountedDevices@069e812",
-   "license": "Apache-2.0 (ForensicArtifacts project)",
-   "default_collect": false,
-   "aliases": []
-  },
-  {
    "id": "TC-WIN-FA-0180",
    "version": "1.0.0",
    "name": "Windows MSDTC attempts to load these DLLs on start",
@@ -26497,55 +26459,6 @@
    "fixtures": [],
    "citations": [],
    "origin": "ForensicArtifacts:WindowsSmsRouterInterceptStoreDatabaseFile@069e812",
-   "license": "Apache-2.0 (ForensicArtifacts project)",
-   "default_collect": false,
-   "aliases": []
-  },
-  {
-   "id": "TC-WIN-FA-0236",
-   "version": "1.0.0",
-   "name": "Windows setup API logs",
-   "platform": "windows",
-   "source_type": "file",
-   "selectors": [
-    {
-     "path": "%SystemRoot%/setupapi.log"
-    },
-    {
-     "path": "%SystemRoot%/inf/setupapi.app.log"
-    },
-    {
-     "path": "%SystemRoot%/inf/setupapi.dev.log"
-    },
-    {
-     "path": "%SystemRoot%/inf/setupapi.offline.log"
-    }
-   ],
-   "adapter": "file_copy",
-   "parser": null,
-   "privilege": "admin",
-   "sensitivity": "normal",
-   "volatility": "rotating",
-   "categories": [
-    "logs",
-    "devices"
-   ],
-   "profiles": [
-    "insider",
-    "ip-loss",
-    "triage"
-   ],
-   "questions": [
-    "external-storage"
-   ],
-   "establishes": "Where this source is kept (Windows setup API logs). traceCORE keeps a copy; it does not interpret it yet.",
-   "limitations": "A location from ForensicArtifacts, not validated by traceCORE: paths and formats vary by version, and the presence of a file or key is not proof of an action.",
-   "validation": "proposed",
-   "fixtures": [],
-   "citations": [
-    "https://forensics.wiki/setup_api_logs"
-   ],
-   "origin": "ForensicArtifacts:WindowsSetupApiLogs@069e812",
    "license": "Apache-2.0 (ForensicArtifacts project)",
    "default_collect": false,
    "aliases": []

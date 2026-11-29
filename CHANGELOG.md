@@ -10,6 +10,28 @@ release, which will be 7.5.0. The edition files stay at 7.3.0 until the 7.5.0 re
 - The interface can now also talk to a native window on macOS and Linux (a small transport addition; Windows is
   unchanged). This is groundwork: there is no macOS or Linux release yet.
 
+### 7.5 Phase B2: Windows registry copies read on any computer
+
+- **USB storage devices** (`V75-WinArtifacts.ps1`): each USB drive the computer saw, with its name, serial, first
+  install, last connection and last removal, the drive letter it got and which user accounts opened its volume
+  (SYSTEM `Enum\USBSTOR` and `MountedDevices`, `MountPoints2` in each NTUSER.DAT, and `setupapi.dev.log` when the
+  device has no install time). A connection does not show that files were copied; every record says so.
+- **Networks joined**: every Wi-Fi, wired and mobile network in the SOFTWARE `NetworkList`, first and last
+  connection, gateway MAC address and DNS suffix. Times there are the computer's local time: they are converted with
+  the time zone in its SYSTEM hive (or the case zone, with a note when that is missing).
+- **Saved Wi-Fi network names, never the passwords**: the offline examination no longer needs the profile files.
+  It writes `wlan-profiles.json` (name, SSID, security type, connection mode and the SHA-256 of each source file)
+  and lists it in the evidence manifest. The key is never read; a profile with a DTD is refused, not resolved.
+- **Remote Desktop client history**: computers each user connected to with Remote Desktop, the saved user name and
+  the most-recent list (NTUSER.DAT `Terminal Server Client`).
+- All four appear in the case timeline beside the 7.4 sources. They are read from copies with traceCORE's existing
+  registry reader (the one used for Amcache), so the same files can be examined on Windows, macOS or Linux. A hive
+  that was not closed cleanly is reported: its transaction logs are not applied, so the last minutes before the copy
+  may be missing.
+- Artifact definitions 2026.11.29 (716): five new traceCORE definitions, fixture-tested on new made-up Northwind
+  registry files (`fixtures/northwind/windows-artifacts/make_hives.py`). The two ForensicArtifacts entries they
+  replace (WindowsMountedDevices, WindowsSetupApiLogs) are now covered by them.
+
 ### 7.5 Phase B1: artifact definitions
 
 - **Artifact definitions** (`app/artifacts/artifacts-pack.json`): 713 definitions of where evidence is kept on

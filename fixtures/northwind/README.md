@@ -11,5 +11,6 @@ added here: tests and CI run only on this set.
 | `times-unknown.csv` | A source whose time zone is not known: its records must be held, never guessed |
 | `clock-skew.csv` | One logon seen by two sources whose clocks disagree by 7 minutes (kept for the unified timeline, phase 6) |
 | `csv-injection.csv` | Cell values that start with = + - @ and must open as plain text in Excel |
+| `windows-artifacts/make_hives.py` | Builds made-up SYSTEM, SOFTWARE and NTUSER.DAT hives, a setupapi.dev.log and Wi-Fi profiles (one with a made-up key that must never be read, one with a DTD that must be refused); MAC addresses use the documentation range 00-00-5E-00-53-xx. Checked by `dev/tests/winartifacts.ps1` |
 
 Expected results are in `expected.json`; `dev/tests/times.ps1` and `dev/tests/csvsafe.ps1` check them.
