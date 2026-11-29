@@ -154,6 +154,47 @@
       call('diagnostics').then(function (z) { self.say('Diagnostics saved: ' + (z && z.Name ? z.Name : String(z)) + ' in Reports (File Explorer shows it). Send this file for support; it has logs only, no evidence.'); }, function (e) { self.say(e.message); });
     }
     // ----- diagnostics (Phase 15a)
+    // ----- exchange packages (7.5 C2): verify (exVerify), add to a case (exAdd), export a run (exExport); nothing in a package is opened.
+    exRun(path) {
+      var self = this; this.setState({ exBusy: true, exErr: '' });
+      return call('exVerify', { Path: path }).then(function (r) { self.setState({ exBusy: false, exRes: r }); return r; }, function (e) { self.setState({ exBusy: false, exErr: e.message }); return null; });
+    }
+    exPick(kind) {
+      var self = this;
+      call(kind === 'zip' ? 'pickFile' : 'pickFolder', kind === 'zip' ? { Filter: 'Zip files (*.zip)|*.zip|All files (*.*)|*.*' } : {}).then(function (p) { if (p) { self.exRun(p); } }, function (e) { self.say(e.message); });
+    }
+    exVerifyPath(p) { super.go('verify', { exRes: null }); if (p) { this.exRun(p); } }
+    exSave() {
+      var self = this, x = this.state.exRes; if (!x) { return; }
+      call('pickFolder', {}).then(function (o) { if (!o) { return; } call('exSaveReport', { Path: x.Path, Out: o }).then(function (r) { self.say('Report saved: ' + r.Report); }, function (e) { self.say(e.message); }); }, function (e) { self.say(e.message); });
+    }
+    exAddFromVerify() { var x = this.state.exRes; if (x) { this.setState({ exDlg: { mode: 'add', res: x, caseName: x.OpenCase, matter: '', caseId: '' } }); } }
+    exAddPick(k) {
+      var self = this; if (!k) { return; }
+      call('pickFile', { Filter: 'Exchange package (*.zip; manifest.json)|*.zip;manifest.json|All files (*.*)|*.*' }).then(function (p) {
+        if (!p) { return; }
+        self.setState({ exDlg: { mode: 'add', res: null, caseName: k.name, matter: k.matter, caseId: k.caseId, busy: true } });
+        call('exVerify', { Path: p }).then(function (r) { self.setState({ exDlg: Object.assign({}, self.state.exDlg, { res: r, busy: false }) }); }, function (e) { self.setState({ exDlg: Object.assign({}, self.state.exDlg, { err: e.message, busy: false }) }); });
+      }, function (e) { self.say(e.message); });
+    }
+    exAddConfirm() {
+      var self = this, d = this.state.exDlg; if (!d || !d.res || d.busy) { return; }
+      this.setState({ exDlg: Object.assign({}, d, { busy: true, err: '' }) });
+      call('exAdd', { Path: d.res.Path, Matter: d.matter || '', Case: d.caseId || '' }).then(function (r) { self.setState({ exDlg: null }); if (r.Tree) { try { self.applyCases({ Json: r.Tree }); } catch (x) { self.loadCases(); } } self.say(r.Message); },
+        function (e) { self.setState({ exDlg: Object.assign({}, self.state.exDlg, { busy: false, err: e.message }) }); });
+    }
+    exExportOpen(r, k) {
+      var self = this; if (!r[3]) { return; }
+      this.setState({ exDlg: { mode: 'export', runName: r[0] + ' · ' + r[1], run: r[3], out: '', zip: true, size: '', matter: k.matter, caseId: k.caseId } });
+      call('exRunSize', { Run: r[3] }).then(function (z) { var d = self.state.exDlg; if (d && d.run === r[3]) { self.setState({ exDlg: Object.assign({}, d, { size: z.Files + ' files · ' + (z.Bytes / 1048576).toFixed(1) + ' MB' }) }); } }, function () {});
+    }
+    exPickOut() { var self = this; call('pickFolder', {}).then(function (o) { if (o) { self.setState({ exDlg: Object.assign({}, self.state.exDlg, { out: o }) }); } }, function (e) { self.say(e.message); }); }
+    exExportGo() {
+      var self = this, d = this.state.exDlg; if (!d || !d.out || d.busy) { return; }
+      this.setState({ exDlg: Object.assign({}, d, { busy: true, err: '' }) });
+      call('exExport', { Matter: d.matter, Case: d.caseId, Run: d.run, Out: d.out, Zip: d.zip !== false }).then(function (r) { self.setState({ exDlg: null }); if (r.Tree) { try { self.applyCases({ Json: r.Tree }); } catch (x) {} } self.say('Package written: ' + (r.Zip || r.Package) + ' (' + r.Files + ' files). The export is in the custody log.'); },
+        function (e) { self.setState({ exDlg: Object.assign({}, self.state.exDlg, { busy: false, err: e.message }) }); });
+    }
     // ----- artifact library (7.5 B3): the definitions pack in use, read from traceCORE (artifactsList, artifactsDef).
     alLoad() {
       var self = this;
@@ -722,7 +763,12 @@
             return { id: m.Slug + '/' + k.Id, caseId: k.Id, name: k.Name, kind: k.Kind, who: who, uses: list(k.Uses), inMatter: !!k.InMatterTimeline, computer: k.Computer || '', path: k.Path,
               consent: consent, rawConsent: co, findingsCount: k.FindingsCount || 0, custody: custody, chainOk: cu.Ok !== false, chainCount: cu.Count, chainProblem: cu.Problem || '', block: k.Block || '',
               versions: 'App ' + (v.App || '?') + ' · Email engine ' + (v.MailEngine || '?') + ' · Definitions ' + (v.Definitions || '?'),
-              runs: list(k.Runs).map(function (r) { return [r.Kind + (r.Linked ? ' (linked)' : '') + ' · ' + r.Name, r.When, r.Status || '', r.Path]; }) };
+              matter: m.Slug,
+              runs: list(k.Runs).map(function (r) {
+                var pk = r.Package;
+                if (pk) { return ['Exchange package · ' + ({ macos: 'macOS', linux: 'Linux', windows: 'Windows' }[pk.Os] || pk.Os), r.When, 'Verified at import · ' + pk.Files + ' files' + (pk.NotCollected ? ' · ' + pk.NotCollected + ' not collected' : ''), r.Path, pk, [pk.Device, pk.Account ? 'account ' + pk.Account : '', pk.Examiner ? 'collected by ' + pk.Examiner + (pk.Computer ? ' on ' + pk.Computer : '') : ''].filter(function (t) { return t; }).join(' · ')]; }
+                return [r.Kind + (r.Linked ? ' (linked)' : '') + ' · ' + r.Name, r.When, r.Status || '', r.Path];
+              }) };
           }) };
       };
       var self2 = this;

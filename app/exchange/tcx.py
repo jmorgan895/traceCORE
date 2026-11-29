@@ -282,7 +282,7 @@ class ZipSrc:
 def verify(path, here=None):
     here = here or os.path.dirname(os.path.abspath(__file__))
     r = {'Ok': False, 'Kind': '', 'Path': path, 'Problems': [], 'Files': 0, 'Bytes': 0, 'Checked': 0, 'Signed': 'not signed',
-         'ManifestSha256': '', 'PackageId': '', 'Source': None, 'Acquisition': None, 'CustodyEntries': 0}
+         'ManifestSha256': '', 'PackageId': '', 'Source': None, 'Acquisition': None, 'CustodyEntries': 0, 'Coverage': []}
     prob = lambda code, item, text: r['Problems'].append({'Code': code, 'Item': item, 'Text': text})
     try:
         if os.path.isdir(path):
@@ -324,6 +324,7 @@ def verify(path, here=None):
     if r['Problems'] and any(x['Code'] == 'bad-manifest' for x in r['Problems']):
         return _done(r)
     r['PackageId'] = m['PackageId']; r['Source'] = m['Source']; r['Acquisition'] = m['Acquisition']
+    r['Coverage'] = [c for c in m.get('Coverage', []) if isinstance(c, dict) and c.get('Status') != 'collected'][:100]
     listed, total = {}, 0
     for f in m['Files']:
         rel = f.get('Path', '')

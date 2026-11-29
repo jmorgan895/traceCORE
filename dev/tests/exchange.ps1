@@ -103,6 +103,27 @@ $oc2=Get-TcOpenCase;$i2=Import-TcPackage $oc2.CaseObj.Path ([string]$x.Zip)
 $b2=(Invoke-UiTimelineBuild ([pscustomobject]@{Matter=$ms;Case=$oc2.Case})).Json | ConvertFrom-Json;$p2=@(@($b2.Runs)[0].Parts)
 function PC($ps,[string]$n){$y=@($ps | Where-Object {$_.Part -like $n});if($y.Count){return [string]$y[0].Records};return 'none'}
 Check ((PC $p2 'Files created, renamed*') -eq (PC $p1 'Files created, renamed*') -and (PC $p2 'Programs Windows recorded*') -eq (PC $p1 'Programs Windows recorded*') -and (PC $p2 'Programs Windows recorded*') -eq '4') ('the packaged run gives the same timeline records after the round trip (USN '+(PC $p2 'Files created, renamed*')+', Amcache '+(PC $p2 'Programs Windows recorded*')+')')
+
+# the window commands (C2)
+function Get-UiCasesJson {return [pscustomobject]@{Json=(ConvertTo-Json -InputObject (Get-UiCasesTree) -Depth 12 -Compress)}}
+$wv=Invoke-UiExVerify ([pscustomobject]@{Path=(Join-Path $lnx 'manifest.json')})
+Check ($wv.Result.Ok -and $wv.Name -eq 'linux-pkg' -and $wv.OpenCase -eq 'REVIEW-COPY') 'Verify evidence accepts a package chosen by its manifest.json and names the open case'
+$ms3=(Get-TcMatterDirs)[0].Name
+$wa=Invoke-UiExAdd ([pscustomobject]@{Path=([string]$x.Zip);Matter=$ms3;Case='WORKSTATION-01'})
+Check ($wa.Message -like 'Package added to WORKSTATION-01*' -and $wa.Tree -match 'Exchange package') 'Add exchange package adds to the case shown (not only the open one) and returns the refreshed cases'
+$e=$null;try{[void](Invoke-UiExAdd ([pscustomobject]@{Path=([string]$x.Zip);Matter=$ms3;Case='WORKSTATION-01'}))}catch{$e=$_.Exception.Message};Check ($e -like '*already in the case*') 'adding it again from the window is refused'
+$t=(Get-UiCasesTree);$k=@(@($t.Matters)[0].Cases | Where-Object {$_.Name -eq 'WORKSTATION-01'})[0];$pk=@($k.Runs | Where-Object {$null -ne $_.Package -and [string]$_.Package.Os -eq 'macos'})
+Check ($pk.Count -eq 1 -and $pk[0].Package.Device -eq 'Northwind-MBP' -and $pk[0].Package.Files -eq 4 -and $pk[0].Package.NotCollected -eq 2 -and $pk[0].Status -eq 'Verified at import') 'the case list shows each package with its source computer, files and what was not collected'
+$o2=Join-Path $w 'export2';[void](New-Item -ItemType Directory -Path $o2)
+$e=$null;try{[void](Invoke-UiExExport ([pscustomobject]@{Matter=$ms3;Case='WORKSTATION-01';Run=$mac;Out=$o2}))}catch{$e=$_.Exception.Message};Check ($e -like 'Only runs in this case*') 'export refuses a folder that is not a run of the case'
+$wx=Invoke-UiExExport ([pscustomobject]@{Matter=$ms3;Case='WORKSTATION-01';Run=$run;Out=$o2;Zip=$false});Check ($wx.Files -gt 0 -and -not $wx.Zip -and (Test-TcPackage $wx.Package).Ok) 'Export as package writes a verified package (zip off)'
+$sz=Invoke-UiExRunSize ([pscustomobject]@{Run=$run});Check ($sz.Files -eq $wx.Files) 'the export dialog counts the same files the package holds'
+$sr=Invoke-UiExSaveReport ([pscustomobject]@{Path=(Join-Path $bz 'traversal.zip');Out=$o2});$txt=[IO.File]::ReadAllText($sr.Report)
+Check ($txt -match 'NOT VERIFIED' -and $txt -match 'escaped.txt' -and $txt -match 'does not show who sealed it') 'Save report writes the plain-language check'
+$bs=[IO.File]::ReadAllText((Join-Path $app 'UI-Bridge.ps1'))
+Check (@('exVerify','exAdd','exExport','exRunSize','exSaveReport' | Where-Object {$bs -notmatch ([regex]::Escape($_)+'=\{param\(\$a\) Invoke-UiEx')}).Count -eq 0) 'the window can verify, add, export, size and save reports'
+$ui=Join-Path $app 'ui';if(Test-Path -LiteralPath $ui){$aj=[IO.File]::ReadAllText((Join-Path $ui 'app.js'));$pj=[IO.File]::ReadAllText((Join-Path $ui 'proto.js'));$ix=[IO.File]::ReadAllText((Join-Path $ui 'index.html'))
+  Check ($aj -match "call\('exAdd'" -and $aj -match "call\('exExport'" -and $pj -match "navItem\('Verify evidence', 'verify', 'verify'\)" -and $ix -match 'Add exchange package' -and $ix -match 'Adding to a case is not offered|exV.foot') 'Verify evidence is in the menu; Cases has Add exchange package and Export as package'}
   [void](Invoke-UiCaseClose)
 }finally{
   if($null -ne $keep){[IO.File]::WriteAllText($cfgp,$keep)}else{Remove-Item -LiteralPath $cfgp -Force -ErrorAction SilentlyContinue}

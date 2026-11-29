@@ -197,7 +197,10 @@ function Get-TcCaseRuns {
             $kind=$(if($sub -eq 'email'){'Email check'}elseif($sub -eq 'm365'){'Microsoft 365 collection'}elseif(Test-Path -LiteralPath (Join-Path $f.FullName 'manifest.json')){'Exchange package'}else{'Incident trace'});$status='';$name=$f.Name
             if($sub -eq 'email'){$rj=Join-Path $f.FullName 'report.json';if(Test-Path -LiteralPath $rj){try{$j=[IO.File]::ReadAllText($rj,[Text.Encoding]::UTF8) | ConvertFrom-Json;$name=[string]$j.Message.Subject;$status=[string]$j.Verdict.Label}catch{}}}
             else{$res=Join-Path $f.FullName 'result.json';if(Test-Path -LiteralPath $res){try{$status=[string](([IO.File]::ReadAllText($res) | ConvertFrom-Json).Status)}catch{}}}
-            $out.Add([pscustomobject]@{Kind=$kind;Name=$name;When=$f.LastWriteTime.ToString('d MMM yyyy HH:mm');Status=$status;Path=$f.FullName;Linked=$false})
+            $pk=$null;if($kind -eq 'Exchange package'){try{$mj=[IO.File]::ReadAllText((Join-Path $f.FullName 'manifest.json')) | ConvertFrom-Json;$skip=@(@($mj.Coverage) | Where-Object {$null -ne $_ -and [string]$_.Status -ne 'collected'}).Count
+                $pk=[pscustomobject]@{Os=[string]$mj.Source.Os;Device=[string]$mj.Source.Device;Account=[string]$mj.Source.Account;Examiner=[string]$mj.Acquisition.Examiner;Computer=[string]$mj.Acquisition.Computer;Files=@($mj.Files).Count;NotCollected=$skip}
+                $status='Verified at import';$name=[string]$mj.Source.Device}catch{}}
+            $out.Add([pscustomobject]@{Kind=$kind;Name=$name;When=$f.LastWriteTime.ToString('d MMM yyyy HH:mm');Status=$status;Path=$f.FullName;Linked=$false;Package=$pk})
         }
     }
     return $out.ToArray()

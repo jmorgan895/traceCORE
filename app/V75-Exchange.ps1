@@ -135,3 +135,53 @@ function Export-TcRunPackage {
         return $r
     }finally{Remove-Item -LiteralPath $mf -Force -ErrorAction SilentlyContinue}
 }
+
+# ---------------------------------------------------------------- 7.5 C2: the window (Verify evidence, add and export in Cases)
+function Get-TcxText {
+    # The verifier's plain-language report (for Save report).
+    param([string]$Path)
+    $py=Get-TcPython;$tool=Join-Path (Join-Path (Get-TcxRoot) 'exchange') 'tcx.py'
+    $o=& $py -B -s -I $tool verify ((Resolve-Path -LiteralPath $Path).ProviderPath) --text 2>$null
+    return ((@($o) | Select-Object -SkipLast 1) -join "`r`n")
+}
+function Get-TcxCaseDir {
+    # The case a window command acts on: the case folder named by the window (Matter + Case), else the open case.
+    param($A)
+    $m=[string](Get-TcCaseProp $A 'Matter' '');$c=[string](Get-TcCaseProp $A 'Case' '')
+    if($m -and $c){return (Get-TcCaseObj $m $c)}
+    $oc=Get-TcOpenCase;if($null -eq $oc){throw 'Open a case first.'};return $oc.CaseObj
+}
+function Invoke-UiExVerify {
+    param($A)
+    $p=[string](Get-TcCaseProp $A 'Path' '');if((Split-Path $p -Leaf) -ieq 'manifest.json'){$p=Split-Path $p -Parent}   # a folder package chosen by its manifest
+    $v=Test-TcPackage $p
+    $oc=$null;try{$oc=Get-TcOpenCase}catch{}
+    return [pscustomobject]@{Result=$v;Name=(Split-Path $p -Leaf);Path=$p;OpenCase=$(if($null -ne $oc){[string]$oc.Case}else{''});OpenMatter=$(if($null -ne $oc){[string]$oc.Matter}else{''})}
+}
+function Invoke-UiExAdd {
+    param($A)
+    $c=Get-TcxCaseDir $A;$r=Import-TcPackage $c.Path ([string](Get-TcCaseProp $A 'Path' ''))
+    return [pscustomobject]@{Folder=[string]$r.Folder;Message=('Package added to '+[string]$c.Name+' and checked again there.');Tree=(Get-UiCasesJson).Json}
+}
+function Invoke-UiExExport {
+    param($A)
+    $c=Get-TcxCaseDir $A;$run=[string](Get-TcCaseProp $A 'Run' '');$out=[string](Get-TcCaseProp $A 'Out' '')
+    $runs=(Resolve-Path -LiteralPath (Join-Path $c.Path 'runs')).ProviderPath;$rp=(Resolve-Path -LiteralPath $run).ProviderPath
+    if(-not $rp.StartsWith($runs+[IO.Path]::DirectorySeparatorChar,[StringComparison]::OrdinalIgnoreCase)){throw 'Only runs in this case can be exported.'}
+    if(-not $out -or -not (Test-Path -LiteralPath $out)){throw 'Choose a folder to save the package in.'}
+    $r=Export-TcRunPackage $c $rp $out -Zip:([bool](Get-TcCaseProp $A 'Zip' $true))
+    return [pscustomobject]@{Package=[string]$r.Package;Zip=[string]$r.Zip;Files=[int]$r.Files;ManifestSha256=[string]$r.ManifestSha256;Tree=(Get-UiCasesJson).Json}
+}
+function Invoke-UiExRunSize {
+    param($A)
+    $f=@(Get-ChildItem -LiteralPath ([string](Get-TcCaseProp $A 'Run' '')) -Recurse -File -Force -ErrorAction SilentlyContinue)
+    return [pscustomobject]@{Files=$f.Count;Bytes=[long](($f | Measure-Object Length -Sum).Sum)}
+}
+function Invoke-UiExSaveReport {
+    param($A)
+    $p=[string](Get-TcCaseProp $A 'Path' '');$out=[string](Get-TcCaseProp $A 'Out' '')
+    if(-not $out -or -not (Test-Path -LiteralPath $out)){throw 'Choose a folder for the report.'}
+    $f=Join-Path $out ('verify-'+((Split-Path $p -Leaf) -replace '[^A-Za-z0-9._-]','_')+'-'+(Get-Date).ToString('yyyyMMdd-HHmmss')+'.txt')
+    [IO.File]::WriteAllText($f,('traceCORE evidence check, '+(Get-Date).ToUniversalTime().ToString('yyyy-MM-dd HH:mm:ss')+' UTC on '+$env:COMPUTERNAME+"`r`n`r`n"+(Get-TcxText $p)+"`r`n"),(New-Object Text.UTF8Encoding $false))
+    return [pscustomobject]@{Report=$f}
+}

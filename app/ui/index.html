@@ -2620,9 +2620,9 @@
                 <sc-if value="{{cmCaseNoUses}}" hint-placeholder-val="{{ false }}"><div style="padding: 12px 20px; border-top: 1px solid #f0f0f3; font-size: 13px; color: #636366;">This case is not compared with any other data.</div></sc-if>
               </section>
               <section style="flex: none; background: #ffffff; border-radius: 16px; padding: 6px 0;">
-                <h3 style="margin: 0; padding: 12px 20px 8px; font-size: 13px; font-weight: 600; color: #3c3c43;">RUNS IN THIS CASE</h3>
+                <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 20px 4px;"><h3 style="margin: 0; font-size: 13px; font-weight: 600; color: #3c3c43;">RUNS AND PACKAGES IN THIS CASE</h3><button onClick="{{cmAddPkg}}" style="min-height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid #c6c6c8; background: #ffffff; font-weight: 600; min-height: 36px;">Add exchange package…</button></div>
                 <sc-for list="{{cmCaseRuns}}" as="cr" hint-placeholder-count="2">
-                  <button onClick="{{cr.open}}" style="width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) 170px 240px; gap: 12px; align-items: center; min-height: 46px; padding: 4px 20px; border: 0; border-top: 1px solid #f0f0f3; background: transparent; text-align: left; font-size: 14px;"><span style="font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">{{cr.what}}</span><span style="color: #3c3c43;">{{cr.when}}</span><span style="color: #636366; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">{{cr.state}}</span></button>
+                  <div style="display: flex; align-items: center; gap: 8px; padding-right: 14px; border-top: 1px solid #f0f0f3;"><button onClick="{{cr.open}}" style="flex: 1; min-width: 0; display: grid; grid-template-columns: minmax(0, 1.3fr) 140px minmax(0, 1fr); gap: 12px; align-items: center; min-height: 46px; padding: 6px 6px 6px 20px; border: 0; background: transparent; text-align: left; font-size: 14px;"><span style="display: flex; flex-direction: column; min-width: 0;"><span style="font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">{{cr.what}}</span><sc-if value="{{cr.hasSub}}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; color: #636366; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">{{cr.sub}}</span></sc-if></span><span style="color: #3c3c43;">{{cr.when}}</span><span style="{{cr.stateStyle}}">{{cr.state}}</span></button><sc-if value="{{cr.hasAct}}" hint-placeholder-val="{{ false }}"><button onClick="{{cr.act}}" style="min-height: 44px; padding: 0 16px; border-radius: 999px; border: 0; background: transparent; color: #0a6cdb; font-weight: 600; min-height: 36px; white-space: nowrap;">{{cr.actLabel}}</button></sc-if></div>
                 </sc-for>
                 <sc-if value="{{cmCaseNoRuns}}" hint-placeholder-val="{{ false }}"><div style="padding: 12px 20px; border-top: 1px solid #f0f0f3; font-size: 13px; color: #636366;">No runs yet. Open the case, then run an incident trace or an email check.</div></sc-if>
               </section>
@@ -2724,6 +2724,67 @@
               <div style="padding: 12px 18px; font-size: 12px; line-height: 17px; color: #636366;">Definitions are data: they say where evidence is and how it may be read. They never run programs. Cite a definition by its ID and the pack version.</div>
             </sc-if>
           </section>
+        </div>
+      </sc-if>
+      <sc-if value="{{isVerify}}" hint-placeholder-val="{{ false }}">
+        <div style="display: flex; flex-direction: column; gap: 16px; max-width: 1100px;">
+          <div style="display: flex; flex-direction: column; gap: 4px;">
+            <h1 style="margin: 0; font-size: 28px; line-height: 34px; font-weight: 700;">Verify evidence</h1>
+            <p style="margin: 0; color: #3c3c43;">Check an exchange package (folder or zip) or an evidence pack. Nothing in it is opened or run, and nothing is changed.</p>
+          </div>
+          <section style="background: #ffffff; border-radius: 18px; padding: 24px; display: flex; flex-direction: column; gap: 16px; box-sizing: border-box; padding: 16px 20px;">
+            <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center;">
+              <button onClick="{{exPickFolder}}" style="min-height: 44px; padding: 0 22px; border-radius: 999px; border: 0; background: #0a6cdb; color: #ffffff; font-weight: 600;">Choose a folder…</button>
+              <button onClick="{{exPickZip}}" style="min-height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid #c6c6c8; background: #ffffff; font-weight: 600;">Choose a zip…</button>
+              <span style="font-size: 13px; color: #636366; overflow-wrap: anywhere;">{{exLast}}</span>
+            </div>
+          </section>
+          <sc-if value="{{exBusy}}" hint-placeholder-val="{{ false }}"><div style="padding: 12px 16px; border-radius: 14px; background: #e8f1fc; color: #0b3d75;">Checking every file…</div></sc-if>
+          <sc-if value="{{exHasErr}}" hint-placeholder-val="{{ false }}"><div style="padding: 12px 16px; border-radius: 14px; background: #fbebeb; color: #7a1d15;">{{exErr}}</div></sc-if>
+          <sc-if value="{{exHas}}" hint-placeholder-val="{{ true }}">
+            <div style="{{exV.bannerStyle}}"><span style="font-size: 20px; line-height: 24px;">{{exV.icon}}</span><span style="display: flex; flex-direction: column; gap: 2px;"><span style="font-size: 18px; line-height: 24px; font-weight: 700;">{{exV.title}}</span><span>{{exV.sub}}</span></span></div>
+            <section style="background: #ffffff; border-radius: 18px; padding: 24px; display: flex; flex-direction: column; gap: 16px; box-sizing: border-box; padding: 8px 20px 16px; gap: 0;">
+              <sc-for list="{{exV.rows}}" as="xr" hint-placeholder-count="5"><div style="display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 12px; padding: 9px 0; border-bottom: 1px solid #f0f0f3; font-size: 13px; line-height: 18px;"><span style="color: #636366;">{{xr.k}}</span><span style="{{xr.style}}">{{xr.v}}</span></div></sc-for>
+              <sc-if value="{{exV.hasProblems}}" hint-placeholder-val="{{ false }}">
+                <h3 style="margin: 14px 0 4px; font-size: 13px; font-weight: 600; letter-spacing: 0.04em; color: #636366;">PROBLEMS</h3>
+                <sc-for list="{{exV.problems}}" as="xp" hint-placeholder-count="2"><div style="display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 10px; padding: 9px 0; border-bottom: 1px solid #f0f0f3; font-size: 13px; line-height: 18px;"><span style="{{xp.chip}}">{{xp.label}}</span><span style="display: flex; flex-direction: column;"><b style="font: 600 12px/17px ui-monospace, Consolas, monospace; overflow-wrap: anywhere;">{{xp.item}}</b><span>{{xp.text}}</span></span></div></sc-for>
+                <sc-if value="{{exV.moreProblems}}" hint-placeholder-val="{{ false }}"><span style="padding-top: 8px; font-size: 13px; color: #636366;">{{exV.moreText}}</span></sc-if>
+              </sc-if>
+              <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding-top: 14px;">
+                <sc-if value="{{exV.canAdd}}" hint-placeholder-val="{{ true }}"><button onClick="{{exAddFromVerify}}" style="min-height: 44px; padding: 0 22px; border-radius: 999px; border: 0; background: #0a6cdb; color: #ffffff; font-weight: 600;">{{exV.addLabel}}</button></sc-if>
+                <button onClick="{{exSave}}" style="min-height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid #c6c6c8; background: #ffffff; font-weight: 600;">Save report…</button>
+                <span style="font-size: 12px; line-height: 17px; color: #636366;">{{exV.foot}}</span>
+              </div>
+            </section>
+          </sc-if>
+        </div>
+      </sc-if>
+      <sc-if value="{{exDlgOn}}" hint-placeholder-val="{{ false }}">
+        <div role="dialog" aria-modal="true" aria-label="{{exDlgKind}}" style="position: fixed; inset: 0; z-index: 50; background: rgba(0, 0, 0, 0.28); display: flex; align-items: center; justify-content: center; padding: 20px;">
+          <div style="width: 640px; max-width: 100%; max-height: 90vh; overflow-y: auto; background: #ffffff; border-radius: 18px; padding: 22px 24px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 18px 50px rgba(0, 0, 0, 0.25);">
+            <span style="font-size: 12px; font-weight: 600; letter-spacing: 0.04em; color: #636366;">{{exDlgKind}}</span>
+            <span style="font-size: 18px; line-height: 24px; font-weight: 700; overflow-wrap: anywhere;">{{exDlgTitle}}</span>
+            <sc-if value="{{exDlgIsAdd}}" hint-placeholder-val="{{ true }}">
+              <div style="{{exD.bannerStyle}}"><span>{{exD.icon}}</span><span style="display: flex; flex-direction: column; gap: 2px;"><b>{{exD.title}}</b><span>{{exD.sub}}</span></span></div>
+              <div style="display: flex; flex-direction: column;"><sc-for list="{{exD.rows}}" as="xr" hint-placeholder-count="5"><div style="display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 12px; padding: 8px 0; border-bottom: 1px solid #f0f0f3; font-size: 13px; line-height: 18px;"><span style="color: #636366;">{{xr.k}}</span><span style="{{xr.style}}">{{xr.v}}</span></div></sc-for></div>
+              <sc-if value="{{exD.hasProblems}}" hint-placeholder-val="{{ false }}"><sc-for list="{{exD.problems}}" as="xp" hint-placeholder-count="2"><div style="display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 10px; padding: 6px 0; font-size: 13px;"><span style="{{xp.chip}}">{{xp.label}}</span><span><b style="font: 600 12px/17px ui-monospace, Consolas, monospace; overflow-wrap: anywhere;">{{xp.item}}</b> {{xp.text}}</span></div></sc-for></sc-if>
+              <span style="font-size: 12px; line-height: 17px; color: #636366;">{{exDlgNote}}</span>
+            </sc-if>
+            <sc-if value="{{exDlgIsExport}}" hint-placeholder-val="{{ false }}">
+              <span style="font-size: 14px; line-height: 20px;">Makes an exchange package of this run so it can be reviewed on another computer (Windows, Mac or Linux). The run in the case is not changed.</span>
+              <div style="display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 10px 12px; align-items: center; font-size: 13px;">
+                <span style="color: #636366;">Save to</span><span style="display: flex; gap: 8px; align-items: center; overflow-wrap: anywhere;">{{exOut}}<button onClick="{{exPickOut}}" style="min-height: 44px; padding: 0 16px; border-radius: 999px; border: 0; background: transparent; color: #0a6cdb; font-weight: 600; min-height: 32px;">Change…</button></span>
+                <span style="color: #636366;">Also make one zip file</span><label style="display: flex; gap: 8px; align-items: center;"><input type="checkbox" checked="{{exZip}}" onChange="{{exFlipZip}}" style="width: 18px; height: 18px; accent-color: #0a6cdb; flex: none; margin: 1px 0 0;">Yes, for sending</label>
+                <span style="color: #636366;">Files</span><span>{{exRunSize}}</span>
+              </div>
+              <span style="font-size: 12px; line-height: 17px; color: #636366;">The export is written to the case custody log with the package's manifest fingerprint.</span>
+            </sc-if>
+            <sc-if value="{{exDlgHasErr}}" hint-placeholder-val="{{ false }}"><div style="padding: 10px 12px; border-radius: 12px; background: #fbebeb; color: #7a1d15; font-size: 13px;">{{exDlgErr}}</div></sc-if>
+            <div style="display: flex; gap: 10px; justify-content: flex-end;">
+              <button onClick="{{exDlgCancel}}" style="min-height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid #c6c6c8; background: #ffffff; font-weight: 600;">{{exDlgCancelLabel}}</button>
+              <sc-if value="{{exDlgCanGo}}" hint-placeholder-val="{{ true }}"><button onClick="{{exDlgGo}}" style="min-height: 44px; padding: 0 22px; border-radius: 999px; border: 0; background: #0a6cdb; color: #ffffff; font-weight: 600;" disabled="{{exDlgBusy}}">{{exDlgGoLabel}}</button></sc-if>
+            </div>
+          </div>
         </div>
       </sc-if>
       <sc-if value="{{isDiag}}" hint-placeholder-val="{{ false }}">

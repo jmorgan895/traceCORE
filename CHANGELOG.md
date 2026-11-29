@@ -10,6 +10,17 @@ release, which will be 7.5.0. The edition files stay at 7.3.0 until the 7.5.0 re
 - The interface can now also talk to a native window on macOS and Linux (a small transport addition; Windows is
   unchanged). This is groundwork: there is no macOS or Linux release yet.
 
+### 7.5 Phase C2: exchange screens
+
+- **Verify evidence** (More › Verify evidence): choose a package folder, a zip or an evidence pack; see "Verified" or
+  "Not verified" with every problem in plain words, where the package came from, who collected it, when, the scope,
+  what was not collected and why, the manifest fingerprint, signature and custody state. Save the report as text.
+  "Add to open case" is offered only for a package that verifies.
+- **Cases**: the run list is now "Runs and packages". "Add exchange package…" (choose the zip or the package's
+  manifest.json) checks the package and shows the same summary before anything is copied. Packages show their source
+  computer, account, collector and how many sources were not collected, with "Verify again". Incident traces have
+  "Export as package…" (choose a folder, optionally one zip; file count and size shown first).
+
 ### 7.5 Phase C1: portable evidence exchange and verifier (engine)
 
 - **Exchange packages** (`app/exchange/tcx.py`, format in `docs/EXCHANGE.md`): a folder, optionally zipped, with
