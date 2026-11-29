@@ -8,8 +8,19 @@ var AL_SAMPLE = {"info":{"Version":"2026.11.29","Count":716,"ContentSha256":"8af
 function alSel(x) { if (!x) { return ''; } return x.path || x.key || x.query || x.what || (x.channel ? x.channel + (x.event_ids && x.event_ids.length ? ' ' + x.event_ids.join(', ') : '') : ''); }
 // Exchange screens sample (7.5 C2): real verifier output for the made-up Northwind macOS package, intact and damaged.
 var EX_SAMPLE = {"ok":{"Result":{"Ok":true,"Kind":"exchange package","Path":"E:\\Exchange\\mac-pkg","Problems":[],"Files":4,"Bytes":565,"Checked":4,"Signed":"not signed","ManifestSha256":"b9b650ec3b11aa8acf072c4e8ef470125d180b8ae7b10bbf1b36ee850cdc546a","PackageId":"3ec33f99-380b-4fa7-87da-e0cfe70ee221","Source":{"Os":"macos","OsVersion":"15.1","Device":"Northwind-MBP","Volume":"Macintosh HD - Data","Account":"sam"},"Acquisition":{"Os":"macos","Computer":"NW-EXAMINER-MAC","Examiner":"tech1 (made up)","StartUtc":"2026-11-25 19:00:00 UTC","EndUtc":"2026-11-25 19:04:10 UTC","Method":"live collection, read-only","Scope":"system and user logs for sam","TargetChanges":"none","Errors":["Unified log: 2 of 3 predicates returned no data (logging off for those)"]},"CustodyEntries":4,"Coverage":[{"Definition":"TC-MAC-FA-0046","Status":"denied","Why":"Full Disk Access not granted"},{"Definition":"TC-MAC-FA-0007","Status":"absent","Why":"no Office installed"}]},"Name":"mac-pkg","Path":"E:\\Exchange\\mac-pkg","OpenCase":"WORKSTATION-01","OpenMatter":"Northwind-Shelters_Wire-fraud"},"bad":{"Result":{"Ok":false,"Kind":"exchange package","Path":"E:\\Exchange\\mac-bad","Problems":[{"Code":"changed","Item":"files/var/log/install.log","Text":"size is 98, manifest says 97"},{"Code":"extra","Item":"files/planted.exe","Text":"in the package but not in the manifest"}],"Files":4,"Bytes":565,"Checked":3,"Signed":"not signed","ManifestSha256":"b9b650ec3b11aa8acf072c4e8ef470125d180b8ae7b10bbf1b36ee850cdc546a","PackageId":"3ec33f99-380b-4fa7-87da-e0cfe70ee221","Source":{"Os":"macos","OsVersion":"15.1","Device":"Northwind-MBP","Volume":"Macintosh HD - Data","Account":"sam"},"Acquisition":{"Os":"macos","Computer":"NW-EXAMINER-MAC","Examiner":"tech1 (made up)","StartUtc":"2026-11-25 19:00:00 UTC","EndUtc":"2026-11-25 19:04:10 UTC","Method":"live collection, read-only","Scope":"system and user logs for sam","TargetChanges":"none","Errors":["Unified log: 2 of 3 predicates returned no data (logging off for those)"]},"CustodyEntries":4,"Coverage":[{"Definition":"TC-MAC-FA-0046","Status":"denied","Why":"Full Disk Access not granted"},{"Definition":"TC-MAC-FA-0007","Status":"absent","Why":"no Office installed"}]},"Name":"mac-bad","Path":"E:\\Exchange\\mac-bad","OpenCase":"WORKSTATION-01","OpenMatter":""}};
+var CL_SAMPLE = {
+  setup: { Os: 'macos', HasCase: true, HasCollector: true, Profiles: [{ Id: 'triage', Name: 'Triage' }, { Id: 'wire-fraud', Name: 'Wire fraud' }, { Id: 'bec', Name: 'Business email compromise' }, { Id: 'remote-access', Name: 'Remote access' }], Profile: 'wire-fraud',
+    Matter: 'wire-fraud', Case: 'northwind-mbp', CaseName: 'NORTHWIND-MBP', MatterName: 'Wire fraud', Client: 'Northwind Shelters', Users: [{ Name: 'sam', Me: true }, { Name: 'admin', Me: false }], Me: 'sam', Examiner: 'tech1',
+    Authority: 'by Northwind Shelters (client engagement letter), 25 Nov 2026', Sources: 38, Definitions: '2026.11.29.3', Plan: [{ Id: 'TC-MAC-NET-0001', Name: 'Downloads quarantine database' }, { Id: 'TC-MAC-BRW-0001', Name: 'Safari history' }],
+    FullDiskAccess: 'no', FdaOff: true, Admin: true, IsRoot: false, CanPrompt: true, OnTarget: false, FreeGB: 98, OsVersion: '15.1', Computer: 'Northwind-MBP' },
+  status: { Run: 'x', State: 'running', Count: 38, Done: 22, Current: 'Install log', Stage: 'files', Seconds: 100, Stopping: false, Profile: 'Wire fraud', Users: ['sam'], LogDays: 7, Admin: true, Live: true,
+    Recent: [{ Name: 'Downloads quarantine database', Status: 'collected' }, { Name: 'Chrome history', Status: 'collected' }, { Name: 'Safari history', Status: 'denied' }, { Name: 'Launch agents and daemons', Status: 'collected' }, { Name: 'Install log', Status: 'running' }] },
+  result: { Files: 412, MB: 118, ManifestSha256: 'b9b650ec3b11aa8acf072c4e8ef470125d180b8ae7b10bbf1b36ee850cdc546a', CaseName: 'NORTHWIND-MBP', Os: 'macos', FdaDenied: true, Counts: { collected: 27, partial: 2, denied: 3, absent: 5, skipped: 1, failed: 0 },
+    Denied: [{ Name: 'Safari history' }, { Name: 'Privacy permission databases (TCC)' }, { Name: 'Messages' }], Partial: [{ Name: 'System log', Why: 'a fixed filter over 7 days, not the whole log' }, { Name: 'Chrome history', Why: 'copied while in use; not atomic' }] }
+};
 var ICONS = {
   verify: 'M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6zM8.5 12l2.5 2.5 4.5-5',
+  collect: 'M12 3v12M7 10l5 5 5-5M4 19h16',
   library: 'M4 4h5v16H4zM10 4h4v16h-4zM15.5 4.5l4-1 3.2 15.5-4 1z',
   home: 'M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z',
   health: 'M22 12h-4l-3 9L9 3l-3 9H2',
@@ -918,6 +929,13 @@ class Component extends DCLogic {
   }
   raOpen(m, k) { this.go('remote', { raSel: 'sc2', raRec: '' }); }
   tlOpen(m, k) { this.go('timeline', { tlSel: 't7', tlPage: 1 }); }
+  // ----- collect from this computer (7.5 F2). The prototype shows sample states; the app calls traceCORE.
+  clLoad() { this.setState({ clView: 'setup', clSetup: CL_SAMPLE.setup }); }
+  clStartRun() { this.setState({ clView: 'running', clStatus: CL_SAMPLE.status }); }
+  clStopRun() { this.setState({ clView: 'done', clResult: CL_SAMPLE.result }); }
+  clAgainRun() { this.setState({ clView: 'setup', clResult: null, clStatus: null }); }
+  clPrivacy() { this.setState({ toast: 'System Settings opens at Full Disk Access (prototype).' }); }
+  clFolder() { this.setState({ toast: 'The package folder opens (prototype).' }); }
   // ----- exchange packages (7.5 C2). The prototype shows real verifier output for the made-up Northwind package; the app calls traceCORE.
   exPick(kind) { this.setState({ exRes: kind === 'zip' ? EX_SAMPLE.bad : EX_SAMPLE.ok, exErr: '' }); }
   exVerifyPath(p) { this.go('verify', { exRes: EX_SAMPLE.ok, exErr: '' }); }
@@ -1027,14 +1045,14 @@ class Component extends DCLogic {
     var capSys = capOs ? capOs.OsName + (capOs.OsVersion && capOs.Os === 'macos' ? ' ' + capOs.OsVersion.replace(/ \(.*$/, '') : (capOs.OsVersion ? ' (' + capOs.OsVersion + ')' : '')) + (capOs.ArchText ? (capOs.Os === 'macos' ? ' (' + capOs.ArchText + ')' : ', ' + capOs.ArchText) : '') : '';
     var navMain = [
       navItem('Home', 'home', 'home'), navItem('Cases', 'cases', 'cases'), navItem('IT health check', 'health', 'health'), navItem('Usage timeline', 'usage', 'usage'),
-      navItem('Evidence timeline', 'evidence', 'evidence'), navItem('Case timeline', 'caseT', 'case'), navItem('Incident trace', 'fraud', 'fraud'),
+      navItem('Evidence timeline', 'evidence', 'evidence'), navItem('Case timeline', 'caseT', 'case')].concat(capOs && capOs.Collect ? [navItem('Collect from this computer', 'collect', 'collect')] : []).concat([navItem('Incident trace', 'fraud', 'fraud'),
       navItem('Offline examination', 'offline', 'offline'), navItem('Email check', 'email', 'email')
-    ];
+    ]);
     var navMore = [navItem('What it checks', 'checks', 'checks'), navItem('Artifact library', 'library', 'library'), navItem('Verify evidence', 'verify', 'verify'), navItem('Reports', 'reports', 'reports'), navItem('Updates', 'upd', 'upd'), navItem('Diagnostics', 'diag', 'diag'), navItem('Settings', 'settings', 'settings')];
     var titles = {
       home: 'traceCORE 7.3', health: 'IT health check - traceCORE 7.3', usage: 'traceCORE 7.3 | Computer usage timeline', evidence: 'Evidence timeline - traceCORE 7.3',
       case: 'Case timeline - Example Bank ACH Matter', fraud: 'traceCORE 7.3 | Incident trace', offline: 'Offline examination - traceCORE 7.3',
-      unavail: 'Not available here - traceCORE', checks: 'What this tool checks - traceCORE', library: 'Artifact library - traceCORE', verify: 'Verify evidence - traceCORE', reports: 'Reports - traceCORE', diag: 'Diagnostics - traceCORE', cases: 'Cases - traceCORE', findings: 'Findings - traceCORE', remote: 'Remote access - traceCORE', persist: 'Startup items - traceCORE', timeline: 'Timeline - traceCORE', coverage: 'Coverage - traceCORE', compromise: 'Compromise check - traceCORE', import: 'Import tool output - traceCORE', m365: 'Microsoft 365 - traceCORE', itwiz: 'IT profile - traceCORE', upd: 'Updates - traceCORE', settings: 'traceCORE - Settings', email: 'Email check - traceCORE 7.3'
+      unavail: 'Not available here - traceCORE', collect: 'Collect from this computer - traceCORE', checks: 'What this tool checks - traceCORE', library: 'Artifact library - traceCORE', verify: 'Verify evidence - traceCORE', reports: 'Reports - traceCORE', diag: 'Diagnostics - traceCORE', cases: 'Cases - traceCORE', findings: 'Findings - traceCORE', remote: 'Remote access - traceCORE', persist: 'Startup items - traceCORE', timeline: 'Timeline - traceCORE', coverage: 'Coverage - traceCORE', compromise: 'Compromise check - traceCORE', import: 'Import tool output - traceCORE', m365: 'Microsoft 365 - traceCORE', itwiz: 'IT profile - traceCORE', upd: 'Updates - traceCORE', settings: 'traceCORE - Settings', email: 'Email check - traceCORE 7.3'
     };
 
     // ===== home
@@ -2047,12 +2065,83 @@ class Component extends DCLogic {
         foot: !r.Ok && pkg ? 'Adding to a case is not offered for a package that does not verify.' : (!pkg ? '' : (x.OpenCase ? '' : 'Open a case to add this package to it.'))
       };
     }
+    // ===== collect from this computer (7.5 F2)
+    var clS = s.clSetup === undefined ? CL_SAMPLE.setup : s.clSetup, clSt = s.clStatus === undefined ? CL_SAMPLE.status : s.clStatus, clR = s.clResult === undefined ? CL_SAMPLE.result : s.clResult;
+    var clView = s.clView || 'setup', clMac = clS ? clS.Os === 'macos' : true, clPlace = clMac ? 'Mac' : 'computer';
+    var clProf = s.clProfile || (clS && clS.Profile) || 'triage', clDays = s.clDays || 7, clLiveOn = s.clLive === undefined ? true : !!s.clLive;
+    var clUsersOn = s.clUsersOn || null;
+    var clUsersList = clS && clS.Users ? (Array.isArray(clS.Users) ? clS.Users : [clS.Users]) : [];
+    function clUserOn(u) { return clUsersOn ? !!clUsersOn[u.Name] : !!u.Me || clUsersList.length === 1; }
+    var clAdminOn = s.clAdmin === undefined ? !!(clS && clS.Admin && clS.CanPrompt && !clS.IsRoot) : !!s.clAdmin;
+    var clChip = function (st) { var m = { collected: ['#e5f4e4', '#1d6b27', 'Collected'], partial: ['#fff4e0', '#7a4b00', 'Partial'], denied: ['#fbebeb', '#a1261c', 'Denied'], absent: ['#ececf0', '#636366', 'Not here'], failed: ['#fbebeb', '#a1261c', 'Failed'], running: ['#e8f1fc', '#0a6cdb', 'Copying'], 'skipped by scope': ['#ececf0', '#636366', 'Skipped'] }[st] || ['#f4f4f6', '#8e8e93', st || 'Waiting'];
+      return { style: 'font-size: 11px; font-weight: 600; padding: 2px 9px; border-radius: 999px; justify-self: start; white-space: nowrap; background: ' + m[0] + '; color: ' + m[1] + ';', label: m[2] }; };
+    var clStageNames = [['running state', 'Running state'], ['files', 'Files'], ['system log', 'System log (' + (clSt ? clSt.LogDays : 7) + ' days)'], ['seal', 'Seal and verify']];
+    var clStageIdx = clSt ? ({ 'running state': 0, files: 1, 'system log': 2, seal: 3 }[clSt.Stage]) : undefined;
+    var clRecentList = clSt && clSt.Recent ? (Array.isArray(clSt.Recent) ? clSt.Recent : [clSt.Recent]) : [];
+    var clCounts = clR && clR.Counts ? clR.Counts : {};
+    var clDeniedList = clR && clR.Denied ? (Array.isArray(clR.Denied) ? clR.Denied : [clR.Denied]) : [], clPartialList = clR && clR.Partial ? (Array.isArray(clR.Partial) ? clR.Partial : [clR.Partial]) : [];
+    var clBox = function (bg, fg) { return 'display: flex; gap: 12px; padding: 12px 14px; border-radius: 12px; font-size: 13px; background: ' + bg + '; color: ' + fg + ';'; };
+    var clVals = {
+      isCollect: s.screen === 'collect',
+      clCrumb: clS && clS.HasCase ? ('CASE · ' + [clS.Client, clS.MatterName, clS.CaseName].filter(function (x) { return x; }).join(' › ')).toUpperCase() : 'NO CASE OPEN',
+      clTitle: clView === 'running' ? 'Collecting from this ' + clPlace : (clView === 'done' ? 'Collection added to the case' : 'Collect from this computer'),
+      clShowSub: clView === 'setup' || clView === 'running',
+      clSub: clView === 'running' && clSt ? [clSt.Profile, 'accounts ' + ((clSt.Users || []).length ? [].concat(clSt.Users).join(', ') : 'all'), 'last ' + clSt.LogDays + ' days', clSt.Admin ? 'with administrator rights' : 'without administrator rights'].join(' · ')
+        : 'Copies evidence from this ' + clPlace + ', read-only, into an exchange package in the open case. Nothing is installed on this ' + clPlace + ' and nothing on it is changed.',
+      clLoading: !!s.clLoading,
+      clNoCase: !s.clLoading && clView === 'setup' && !!clS && !clS.HasCase,
+      clNoTool: !s.clLoading && clView === 'setup' && !!clS && clS.HasCase && !clS.HasCollector,
+      clToolPath: clMac ? 'platform/macos/tccollect' : 'platform/linux-x64/tccollect (or linux-arm64)',
+      clSetupOn: !s.clLoading && clView === 'setup' && !!clS && clS.HasCase && clS.HasCollector,
+      clIsMac: clMac,
+      clProfiles: clS && clS.Profiles ? [].concat(clS.Profiles) : [], clProfile: clProf,
+      clSetProfile: function (e) { self.setState({ clProfile: e.target.value }); if (self.clReplan) { self.clReplan(e.target.value); } },
+      clUserRows: clUsersList.map(function (u) { var on = clUserOn(u); return { label: u.Name + (u.Me ? ' (signed in now)' : ''), on: on, toggle: function () { var m = {}; clUsersList.forEach(function (x) { m[x.Name] = clUserOn(x); }); m[u.Name] = !on; self.setState({ clUsersOn: m }); } }; }),
+      clDayTabs: [3, 7, 14, 30].map(function (d) { return { label: d + ' days', style: seg(clDays === d), go: function () { self.setState({ clDays: d }); } }; }),
+      clLive: clLiveOn, clFlipLive: function () { self.setState({ clLive: !clLiveOn }); },
+      clLiveText: clMac ? 'Programs, network connections and who is signed in, first, before files are copied' : 'Programs, connections, routes and neighbours, who is signed in, first',
+      clPriv: !!s.clPriv, clFlipPriv: function () { self.setState({ clPriv: !s.clPriv }); },
+      clPlanLine: clS ? clS.Sources + ' sources from the definitions pack ' + clS.Definitions + (clS.FreeGB ? ' · ' + clS.FreeGB + ' GB free on the drive' : '') : '',
+      clShowPlan: !!s.clShowPlan, clPlanBtn: s.clShowPlan ? 'Hide the list' : 'See the list', clTogglePlan: function () { self.setState({ clShowPlan: !s.clShowPlan }); },
+      clPlanText: clS && clS.Plan ? [].concat(clS.Plan).map(function (x) { return x.Name; }).join(' · ') : '',
+      clAllowsTitle: clMac ? 'WHAT THIS MAC ALLOWS' : 'WHAT THIS COMPUTER ALLOWS',
+      clFdaOff: clMac && !!clS && !!clS.FdaOff, clFdaOn: clMac && !!clS && !clS.FdaOff, clOpenPrivacy: function () { self.clPrivacy(); },
+      clAdminBox: clS && (clS.Admin || clS.IsRoot) ? clBox('#e8f1fc', '#0b3d75') : clBox('#fff4e0', '#6b4200'), clAdminMark: clS && (clS.Admin || clS.IsRoot) ? 'i' : '!',
+      clAdminHead: clS ? (clS.IsRoot ? 'Running with administrator rights.' : 'Running as ' + clS.Me + (clS.Admin ? ', an administrator.' : ', without administrator rights.')) : '',
+      clAdminText: clS && clS.IsRoot ? '' : (clMac ? 'The system log and other accounts\' files need administrator rights.' : 'The sign-in log (auth.log), the audit log and other accounts\' journals need administrator rights; without them they are recorded as denied.'),
+      clCanElevate: !!clS && !clS.IsRoot && !!clS.CanPrompt, clAdmin: clAdminOn, clFlipAdmin: function () { self.setState({ clAdmin: !clAdminOn }); },
+      clAdminOpt: clMac ? 'Use administrator rights for this collection. macOS asks for the password; traceCORE never sees or keeps it.' : 'Use administrator rights. The system asks for the password (pkexec); traceCORE never sees or keeps it.',
+      clDestBox: clS && clS.OnTarget ? clBox('#fbebeb', '#7a1d15') : clBox('#e5f4e4', '#174e1f'), clDestMark: clS && clS.OnTarget ? '✕' : '✓',
+      clDestText: clS && clS.OnTarget ? 'traceCORE is running from this ' + clPlace + '\'s own disk, so the package would be written to the computer being examined. Run traceCORE from the traceCORE drive.' : 'The traceCORE drive is a separate disk' + (clS && clS.FreeGB ? ' (' + clS.FreeGB + ' GB free)' : '') + ', so nothing is written to this ' + clPlace + '.',
+      clSysLine: !clMac && !!clS && !!clS.OsVersion, clSysText: clS ? [clS.OsVersion, clS.Journal ? 'journal ' + clS.Journal : '', clS.SELinux && clS.SELinux !== 'not present' ? 'SELinux ' + clS.SELinux : '', clS.AppArmor && clS.AppArmor !== 'not present' ? 'AppArmor ' + clS.AppArmor : '', clS.TimeZone ? 'zone ' + clS.TimeZone : ''].filter(function (x) { return x; }).join(' · ') : '',
+      clExaminer: clS ? clS.Examiner : '', clAuthority: clS && clS.Authority ? clS.Authority : '(none recorded for this matter)',
+      clRecheck: function () { self.clLoad(); }, clRecheckLabel: clMac ? 'Check this Mac again' : 'Check this computer again',
+      clCantStart: !clS || !!clS.OnTarget || !!s.clStarting,
+      clStart: function () { var users = clUsersList.filter(clUserOn).map(function (u) { return u.Name; }); self.clStartRun({ Profile: clProf, LogDays: clDays, Users: users, Live: clLiveOn, Private: !!s.clPriv, Admin: clAdminOn }); },
+      clRunOn: clView === 'running' && !!clSt,
+      clRunHead: clSt ? (clSt.Stage === 'starting' ? (clSt.Admin ? 'Waiting for the administrator password…' : 'Starting…') : (clSt.Stage === 'seal' ? 'Sealing the package' : (clStageIdx === 1 ? 'Files: ' : 'Sources: ') + clSt.Done + ' of ' + clSt.Count)) : '',
+      clElapsed: clSt ? Math.floor(clSt.Seconds / 60) + ' min ' + (clSt.Seconds % 60) + ' s so far' : '',
+      clBar: 'display: block; height: 100%; border-radius: 999px; background: #0a6cdb; width: ' + (clSt && clSt.Count ? Math.round(clSt.Done / clSt.Count * 100) : 3) + '%;',
+      clStages: clStageNames.map(function (n, i) { var st = clStageIdx === undefined ? 'Waiting' : (i < clStageIdx ? 'Done' : (i === clStageIdx ? 'Running' : 'Waiting')); var c = { Done: ['#e5f4e4', '#1d6b27'], Running: ['#e8f1fc', '#0a6cdb'], Waiting: ['#f4f4f6', '#8e8e93'] }[st];
+        return { label: n[1], state: st, chip: 'font-size: 11px; font-weight: 600; padding: 2px 9px; border-radius: 999px; background: ' + c[0] + '; color: ' + c[1] + ';' }; }),
+      clRecent: clRecentList.map(function (r) { var c = clChip(r.Status); return { name: r.Name, chip: c.style, label: c.label }; }),
+      clNoRecent: clRecentList.length === 0, clWaitText: clSt && clSt.Admin ? 'The system asks for the administrator password; the collection starts after it is given.' : 'Starting the collector…',
+      clStop: function () { self.clStopRun(); }, clStopping: !!(clSt && clSt.Stopping), clStopLabel: clSt && clSt.Stopping ? 'Stopping…' : 'Stop',
+      clFailOn: clView === 'failed', clFailText: s.clFail || '', clAgain: function () { self.clAgainRun(); },
+      clDoneOn: clView === 'done' && !!clR,
+      clDoneText: clR ? clR.Files + ' files (' + (clR.MB >= 1 ? clR.MB + ' MB' : Math.max(1, Math.round((clR.Bytes || 0) / 1024)) + ' KB') + ') match the manifest; custody log sealed. Package ' + String(clR.ManifestSha256 || '').slice(0, 8) + '…' + String(clR.ManifestSha256 || '').slice(-7) + ' is in ' + clR.CaseName + ', read-only.' + (clR.Cancelled ? ' The collection was stopped early; the package holds what was copied before that.' : '') : '',
+      clStats: [['collected', 'collected'], ['partial', 'partial'], ['denied', 'denied'], ['absent', 'not on this ' + clPlace], ['skipped', 'skipped by scope']].map(function (k) { var n = clCounts[k[0]] || 0; return { n: n, label: k[1], style: 'display: block; font-size: 22px; line-height: 28px;' + (k[0] === 'denied' && n ? ' color: #a1261c;' : '') }; }),
+      clHasDenied: clDeniedList.length > 0, clDeniedNames: clDeniedList.map(function (d) { return d.Name; }).join(', '),
+      clDeniedWhy: clR && clR.FdaDenied ? 'macOS refused them because traceCORE does not have Full Disk Access. Grant it and collect again to add them; this package stays as it is.' : 'The system refused them' + (clR && clR.Os === 'linux' ? ' (they need administrator rights, or the adm / systemd-journal group)' : '') + '. Collect again with administrator rights to add them; this package stays as it is.',
+      clHasPartial: clPartialList.length > 0, clPartialText: clPartialList.map(function (p) { var w = String(p.Why || '').split('. ')[0].split(' (')[0].split(';')[0].replace(/\.$/, ''); return p.Name + (w ? ': ' + w.charAt(0).toLowerCase() + w.slice(1) : ''); }).join('; ') + '.',
+      clToTimeline: function () { self.go('case'); }, clToCases: function () { self.go('cases'); }, clOpenFolder: function () { self.clFolder(); }
+    };
     var exV = exView(s.exRes) || { rows: [], problems: [] }, exDl = s.exDlg || null, exD = exDl && exDl.res ? exView(exDl.res) : null;
     var exVals = {
       isUnavail: s.screen === 'unavail', unName: unU ? unU.Name : '', unOs: capOs ? capOs.OsName : '', unWhy: unU ? unU.Why : '', unInstead: unU ? unU.Instead : '', unHere: unU ? unU.Here : '', unThis: capSys,
       unShowWorks: !!s.unWorks, unToggleWorks: function () { self.setState({ unWorks: !self.state.unWorks }); },
       unWorks: 'Works here as on Windows: Cases (with exchange packages), the case timeline, findings, the evidence timeline, email check, the artifact library, verify evidence, reports, updates, diagnostics and settings.',
-      capBand: !!capOs, capSys: capSys, capBandText: capOs ? 'Cases, timelines, findings, reports and email checks work here as on Windows. ' + capN + ' read a running Windows PC and are greyed out; to collect from this computer use Collect from this computer (next update) or the tccollect tool on the drive.' : '',
+      capBand: !!capOs, capSys: capSys, capBandText: capOs ? 'Cases, timelines, findings, reports and email checks work here as on Windows. ' + capN + ' read a running Windows PC and are greyed out; to collect from this computer, use Collect from this computer.' : '',
       isVerify: s.screen === 'verify', exLast: s.exRes ? 'Last checked: ' + s.exRes.Path : 'Nothing checked yet.', exBusy: !!s.exBusy, exHasErr: !!s.exErr, exErr: s.exErr || '', exHas: !!s.exRes && !s.exBusy, exV: exV,
       exPickFolder: function () { self.exPick('folder'); }, exPickZip: function () { self.exPick('zip'); }, exAddFromVerify: function () { self.exAddFromVerify(); }, exSave: function () { self.exSave(); },
       exDlgOn: !!exDl, exDlgIsAdd: !!exDl && exDl.mode === 'add', exDlgIsExport: !!exDl && exDl.mode === 'export',
@@ -2150,7 +2239,7 @@ class Component extends DCLogic {
     var ws = s.screen === 'library' || s.screen === 'email' || s.screen === 'upd' || s.screen === 'cases' || s.screen === 'findings' || s.screen === 'remote' || s.screen === 'persist' || s.screen === 'timeline' || s.screen === 'coverage' || s.screen === 'compromise' || s.screen === 'import' || s.screen === 'm365' || (s.screen === 'settings' && (s.setTab === 'online' || s.setTab === 'itp')) || s.screen === 'itwiz';
     var shellVals = { mainWs: ws ? 'yes' : 'no', mainStyle: 'flex: 1; min-width: 0; min-height: 0; box-sizing: border-box; display: flex; flex-direction: column; ' + (ws ? 'overflow: hidden; padding: 0; gap: 0;' : 'overflow-y: auto; padding: 28px 32px; gap: 24px;'),
       setRootStyle: (s.setTab === 'online' || s.setTab === 'itp') ? 'flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 16px; padding: 24px 28px; box-sizing: border-box;' : 'display: flex; flex-direction: column; gap: 20px;' };
-    return Object.assign(exVals, alVals, eVals, fVals, olVals, shellVals, uVals, cmVals, fdVals, itVals, raVals, peVals, tlVals, cvVals, cxVals, imVals, m3Vals, {
+    return Object.assign(exVals, clVals, alVals, eVals, fVals, olVals, shellVals, uVals, cmVals, fdVals, itVals, raVals, peVals, tlVals, cvVals, cxVals, imVals, m3Vals, {
       internal: internal, windowTitle: titles[s.screen] + (internal ? ' - Internal edition' : ''),
       toast: s.toast, closeToast: function () { self.setState({ toast: '' }); },
       navMain: navMain, navMore: navMore,

@@ -51,6 +51,13 @@ Profiles: triage, bec, wire-fraud, insider, ip-loss, ransomware, account-takeove
 Options: `--user <name>` (repeat), `--live`, `--private`, `--log-days N` (1 to 30), `--include <definition id>`.
 Ctrl-C stops the collection; what was collected is still sealed and the stop is recorded.
 
+traceCORE's window ("Collect from this computer", 7.5 F2) runs the same command with three more options:
+`--progress-file F` (one JSON line per source as it goes, and the result; nothing on the screen), `--stop-file F`
+(the collection stops when F appears: works when the window asked for administrator rights) and `--owner uid:gid`
+(with administrator rights, the finished package is handed to the examiner's account). The window asks the system
+for administrator rights only when the examiner ticks the box: macOS shows its own password prompt (osascript), Linux
+uses pkexec. traceCORE never sees or keeps the password.
+
 Full Disk Access is a permission the Mac's user grants in System Settings > Privacy & Security; it is not required
 for every profile. Without it, Safari history, the TCC databases and Messages are recorded as denied.
 

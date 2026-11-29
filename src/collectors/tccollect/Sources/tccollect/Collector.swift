@@ -28,6 +28,9 @@ struct Options {
     var offline = false            // --offline <mount>: a disk mounted read-only by the examiner; no commands run
     var allowWritableMount = false
     var platform = Collector.hostPlatform   // "macos" or "linux": which definitions apply
+    var progressFile = ""          // traceCORE's window: one JSON line per source as the collection goes (appended)
+    var stopFile = ""              // traceCORE's window: the collection stops when this file appears (works when elevated)
+    var owner = ""                 // uid:gid that gets the package when run with administrator rights for the window
     var testMode: Bool { root != "/" && !offline }
     var prefixed: Bool { root != "/" }
 }
@@ -64,7 +67,16 @@ final class Collector {
 
     init(_ o: Options) { self.o = o }
 
-    func say(_ s: String) { log.append(Clock.now() + "  " + s); FileHandle.standardError.write(Data((s + "\n").utf8)) }
+    func progress(_ e: [String: Any]) {
+        guard !o.progressFile.isEmpty else { return }
+        Collector.appendLine(o.progressFile, JSON.line(e))
+    }
+    static func appendLine(_ path: String, _ line: String) {
+        let fd = open(path, O_WRONLY | O_APPEND | O_CREAT | O_NOFOLLOW, 0o644)
+        guard fd >= 0 else { return }
+        let d = Array((line + "\n").utf8); _ = d.withUnsafeBytes { write(fd, $0.baseAddress, $0.count) }; close(fd)
+    }
+    func say(_ s: String) { log.append(Clock.now() + "  " + s); if o.progressFile.isEmpty { FileHandle.standardError.write(Data((s + "\n").utf8)) } }
 
     // ------------------------------------------------------------ definitions
     func loadDefinitions() throws {
@@ -440,8 +452,12 @@ final class Collector {
         for item in plan where !item.selected && item.source.native { coverage.append(["Definition": item.source.id, "Name": item.source.name, "Status": "skipped by scope", "Why": item.why]) }
         let locations = plan.filter { !$0.selected && !$0.source.native }
         if !locations.isEmpty { coverage.append(["Definition": "", "Name": "\(locations.count) ForensicArtifacts locations", "Status": "skipped by scope", "Why": "location-only definitions are not collected unless chosen (--include); listed in the definitions pack \(pack["Version"] ?? "")"]) }
-        for item in ordered {
+        progress(["Event": "start", "Count": ordered.count, "Profile": o.profile, "TimeUtc": started])
+        for (n, item) in ordered.enumerated() {
             let s = item.source
+            let stageName = s.adapter == "live_response" ? "running state" : (s.adapter == "native_log_export" ? "system log" : "files")
+            defer { progress(["Event": "source", "Index": n + 1, "Count": ordered.count, "Id": s.id, "Name": s.name, "Stage": stageName, "Status": (coverage.last?["Status"] as? String) ?? ""]) }
+            if !cancelled { progress(["Event": "source", "Index": n + 1, "Count": ordered.count, "Id": s.id, "Name": s.name, "Stage": stageName, "Status": "running"]) }
             if cancelled { coverage.append(["Definition": s.id, "Name": s.name, "Status": "skipped by scope", "Why": "collection stopped by the examiner"]); continue }
             say("Collecting \(s.id) \(s.name)")
             var status = "absent", why = ""

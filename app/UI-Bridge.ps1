@@ -8,6 +8,7 @@ Set-StrictMode -Version 2.0
 $script:UiHere=[IO.Path]::GetDirectoryName($PSCommandPath)
 . (Join-Path $script:UiHere 'V72-Diag.ps1')
 . (Join-Path $script:UiHere 'V75-Platform.ps1')
+. (Join-Path $script:UiHere 'V75-Collect.ps1')
 . (Join-Path $script:UiHere 'GUI-Helpers.ps1')
 . (Join-Path $script:UiHere 'Case-Progress.ps1')
 . (Join-Path $script:UiHere 'V5-Forensic.ps1')
@@ -345,8 +346,21 @@ function Open-UiPath {
     $ok=$false;foreach($r in @((Get-UiDataRoot),$script:UiHere)){if($p.StartsWith([IO.Path]::GetFullPath($r),[StringComparison]::OrdinalIgnoreCase)){$ok=$true}}
     if(-not $ok){throw 'Only files on this drive can be opened from here.'}
     if(-not (Test-Path -LiteralPath $p)){throw ('Not found: '+$p)}
+    $hos=Get-UiHostOs
+    if($hos -ne 'windows'){
+        # macOS and Linux: the system opens it (Finder / the file manager); a selected item opens its folder.
+        $t=$(if([bool](Get-UiProp $A 'Select' $false) -and -not (Test-Path -LiteralPath $p -PathType Container)){Split-Path $p -Parent}else{$p})
+        $psi=New-Object Diagnostics.ProcessStartInfo $(if($hos -eq 'macos'){'/usr/bin/open'}else{'xdg-open'});$psi.ArgumentList.Add($t);$psi.UseShellExecute=$false
+        [void][Diagnostics.Process]::Start($psi);return $true
+    }
     if([bool](Get-UiProp $A 'Select' $false)){Start-Process -FilePath explorer.exe -ArgumentList ('/select,"'+$p+'"')}else{Start-Process -FilePath $p}
     return $true
+}
+function Open-UiPrivacySettings {
+    # macOS: System Settings at Privacy & Security > Full Disk Access, so the examiner can add traceCORE. Nothing else.
+    if((Get-UiHostOs) -ne 'macos'){throw 'Full Disk Access is a macOS setting.'}
+    $psi=New-Object Diagnostics.ProcessStartInfo '/usr/bin/open';$psi.ArgumentList.Add('x-apple.systempreferences:com.apple.preference.security?Privacy_AllFiles');$psi.UseShellExecute=$false
+    [void][Diagnostics.Process]::Start($psi);return $true
 }
 function Open-UiClassic {
     # Screens not yet moved into the new window open their current window (same engine).
@@ -361,6 +375,7 @@ function Open-UiClassic {
 
 $script:UiCommands=@{
     capabilities={param($a) Get-UiCapabilities}
+    collectSetup={param($a) Get-UiCollectSetup $a};collectStart={param($a) Invoke-UiCollectStart $a};collectStatus={param($a) Get-UiCollectStatus $a};collectStop={param($a) Invoke-UiCollectStop $a};collectResult={param($a) Get-UiCollectResult $a};collectPrivacy={Open-UiPrivacySettings}
     info={Get-UiInfo};reports={[pscustomobject]@{Items=@(Get-UiReports)}};traceSetup={Get-UiTraceSetup}
     traceChecks={param($a) [pscustomobject]@{Items=@(Get-UiTraceChecks ([bool](Get-UiProp $a 'HasBank' $false)) ([int](Get-UiProp $a 'UserCount' 1)))}}
     preflightStart={param($a) Start-UiPreflight $a};preflightGet={param($a) Get-UiPreflight $a}

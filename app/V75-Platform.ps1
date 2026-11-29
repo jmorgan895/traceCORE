@@ -19,21 +19,21 @@ function Get-UiCapabilities {
     $archText=switch($arch){'Arm64'{$(if($os -eq 'macos'){'Apple silicon'}else{'ARM64'})}'X64'{$(if($os -eq 'macos'){'Intel'}else{'x64'})}default{$arch}}
     $un=@()
     if($os -ne 'windows'){
-        $col=$(if($os -eq 'macos'){'Collect from this computer (next update), or the tccollect tool on the drive.'}else{'Collect from this computer (next update), or the tccollect tool for Linux on the drive.'})
+        $col=$(if($os -eq 'macos'){'Collect from this computer, in the menu.'}else{'Collect from this computer, in the menu.'})
         $un=@(
             [pscustomobject]@{Screen='health';Name='IT health check';Short='Reads Windows settings, updates and event logs of the PC it runs on.';Why='It reads Windows Update, Defender, firewall, BitLocker, event logs and the registry of the computer traceCORE is running on. None of these exist on '+$name+', so it is switched off here rather than showing empty results.';Instead='Run traceCORE from the drive on the Windows PC. A health report made there opens here under Reports.';Here=$col}
             [pscustomobject]@{Screen='usage';Name='Usage timeline';Short='Reads Windows activity records of the PC it runs on.';Why='It reads Windows activity records (event logs, Prefetch, jump lists and the registry) of the computer traceCORE is running on. None of these exist on '+$name+', so it is switched off here rather than showing empty results.';Instead='Run traceCORE from the drive on the Windows PC. A usage report made there opens here under Reports.';Here=$col}
-            [pscustomobject]@{Screen='fraud';Name='Incident trace';Short='Collects from the Windows PC it runs on. Here: tccollect.';Why='It collects from the Windows PC traceCORE is running on: remote-access tools, sign-ins, browser and email traces, deleted files and security software. It does not collect from '+$name+'.';Instead='Run traceCORE from the drive on the Windows PC, then export the run as a package or open the case here.';Here=$col}
+            [pscustomobject]@{Screen='fraud';Name='Incident trace';Short='Collects from the Windows PC it runs on. Here: Collect from this computer.';Why='It collects from the Windows PC traceCORE is running on: remote-access tools, sign-ins, browser and email traces, deleted files and security software. It does not collect from '+$name+'.';Instead='Run traceCORE from the drive on the Windows PC, then export the run as a package or open the case here.';Here=$col}
             [pscustomobject]@{Screen='offline';Name='Offline examination';Short='Unlocks and copies from a Windows drive using Windows tools.';Why='It unlocks BitLocker and copies evidence from a Windows drive using tools that only run on Windows. It is switched off on '+$name+'.';Instead='Connect the drive to a Windows PC and run traceCORE there, or boot the PC from the traceCORE drive.';Here=$(if($os -eq 'linux'){'For an unencrypted Linux disk mounted read-only: tccollect --offline.'}else{$col})}
         )
     }
-    [pscustomobject]@{Os=$os;OsName=$name;OsVersion=$ver;Arch=$arch;ArchText=$archText;Unavailable=$un}
+    [pscustomobject]@{Os=$os;OsName=$name;OsVersion=$ver;Arch=$arch;ArchText=$archText;Unavailable=$un;Collect=($os -ne 'windows')}
 }
 function Test-UiCommandAllowed {
     # Windows-only command families answer with the reason instead of empty results on macOS and Linux.
     param([string]$Name)
     $os=Get-UiHostOs
-    if($os -eq 'windows'){return $null}
+    if($os -eq 'windows'){if($Name -match '^collect'){return 'Not available on Windows: use Incident trace to collect from a Windows PC.'};return $null}
     $map=[ordered]@{'^(traceSetup|traceChecks|traceStart|traceProgress|traceStop|traceActive|preflight)'='Incident trace';'^health'='IT health check';'^usage'='Usage timeline';'^off(Setup|Unlock|Start|Status|Stop|Result)$'='Offline examination';'^classic$'='The classic window'}
     foreach($k in $map.Keys){if($Name -match $k){$n=$(if($os -eq 'macos'){'macOS'}else{'Linux'});return ('Not available on '+$n+': '+$map[$k]+' reads the Windows PC traceCORE runs on.')}}
     return $null

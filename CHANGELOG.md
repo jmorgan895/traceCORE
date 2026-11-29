@@ -10,6 +10,25 @@ release, which will be 7.5.0. The edition files stay at 7.3.0 until the 7.5.0 re
 - The interface can now also talk to a native window on macOS and Linux (a small transport addition; Windows is
   unchanged). This is groundwork: there is no macOS or Linux release yet.
 
+### 7.5 Phase F2: Collect from this computer (macOS and Linux)
+
+- **New screen on macOS and Linux: Collect from this computer.** With a case open, it runs the collector on the Mac
+  or Linux computer traceCORE is running on, read-only, then verifies the package and adds it to the case in one
+  step. Choose the profile, the accounts, how many days of logs and whether to take the running state first (and, on
+  a Mac, Messages, off by default). The examiner and the matter authority come from the case.
+- **What the computer allows is shown before starting:** Full Disk Access on a Mac (with a button to open the
+  setting), whether administrator rights are available, and that the package goes to the traceCORE drive, not the
+  computer being examined (starting is refused if it would).
+- **Administrator rights only when asked for:** tick the box and the system shows its own password prompt (macOS) or
+  pkexec (Linux). traceCORE never sees or keeps the password. Without it, what needs it is recorded as denied.
+- **Progress and Stop:** each source as it is copied; Stop keeps what was copied, still sealed and verified, and the
+  stop is recorded.
+- **Done:** the package fingerprint and coverage (collected, partial, denied, not on this computer, skipped), what was
+  denied and why, and buttons to build the case timeline, show the case or collect again. The case custody log
+  records the start, the verification and the import.
+- tccollect gains `--progress-file`, `--stop-file` and `--owner` for the window. Not offered on Windows, where
+  Incident trace collects.
+
 ### 7.5 Phase F1: traceCORE in a native window on macOS and Linux
 
 - **traceCORE opens on macOS and Linux** in a native window with the same screens as on Windows, reading and writing

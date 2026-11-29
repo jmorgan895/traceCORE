@@ -55,6 +55,7 @@
       var today = new Date(); var weekAgo = new Date(today.getTime() - 7 * 86400000);
       Object.assign(this.state, {
         screen: 'home', appInfo: null, appSetup: null, appReports: [], appBusy: '',
+        clSetup: null, clStatus: null, clResult: null, clView: 'setup', clLoading: false, clRun: '',
         fStep: 0, fMax: 0, fCase: '', fNotes: '', examiner: '', fUsers: {}, appUserPaths: {}, fBank: '', fStm: '',
         fFrom: iso(weekAgo), fTo: iso(today), fFromT: '00:00', fToT: '23:59', fWhole: true, fTimes: '', fTerms: '', fMailCopy: true,
         fChecks: {}, fScanFolder: '', fLimit: '30', fKeepPage: false, fSaveTo: '', fOpenPdf: true, fMsg: '', fMsgKind: '',
@@ -96,6 +97,39 @@
         if (!c || c.Os === 'windows') { self.refreshWindows(); }
       }).catch(function () { self.refreshWindows(); });
     }
+    // ----- collect from this computer (7.5 F2): tccollect on this Mac or Linux computer, straight into the open case
+    clLoad() {
+      var self = this; this.setState({ clLoading: true, clView: this.state.clView === 'running' ? 'running' : 'setup' });
+      call('collectSetup', { Profile: this.state.clProfile || '' }).then(function (r) { self.setState({ clSetup: r, clLoading: false, clProfile: self.state.clProfile || r.Profile }); }, function (e) { self.setState({ clLoading: false }); self.say(e.message); });
+    }
+    clReplan(p) {
+      var self = this;
+      call('collectSetup', { Profile: p, Live: this.state.clLive !== false, Private: !!this.state.clPriv }).then(function (r) { self.setState({ clSetup: r }); }, function (e) { self.say(e.message); });
+    }
+    clStartRun(a) {
+      var self = this; this.setState({ clStarting: true });
+      call('collectStart', a).then(function (r) {
+        self.setState({ clStarting: false, clRun: r.Run, clView: 'running', clStatus: { Run: r.Run, State: 'running', Stage: 'starting', Count: 0, Done: 0, Seconds: 0, Recent: [], LogDays: a.LogDays, Admin: a.Admin, Users: a.Users, Profile: '' }, clResult: null });
+        self.clPoll();
+      }, function (e) { self.setState({ clStarting: false }); self.say(e.message); });
+    }
+    clPoll() {
+      var self = this, run = this.state.clRun; if (!run) { return; }
+      call('collectStatus', { Run: run }).then(function (st) {
+        if (self.state.clRun !== run) { return; }
+        self.setState({ clStatus: st });
+        if (st.State === 'running') { setTimeout(function () { self.clPoll(); }, 1500); return; }
+        if (st.State === 'failed') { self.setState({ clView: 'failed', clFail: st.Message }); return; }
+        call('collectResult', { Run: run }).then(function (r) {
+          self.setState({ clView: 'done', clResult: r, toast: 'Collection verified and added to ' + r.CaseName + '.' });
+          self.loadCases();
+        }, function (e) { self.setState({ clView: 'failed', clFail: e.message }); });
+      }, function (e) { setTimeout(function () { self.clPoll(); }, 3000); });
+    }
+    clStopRun() { var self = this; call('collectStop', { Run: this.state.clRun }).then(function () { self.setState({ clStatus: Object.assign({}, self.state.clStatus, { Stopping: true }) }); }, function (e) { self.say(e.message); }); }
+    clAgainRun() { this.setState({ clView: 'setup', clResult: null, clStatus: null, clRun: '', clFail: '' }); this.clLoad(); }
+    clPrivacy() { var self = this; call('collectPrivacy').then(function () { self.say('System Settings is open at Full Disk Access. Add traceCORE, then check this Mac again.'); }, function (e) { self.say(e.message); }); }
+    clFolder() { var r = this.state.clResult; if (r && r.Folder) { var self = this; call('open', { Path: r.Folder }).catch(function (e) { self.say(e.message); }); } }
     capOff(key) { var c = this.state.appCaps; if (!c || !c.Unavailable) { return null; } var l = list(c.Unavailable); for (var i = 0; i < l.length; i++) { if (l[i].Screen === key) { return l[i]; } } return null; }
     refreshWindows() {
       var self = this;
@@ -128,6 +162,7 @@
       if (screen === 'evidence') { this.evLoad(); }
       if (screen === 'diag') { this.dgLoad(); }
       if (screen === 'library') { this.alLoad(); }
+      if (screen === 'collect' && this.state.clView !== 'running') { this.clLoad(); }
       if (screen === 'offline') { this.offLoad(); }
       if (screen === 'case') { this.ctLoad(); }
       if (screen === 'settings') { this.loadComponents(); this.loadSettings(); this.loadKeys(); }
