@@ -140,7 +140,7 @@ def main():
                 defs.append({'id': ids[key], 'version': '1.0.0', 'name': first[:120], 'platform': pf, 'source_type': st, 'selectors': sel,
                              'adapter': adapter, 'parser': None, 'privilege': priv, 'sensitivity': sens, 'volatility': vol, 'categories': cats,
                              'profiles': prof, 'questions': qs,
-                             'establishes': 'Where this source is kept (%s). traceCORE keeps a copy; it does not interpret it yet.' % first[:160],
+                             'establishes': 'Where this source is kept (%s). A location only: traceCORE does not collect or interpret it unless a profile or the examiner asks for it.' % first[:160],
                              'limitations': 'A location from ForensicArtifacts, not validated by traceCORE: paths and formats vary by version, and the presence of a file or key is not proof of an action.' + (' Holds secrets: never collected by default.' if sens == 'secret' else (' Private content: opt-in only.' if sens == 'private-content' else '')),
                              'validation': 'proposed', 'fixtures': [], 'citations': [u for u in a.get('urls', []) if str(u).startswith('https://')][:6],
                              'origin': 'ForensicArtifacts:%s@%s' % (name, commit[:7]), 'license': 'Apache-2.0 (ForensicArtifacts project)',

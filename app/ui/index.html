@@ -2673,6 +2673,59 @@
       </sc-if>
 
       <!-- ================= DIAGNOSTICS (V72-Diag.ps1) ================= -->
+      <sc-if value="{{isLibrary}}" hint-placeholder-val="{{ false }}">
+        <div style="flex: 1; min-height: 0; display: flex;">
+          <section aria-label="Artifact library" style="flex: 1 1 700px; min-width: 0; min-height: 0; overflow-y: auto; padding: 20px 28px 28px; display: flex; flex-direction: column; gap: 14px; background: #f2f2f7;">
+            <div style="display: flex; flex-direction: column; gap: 6px;">
+              <h1 style="margin: 0; font-size: 24px; line-height: 30px; font-weight: 700;">Artifact library</h1>
+              <span style="font-size: 13px; line-height: 18px; color: #3c3c43;">{{alVer}}</span>
+            </div>
+            <sc-if value="{{alHasPin}}" hint-placeholder-val="{{ true }}"><div style="flex: none; display: flex; gap: 10px; align-items: flex-start; padding: 10px 14px; border-radius: 12px; background: #e8f1fc; color: #0b3d75; font-size: 13px; line-height: 18px;"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="flex: none;"><path d="M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z"/></svg><span>{{alPin}}</span></div></sc-if>
+            <sc-if value="{{alHasError}}" hint-placeholder-val="{{ false }}"><div style="flex: none; padding: 10px 14px; border-radius: 12px; background: #fbebeb; color: #7a1d15; font-size: 13px; line-height: 18px;">{{alError}}</div></sc-if>
+            <section style="flex: none; background: #ffffff; border-radius: 16px; padding: 14px 18px; display: flex; flex-direction: column; gap: 12px;">
+              <input type="search" aria-label="Search the library" placeholder="Search names, paths, registry keys, event IDs" value="{{alQ}}" onInput="{{alSetQ}}" style="min-height: 44px; border-radius: 10px; border: 1px solid #c6c6c8; padding: 0 12px; background: #ffffff; box-sizing: border-box; width: 100%; font-weight: 400;">
+              <div role="tablist" aria-label="Operating system" style="display: flex; gap: 4px; background: #e3e3e8; border-radius: 999px; padding: 3px; align-self: flex-start;">
+                <sc-for list="{{alOsTabs}}" as="ao" hint-placeholder-count="4"><button role="tab" aria-selected="{{ao.on}}" onClick="{{ao.go}}" style="{{ao.style}}">{{ao.label}}</button></sc-for>
+              </div>
+              <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end;">
+                <label style="display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 600; color: #636366;">Question<select value="{{alFq}}" onChange="{{alSetFq}}" style="min-height: 44px; border-radius: 10px; border: 1px solid #c6c6c8; padding: 0 12px; background: #ffffff; box-sizing: border-box; min-height: 36px; font-weight: 400; color: #000000; max-width: 240px;"><sc-for list="{{alQOpts}}" as="o" hint-placeholder-count="5"><option value="{{o.v}}">{{o.n}}</option></sc-for></select></label>
+                <label style="display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 600; color: #636366;">Category<select value="{{alFc}}" onChange="{{alSetFc}}" style="min-height: 44px; border-radius: 10px; border: 1px solid #c6c6c8; padding: 0 12px; background: #ffffff; box-sizing: border-box; min-height: 36px; font-weight: 400; color: #000000; max-width: 220px;"><sc-for list="{{alCOpts}}" as="o" hint-placeholder-count="5"><option value="{{o.v}}">{{o.n}}</option></sc-for></select></label>
+                <label style="display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 600; color: #636366;">Source<select value="{{alFs}}" onChange="{{alSetFs}}" style="min-height: 44px; border-radius: 10px; border: 1px solid #c6c6c8; padding: 0 12px; background: #ffffff; box-sizing: border-box; min-height: 36px; font-weight: 400; color: #000000;"><option value="">All sources</option><option value="tc">traceCORE</option><option value="fa">ForensicArtifacts</option></select></label>
+                <label style="display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 600; color: #636366;">Validation<select value="{{alFv}}" onChange="{{alSetFv}}" style="min-height: 44px; border-radius: 10px; border: 1px solid #c6c6c8; padding: 0 12px; background: #ffffff; box-sizing: border-box; min-height: 36px; font-weight: 400; color: #000000;"><option value="">Any</option><option value="fixture-tested">Fixture-tested</option><option value="lab-validated">Lab-validated</option><option value="proposed">Proposed</option><option value="deprecated">Deprecated</option></select></label>
+                <label style="display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 600; color: #636366;">Collected<select value="{{alFd}}" onChange="{{alSetFd}}" style="min-height: 44px; border-radius: 10px; border: 1px solid #c6c6c8; padding: 0 12px; background: #ffffff; box-sizing: border-box; min-height: 36px; font-weight: 400; color: #000000;"><option value="">Any</option><option value="1">Collected by default</option><option value="0">Not collected by default</option></select></label>
+                <sc-if value="{{alFiltered}}" hint-placeholder-val="{{ false }}"><button onClick="{{alClear}}" style="min-height: 44px; padding: 0 16px; border-radius: 999px; border: 0; background: transparent; color: #0a6cdb; font-weight: 600; min-height: 36px;">Clear filters</button></sc-if>
+              </div>
+            </section>
+            <section style="flex: none; background: #ffffff; border-radius: 16px; padding: 14px 18px; display: flex; flex-direction: column; gap: 4px;">
+              <span style="font-size: 13px; color: #636366;">{{alCount}}</span>
+              <div role="listbox" aria-label="Definitions" style="display: flex; flex-direction: column;">
+                <sc-for list="{{alRows}}" as="ar" hint-placeholder-count="8">
+                  <button role="option" aria-selected="{{ar.on}}" onClick="{{ar.pick}}" style="{{ar.style}}">
+                    <span style="display: flex; flex-direction: column; gap: 2px; min-width: 0;"><b style="font-weight: 600;">{{ar.name}}</b><span style="font-size: 12px; color: #636366; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">{{ar.meta}}</span></span>
+                    <span style="display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end;"><sc-for list="{{ar.chips}}" as="ac" hint-placeholder-count="2"><span style="{{ac.style}}">{{ac.t}}</span></sc-for></span>
+                  </button>
+                </sc-for>
+              </div>
+              <sc-if value="{{alHasMore}}" hint-placeholder-val="{{ true }}"><button onClick="{{alMore}}" style="min-height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid #c6c6c8; background: #ffffff; font-weight: 600; align-self: center; min-height: 36px; margin-top: 8px;">Show 50 more</button></sc-if>
+            </section>
+          </section>
+
+          <section aria-label="Definition" style="flex: 0 1 380px; min-width: 260px; min-height: 0; overflow-y: auto; background: #ffffff; border-left: 1px solid #c6c6c8; display: flex; flex-direction: column;">
+            <div style="flex: none; padding: 16px 18px 12px; border-bottom: 1px solid #e5e5ea; display: flex; flex-direction: column; gap: 6px;">
+              <span style="font-size: 12px; font-weight: 600; letter-spacing: 0.04em; color: #636366;">{{alDetKind}}</span>
+              <span style="font-size: 17px; line-height: 22px; font-weight: 700;">{{alDetTitle}}</span>
+              <span style="display: flex; gap: 6px; flex-wrap: wrap;"><sc-for list="{{alDetChips}}" as="ac" hint-placeholder-count="2"><span style="{{ac.style}}">{{ac.t}}</span></sc-for></span>
+            </div>
+            <sc-if value="{{alHasDet}}" hint-placeholder-val="{{ true }}">
+              <div style="{{alCapStyle}}">{{alCap}}</div>
+              <div style="margin: 10px 18px 0; padding: 10px 12px; border-radius: 12px; background: #eef8ee; color: #174e1f; font-size: 13px; line-height: 18px;"><b style="display: block; margin-bottom: 2px;">What it can establish</b>{{alCan}}</div>
+              <div style="margin: 10px 18px 0; padding: 10px 12px; border-radius: 12px; background: #fdf3e6; color: #6b3e00; font-size: 13px; line-height: 18px;"><b style="display: block; margin-bottom: 2px;">What it cannot establish</b>{{alCannot}}</div>
+              <sc-for list="{{alDetRows}}" as="ad" hint-placeholder-count="8"><div style="display: flex; flex-direction: column; gap: 2px; padding: 9px 18px; border-bottom: 1px solid #f0f0f3;"><span style="font-size: 12px; color: #636366;">{{ad.k}}</span><span style="{{ad.style}}">{{ad.v}}</span></div></sc-for>
+              <div style="padding: 12px 18px; font-size: 12px; line-height: 17px; color: #636366;">Definitions are data: they say where evidence is and how it may be read. They never run programs. Cite a definition by its ID and the pack version.</div>
+            </sc-if>
+          </section>
+        </div>
+      </sc-if>
       <sc-if value="{{isDiag}}" hint-placeholder-val="{{ false }}">
         <div style="display: flex; flex-direction: column; gap: 20px;">
           <div style="display: flex; flex-wrap: wrap; align-items: flex-end; gap: 16px; justify-content: space-between;">

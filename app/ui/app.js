@@ -117,6 +117,7 @@
       if (screen === 'usage') { this.usLoad(extra); }
       if (screen === 'evidence') { this.evLoad(); }
       if (screen === 'diag') { this.dgLoad(); }
+      if (screen === 'library') { this.alLoad(); }
       if (screen === 'offline') { this.offLoad(); }
       if (screen === 'case') { this.ctLoad(); }
       if (screen === 'settings') { this.loadComponents(); this.loadSettings(); this.loadKeys(); }
@@ -153,6 +154,29 @@
       call('diagnostics').then(function (z) { self.say('Diagnostics saved: ' + (z && z.Name ? z.Name : String(z)) + ' in Reports (File Explorer shows it). Send this file for support; it has logs only, no evidence.'); }, function (e) { self.say(e.message); });
     }
     // ----- diagnostics (Phase 15a)
+    // ----- artifact library (7.5 B3): the definitions pack in use, read from traceCORE (artifactsList, artifactsDef).
+    alLoad() {
+      var self = this;
+      this.setState({ alErr: '' });
+      call('artifactsList').then(function (r) { self.alCache = null; self.setState({ alData: r, alDet: {} }); }, function (e) { self.setState({ alErr: 'Could not read the artifact definitions: ' + e.message }); });
+    }
+    alGet(id) {
+      var self = this; if (!id || (this.state.alDet || {})[id] || this.alAsking === id) { return; }
+      this.alAsking = id;
+      call('artifactsDef', { Id: id }).then(function (r) { self.alAsking = ''; var o = Object.assign({}, self.state.alDet || {}); o[id] = { Def: r.Def, Where: list(r.Where) }; self.setState({ alDet: o }); }, function (e) { self.alAsking = ''; self.say(e.message); });
+    }
+    alModel() {
+      var self = this, d = this.state.alData;
+      if (!d) { return { info: {}, pin: null, items: [], error: this.state.alErr || '', det: function () { return null; } }; }
+      if (!this.alCache || this.alCache.src !== d) {
+        var items = list(d.Items).map(function (x) { return { id: x.id, name: x.name, platform: x.platform, validation: x.validation, sensitivity: x.sensitivity, categories: list(x.categories), questions: list(x.questions), origin: x.origin, default_collect: !!x.default_collect, sel: x.sel || '', find: x.find || '', isNew: !!x.isNew }; });
+        var counts = { all: items.length, windows: 0, macos: 0, linux: 0 }; items.forEach(function (x) { counts[x.platform] = (counts[x.platform] || 0) + 1; });
+        this.alCache = { src: d, items: items, counts: counts };
+      }
+      var info = d.Info || {};
+      return { info: info, pin: d.Pin || null, items: this.alCache.items, counts: this.alCache.counts, error: info.Available === false ? 'No artifact definitions were found in this build.' : (this.state.alErr || ''),
+        det: function (id) { var c = (self.state.alDet || {})[id]; if (!c) { setTimeout(function () { self.alGet(id); }, 0); return null; } return c; } };
+    }
     dgLoad() { var self = this; call('diagSummary').then(function (r) { self.setState({ appDg: JSON.parse(r.Json) }); }, function (e) { self.say('Could not read the run logs: ' + e.message); }); }
     dgModel() {
       var t = this.state.appDg; if (!t) { return { runs: 0, days: 14, items: [], cats: [], env: [] }; }

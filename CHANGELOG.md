@@ -10,6 +10,21 @@ release, which will be 7.5.0. The edition files stay at 7.3.0 until the 7.5.0 re
 - The interface can now also talk to a native window on macOS and Linux (a small transport addition; Windows is
   unchanged). This is groundwork: there is no macOS or Linux release yet.
 
+### 7.5 Phase B3: artifact library screen
+
+- **Artifact library** (More › Artifact library): every artifact definition in the pack in use, searchable by
+  name, path, registry key or event ID, with Windows / macOS / Linux tabs and filters for question ("Were USB drives
+  or other storage used", "Was it controlled remotely" ...), category, source (traceCORE or ForensicArtifacts),
+  validation status and whether it is collected by default.
+- Each definition shows plainly what traceCORE does with it (collected and read, collected and kept, location only,
+  restricted acquisition only, or not collected yet on macOS and Linux), **what it can establish and what it cannot**,
+  where it is kept, the times it gives, the rights it needs, sensitivity, how long it is kept, what it was tested on
+  and where it came from.
+- With a case open, a banner names the definitions pinned to that case; definitions added since are marked
+  "New since this case". Reading the library never changes a pin. New pins record the definition IDs they cover.
+- Fixed: the 672 imported ForensicArtifacts locations said "traceCORE keeps a copy"; they are locations only and
+  now say so (pack 2026.11.29 rebuilt, same 716 definitions).
+
 ### 7.5 Phase B2: Windows registry copies read on any computer
 
 - **USB storage devices** (`V75-WinArtifacts.ps1`): each USB drive the computer saw, with its name, serial, first
