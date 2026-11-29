@@ -10,6 +10,24 @@ release, which will be 7.5.0. The edition files stay at 7.3.0 until the 7.5.0 re
 - The interface can now also talk to a native window on macOS and Linux (a small transport addition; Windows is
   unchanged). This is groundwork: there is no macOS or Linux release yet.
 
+### 7.5 Phase C1: portable evidence exchange and verifier (engine)
+
+- **Exchange packages** (`app/exchange/tcx.py`, format in `docs/EXCHANGE.md`): a folder, optionally zipped, with
+  `manifest.json` (who collected what, from which computer, when, how, with which definitions, every file with its
+  SHA-256, original location and times, and a coverage status per source), a hash-chained `custody.jsonl` sealed with
+  the manifest's SHA-256, and the files. Plain Python, so the same check runs on Windows, macOS and Linux.
+- **Verifier**: checks every file, missing and extra entries, unsafe names (climbing out, absolute paths, drive
+  letters, device names, data streams, names that clash on Windows or exFAT), links, zip bombs, sizes, the manifest,
+  the custody chain and a signature when present (weak keys refused). Also checks 7.4 evidence packs. It only reads.
+- **Adding a package to a case**: verified, staged, verified again, then moved into the case's runs and made
+  read-only; the case custody log records the manifest SHA-256, so a package replaced later is detected. Damaged,
+  hostile or repeated packages are refused before anything is copied. Packages listed in the case as "Exchange package".
+- **Export a run as a package** (and zip) for review on another computer; the export is in the custody log. A packaged
+  Windows run gives the same timeline records after the round trip.
+- **One change per case at a time**: `case.lock` names who holds the case; a lock left by an ended session is
+  released and logged.
+- 7.5 does not sign packages (owner decision); signing keys come with Phase H. The screens come in Phase C2.
+
 ### 7.5 Phase B3: artifact library screen
 
 - **Artifact library** (More › Artifact library): every artifact definition in the pack in use, searchable by

@@ -16,6 +16,7 @@ if(-not (Get-Command New-RcCase -ErrorAction SilentlyContinue)){. (Join-Path $sc
 . (Join-Path $script:TcCasesHere 'V74-Persistence.ps1')
 . (Join-Path $script:TcCasesHere 'V74-Timeline.ps1')
 . (Join-Path $script:TcCasesHere 'V75-WinArtifacts.ps1')
+. (Join-Path $script:TcCasesHere 'V75-Exchange.ps1')
 . (Join-Path $script:TcCasesHere 'V74-Coverage.ps1')
 . (Join-Path $script:TcCasesHere 'V74-LiveResponse.ps1')
 . (Join-Path $script:TcCasesHere 'V74-Compromise.ps1')
@@ -192,8 +193,8 @@ function Get-TcCaseRuns {
     foreach($r in @(Get-TcCaseProp $C 'Runs' @())){$out.Add([pscustomobject]@{Kind=[string]$r.Kind;Name=[string]$r.Name;When=[string]$r.When;Status=[string]$r.Status;Path=[string]$r.Path;Linked=$true})}
     foreach($sub in @('runs','email','m365')){
         $d=Join-Path $C.Path $sub;if(-not (Test-Path -LiteralPath $d)){continue}
-        foreach($f in @(Get-ChildItem -LiteralPath $d -Directory -ErrorAction SilentlyContinue | Sort-Object Name -Descending)){
-            $kind=$(if($sub -eq 'email'){'Email check'}elseif($sub -eq 'm365'){'Microsoft 365 collection'}else{'Incident trace'});$status='';$name=$f.Name
+        foreach($f in @(Get-ChildItem -LiteralPath $d -Directory -ErrorAction SilentlyContinue | Where-Object {$_.Name -notlike '*.importing'} | Sort-Object Name -Descending)){
+            $kind=$(if($sub -eq 'email'){'Email check'}elseif($sub -eq 'm365'){'Microsoft 365 collection'}elseif(Test-Path -LiteralPath (Join-Path $f.FullName 'manifest.json')){'Exchange package'}else{'Incident trace'});$status='';$name=$f.Name
             if($sub -eq 'email'){$rj=Join-Path $f.FullName 'report.json';if(Test-Path -LiteralPath $rj){try{$j=[IO.File]::ReadAllText($rj,[Text.Encoding]::UTF8) | ConvertFrom-Json;$name=[string]$j.Message.Subject;$status=[string]$j.Verdict.Label}catch{}}}
             else{$res=Join-Path $f.FullName 'result.json';if(Test-Path -LiteralPath $res){try{$status=[string](([IO.File]::ReadAllText($res) | ConvertFrom-Json).Status)}catch{}}}
             $out.Add([pscustomobject]@{Kind=$kind;Name=$name;When=$f.LastWriteTime.ToString('d MMM yyyy HH:mm');Status=$status;Path=$f.FullName;Linked=$false})
