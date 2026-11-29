@@ -10,6 +10,20 @@ release, which will be 7.5.0. The edition files stay at 7.3.0 until the 7.5.0 re
 - The interface can now also talk to a native window on macOS and Linux (a small transport addition; Windows is
   unchanged). This is groundwork: there is no macOS or Linux release yet.
 
+### 7.5 Phase G1: exposure and vulnerability lookups (engine)
+
+- **Breach and vulnerability checks for a case, offline by default.** The Have I Been Pwned breach catalogue, the
+  CISA Known Exploited Vulnerabilities list and FIRST EPSS scores are downloaded to the drive when the examiner asks
+  (nothing about a case is sent), then checked offline: breaches of a domain's sites, and whether CVE IDs are known
+  to be exploited and how likely they are to be.
+- **Have I Been Pwned account and verified-domain lookups with your own key** (stored in the encrypted key store, with
+  a test before saving). A case must allow lookups, with a reason, before anything is sent; traceCORE shows exactly
+  what is sent and where first. Every result is saved in the case read-only with its source, scope, time and the
+  answer's fingerprint, and recorded in the custody log; failures are recorded too.
+- Results keep the breach date, the date HIBP added it and the lookup date apart; "not found" is "no public record",
+  never "not exposed". No passwords, stealer logs or pastes. HIBP is credited (CC BY 4.0).
+- The screen comes in G2. See docs/EXPOSURE.md.
+
 ### 7.5 Phase F2: Collect from this computer (macOS and Linux)
 
 - **New screen on macOS and Linux: Collect from this computer.** With a case open, it runs the collector on the Mac

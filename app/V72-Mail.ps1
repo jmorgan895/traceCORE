@@ -195,23 +195,30 @@ function Invoke-UiKeysUnlock {param($A) [void](Read-TcKeys -Passphrase ([string]
 function Invoke-UiKeysSave {
     # Tests the key with its service first, then saves it.
     param($A)
-    $id=[string]$A.Id;if($id -notin @('vt','us','mx')){throw 'Unknown service.'}
+    $id=[string]$A.Id;if($id -notin @('vt','us','mx','hibp')){throw 'Unknown service.'}
     $key=([string]$A.Key).Trim()
+    if($id -eq 'hibp' -and $key -notmatch '^[0-9a-fA-F]{32}$'){throw 'A Have I Been Pwned key is 32 letters and numbers (0-9, a-f). Copy it from haveibeenpwned.com > API key.'}
     if($id -eq 'mx' -and $key -notmatch '^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$'){throw 'An MXToolbox key looks like xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx. Copy it from MXToolbox > API.'}
     if($key.Length -lt 20){throw 'That does not look like a complete key. Copy the whole key from the service''s account page.'}
     $pass=[string]$A.Passphrase
     $keys=@{};if(Test-Path -LiteralPath (Get-TcKeyPath)){$keys=Read-TcKeys -Passphrase $pass}else{Test-TcPassphrase $pass}
-    $test=Invoke-TcMailEngine -Arguments @('testkey','--id',$id) -StdIn $key -TimeoutSec 30 | ConvertFrom-Json
+    $test=Test-TcServiceKey $id $key
     if(-not $test.Ok){throw ('The key was not accepted: '+[string]$test.Message)}
     $keys[$id]=$key;Protect-TcKeys -Keys $keys -Passphrase $pass
     if(Get-Command Write-RarLog -ErrorAction SilentlyContinue){Write-RarLog 'Info' 'Keys' ('Key saved for '+$id)}
     return [pscustomobject]@{Status=(Get-UiKeysStatus);Usage=[string]$test.Message}
 }
+function Test-TcServiceKey {
+    # Asks the service whether the key works. Have I Been Pwned (7.5) is checked by the exposure tool, the rest by the email engine.
+    param([string]$Id,[string]$Key)
+    if($Id -eq 'hibp'){$r=Invoke-TcExposeTool @('testkey','--provider','hibp') $Key 30;return [pscustomobject]@{Ok=[bool]$r.Ok;Message=[string]$r.Message}}
+    return (Invoke-TcMailEngine -Arguments @('testkey','--id',$Id) -StdIn $Key -TimeoutSec 30 | ConvertFrom-Json)
+}
 function Invoke-UiKeysTest {
     param($A)
     $id=[string]$A.Id;$keys=Read-TcKeys -Passphrase ([string]$A.Passphrase)
     if(-not $keys.ContainsKey($id)){throw 'No key saved for this service.'}
-    $test=Invoke-TcMailEngine -Arguments @('testkey','--id',$id) -StdIn $keys[$id] -TimeoutSec 30 | ConvertFrom-Json
+    $test=Test-TcServiceKey $id $keys[$id]
     return [pscustomobject]@{Ok=[bool]$test.Ok;Usage=[string]$test.Message}
 }
 function Invoke-UiKeysRemove {
