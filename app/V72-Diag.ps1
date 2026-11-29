@@ -59,8 +59,10 @@ function Get-RarEnvironment {
     & $try 'Computer' {$env:COMPUTERNAME}
     & $try 'User' {[Security.Principal.WindowsIdentity]::GetCurrent().Name}
     & $try 'IsAdmin' {([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)}
-    & $try 'Windows' {$k=Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion';[string]$k.ProductName+' '+[string]$k.DisplayVersion+' build '+[string]$k.CurrentBuild+'.'+[string]$k.UBR+' '+[string]$k.EditionID}
-    & $try 'WindowsPE' {Test-Path 'HKLM:\SYSTEM\CurrentControlSet\Control\MiniNT'}
+    $nonWin=$false;try{$nonWin=-not [Runtime.InteropServices.RuntimeInformation]::IsOSPlatform([Runtime.InteropServices.OSPlatform]::Windows)}catch{}
+    if($nonWin){& $try 'OperatingSystem' {[string][Runtime.InteropServices.RuntimeInformation]::OSDescription+' '+[string][Runtime.InteropServices.RuntimeInformation]::OSArchitecture}}
+    if(-not $nonWin){& $try 'Windows' {$k=Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion';[string]$k.ProductName+' '+[string]$k.DisplayVersion+' build '+[string]$k.CurrentBuild+'.'+[string]$k.UBR+' '+[string]$k.EditionID}
+    & $try 'WindowsPE' {Test-Path 'HKLM:\SYSTEM\CurrentControlSet\Control\MiniNT'}}
     & $try 'Architecture' {$env:PROCESSOR_ARCHITECTURE+$(if([Environment]::Is64BitProcess){' (64-bit process)'}else{' (32-bit process)'})}
     & $try 'PowerShell' {[string]$PSVersionTable.PSVersion+' '+[string]$PSVersionTable.PSEdition+', CLR '+[string]$PSVersionTable.CLRVersion}
     & $try 'CodeSignature' {$g=Get-AuthenticodeSignature -LiteralPath (Join-Path (Get-RarRoot) 'Start-Menu.ps1');[string]$g.Status+$(if($g.SignerCertificate){' - '+$g.SignerCertificate.Subject}else{''})}

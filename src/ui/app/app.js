@@ -90,6 +90,15 @@
       var self = this;
       call('info').then(function (i) { self.setState({ appInfo: i }); }).catch(function (e) { self.say(e.message); });
       call('reports').then(function (r) { self.setState({ appReports: r.Items || [] }); }).catch(function () {});
+      // 7.5: what this computer can do; on macOS and Linux the Windows-only screens are greyed out with the reason
+      call('capabilities').then(function (c) {
+        self.setState({ appCaps: c });
+        if (!c || c.Os === 'windows') { self.refreshWindows(); }
+      }).catch(function () { self.refreshWindows(); });
+    }
+    capOff(key) { var c = this.state.appCaps; if (!c || !c.Unavailable) { return null; } var l = list(c.Unavailable); for (var i = 0; i < l.length; i++) { if (l[i].Screen === key) { return l[i]; } } return null; }
+    refreshWindows() {
+      var self = this;
       // 7.2.1: pick up a run that is still going (the window was closed, or the app was restarted)
       call('traceActive').then(function (r) {
         var a = (r.Items || [])[0]; if (!a || self.state.appRun) { return; }
@@ -107,6 +116,7 @@
       }).catch(function (e) { self.say('Could not read this computer: ' + e.message); });
     }
     go(screen, extra) {
+      if (this.capOff(screen)) { super.go('unavail', { unKey: screen }); return; }
       if (CLASSIC[screen]) {
         var self = this;
         call('classic', { Script: CLASSIC[screen] }).then(function () { self.say(CLASSIC_NAME[screen] + ' opens in its own window in this build. It moves into this window in the next update.'); }, function (e) { self.say(e.message); });
@@ -1418,7 +1428,7 @@
       v.internal = internal;
       v.windowTitle = (v.windowTitle || 'traceCORE').replace(/ - Internal edition$/, '') + (internal ? ' - Internal edition' : '');
       v.versionText = '7.3 · ' + (internal ? 'internal' : 'public') + ' edition';
-      v.homeSub = (info.Computer || 'This computer') + ' · everything runs from this drive; results are saved in its Reports folder' + (info.Admin === false ? ' · NOT running as administrator (limited coverage)' : '');
+      v.homeSub = (info.Computer || 'This computer') + ' · everything runs from this drive; results are saved in its Reports folder' + (info.Admin === false && !(this.state.appCaps && this.state.appCaps.Os && this.state.appCaps.Os !== 'windows') ? ' · NOT running as administrator (limited coverage)' : '');
       v.homeSigned = info.Verified ? info.Verified : 'Checking the tool files …';
       v.driveFree = info.SizeGB ? (info.FreeGB + ' GB free of ' + info.SizeGB + ' GB' + (info.DriveFormat ? ' · ' + info.DriveFormat : '')) : '…';
       v.driveBar = 'width: ' + (info.SizeGB ? Math.round(100 * (1 - info.FreeGB / info.SizeGB)) : 0) + '%; height: 6px; border-radius: 999px; background: #0a6cdb;';

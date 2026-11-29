@@ -13,8 +13,16 @@ function Get-TcMailRoot {
 }
 function Get-TcPython {
     if($env:TC_PYTHON -and (Test-Path -LiteralPath $env:TC_PYTHON)){return $env:TC_PYTHON}
-    foreach($rel in @('tools\Forensic-Bundle\runtimes\python\python.exe','tools/Forensic-Bundle/runtimes/python/python.exe')){
-        $p=Join-Path $script:TcMailHere $rel;if(Test-Path -LiteralPath $p){return $p}
+    $unix=((Get-Variable -Name IsMacOS -ErrorAction SilentlyContinue) -and $IsMacOS) -or ((Get-Variable -Name IsLinux -ErrorAction SilentlyContinue) -and $IsLinux)
+    if(-not $unix){
+        foreach($rel in @('tools\Forensic-Bundle\runtimes\python\python.exe','tools/Forensic-Bundle/runtimes/python/python.exe')){
+            $p=Join-Path $script:TcMailHere $rel;if(Test-Path -LiteralPath $p){return $p}
+        }
+    }else{
+        # 7.5 macOS and Linux: the drive's own Python for this computer first, then an installed Python 3.
+        $os=$(if($IsMacOS){'osx'}else{'linux'});$arch=$(if([string][Runtime.InteropServices.RuntimeInformation]::OSArchitecture -eq 'Arm64'){'arm64'}else{'x64'})
+        $cands=@((Join-Path $script:TcMailHere ('tools/Forensic-Bundle/runtimes/python-'+$os+'-'+$arch+'/bin/python3')),'/opt/homebrew/bin/python3','/usr/local/bin/python3','/usr/bin/python3')
+        foreach($p in $cands){if(Test-Path -LiteralPath $p){return $p}}
     }
     throw 'The Python that ships with traceCORE was not found (tools\Forensic-Bundle\runtimes\python). Email check needs it.'
 }

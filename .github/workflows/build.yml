@@ -40,6 +40,29 @@ jobs:
           }
           if ($failed) { exit 1 }
 
+  native-window:
+    # 7.5 Phase F: builds the macOS and Linux window and opens the Linux one under a virtual display (WebKitGTK).
+    needs: tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Install WebKitGTK and a virtual display
+        run: sudo apt-get update && sudo apt-get install -y libwebkit2gtk-4.1-0 libgtk-3-0 libnotify4 xvfb xdotool imagemagick
+      - name: Build linux-x64, linux-arm64, osx-arm64, osx-x64
+        run: bash src/host-native/build.sh "$RUNNER_TEMP/hn"
+      - name: Open the Linux window and check the interface and engine talk
+        run: |
+          mkdir -p "$RUNNER_TEMP/drive" && cp -r app "$RUNNER_TEMP/drive/traceCORE" && cp -r "$RUNNER_TEMP/hn/linux-x64" "$RUNNER_TEMP/drive/"
+          bash src/host-native/xvfb-check.sh "$RUNNER_TEMP/drive" "$RUNNER_TEMP/shots"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: native-window-check
+          path: ${{ runner.temp }}/shots
+
   build:
     needs: tests
     runs-on: ubuntu-latest

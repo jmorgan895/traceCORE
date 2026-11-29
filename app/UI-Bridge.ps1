@@ -7,6 +7,7 @@
 Set-StrictMode -Version 2.0
 $script:UiHere=[IO.Path]::GetDirectoryName($PSCommandPath)
 . (Join-Path $script:UiHere 'V72-Diag.ps1')
+. (Join-Path $script:UiHere 'V75-Platform.ps1')
 . (Join-Path $script:UiHere 'GUI-Helpers.ps1')
 . (Join-Path $script:UiHere 'Case-Progress.ps1')
 . (Join-Path $script:UiHere 'V5-Forensic.ps1')
@@ -29,7 +30,7 @@ function Get-UiDataRoot {
     if($env:RAR_DATA -and (Test-Path -LiteralPath $env:RAR_DATA)){return $env:RAR_DATA.TrimEnd('\','/')}
     return $script:UiHere
 }
-function Test-UiAdmin {try{return ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)}catch{return $false}}
+function Test-UiAdmin {if((Get-UiHostOs) -ne 'windows'){try{return ([string](& id -u 2>$null)).Trim() -eq '0'}catch{return $false}};try{return ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)}catch{return $false}}
 function Get-UiProp {param($O,[string]$N,$D=$null) if($null -ne $O -and $O.PSObject.Properties[$N]){return $O.$N};return $D}
 
 function Start-UiWorker {
@@ -40,6 +41,10 @@ function Start-UiWorker {
     $info=New-Object System.Diagnostics.ProcessStartInfo
     if($env:RAR_HOST_EXE -and (Test-Path -LiteralPath $env:RAR_HOST_EXE)){
         $info.FileName=$env:RAR_HOST_EXE;$info.Arguments='--worker '+(Quote-GuiArgument $path)+' '+(($Arguments | ForEach-Object {Quote-GuiArgument $_}) -join ' ')
+    }elseif((Get-UiHostOs) -ne 'windows'){
+        # macOS and Linux (7.5): the same PowerShell 7 that runs this bridge (the drive's own copy when the native host found one).
+        $ps=$env:TC_PWSH;if(-not $ps){try{$ps=[Diagnostics.Process]::GetCurrentProcess().MainModule.FileName}catch{$ps='pwsh'}}
+        $info.FileName=$ps;$info.Arguments='-NoProfile -NonInteractive -File '+(Quote-GuiArgument $path)+' '+(($Arguments | ForEach-Object {Quote-GuiArgument $_}) -join ' ')
     }else{
         $info.FileName=Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe'
         $info.Arguments='-NoProfile -ExecutionPolicy Bypass -File '+(Quote-GuiArgument $path)+' '+(($Arguments | ForEach-Object {Quote-GuiArgument $_}) -join ' ')
@@ -355,6 +360,7 @@ function Open-UiClassic {
 }
 
 $script:UiCommands=@{
+    capabilities={param($a) Get-UiCapabilities}
     info={Get-UiInfo};reports={[pscustomobject]@{Items=@(Get-UiReports)}};traceSetup={Get-UiTraceSetup}
     traceChecks={param($a) [pscustomobject]@{Items=@(Get-UiTraceChecks ([bool](Get-UiProp $a 'HasBank' $false)) ([int](Get-UiProp $a 'UserCount' 1)))}}
     preflightStart={param($a) Start-UiPreflight $a};preflightGet={param($a) Get-UiPreflight $a}
@@ -381,6 +387,7 @@ function Invoke-UiCommand {
     param([string]$Name,[string]$ArgsJson='{}')
     try{
         if(-not $script:UiCommands.ContainsKey($Name)){throw ('Unknown command: '+$Name)}
+        $na=Test-UiCommandAllowed $Name;if($na){return (ConvertTo-Json -InputObject ([pscustomobject]@{ok=$false;error=$na;unavailable=$true}) -Compress)}
         $a=$null;if($ArgsJson){$a=$ArgsJson | ConvertFrom-Json}
         $v=& $script:UiCommands[$Name] $a
         return (ConvertTo-Json -InputObject ([pscustomobject]@{ok=$true;value=$v}) -Depth 8 -Compress)

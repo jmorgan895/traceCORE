@@ -10,6 +10,24 @@ release, which will be 7.5.0. The edition files stay at 7.3.0 until the 7.5.0 re
 - The interface can now also talk to a native window on macOS and Linux (a small transport addition; Windows is
   unchanged). This is groundwork: there is no macOS or Linux release yet.
 
+### 7.5 Phase F1: traceCORE in a native window on macOS and Linux
+
+- **traceCORE opens on macOS and Linux** in a native window with the same screens as on Windows, reading and writing
+  the same drive (Cases, Reports). Cases, exchange packages, the case timeline, findings, the evidence timeline, email
+  check, the artifact library, verify evidence, reports, updates, diagnostics and settings work there as on Windows.
+- **Tools that read a running Windows PC are greyed out** on macOS and Linux with a WINDOWS tag: the IT health check,
+  the usage timeline, the incident trace and the offline examination. Opening one shows why it is switched off, what
+  to do instead and what to use on that computer. Their commands answer "Not available on macOS: ..." instead of
+  empty results. A band on Home says which computer traceCORE is running on. Nothing changes on Windows.
+- The window (`src/host-native`, .NET 10 + Photino.NET) follows the Windows window's rules: the traceCORE folder is
+  found from where the program is; only the local interface loads; developer tools are off; only well-formed
+  messages reach the engine; the engine starts with fixed arguments and no shell, three at a time like Windows, and
+  is restarted if it stops. Builds: Linux x64 and ARM64 (one file each), macOS Apple silicon and Intel (an app,
+  signed and notarized on the examiner's Mac by `macos-app.sh`).
+- Engine parity under PowerShell 7: computer and examiner names, administrator check, background workers, the bundled
+  or installed Python, and diagnostics (operating system instead of the Windows registry) now work on macOS and Linux.
+- CI builds all four and opens the Linux window under a virtual display (WebKitGTK) to check the screens and engine talk.
+
 ### 7.5 Phase E2: Linux packages in the case timeline
 
 - A Linux package added to a case is read into the case timeline as one run named after the computer, with a part

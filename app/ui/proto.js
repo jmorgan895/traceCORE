@@ -1006,7 +1006,14 @@ class Component extends DCLogic {
     function flip(key) { return function () { var o = {}; o[key] = !self.state[key]; self.setState(o); }; }
 
     // ===== navigation
+    var capOff = function (k) { return self.capOff ? self.capOff(k) : null; };
+    var caps = s.appCaps || null; var capOs = caps && caps.Os !== 'windows' ? caps : null;
     function navItem(label, icon, key) {
+      var off = !!capOff(key);
+      if (off) {
+        var sel = s.screen === 'unavail' && s.unKey === key;
+        return { label: label, icon: ICONS[icon], off: true, style: 'display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px; border-radius: 999px; border: 0; text-align: left; width: 100%; color: #8e8e93; ' + (sel ? 'background: #e5e5ea;' : 'background: transparent;'), go: function () { self.go(key); } };
+      }
       var on = s.screen === key || (key === 'cases' && (s.screen === 'findings' || s.screen === 'remote' || s.screen === 'persist' || s.screen === 'timeline' || s.screen === 'coverage' || s.screen === 'compromise' || s.screen === 'import' || s.screen === 'm365'));
       return {
         label: label, icon: ICONS[icon],
@@ -1014,6 +1021,10 @@ class Component extends DCLogic {
         go: function () { self.go(key); }
       };
     }
+    var unU = s.screen === 'unavail' ? capOff(s.unKey) : null;
+    var capList = capOs && capOs.Unavailable ? (Array.isArray(capOs.Unavailable) ? capOs.Unavailable : [capOs.Unavailable]) : [];
+    var capN = ['No tools', 'One tool', 'Two tools', 'Three tools', 'Four tools', 'Five tools'][capList.length] || (capList.length + ' tools');
+    var capSys = capOs ? capOs.OsName + (capOs.OsVersion && capOs.Os === 'macos' ? ' ' + capOs.OsVersion.replace(/ \(.*$/, '') : (capOs.OsVersion ? ' (' + capOs.OsVersion + ')' : '')) + (capOs.ArchText ? (capOs.Os === 'macos' ? ' (' + capOs.ArchText + ')' : ', ' + capOs.ArchText) : '') : '';
     var navMain = [
       navItem('Home', 'home', 'home'), navItem('Cases', 'cases', 'cases'), navItem('IT health check', 'health', 'health'), navItem('Usage timeline', 'usage', 'usage'),
       navItem('Evidence timeline', 'evidence', 'evidence'), navItem('Case timeline', 'caseT', 'case'), navItem('Incident trace', 'fraud', 'fraud'),
@@ -1023,13 +1034,21 @@ class Component extends DCLogic {
     var titles = {
       home: 'traceCORE 7.3', health: 'IT health check - traceCORE 7.3', usage: 'traceCORE 7.3 | Computer usage timeline', evidence: 'Evidence timeline - traceCORE 7.3',
       case: 'Case timeline - Example Bank ACH Matter', fraud: 'traceCORE 7.3 | Incident trace', offline: 'Offline examination - traceCORE 7.3',
-      checks: 'What this tool checks - traceCORE', library: 'Artifact library - traceCORE', verify: 'Verify evidence - traceCORE', reports: 'Reports - traceCORE', diag: 'Diagnostics - traceCORE', cases: 'Cases - traceCORE', findings: 'Findings - traceCORE', remote: 'Remote access - traceCORE', persist: 'Startup items - traceCORE', timeline: 'Timeline - traceCORE', coverage: 'Coverage - traceCORE', compromise: 'Compromise check - traceCORE', import: 'Import tool output - traceCORE', m365: 'Microsoft 365 - traceCORE', itwiz: 'IT profile - traceCORE', upd: 'Updates - traceCORE', settings: 'traceCORE - Settings', email: 'Email check - traceCORE 7.3'
+      unavail: 'Not available here - traceCORE', checks: 'What this tool checks - traceCORE', library: 'Artifact library - traceCORE', verify: 'Verify evidence - traceCORE', reports: 'Reports - traceCORE', diag: 'Diagnostics - traceCORE', cases: 'Cases - traceCORE', findings: 'Findings - traceCORE', remote: 'Remote access - traceCORE', persist: 'Startup items - traceCORE', timeline: 'Timeline - traceCORE', coverage: 'Coverage - traceCORE', compromise: 'Compromise check - traceCORE', import: 'Import tool output - traceCORE', m365: 'Microsoft 365 - traceCORE', itwiz: 'IT profile - traceCORE', upd: 'Updates - traceCORE', settings: 'traceCORE - Settings', email: 'Email check - traceCORE 7.3'
     };
 
     // ===== home
     function tile(title, text, icon, key, isNew) {
+      var u = capOff(key);
+      if (u) {
+        return {
+          title: title, text: u.Short, icon: ICONS[icon], isNew: false, off: true, go: function () { self.go(key); },
+          iconBox: 'width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; background: #ececf0;', iconColor: '#8e8e93',
+          style: 'display: flex; flex-direction: column; align-items: flex-start; gap: 10px; padding: 20px; border-radius: 18px; border: 1px dashed #c6c6c8; background: #f7f7f9; color: #8e8e93; text-align: left; min-height: 168px; box-sizing: border-box;'
+        };
+      }
       return {
-        title: title, text: text, icon: ICONS[icon], isNew: !!isNew, go: function () { self.go(key); },
+        title: title, text: text, icon: ICONS[icon], isNew: !!isNew, off: false, go: function () { self.go(key); },
         iconBox: 'width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; background: ' + (isNew ? '#0a6cdb' : '#e3e3e8') + ';',
         iconColor: isNew ? '#ffffff' : '#0a6cdb',
         style: 'display: flex; flex-direction: column; align-items: flex-start; gap: 10px; padding: 20px; border-radius: 18px; border: 0; background: #ffffff; text-align: left; min-height: 168px; box-sizing: border-box;' + (isNew ? ' box-shadow: inset 0 0 0 2px #0a6cdb;' : '')
@@ -2030,6 +2049,10 @@ class Component extends DCLogic {
     }
     var exV = exView(s.exRes) || { rows: [], problems: [] }, exDl = s.exDlg || null, exD = exDl && exDl.res ? exView(exDl.res) : null;
     var exVals = {
+      isUnavail: s.screen === 'unavail', unName: unU ? unU.Name : '', unOs: capOs ? capOs.OsName : '', unWhy: unU ? unU.Why : '', unInstead: unU ? unU.Instead : '', unHere: unU ? unU.Here : '', unThis: capSys,
+      unShowWorks: !!s.unWorks, unToggleWorks: function () { self.setState({ unWorks: !self.state.unWorks }); },
+      unWorks: 'Works here as on Windows: Cases (with exchange packages), the case timeline, findings, the evidence timeline, email check, the artifact library, verify evidence, reports, updates, diagnostics and settings.',
+      capBand: !!capOs, capSys: capSys, capBandText: capOs ? 'Cases, timelines, findings, reports and email checks work here as on Windows. ' + capN + ' read a running Windows PC and are greyed out; to collect from this computer use Collect from this computer (next update) or the tccollect tool on the drive.' : '',
       isVerify: s.screen === 'verify', exLast: s.exRes ? 'Last checked: ' + s.exRes.Path : 'Nothing checked yet.', exBusy: !!s.exBusy, exHasErr: !!s.exErr, exErr: s.exErr || '', exHas: !!s.exRes && !s.exBusy, exV: exV,
       exPickFolder: function () { self.exPick('folder'); }, exPickZip: function () { self.exPick('zip'); }, exAddFromVerify: function () { self.exAddFromVerify(); }, exSave: function () { self.exSave(); },
       exDlgOn: !!exDl, exDlgIsAdd: !!exDl && exDl.mode === 'add', exDlgIsExport: !!exDl && exDl.mode === 'export',

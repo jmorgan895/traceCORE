@@ -50,6 +50,20 @@ Windows and some security policies trust signed programs. Sign `traceCORE.exe` w
 after building (SignTool or Azure Trusted Signing). An unsigned build still runs; if a policy blocks it, use
 `Start traceCORE.cmd`.
 
+## macOS and Linux window (7.5)
+
+`src/host-native` is the native window for macOS and Linux (.NET 10 + Photino.NET). It shows the same screens and
+runs the same engine under PowerShell 7. With the .NET 10 SDK:
+
+```
+bash src/host-native/build.sh out          # linux-x64, linux-arm64 (one file each), osx-arm64, osx-x64
+bash src/host-native/xvfb-check.sh <drive> <shots>   # Linux: open it under a virtual display
+bash src/host-native/macos-app.sh out arm64 dist     # on a Mac; signs and notarizes with TC_SIGN_ID, TC_NOTARY_PROFILE
+```
+
+The program looks for the `traceCORE` folder above where it is, as `traceCORE.exe` does. See
+`src/host-native/README.md` for its rules.
+
 ## Changing the screens
 
 Edit `src/ui/Prototype.tpl.html` (all screens and their sample data) and `src/ui/app/app.js` (connects the screens to
