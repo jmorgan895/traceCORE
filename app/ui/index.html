@@ -1223,10 +1223,12 @@
             <h1 style="margin: 0; font-size: 28px; line-height: 34px; font-weight: 700;">Offline examination</h1>
             <p style="margin: 0; color: #3c3c43;">{{oIntro}}</p>
           </div>
+          <sc-if value="{{oShowFrom}}" hint-placeholder-val="{{ true }}">
           <div role="radiogroup" aria-label="Started from" style="display: flex; gap: 4px; background: #e3e3e8; border-radius: 999px; padding: 3px; align-self: flex-start;">
             <button role="radio" aria-checked="{{oFromWin}}" onClick="{{oSetWin}}" style="{{oWinStyle}}">Opened from Windows</button>
             <button role="radio" aria-checked="{{oFromPe}}" onClick="{{oSetPe}}" style="{{oPeStyle}}">Booted from the tool USB</button>
           </div>
+          </sc-if>
 
           <sc-if value="{{oSetup}}" hint-placeholder-val="{{ true }}">
             <div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start;">
@@ -1291,20 +1293,30 @@
             <section aria-label="Progress" style="background: #ffffff; border-radius: 18px; padding: 24px; display: flex; flex-direction: column; gap: 16px; box-sizing: border-box; max-width: 720px;">
               <div style="display: flex; justify-content: space-between;"><span style="font-weight: 600;">{{oStepText}}</span><span style="color: #3c3c43;">{{oProgress}}%</span></div>
               <div role="progressbar" aria-valuenow="{{oProgress}}" aria-valuemin="0" aria-valuemax="100" aria-label="Offline examination progress" style="height: 8px; border-radius: 999px; background: #e3e3e8;"><div style="{{oBar}}"></div></div>
-              <span style="font-size: 13px; color: #3c3c43;">Reading {{oSelLetter}} without starting its Windows. Nothing on that drive is changed.</span>
-              <button onClick="{{oSkip}}" style="min-height: 44px; padding: 0 16px; border-radius: 999px; border: 0; background: transparent; color: #0a6cdb; font-weight: 600; align-self: flex-start;">Skip ahead (prototype)</button>
+              <span style="font-size: 13px; color: #3c3c43;">Reading {{oSelLetter}} without starting its Windows. Nothing on that drive is changed. {{oLeft}}</span>
+              <button onClick="{{oSkip}}" style="min-height: 44px; padding: 0 16px; border-radius: 999px; border: 0; background: transparent; color: #0a6cdb; font-weight: 600; align-self: flex-start;">{{oSkipLabel}}</button>
             </section>
           </sc-if>
 
           <sc-if value="{{oDone}}" hint-placeholder-val="{{ false }}">
             <section aria-label="Finished" style="background: #ffffff; border-radius: 18px; padding: 24px; display: flex; flex-direction: column; gap: 16px; box-sizing: border-box; max-width: 720px;">
-              <h2 style="margin: 0; font-size: 20px;">Finished</h2>
+              <h2 style="margin: 0; font-size: 20px;">{{oDoneTitle}}</h2>
+              <sc-if value="{{oDoneErr}}" hint-placeholder-val="{{ false }}"><span style="font-size: 14px; color: #a11b12;">{{oDoneErr}}</span></sc-if>
               <sc-for list="{{oResults}}" as="orr" hint-placeholder-count="3">
                 <div style="display: flex; gap: 12px; padding: 8px 0; border-top: 1px solid #e5e5ea; font-size: 14px;"><span style="width: 150px; flex: none; font-weight: 600;">{{orr.k}}</span><span style="font-family: Consolas, 'Cascadia Mono', monospace; font-size: 13px; overflow-wrap: anywhere;">{{orr.v}}</span></div>
               </sc-for>
+              <sc-if value="{{oHasFind}}" hint-placeholder-val="{{ false }}">
+                <div style="display: flex; flex-direction: column; gap: 6px; padding-top: 8px; border-top: 1px solid #e5e5ea;">
+                  <span style="font-weight: 600; font-size: 14px;">Most important findings</span>
+                  <sc-for list="{{oFind}}" as="ofd" hint-placeholder-count="2">
+                    <div style="display: flex; gap: 10px; align-items: baseline; font-size: 14px;"><span style="{{ofd.pill}}">{{ofd.p}}</span><span>{{ofd.title}}</span></div>
+                  </sc-for>
+                </div>
+              </sc-if>
               <p style="margin: 0; font-size: 14px; color: #3c3c43;">{{oDoneNote}}</p>
               <div style="display: flex; flex-wrap: wrap; gap: 10px;">
-                <button onClick="{{oOpenReport}}" style="min-height: 44px; padding: 0 22px; border-radius: 999px; border: 0; background: #0a6cdb; color: #ffffff; font-weight: 600;">{{oOpenLabel}}</button>
+                <button onClick="{{oOpenReport}}" disabled="{{oNoReport}}" style="min-height: 44px; padding: 0 22px; border-radius: 999px; border: 0; background: #0a6cdb; color: #ffffff; font-weight: 600;">{{oOpenLabel}}</button>
+                <sc-if value="{{oCanFolder}}" hint-placeholder-val="{{ false }}"><button onClick="{{oOpenFolder}}" style="min-height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid #c6c6c8; background: #ffffff; font-weight: 600;">Open the folder</button></sc-if>
                 <button onClick="{{oAgain}}" style="min-height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid #c6c6c8; background: #ffffff; font-weight: 600;">Examine another drive</button>
               </div>
             </section>

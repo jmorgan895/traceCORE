@@ -2,6 +2,17 @@
 
 ## Unreleased (7.4 work)
 
+- **Offline examination in the main window** (when traceCORE runs in Windows): no more separate window. The drives
+  of this computer with their size, file system and BitLocker state, whether Windows is on them, and which one is the
+  tool drive. Unlock BitLocker drive... with the 48-digit recovery key (any spacing) or the BitLocker password: it goes
+  straight to Windows' own unlock call and is dropped, never saved, logged, sent back to the screen or repeated in an
+  error message. Choose what to do (evidence copy with browser history and the Windows Update database, deleted files,
+  offline health check, look-back, case and examiner) and Start; wrong choices are refused with what to do. While it
+  runs: progress, the current step, time left and Stop (the drive is only read; what was copied stays). Results: the
+  evidence copy (files verified with SHA-256, any not copied), the health check counts and the most important
+  findings, deleted files found and recovered, the chain of custody, and Open the report / Open the folder.
+- The offline worker (PE-Run.ps1, V7-Offline.ps1) is unchanged. Booting from the tool USB still opens the classic
+  window (PE-Start.ps1): Windows PE has no WebView2.
 - **Evidence timeline in the main window**: no more separate window. Four tabs:
   - Add evidence: case name and examiner; Add files... (CSV, Excel, text, PDF or a picture), each with what it is
     (guessed from its name), the time zone of its times, the OCR engine for pictures and whose statement it is. Read

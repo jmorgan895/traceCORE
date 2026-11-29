@@ -29,7 +29,7 @@
 
   // Screens that still open their current window (same engine) until they move into this one.
   function list(a) { return a ? (Array.isArray(a) ? a : [a]) : []; }
-  var CLASSIC = { case: 'Case-Timeline.ps1', offline: 'PE-Start.ps1' };
+  var CLASSIC = { case: 'Case-Timeline.ps1' };
   var CLASSIC_NAME = { health: 'IT health check', usage: 'Computer usage timeline', evidence: 'Evidence timeline', case: 'Case timeline', offline: 'Offline examination', settings: 'Settings' };
   var STEP_LABEL = { Done: 'Done', Running: 'Running', Partial: 'Partial', Failed: 'Failed', Skipped: 'Skipped', Unavailable: 'Not available', Waiting: 'Waiting' };
   var STEP_COLOR = { Done: '#34c759', Running: '#0a6cdb', Partial: '#ff9500', Failed: '#ff3b30', Skipped: '#c6c6c8', Unavailable: '#c6c6c8', Waiting: '#c6c6c8' };
@@ -113,6 +113,7 @@
       if (screen === 'usage') { this.usLoad(extra); }
       if (screen === 'evidence') { this.evLoad(); }
       if (screen === 'diag') { this.dgLoad(); }
+      if (screen === 'offline') { this.offLoad(); }
       if (screen === 'settings') { this.loadComponents(); this.loadSettings(); this.loadKeys(); }
       if (screen === 'email') { this.loadEmailList(); this.checkNet(); if (!extra || !extra.eQuick) { this.setState({ eQuick: false }); } }
       if (screen === 'cases') { this.loadCases(); }
@@ -253,6 +254,63 @@
         read: !!R, rows: rows, sel: s.evSel || '', bad: list(s.evBad), pic: s.appEvPic || null, known: s.evKnownX || [], window: s.evWindowX || '15',
         folders: list(su.Folders).map(function (f) { return { name: f.Name, kind: f.Kind, when: f.When, on: !!(s.evFolderSel || {})[f.Name] }; }),
         result: res ? { summary: res.Summary + (res.Unlisted ? ' ' + res.Unlisted + ' value' + (res.Unlisted === 1 ? '' : 's') + ' not in the known list.' : ''), rows: list(res.Rows).map(function (x) { return { time: x.Time, src: x.Record, what: x.What + (x.Label ? ' (' + x.Label + ')' : '') + (x.Detail && x.Record !== 'Phone call' ? ' · ' + x.Detail : '') }; }) } : null };
+    }
+    // ----- offline examination (Phase 15d): the same worker (PE-Run.ps1), in this window. Keys go to Windows and are dropped.
+    offLoad() {
+      var self = this; clearTimeout(this.offTimer);
+      call('offSetup').then(function (r) {
+        var st = { appOffSetup: r }, drives = list(r.Drives);
+        if (!drives.some(function (d) { return d.Id === self.state.oSel; })) { var w = drives.filter(function (d) { return d.Windows && !d.Tool; })[0] || drives.filter(function (d) { return d.Locked; })[0] || drives[0]; st.oSel = w ? w.Id : ''; }
+        self.setState(st);
+        if (r.Running) { self.setState({ offRun: r.Running, oStage: 'running' }); self.offPoll(); }
+        else if (self.state.oStage === 'running') { self.setState({ oStage: 'setup' }); }
+      }, function (e) { self.say(e.message); });
+    }
+    offDrive() { var s = this.state; return list(s.appOffSetup && s.appOffSetup.Drives).filter(function (d) { return d.Id === s.oSel; })[0]; }
+    oUnlock() {
+      var self = this, s = this.state, d = this.offDrive(); if (!d) { return; }
+      var secret = s.oSecret; this.setState({ oSecret: '', oUnlockErr: '', oBusy: true });
+      call('offUnlock', { Letter: d.Letter, ByKey: !!s.oByKey, Secret: secret }).then(function (r) {
+        var su = Object.assign({}, self.state.appOffSetup, { Drives: r.Drives });
+        self.setState({ appOffSetup: su, oUnlockOpen: false, oShow: false, oBusy: false, toast: r.Message });
+      }, function (e) { self.setState({ oUnlockErr: e.message, oBusy: false }); });
+      secret = null;
+    }
+    oStart() {
+      var self = this, s = this.state, d = this.offDrive();
+      if (!d) { this.setState({ oMsg: 'Select a drive first.', oMsgKind: 'err' }); return; }
+      var a = { Letter: d.Letter, Evidence: !!s.oEvid, Browsers: !!s.oBrowser, UpdateDb: !!s.oWu, Deleted: !!s.oDel, Health: !!s.oHealth, Days: +s.oDays || 30, CaseNumber: s.oCase || '', Examiner: s.examiner || '' };
+      call('offStart', a).then(function (r) { self.setState({ offRun: r.Run, oStage: 'running', appOffStatus: null, appOffResult: null, oMsg: '', toast: '' }); self.offPoll(); },
+        function (e) { self.setState({ oMsg: e.message, oMsgKind: 'err' }); });
+    }
+    offPoll() {
+      var self = this; clearTimeout(this.offTimer); var run = this.state.offRun; if (!run) { return; }
+      call('offStatus', { Run: run }).then(function (st) {
+        if (self.state.offRun !== run) { return; }
+        self.setState({ appOffStatus: st });
+        if (st.State !== 'running') { self.offShow(run); return; }
+        if (self.state.screen === 'offline') { self.offTimer = setTimeout(function () { self.offPoll(); }, 2000); }
+      }, function (e) { self.say(e.message); });
+    }
+    offStop() { var self = this; call('offStop', { Run: this.state.offRun }).then(function () { self.offPoll(); }, function (e) { self.say(e.message); }); }
+    offShow(run) {
+      var self = this;
+      call('offResult', { Run: run }).then(function (r) { self.setState({ appOffResult: r, oStage: 'done', toast: r.State === 'done' ? 'Finished. Everything is saved on the tool USB in Reports.' : '' }); }, function (e) { self.say(e.message); });
+    }
+    offOpen(kind) {
+      var r = this.state.appOffResult; if (!r) { return; }
+      if (kind === 'report' && this.state.appOffSetup && this.state.appOffSetup.InPE) { this.say('Restart the computer with the Restart button in the classic window, or with Windows PE\'s own restart.'); return; }
+      var p = kind === 'folder' ? r.Folder : (r.Html || r.Pdf || r.Folder); if (p) { this.open(p, false); }
+    }
+    offAgain() { this.setState({ oStage: 'setup', offRun: '', appOffStatus: null, appOffResult: null }); this.offLoad(); }
+    offModel() {
+      var s = this.state, su = s.appOffSetup || { Drives: [], InPE: false }, st = s.appOffStatus, r = s.appOffResult;
+      return {
+        pe: !!su.InPE,
+        drives: list(su.Drives).map(function (d) { return { id: d.Id, letter: d.Letter, name: d.Name, sub: d.Sub, bitlocker: d.BitLocker !== 'Off', unlocked: !!d.Unlocked || (d.BitLocker !== 'Off' && !d.Locked), windows: d.Windows, tool: !!d.Tool }; }),
+        status: st ? { pct: st.Percent, text: st.Text, left: st.Left } : null,
+        result: r ? { state: r.State, error: r.Error, html: r.Html, rows: list(r.Rows).map(function (x) { return [x.K, x.V]; }), findings: list(r.Findings).map(function (f) { return { p: f.P, title: f.Title }; }) } : null
+      };
     }
     // ----- computer usage timeline (Phase 15b): the same engine (Usage-Run.ps1), in this window
     usLoad(extra) {

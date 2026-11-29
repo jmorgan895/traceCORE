@@ -1335,13 +1335,14 @@ class Component extends DCLogic {
     var elapsedMin = Math.round(s.fPct * 0.47);
 
     // ===== offline
-    var oDrive = O_DRIVES.filter(function (d) { return d.id === s.oSel; })[0];
-    var oDrives = O_DRIVES.map(function (d) {
-      var on = s.oSel === d.id; var unlocked = !!s.oUnlocked[d.id];
+    var OX = self.offModel ? self.offModel() : null, O_D = OX ? OX.drives : O_DRIVES;
+    var oDrive = O_D.filter(function (d) { return d.id === s.oSel; })[0];
+    var oDrives = O_D.map(function (d) {
+      var on = s.oSel === d.id; var unlocked = !!s.oUnlocked[d.id] || !!d.unlocked;
       var st = d.tool ? ['TOOL DRIVE', 'gray'] : (d.bitlocker && !unlocked ? ['LOCKED', 'orange'] : (d.windows ? ['WINDOWS FOUND', 'green'] : ['NO WINDOWS', 'gray']));
       return { letter: d.letter, name: d.name, sub: d.bitlocker && unlocked ? d.sub + ' · unlocked · ' + d.windows : d.sub, state: st[0], pill: pill(st[1]), on: on, style: selRowStyle(on), pick: function () { self.setState({ oSel: d.id, oMsg: '', oUnlockOpen: false }); } };
     });
-    var oCantUnlock = !(oDrive && oDrive.bitlocker && !s.oUnlocked[oDrive.id]);
+    var oCantUnlock = !(oDrive && oDrive.bitlocker && !s.oUnlocked[oDrive.id] && !oDrive.unlocked);
     var oSteps = O_STEPS.filter(function (x) { return (x.indexOf('browser') < 0 || (s.oBrowser && s.oEvid)) && (x.indexOf('health check') < 0 || s.oHealth) && ((x.indexOf('Copying') < 0) || s.oEvid) && (x.indexOf('security software') < 0 || s.oHealth) && (x.indexOf('deleted') < 0 || s.oDel); });
     var oStepIdx = Math.min(oSteps.length - 1, Math.floor(s.oProgress / (100 / oSteps.length)));
     var oFolder = 'E:\\Reports\\Offline_WORKSTATION-01_20261123-2148';
@@ -1350,6 +1351,7 @@ class Component extends DCLogic {
     if (s.oHealth) { oResults.push(['Health check', oFolder + '\\HealthCheck_WORKSTATION-01.html and .pdf']); oResults.push(['Security software', 'Malwarebytes and Microsoft Defender installed (services enabled); on/off history from the copied logs']); }
     if (s.oDel) { oResults.push(['Deleted files', oFolder + '\\deleted-files (deleted-files.csv, recovered\\, update-activity.csv)']); }
     oResults.push(['Run log', oFolder + '\\run-log.txt']);
+    if (OX && OX.result) { oResults = OX.result.rows; }
 
     // ===== what it checks
     var guide = GUIDE.map(function (g) {
@@ -2165,10 +2167,10 @@ class Component extends DCLogic {
       fMsg: s.fMsg, fMsgStyle: msgStyle(s.fMsgKind),
 
       // offline
-      oIntro: s.oFrom === 'pe' ? 'Started from the tool USB (Windows PE). The computer\'s own Windows is not running.' : 'Examine a Windows disk from another computer that is connected to this one (USB dock or second drive).',
+      oIntro: (OX ? OX.pe : s.oFrom === 'pe') ? 'Started from the tool USB (Windows PE). The computer\'s own Windows is not running.' : 'Examine a Windows disk from another computer that is connected to this one (USB dock or second drive).',
       oFromWin: s.oFrom === 'win', oFromPe: s.oFrom === 'pe', oWinStyle: seg(s.oFrom === 'win'), oPeStyle: seg(s.oFrom === 'pe'),
       oSetWin: function () { self.setState({ oFrom: 'win' }); }, oSetPe: function () { self.setState({ oFrom: 'pe' }); },
-      oSetup: s.oStage === 'setup', oRunning: s.oStage === 'running', oDone: s.oStage === 'done',
+      oSetup: s.oStage === 'setup', oRunning: s.oStage === 'running', oDone: s.oStage === 'done', oShowFrom: !OX,
       oDrives: oDrives, oCantUnlock: oCantUnlock, oUnlockBtnStyle: secondary(!oCantUnlock) + ' align-self: flex-start;',
       oOpenUnlock: function () { if (!oCantUnlock) { self.setState({ oUnlockOpen: true, oUnlockErr: '', oSecret: '' }); } },
       oUnlockOpen: s.oUnlockOpen, oSelLetter: oDrive ? oDrive.letter : '',
@@ -2184,13 +2186,17 @@ class Component extends DCLogic {
       oCase: s.oCase, oSetCase: set('oCase'),
       oMsg: s.oMsg || 'Select the drive that has Windows on it (unlock it first if it says LOCKED), then Start. Results are saved on the tool USB in Reports.', oMsgStyle: msgStyle(s.oMsgKind),
       oStart: function () { self.oStart(); },
-      oProgress: s.oProgress, oBar: 'height: 8px; border-radius: 999px; background: #0a6cdb; width: ' + s.oProgress + '%;', oStepText: oSteps[oStepIdx] || '',
-      oSkip: function () { self.stop('offline'); self.setState({ oProgress: 100, oStage: 'done' }); },
+      oProgress: OX && OX.status ? OX.status.pct : s.oProgress, oBar: 'height: 8px; border-radius: 999px; background: #0a6cdb; width: ' + (OX && OX.status ? OX.status.pct : s.oProgress) + '%;', oStepText: OX ? (OX.status ? OX.status.text : 'Starting') : (oSteps[oStepIdx] || ''),
+      oLeft: OX && OX.status ? OX.status.left : '', oSkipLabel: OX ? 'Stop' : 'Skip ahead (prototype)',
+      oSkip: function () { if (OX) { self.offStop(); return; } self.stop('offline'); self.setState({ oProgress: 100, oStage: 'done' }); },
+      oDoneTitle: OX && OX.result && OX.result.state !== 'done' ? 'Stopped' : 'Finished', oDoneErr: OX && OX.result ? OX.result.error : '',
+      oFind: (OX && OX.result ? OX.result.findings : []).map(function (f) { return { p: f.p, title: f.title, pill: pill(f.p === 'Act now' ? 'red' : 'orange') }; }), oHasFind: !!(OX && OX.result && OX.result.findings.length),
+      oNoReport: !!(OX && OX.result && !OX.result.html && !OX.pe), oCanFolder: !!(OX && OX.result && !OX.pe), oOpenFolder: function () { if (OX) { self.offOpen('folder'); } },
       oResults: oResults.map(function (x) { return { k: x[0], v: x[1] }; }),
-      oDoneNote: s.oFrom === 'pe' ? 'Open the HTML and PDF report on any computer after restarting.' : 'The drive was read without changing it.',
-      oOpenLabel: s.oFrom === 'pe' ? 'Restart the computer' : 'Open the report',
-      oOpenReport: function () { self.say(s.oFrom === 'pe' ? 'In the real tool this restarts the computer; remove the USB to start its own Windows.' : OTHER_NOTE + 'the HTML report.'); },
-      oAgain: function () { self.setState({ oStage: 'setup', oProgress: 0 }); },
+      oDoneNote: OX ? (OX.pe ? 'Open the HTML and PDF report on any computer after restarting.' : (OX.result && OX.result.state !== 'done' ? 'The drive was only read. What was copied before it stopped stays in the folder.' : 'The drive was read without changing it.')) : s.oFrom === 'pe' ? 'Open the HTML and PDF report on any computer after restarting.' : 'The drive was read without changing it.',
+      oOpenLabel: (OX ? OX.pe : s.oFrom === 'pe') ? 'Restart the computer' : 'Open the report',
+      oOpenReport: function () { if (OX) { self.offOpen('report'); return; } self.say(s.oFrom === 'pe' ? 'In the real tool this restarts the computer; remove the USB to start its own Windows.' : OTHER_NOTE + 'the HTML report.'); },
+      oAgain: function () { if (OX) { self.offAgain(); return; } self.setState({ oStage: 'setup', oProgress: 0 }); },
 
       // checks / reports
       guide: guide, openGuide: function () { self.say(OTHER_NOTE + 'WHAT-IT-CHECKS.html in the browser.'); },
