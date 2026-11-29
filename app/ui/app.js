@@ -29,7 +29,7 @@
 
   // Screens that still open their current window (same engine) until they move into this one.
   function list(a) { return a ? (Array.isArray(a) ? a : [a]) : []; }
-  var CLASSIC = { case: 'Case-Timeline.ps1' };
+  var CLASSIC = {};
   var CLASSIC_NAME = { health: 'IT health check', usage: 'Computer usage timeline', evidence: 'Evidence timeline', case: 'Case timeline', offline: 'Offline examination', settings: 'Settings' };
   var STEP_LABEL = { Done: 'Done', Running: 'Running', Partial: 'Partial', Failed: 'Failed', Skipped: 'Skipped', Unavailable: 'Not available', Waiting: 'Waiting' };
   var STEP_COLOR = { Done: '#34c759', Running: '#0a6cdb', Partial: '#ff9500', Failed: '#ff3b30', Skipped: '#c6c6c8', Unavailable: '#c6c6c8', Waiting: '#c6c6c8' };
@@ -114,6 +114,7 @@
       if (screen === 'evidence') { this.evLoad(); }
       if (screen === 'diag') { this.dgLoad(); }
       if (screen === 'offline') { this.offLoad(); }
+      if (screen === 'case') { this.ctLoad(); }
       if (screen === 'settings') { this.loadComponents(); this.loadSettings(); this.loadKeys(); }
       if (screen === 'email') { this.loadEmailList(); this.checkNet(); if (!extra || !extra.eQuick) { this.setState({ eQuick: false }); } }
       if (screen === 'cases') { this.loadCases(); }
@@ -254,6 +255,197 @@
         read: !!R, rows: rows, sel: s.evSel || '', bad: list(s.evBad), pic: s.appEvPic || null, known: s.evKnownX || [], window: s.evWindowX || '15',
         folders: list(su.Folders).map(function (f) { return { name: f.Name, kind: f.Kind, when: f.When, on: !!(s.evFolderSel || {})[f.Name] }; }),
         result: res ? { summary: res.Summary + (res.Unlisted ? ' ' + res.Unlisted + ' value' + (res.Unlisted === 1 ? '' : 's') + ' not in the known list.' : ''), rows: list(res.Rows).map(function (x) { return { time: x.Time, src: x.Record, what: x.What + (x.Label ? ' (' + x.Label + ')' : '') + (x.Detail && x.Record !== 'Phone call' ? ' · ' + x.Detail : '') }; }) } : null };
+    }
+    // ----- case timeline (Phase 15d): the same engine (V72-Case, Draft, Review, Publish), in this window
+    ctLoad() {
+      var self = this;
+      call('ctList').then(function (r) { self.setState({ appCtList: list(r.Items) }); }, function (e) { self.say(e.message); });
+      if (this.state.ctSlug) { this.ctOpen(this.state.ctSlug); }
+    }
+    ctOpen(slug, tab) {
+      var self = this;
+      return call('ctCase', { Slug: slug }).then(function (r) {
+        var c = JSON.parse(r.Json), st = { ctSlug: slug, appCt: c, ctMsg: '', ctMsgReview: '' };
+        if (slug !== self.state.ctSlug || !self.state.ctCs) {
+          st.ctCs = { matter: c.Matter, org: c.Organization, accounts: c.Accounts, computers: c.Computers, people: c.People, zone: c.Zone, ps: c.PeriodStart, pe: c.PeriodEnd, ms: c.MainStart, me: c.MainEnd, still: c.StillToObtain };
+          st.ctLabels = list(c.Labels).map(function (l) { return { Value: l.Value, Type: l.Type, Label: l.Label, Trust: l.Trust, Note: l.Note }; });
+          st.ctSel = ''; st.ctZone = 'Case'; st.ctZoneCheck = null; st.caseTab = tab || (list(c.Rows).length ? 'review' : 'evidence'); st.filter = 'all'; st.ctAddOpen = false; st.ctRunsOpen = false;
+        }
+        var rows = list(c.Rows), sel = st.ctSel !== undefined ? st.ctSel : self.state.ctSel;
+        if (!rows.some(function (x) { return x.Id === sel; })) { var first = rows.filter(function (x) { return x.NeedsReview; })[0] || rows[0]; st.ctSel = first ? first.Id : ''; st.ctEdit = first ? first.Edit : ''; }
+        self.setState(st);
+        if ((st.ctSel || self.state.ctSel)) { self.ctRowLoad(st.ctSel || self.state.ctSel); }
+        return c;
+      }, function (e) { self.say(e.message); self.setState({ ctSlug: '' }); });
+    }
+    ctReload(msg, where) { var self = this; this.ctOpen(this.state.ctSlug).then(function () { if (msg) { var o = {}; o[where || 'toast'] = msg; if (where) { o.ctMsgKind = 'ok'; } self.setState(o); } }); }
+    ctRowLoad(id) { var self = this; this.setState({ ctRowInfo: null }); call('ctRow', { Slug: this.state.ctSlug, Id: id }).then(function (r) { if (self.state.ctSel === id) { self.setState({ ctRowInfo: r }); } }, function () {}); }
+    ctPick(id) { var r = list(this.state.appCt && this.state.appCt.Rows).filter(function (x) { return x.Id === id; })[0]; this.setState({ ctSel: id, ctEdit: r ? r.Edit : '' }); this.ctRowLoad(id); }
+    ctErr(e, where) { var o = {}; o[where || 'ctMsg'] = e.message; o.ctMsgKind = 'err'; this.setState(o); }
+    ctCreate() {
+      var self = this, s = this.state;
+      var a = { Name: s.ctnName || '', Organization: s.ctnOrg || '', From: s.ctnFrom || '', To: s.ctnTo || '', Zone: s.ctnZone || 'Eastern', Accounts: s.ctnAccounts || '', Computers: s.ctnComputers || '', People: s.ctnPeople || '' };
+      call('ctNew', a).then(function (r) { self.setState({ ctNewOpen: false, ctnMsg: '', ctCs: null }); self.ctOpen(r.Slug, 'evidence').then(function () { self.setState({ toast: 'Case timeline created in Cases. Add the evidence you were given, then make the first draft.' }); }); },
+        function (e) { self.setState({ ctnMsg: e.message, ctnMsgKind: 'err' }); });
+    }
+    ctAddSource() {
+      var self = this, s = this.state;
+      var a = { Slug: s.ctSlug, File: s.ctaFile || '', Code: s.ctaCode || '', Type: s.ctaType || 'SignIn', Description: s.ctaDesc || '', Zone: s.ctaZone || 'Case', Person: s.ctaPerson || '' };
+      this.setState({ ctMsg: 'Copying, fingerprinting and reading ' + (a.Code || 'the file') + ' …', ctMsgKind: '' });
+      call('ctAddSource', a).then(function (r) { self.setState({ ctAddOpen: false, ctaFile: '', ctaCode: '', ctaDesc: '', ctaPerson: '' }); self.ctReload(r.Message, 'ctMsg'); }, function (e) { self.ctErr(e); });
+    }
+    ctRunsShow() { var self = this; this.setState({ ctRunsOpen: true, ctAddOpen: false, ctRuns: null }); call('ctRuns').then(function (r) { self.setState({ ctRuns: list(r.Items) }); }, function (e) { self.ctErr(e); }); }
+    ctAddRun(folder) {
+      var self = this; this.setState({ ctMsg: 'Reading the incident trace run …', ctMsgKind: '' });
+      call('ctAddRun', { Slug: this.state.ctSlug, Folder: folder }).then(function (r) { self.setState({ ctRunsOpen: false }); self.ctReload(r.Message, 'ctMsg'); }, function (e) { self.ctErr(e); });
+    }
+    ctSaveSettings() {
+      var self = this, c = this.state.ctCs || {};
+      call('ctSettings', { Slug: this.state.ctSlug, Matter: c.matter, Organization: c.org, Accounts: c.accounts, Computers: c.computers, People: c.people, Zone: c.zone, PeriodStart: c.ps, PeriodEnd: c.pe, MainStart: c.ms, MainEnd: c.me, StillToObtain: c.still })
+        .then(function (r) { self.ctReload(r.Message + ' Update the draft to use them.', 'ctMsg'); }, function (e) { self.ctErr(e); });
+    }
+    ctSaveLabels() {
+      var self = this;
+      call('ctLabels', { Slug: this.state.ctSlug, Rows: this.state.ctLabels || [] }).then(function (r) { self.setState({ ctLabels: null }); self.ctOpen(self.state.ctSlug).then(function (c) { self.setState({ toast: r.Message, ctLabels: list(c.Labels).map(function (l) { return { Value: l.Value, Type: l.Type, Label: l.Label, Trust: l.Trust, Note: l.Note }; }) }); }); }, function (e) { self.say(e.message); });
+    }
+    ctDraft() {
+      var self = this; this.setState({ ctMsgReview: 'Merging the records and drafting the rows …', ctMsgKind: '' });
+      call('ctDraft', { Slug: this.state.ctSlug }).then(function (r) { self.setState({ caseTab: 'review' }); self.ctReload(r.Message, 'ctMsgReview'); }, function (e) { self.ctErr(e, 'ctMsgReview'); });
+    }
+    ctSaveRow(patch, note) {
+      var self = this, id = this.state.ctSel; if (!id) { return; }
+      var a = Object.assign({ Slug: this.state.ctSlug, Id: id }, patch);
+      call('ctSaveRow', a).then(function (r) { self.ctReload(note || r.Message); }, function (e) { self.say(e.message); });
+    }
+    ctLink(approve) {
+      var self = this, info = this.state.ctRowInfo; if (!info || !info.Link) { return; }
+      call('ctLink', { Slug: this.state.ctSlug, StatementId: info.Link.StatementId, Approve: approve, Id: this.state.ctSel }).then(function (r) { self.ctReload(r.Message); }, function (e) { self.say(e.message); });
+    }
+    ctPublish(draft, checked) {
+      var self = this; this.setState({ ctPublishing: true, toast: 'Publishing …' });
+      call('ctPublish', { Slug: this.state.ctSlug, Draft: !!draft, Zone: this.state.ctZone || 'Case', ZoneChecked: !!checked }).then(function (r) {
+        self.setState({ ctPublishing: false });
+        if (list(r.ZoneCheck).length) { self.setState({ ctZoneCheck: list(r.ZoneCheck), toast: '' }); return; }
+        self.setState({ ctZoneCheck: null }); self.ctReload(r.Message);
+      }, function (e) { self.setState({ ctPublishing: false, toast: '' }); self.say(e.message); });
+    }
+    ctView(v) {
+      var self = this, s = this.state, c = s.appCt, open = !!(s.ctSlug && c);
+      var set = function (k) { return function (e) { var o = {}; o[k] = e.target.value; self.setState(o); }; };
+      var setIn = function (obj, k) { return function (e) { var o = Object.assign({}, s[obj] || {}); o[k] = e.target.value; var x = {}; x[obj] = o; self.setState(x); }; };
+      v.windowTitle = 'Case timeline' + (open ? ' - ' + c.Matter : '') + (v.internal ? ' - Internal edition' : '');
+      v.ctChoose = !open; v.ctOpenCase = open; v.ctShowBack = open;
+      v.ctBack = function () { self.setState({ ctSlug: '', appCt: null, ctCs: null }); self.ctLoad(); };
+      v.ctList = list(s.appCtList).map(function (x) {
+        var st = !x.Rows ? (x.Sources ? ['NOT DRAFTED', 'gray'] : ['EMPTY', 'gray']) : (x.NeedsReview ? [x.NeedsReview + ' NEED REVIEW', 'orange'] : ['ALL REVIEWED', 'green']);
+        return { name: x.Name, sub: [x.Organization, x.Sources + ' source' + (x.Sources === 1 ? '' : 's'), x.Rows + ' rows', x.Last ? 'last published v' + x.Last.N + ' (' + x.Last.Status.toLowerCase() + ') ' + x.Last.When.slice(0, 10) : 'not published'].filter(Boolean).join(' · '), state: st[0], pill: pill(st[1]), open: function () { self.setState({ ctCs: null }); self.ctOpen(x.Slug); } };
+      });
+      v.ctListEmpty = !v.ctList.length;
+      v.ctNewOpen = !!s.ctNewOpen;
+      v.ctOpenNew = function () { var pad = function (n) { return (n < 10 ? '0' : '') + n; }, d = new Date(), d0 = new Date(); d0.setDate(d0.getDate() - 14); var iso = function (x) { return x.getFullYear() + '-' + pad(x.getMonth() + 1) + '-' + pad(x.getDate()); };
+        self.setState({ ctNewOpen: true, ctnName: '', ctnOrg: s.org || '', ctnFrom: iso(d0), ctnTo: iso(d), ctnZone: 'Eastern', ctnAccounts: '', ctnComputers: '', ctnPeople: '', ctnMsg: '' }); };
+      ['Name', 'Org', 'From', 'To', 'Zone', 'Accounts', 'Computers', 'People'].forEach(function (k) { v['ctn' + k] = s['ctn' + k] || ''; v['ctnSet' + k] = set('ctn' + k); });
+      v.ctnMsg = s.ctnMsg || ''; v.ctnMsgStyle = msg(s.ctnMsgKind);
+      v.ctnCreate = function () { self.ctCreate(); }; v.ctnCancel = function () { self.setState({ ctNewOpen: false }); };
+      if (!open) { return; }
+      var rows = list(c.Rows), sum = c.Summary || {}, held = list(c.Held), vers = list(c.Versions);
+      var pending = rows.filter(function (r) { return r.NeedsReview; }).length;
+      v.ctTitle = c.Matter;
+      v.ctSub = [c.Organization, c.Accounts, c.Computers, c.MainStart ? 'main period ' + c.MainStart + ' – ' + c.MainEnd : '', c.Zone].filter(Boolean).join(' · ');
+      v.caseTabs = [['evidence', 'Case and evidence'], ['numbers', 'Known numbers and IPs'], ['review', 'Review the timeline'], ['publish', 'Publish']].map(function (t) {
+        return { label: t[1] + (t[0] === 'review' && pending ? ' · ' + pending : ''), on: s.caseTab === t[0], style: seg(s.caseTab === t[0]), go: function () { self.setState({ caseTab: t[0] }); } };
+      });
+      v.tabEvidence = s.caseTab === 'evidence'; v.tabNumbers = s.caseTab === 'numbers'; v.tabReview = s.caseTab === 'review'; v.tabPublish = s.caseTab === 'publish';
+      v.ctMsg = s.ctMsg || ''; v.ctMsgReview = s.ctMsgReview || ''; v.ctMsgStyle = msg(s.ctMsgKind);
+      v.caseZoneWord = c.Zone; v.caseZoneVal = 'Case';
+      // evidence
+      v.sources = list(c.Sources).map(function (x) {
+        return { id: x.Code, name: x.Description, sub: x.Type + ' · ' + x.Records + ' record' + (x.Records === 1 ? '' : 's') + (x.NeedsChecking ? ', ' + x.NeedsChecking + ' to check' : '') + (x.Person ? ' · ' + x.Person : '') + ' · ' + x.File, hasZone: true, zone: x.Zone,
+          state: x.Held ? 'HELD – SET THE TIME ZONE' : 'IMPORTED', pill: pill(x.Held ? 'red' : 'green'), canReread: true,
+          reread: function () { call('ctReread', { Slug: s.ctSlug, Code: x.Code }).then(function (r) { self.ctReload(r.Message, 'ctMsg'); }, function (e) { self.ctErr(e); }); },
+          setZone: function (e) { call('ctZone', { Slug: s.ctSlug, Code: x.Code, Zone: e.target.value }).then(function (r) { self.ctReload(r.Message, 'ctMsg'); }, function (e2) { self.ctErr(e2); }); } };
+      }).concat(list(c.Runs).map(function (r) { return { id: 'PC', name: (r.Computer || 'Computer') + ' incident trace ' + r.Run, sub: r.Records + ' records in the case period · Windows logs (UTC), shown in the case zone', hasZone: false, zone: 'Case', state: 'IMPORTED', pill: pill('green'), canReread: false, reread: function () {}, setZone: function () {} }; }));
+      v.noSources = !v.sources.length;
+      v.addSource = function () { self.setState({ ctAddOpen: true, ctRunsOpen: false, ctaType: s.ctaType || 'SignIn', ctaZone: s.ctaZone || 'Case', ctMsg: '' }); };
+      v.reimport = function () { self.ctRunsShow(); };
+      v.saveCaseSettings = function () { self.ctSaveSettings(); };
+      v.ctAddOpen = !!s.ctAddOpen; v.ctaFile = s.ctaFile || 'No file chosen';
+      ['Code', 'Type', 'Zone', 'Person', 'Desc'].forEach(function (k) { v['cta' + k] = s['cta' + k] || (k === 'Type' ? 'SignIn' : (k === 'Zone' ? 'Case' : '')); v['ctaSet' + k] = set('cta' + k); });
+      v.ctaPick = function () { call('pickFile', { Filter: 'Records (*.csv;*.xlsx;*.txt;*.pdf;*.png;*.jpg;*.jpeg)|*.csv;*.xlsx;*.txt;*.pdf;*.png;*.jpg;*.jpeg|All files (*.*)|*.*' }).then(function (p) { if (p) { self.setState({ ctaFile: p }); } }, function (e) { self.say(e.message); }); };
+      v.ctaAdd = function () { self.ctAddSource(); }; v.ctaCancel = function () { self.setState({ ctAddOpen: false }); };
+      v.ctRunsOpen = !!s.ctRunsOpen; v.ctRuns = list(s.ctRuns).map(function (r) { return { name: r.Name, when: r.When, add: function () { self.ctAddRun(r.Path); } }; }); v.ctRunsEmpty = s.ctRuns !== null && s.ctRuns !== undefined && !v.ctRuns.length;
+      v.ctrPick = function () { call('pickFolder', {}).then(function (p) { if (p) { self.ctAddRun(p); } }, function (e) { self.say(e.message); }); };
+      v.ctrCancel = function () { self.setState({ ctRunsOpen: false }); };
+      v.ctShowSettings = true;
+      var cs = s.ctCs || {}; v.cs = {};
+      [['matter', 'Matter'], ['org', 'Org'], ['accounts', 'Accounts'], ['computers', 'Computers'], ['people', 'People'], ['zone', 'Zone'], ['ps', 'Ps'], ['pe', 'Pe'], ['ms', 'Ms'], ['me', 'Me'], ['still', 'Still']].forEach(function (k) { v.cs[k[0]] = cs[k[0]] || ''; v.cs['set' + k[1]] = setIn('ctCs', k[0]); });
+      // known numbers and IPs
+      var labs = s.ctLabels || [];
+      var setLab = function (i, k) { return function (e) { var a = labs.slice(); a[i] = Object.assign({}, a[i]); a[i][k] = e.target.value; self.setState({ ctLabels: a }); }; };
+      v.numbers = labs.map(function (l, i) { return { value: l.Value, kind: (l.Type || 'Value') + (l.Note ? ' · ' + l.Note : ''), label: l.Label, edit: setLab(i, 'Label'), trust: l.Trust || 'Unknown', setTrust: setLab(i, 'Trust') }; });
+      v.numAddShow = true; v.numNew = s.numNew || ''; v.setNumNew = set('numNew');
+      v.numAdd = function () { var t = (s.numNew || '').trim(); if (!t) { return; } if (labs.some(function (l) { return l.Value === t; })) { self.say(t + ' is already listed.'); return; }
+        var type = /^\d{1,3}(\.\d{1,3}){3}$/.test(t) || /:/.test(t) ? 'IP' : (/@/.test(t) ? 'Email' : (/^[+\d][\d\s().-]{6,}$/.test(t) ? 'Phone' : 'Other'));
+        self.setState({ ctLabels: labs.concat([{ Value: t, Type: type, Label: '', Trust: 'Unknown', Note: '' }]), numNew: '' }); };
+      v.saveNumbers = function () { self.ctSaveLabels(); };
+      // review
+      var f = s.filter || 'all';
+      v.filters = [['all', 'All ' + rows.length], ['review', 'Needs review ' + pending], ['hl', 'Highlighted ' + rows.filter(function (r) { return r.Highlight; }).length], ['out', 'Left out ' + rows.filter(function (r) { return r.Out; }).length]].map(function (x) { return { label: x[1], on: f === x[0], style: chip(f === x[0]), go: function () { self.setState({ filter: x[0] }); } }; });
+      var vis = rows.filter(function (r) { return f === 'review' ? r.NeedsReview : (f === 'hl' ? r.Highlight : (f === 'out' ? r.Out : true)); });
+      var lastDay = '';
+      var badge = function (r) { if (r.Out) { return ['LEFT OUT', 'gray']; } if (r.Status === 'changed') { return ['CHANGED – REVIEW', 'orange']; } if (r.Status === 'new') { return ['NEW – REVIEW', 'orange']; } if (r.Status === 'no longer supported') { return ['NO LONGER SUPPORTED – REVIEW', 'red']; } if (r.NeedsReview) { return ['LINK – REVIEW', 'orange']; } if (r.Edit) { return ['EDITED BY YOU', 'blue']; } return [r.Status === 'reviewed' ? 'REVIEWED' : '', 'green']; };
+      v.rowList = vis.map(function (r) {
+        var on = s.ctSel === r.Id, b = badge(r), shown = r.Edit || r.Draft, head = r.Section !== lastDay ? r.Section : ''; lastDay = r.Section;
+        return { dayHead: head, t: r.T, time: r.Time, record: r.Record + (r.Address ? ' · ' + r.Address : ''), preview: shown.length > 140 ? shown.slice(0, 138) + '…' : shown, on: on, badge: b[0] === 'REVIEWED' ? '' : b[0], badgeStyle: pill(b[1]),
+          style: 'width: 100%; display: flex; gap: 12px; align-items: flex-start; padding: 12px 20px; border: 0; border-top: 1px solid #e5e5ea; text-align: left; ' + (on ? 'background: #e8f1fc; box-shadow: inset 3px 0 0 #0a6cdb;' : (r.Highlight ? 'background: #fff7f2;' : 'background: transparent;')) + (r.Out ? ' opacity: 0.6;' : ''),
+          pick: function () { self.ctPick(r.Id); } };
+      });
+      v.noRows = !v.rowList.length; v.rowsHead = rows.length ? '' : 'No rows yet: add evidence, then make the first draft.';
+      v.ctShowDraftBtn = true; v.ctDraftLabel = c.Drafted ? 'Update the draft' : 'Make the first draft'; v.ctDraft = function () { self.ctDraft(); };
+      var cur = rows.filter(function (r) { return r.Id === s.ctSel; })[0] || { Id: '', T: '', Section: '', Time: '', Draft: 'Choose a row.', Edit: '', Out: false, Status: '', NeedsReview: false };
+      var info = s.ctRowInfo && s.ctRowInfo.Id === cur.Id ? s.ctRowInfo : null, cb = badge(cur), link = info && info.Link;
+      v.sel = { t: cur.T, day: cur.Section, time: cur.Time, draft: cur.Draft, statusText: cb[0] || 'DRAFT', badgeStyle: pill(cb[1]),
+        records: info ? list(info.Records).map(function (x) { return { t: x.T, src: x.Src, text: x.Text + (x.Ref ? ' · ' + x.Ref : '') }; }) : [], recCount: info ? list(info.Records).length : '…',
+        hasLink: !!link, linkMinutes: link ? link.Minutes : '', linkText: link ? link.Statement : '', approve: function () { self.ctLink(true); }, decline: function () { self.ctLink(false); } };
+      v.editText = s.ctEdit || ''; v.onEdit = set('ctEdit');
+      v.keepOn = !cur.Out; v.outOn = !!cur.Out; v.keepStyle = seg(!cur.Out); v.outStyle = seg(!!cur.Out);
+      v.setKeep = function () { if (cur.Out) { self.ctSaveRow({ Out: false }, cur.T + ' kept.'); } };
+      v.setOut = function () { if (!cur.Out) { self.ctSaveRow({ Out: true }, cur.T + ' left out of the published timeline (it stays in the case).'); } };
+      v.saveRow = function () { self.ctSaveRow({ Edit: s.ctEdit || '', Out: !!cur.Out }); };
+      v.useDraft = function () { self.setState({ ctEdit: '' }); self.ctSaveRow({ Edit: '' }, cur.T + ': the tool\'s draft is used.'); };
+      var ids = rows.map(function (r) { return r.Id; }), at = ids.indexOf(cur.Id), nextId = '';
+      for (var i = 1; i <= ids.length; i++) { var cand = rows[(at + i) % ids.length]; if (cand && cand.NeedsReview && cand.Id !== cur.Id) { nextId = cand.Id; break; } }
+      v.noneLeft = !nextId; v.nextStyle = 'min-height: 44px; padding: 0 20px; border-radius: 999px; border: 0; background: transparent; font-weight: 600; ' + (nextId ? 'color: #0a6cdb;' : 'color: #6c6c70;');
+      v.nextReview = function () { if (nextId) { self.ctPick(nextId); } };
+      // publish
+      var blocked = pending > 0 || held.length > 0 || !rows.length, kept = rows.filter(function (r) { return !r.Out; });
+      var zoneWord = !s.ctZone || s.ctZone === 'Case' ? c.Zone : s.ctZone;
+      v.pubHeading = !rows.length ? 'Nothing to publish yet' : (pending ? pending + (pending === 1 ? ' row still needs' : ' rows still need') + ' review' : (held.length ? 'A source has no time zone' : 'Ready to publish'));
+      v.pubStats = [[kept.length, 'rows will print', false], [sum.Highlighted || 0, 'highlighted', false], [sum.Edited || 0, 'edited by you', false], [pending, 'still need review', pending > 0]].map(function (x) { return { n: x[0], label: x[1], numStyle: 'font-size: 26px; font-weight: 700; ' + (x[2] ? 'color: #a11b12;' : '') }; });
+      v.pubNote = blocked ? 'A version can be published once every row has been reviewed and every source has a time zone. A draft can be published any time and is marked Draft on every page.' : 'Every row has been reviewed. Row numbers stay fixed across versions; new rows get letters.';
+      v.blocked = blocked; v.finalStyle = primary(!blocked && !s.ctPublishing); v.nextVersion = (vers.length ? vers[0].N : 0) + 1;
+      v.publishFinal = function () { if (!blocked && !s.ctPublishing) { self.ctPublish(false, false); } };
+      v.publishDraft = function () { if (rows.length && !s.ctPublishing) { self.ctPublish(true, false); } };
+      v.goReviewNeeded = function () { self.setState({ caseTab: 'review', filter: 'review' }); };
+      v.pubZone = s.ctZone || 'Case'; v.pubZoneWord = zoneWord; v.setPubZone = function (e) { self.setState({ ctZone: e.target.value, ctZoneCheck: null }); };
+      v.heldNote = held.length ? held.join(', ') + ' has no time zone set, so its records are held out of the timeline. Set it on Case and evidence, or publish as a draft.' : '';
+      var zc = list(s.ctZoneCheck);
+      v.zoneCheckOpen = zc.length > 0;
+      v.zoneCheckTitle = zc.length + (zc.length === 1 ? ' row you edited has' : ' rows you edited have') + ' times converted to ' + zoneWord + '. Check before publishing:';
+      v.zoneCheckRows = zc.map(function (z) { return { t: z.T, before: z.Before, after: z.After }; });
+      v.confirmZone = function () { self.ctPublish(false, true); };
+      v.cancelZone = function () { self.setState({ ctZoneCheck: null, caseTab: 'review' }); };
+      v.pubSample = false;
+      v.versionList = vers.map(function (x) { return { v: 'v' + x.N, tag: x.Final ? 'FINAL' : (x.Draft ? 'DRAFT' : ''), tagStyle: pill(x.Final ? 'green' : 'gray'), zone: x.Zone, text: x.Rows + ' rows' + (x.Status && !x.Final && !x.Draft ? ' · ' + x.Status : ''), when: x.When, openLabel: x.Pdf ? 'Open PDF' : 'Open page',
+        open: function () { self.open(x.Pdf || x.Html || x.Folder, false); }, hasFolder: true, folder: function () { self.open(x.Folder, false); } }; });
+      v.noVersions = !vers.length;
+      v.previewRows = kept.slice(0, 5).map(function (r) { return { t: r.T, time: r.Time, orig: '', shows: r.Edit || r.Draft }; });
+      v.previewStatus = (blocked ? 'Draft' : 'Final') + ', ' + new Date().toLocaleDateString('en-US');
+      v.previewFooter = blocked ? 'Draft' : 'Final';
+      v.pvTitle = c.Matter + ': Timeline of Events' + (c.MainStart ? ', ' + c.MainStart + ' – ' + c.MainEnd : '');
+      v.pvSub = [c.Organization, c.Accounts ? 'User accounts ' + c.Accounts : '', c.Computers ? 'Computer ' + c.Computers : ''].filter(Boolean).join(' · ');
+      v.pvSources = list(c.Sources).map(function (x) { return x.Code + ' ' + x.Description; }).concat(list(c.Runs).length ? ['computer records'] : []).join(' · ') || 'none yet';
+      v.pvDay = kept.length ? kept[0].Section : ''; v.pvFoot = c.Matter; v.pvPages = '';
     }
     // ----- offline examination (Phase 15d): the same worker (PE-Run.ps1), in this window. Keys go to Windows and are dropped.
     offLoad() {
@@ -1167,6 +1359,7 @@
         if (s.screen === 'fraud' && s.appRun) { self.open(s.appRun.Folder); return; }
         self.open((info.DataRoot || '') + '\\Reports');
       };
+      if (s.screen === 'case') { this.ctView(v); }
       // reports
       v.repIntro = 'Everything is saved in the Reports and Cases folders on this drive. Newest first.';
       v.reports = (s.appReports || []).filter(function (r) { return s.repFilter === 'all' || KIND_TYPE[r.Kind] === s.repFilter; }).map(function (r) {

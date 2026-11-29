@@ -750,10 +750,60 @@
 
       <!-- ================= CASE TIMELINE (Case-Timeline.ps1, V72-*) ================= -->
       <sc-if value="{{isCase}}" hint-placeholder-val="{{ false }}">
+        <sc-if value="{{ctChoose}}" hint-placeholder-val="{{ false }}">
+        <div style="display: flex; flex-direction: column; gap: 20px; max-width: 1160px;">
+          <div style="display: flex; flex-direction: column; gap: 4px;">
+            <h1 style="margin: 0; font-size: 28px; line-height: 34px; font-weight: 700;">Case timeline</h1>
+            <p style="margin: 0; color: #3c3c43;">One timeline of events from every source in a case (bank and phone records, statements and the computer's own records), reviewed row by row and published as a PDF for law enforcement and insurers.</p>
+          </div>
+          <section aria-label="Case timelines on this drive" style="background: #ffffff; border-radius: 18px; padding: 8px 0;">
+            <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 20px;">
+              <h2 style="margin: 0; font-size: 17px; font-weight: 600;">Case timelines on this drive</h2>
+              <button onClick="{{ctOpenNew}}" style="min-height: 44px; padding: 0 22px; border-radius: 999px; border: 0; background: #0a6cdb; color: #ffffff; font-weight: 600; min-height: 40px;">New case timeline…</button>
+            </div>
+            <sc-for list="{{ctList}}" as="cl" hint-placeholder-count="3">
+              <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 14px; min-height: 64px; padding: 8px 20px; border-top: 1px solid #e5e5ea;">
+                <span style="flex: 1 1 260px; display: flex; flex-direction: column; min-width: 0;"><span style="font-weight: 600;">{{cl.name}}</span><span style="font-size: 13px; color: #3c3c43;">{{cl.sub}}</span></span>
+                <span style="{{cl.pill}}">{{cl.state}}</span>
+                <button onClick="{{cl.open}}" style="min-height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid #c6c6c8; background: #ffffff; font-weight: 600; min-height: 40px;">Open</button>
+              </div>
+            </sc-for>
+            <sc-if value="{{ctListEmpty}}" hint-placeholder-val="{{ false }}">
+              <div style="padding: 16px 20px; border-top: 1px solid #e5e5ea; color: #3c3c43;">No case timelines on this drive yet. Start one with New case timeline.</div>
+            </sc-if>
+          </section>
+          <sc-if value="{{ctNewOpen}}" hint-placeholder-val="{{ false }}">
+            <section aria-label="New case timeline" style="background: #ffffff; border-radius: 18px; padding: 24px; display: flex; flex-direction: column; gap: 16px; box-sizing: border-box;">
+              <h2 style="margin: 0; font-size: 17px; font-weight: 600;">New case timeline</h2>
+              <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px;">
+                <label style="display: flex; flex-direction: column; gap: 6px; font-weight: 600;">Case name<input value="{{ctnName}}" onChange="{{ctnSetName}}" style="min-height: 44px; border-radius: 10px; border: 1px solid #c6c6c8; padding: 0 12px; background: #ffffff; box-sizing: border-box; font-weight: 400;"></label>
+                <label style="display: flex; flex-direction: column; gap: 6px; font-weight: 600;">Client / organisation<input value="{{ctnOrg}}" onChange="{{ctnSetOrg}}" style="min-height: 44px; border-radius: 10px; border: 1px solid #c6c6c8; padding: 0 12px; background: #ffffff; box-sizing: border-box; font-weight: 400;"></label>
+                <label style="display: flex; flex-direction: column; gap: 6px; font-weight: 600;">Period from<input type="date" value="{{ctnFrom}}" onChange="{{ctnSetFrom}}" style="min-height: 44px; border-radius: 10px; border: 1px solid #c6c6c8; padding: 0 12px; background: #ffffff; box-sizing: border-box; font-weight: 400;"></label>
+                <label style="display: flex; flex-direction: column; gap: 6px; font-weight: 600;">Period to<input type="date" value="{{ctnTo}}" onChange="{{ctnSetTo}}" style="min-height: 44px; border-radius: 10px; border: 1px solid #c6c6c8; padding: 0 12px; background: #ffffff; box-sizing: border-box; font-weight: 400;"></label>
+                <label style="display: flex; flex-direction: column; gap: 6px; font-weight: 600;">Case time zone
+                  <select value="{{ctnZone}}" onChange="{{ctnSetZone}}" style="min-height: 44px; border-radius: 10px; border: 1px solid #c6c6c8; padding: 0 12px; background: #ffffff; box-sizing: border-box; font-weight: 400;">
+                    <option value="Eastern">Eastern</option><option value="Central">Central</option><option value="Mountain">Mountain</option><option value="Arizona">Arizona</option><option value="Pacific">Pacific</option><option value="Alaska">Alaska</option><option value="Hawaii">Hawaii</option><option value="UTC">UTC</option>
+                  </select>
+                </label>
+                <label style="display: flex; flex-direction: column; gap: 6px; font-weight: 600;">Accounts (optional)<input value="{{ctnAccounts}}" onChange="{{ctnSetAccounts}}" placeholder="sam.example, sam@northwind.example" style="min-height: 44px; border-radius: 10px; border: 1px solid #c6c6c8; padding: 0 12px; background: #ffffff; box-sizing: border-box; font-weight: 400;"></label>
+                <label style="display: flex; flex-direction: column; gap: 6px; font-weight: 600;">Computers (optional)<input value="{{ctnComputers}}" onChange="{{ctnSetComputers}}" placeholder="WORKSTATION-01" style="min-height: 44px; border-radius: 10px; border: 1px solid #c6c6c8; padding: 0 12px; background: #ffffff; box-sizing: border-box; font-weight: 400;"></label>
+                <label style="display: flex; flex-direction: column; gap: 6px; font-weight: 600;">People (optional)<input value="{{ctnPeople}}" onChange="{{ctnSetPeople}}" style="min-height: 44px; border-radius: 10px; border: 1px solid #c6c6c8; padding: 0 12px; background: #ffffff; box-sizing: border-box; font-weight: 400;"></label>
+              </div>
+              <span style="{{ctnMsgStyle}}">{{ctnMsg}}</span>
+              <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+                <button onClick="{{ctnCreate}}" style="min-height: 44px; padding: 0 22px; border-radius: 999px; border: 0; background: #0a6cdb; color: #ffffff; font-weight: 600;">Create</button>
+                <button onClick="{{ctnCancel}}" style="min-height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid #c6c6c8; background: #ffffff; font-weight: 600;">Cancel</button>
+              </div>
+            </section>
+          </sc-if>
+        </div>
+        </sc-if>
+        <sc-if value="{{ctOpenCase}}" hint-placeholder-val="{{ true }}">
         <div style="display: flex; flex-direction: column; gap: 20px;">
           <div style="display: flex; flex-direction: column; gap: 4px;">
-            <h1 style="margin: 0; font-size: 28px; line-height: 34px; font-weight: 700;">Example Bank ACH Matter</h1>
-            <p style="margin: 0; color: #3c3c43;">{{org}} · user1 · WORKSTATION-01 · main period 11/02 – 11/05/2026 · Eastern</p>
+            <sc-if value="{{ctShowBack}}" hint-placeholder-val="{{ false }}"><button onClick="{{ctBack}}" style="align-self: flex-start; border: 0; background: transparent; padding: 0; color: #0a6cdb; font-weight: 600; min-height: 36px; text-align: left;">‹ All case timelines</button></sc-if>
+            <h1 style="margin: 0; font-size: 28px; line-height: 34px; font-weight: 700;">{{ctTitle}}</h1>
+            <p style="margin: 0; color: #3c3c43;">{{ctSub}}</p>
           </div>
           <div role="tablist" aria-label="Case steps" style="display: flex; gap: 4px; background: #e3e3e8; border-radius: 999px; padding: 3px; align-self: flex-start; flex-wrap: wrap;">
             <sc-for list="{{caseTabs}}" as="ct" hint-placeholder-count="4">
@@ -762,6 +812,52 @@
           </div>
 
           <sc-if value="{{tabEvidence}}" hint-placeholder-val="{{ false }}">
+            <sc-if value="{{ctMsg}}" hint-placeholder-val="{{ false }}"><span style="{{ctMsgStyle}}">{{ctMsg}}</span></sc-if>
+            <sc-if value="{{ctAddOpen}}" hint-placeholder-val="{{ false }}">
+              <section aria-label="Add a source" style="background: #ffffff; border-radius: 18px; padding: 24px; display: flex; flex-direction: column; gap: 16px; box-sizing: border-box;">
+                <h2 style="margin: 0; font-size: 17px; font-weight: 600;">Add a source</h2>
+                <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center;">
+                  <button onClick="{{ctaPick}}" style="min-height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid #c6c6c8; background: #ffffff; font-weight: 600; min-height: 40px;">Choose the file…</button>
+                  <span style="font-family: Consolas, 'Cascadia Mono', monospace; font-size: 13px; overflow-wrap: anywhere;">{{ctaFile}}</span>
+                </div>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px;">
+                  <label style="display: flex; flex-direction: column; gap: 6px; font-weight: 600;">Code<input value="{{ctaCode}}" onChange="{{ctaSetCode}}" placeholder="B01" style="min-height: 44px; border-radius: 10px; border: 1px solid #c6c6c8; padding: 0 12px; background: #ffffff; box-sizing: border-box; font-weight: 400;"></label>
+                  <label style="display: flex; flex-direction: column; gap: 6px; font-weight: 600;">What it is
+                    <select value="{{ctaType}}" onChange="{{ctaSetType}}" style="min-height: 44px; border-radius: 10px; border: 1px solid #c6c6c8; padding: 0 12px; background: #ffffff; box-sizing: border-box; font-weight: 400;">
+                      <option value="SignIn">Sign-in log (bank, vendor, Microsoft 365)</option><option value="Call">Calls and texts (phone carrier)</option><option value="Document">Dated facts from an email, letter or notice</option><option value="Statement">What a person wrote or said</option><option value="Known">Known IP addresses and phone numbers</option><option value="Event">Other dated records</option>
+                    </select>
+                  </label>
+                  <label style="display: flex; flex-direction: column; gap: 6px; font-weight: 600;">Times in this file are
+                    <select value="{{ctaZone}}" onChange="{{ctaSetZone}}" style="min-height: 44px; border-radius: 10px; border: 1px solid #c6c6c8; padding: 0 12px; background: #ffffff; box-sizing: border-box; font-weight: 400;">
+                      <option value="Case">Case zone ({{caseZoneWord}})</option><option value="Not known yet">Not known yet</option><option value="Eastern">Eastern</option><option value="Central">Central</option><option value="Mountain">Mountain</option><option value="Arizona">Arizona</option><option value="Pacific">Pacific</option><option value="UTC">UTC</option>
+                    </select>
+                  </label>
+                  <label style="display: flex; flex-direction: column; gap: 6px; font-weight: 600;">Whose account (statements)<input value="{{ctaPerson}}" onChange="{{ctaSetPerson}}" style="min-height: 44px; border-radius: 10px; border: 1px solid #c6c6c8; padding: 0 12px; background: #ffffff; box-sizing: border-box; font-weight: 400;"></label>
+                </div>
+                <label style="display: flex; flex-direction: column; gap: 6px; font-weight: 600;">Description (printed under Sources)<input value="{{ctaDesc}}" onChange="{{ctaSetDesc}}" placeholder="Bank sign-in log for sam.example, 60 days" style="min-height: 44px; border-radius: 10px; border: 1px solid #c6c6c8; padding: 0 12px; background: #ffffff; box-sizing: border-box; font-weight: 400;"></label>
+                <span style="font-size: 13px; color: #3c3c43;">The file is copied into the case and fingerprinted (SHA-256); the original is not changed.</span>
+                <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+                  <button onClick="{{ctaAdd}}" style="min-height: 44px; padding: 0 22px; border-radius: 999px; border: 0; background: #0a6cdb; color: #ffffff; font-weight: 600;">Add and read</button>
+                  <button onClick="{{ctaCancel}}" style="min-height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid #c6c6c8; background: #ffffff; font-weight: 600;">Cancel</button>
+                </div>
+              </section>
+            </sc-if>
+            <sc-if value="{{ctRunsOpen}}" hint-placeholder-val="{{ false }}">
+              <section aria-label="Bring in collected records" style="background: #ffffff; border-radius: 18px; padding: 8px 0;">
+                <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 20px;">
+                  <h2 style="margin: 0; font-size: 17px; font-weight: 600;">Incident trace runs in Reports</h2>
+                  <div style="display: flex; gap: 8px; flex-wrap: wrap;"><button onClick="{{ctrPick}}" style="min-height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid #c6c6c8; background: #ffffff; font-weight: 600; min-height: 40px;">Choose a folder…</button><button onClick="{{ctrCancel}}" style="min-height: 44px; padding: 0 16px; border-radius: 999px; border: 0; background: transparent; color: #0a6cdb; font-weight: 600; min-height: 40px;">Cancel</button></div>
+                </div>
+                <sc-for list="{{ctRuns}}" as="cr" hint-placeholder-count="2">
+                  <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 14px; min-height: 56px; padding: 6px 20px; border-top: 1px solid #e5e5ea;">
+                    <span style="flex: 1 1 260px; font-family: Consolas, 'Cascadia Mono', monospace; font-size: 13px; overflow-wrap: anywhere;">{{cr.name}}</span>
+                    <span style="font-size: 13px; color: #3c3c43;">{{cr.when}}</span>
+                    <button onClick="{{cr.add}}" style="min-height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid #c6c6c8; background: #ffffff; font-weight: 600; min-height: 36px;">Bring in</button>
+                  </div>
+                </sc-for>
+                <sc-if value="{{ctRunsEmpty}}" hint-placeholder-val="{{ false }}"><div style="padding: 14px 20px; border-top: 1px solid #e5e5ea; color: #3c3c43;">No incident trace runs in Reports. Choose a folder, or run an incident trace first.</div></sc-if>
+              </section>
+            </sc-if>
             <section aria-label="Case and evidence" style="background: #ffffff; border-radius: 18px; padding: 8px 0;">
               <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 20px;">
                 <h2 style="margin: 0; font-size: 17px; font-weight: 600;">Evidence in this case</h2>
@@ -779,7 +875,7 @@
                     <label style="display: flex; flex-direction: column; gap: 2px; font-size: 12px; color: #3c3c43;">Times in this file are
                       <select value="{{src.zone}}" onChange="{{src.setZone}}" style="min-height: 44px; border-radius: 10px; border: 1px solid #c6c6c8; padding: 0 12px; background: #ffffff; box-sizing: border-box; min-height: 36px; font-size: 14px; color: #000000;">
                         <option value="Not known yet">Not known yet</option>
-                        <option value="Case">Case zone (Eastern)</option>
+                        <option value="Case">Case zone ({{caseZoneWord}})</option>
                         <option value="Eastern">Eastern</option>
                         <option value="Central">Central</option>
                         <option value="Mountain">Mountain</option>
@@ -789,9 +885,33 @@
                     </label>
                   </sc-if>
                   <span style="{{src.pill}}">{{src.state}}</span>
+                  <sc-if value="{{src.canReread}}" hint-placeholder-val="{{ false }}"><button onClick="{{src.reread}}" style="min-height: 44px; padding: 0 16px; border-radius: 999px; border: 0; background: transparent; color: #0a6cdb; font-weight: 600; min-height: 36px; font-size: 13px;">Read again</button></sc-if>
                 </div>
               </sc-for>
+              <sc-if value="{{noSources}}" hint-placeholder-val="{{ false }}"><div style="padding: 16px 20px; border-top: 1px solid #e5e5ea; color: #3c3c43;">No evidence yet. Add the bank, phone and other records you were given, and bring in this computer's incident trace.</div></sc-if>
             </section>
+            <sc-if value="{{ctShowSettings}}" hint-placeholder-val="{{ false }}">
+              <section aria-label="Case settings" style="background: #ffffff; border-radius: 18px; padding: 24px; display: flex; flex-direction: column; gap: 16px; box-sizing: border-box;">
+                <h2 style="margin: 0; font-size: 17px; font-weight: 600;">Case settings</h2>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px;">
+                  <label style="display: flex; flex-direction: column; gap: 6px; font-weight: 600;">Timeline title<input value="{{cs.matter}}" onChange="{{cs.setMatter}}" style="min-height: 44px; border-radius: 10px; border: 1px solid #c6c6c8; padding: 0 12px; background: #ffffff; box-sizing: border-box; font-weight: 400;"></label>
+                  <label style="display: flex; flex-direction: column; gap: 6px; font-weight: 600;">Client / organisation<input value="{{cs.org}}" onChange="{{cs.setOrg}}" style="min-height: 44px; border-radius: 10px; border: 1px solid #c6c6c8; padding: 0 12px; background: #ffffff; box-sizing: border-box; font-weight: 400;"></label>
+                  <label style="display: flex; flex-direction: column; gap: 6px; font-weight: 600;">Accounts<input value="{{cs.accounts}}" onChange="{{cs.setAccounts}}" style="min-height: 44px; border-radius: 10px; border: 1px solid #c6c6c8; padding: 0 12px; background: #ffffff; box-sizing: border-box; font-weight: 400;"></label>
+                  <label style="display: flex; flex-direction: column; gap: 6px; font-weight: 600;">Computers<input value="{{cs.computers}}" onChange="{{cs.setComputers}}" style="min-height: 44px; border-radius: 10px; border: 1px solid #c6c6c8; padding: 0 12px; background: #ffffff; box-sizing: border-box; font-weight: 400;"></label>
+                  <label style="display: flex; flex-direction: column; gap: 6px; font-weight: 600;">People<input value="{{cs.people}}" onChange="{{cs.setPeople}}" style="min-height: 44px; border-radius: 10px; border: 1px solid #c6c6c8; padding: 0 12px; background: #ffffff; box-sizing: border-box; font-weight: 400;"></label>
+                  <label style="display: flex; flex-direction: column; gap: 6px; font-weight: 600;">Case time zone
+                    <select value="{{cs.zone}}" onChange="{{cs.setZone}}" style="min-height: 44px; border-radius: 10px; border: 1px solid #c6c6c8; padding: 0 12px; background: #ffffff; box-sizing: border-box; font-weight: 400;">
+                      <option value="Eastern">Eastern</option><option value="Central">Central</option><option value="Mountain">Mountain</option><option value="Arizona">Arizona</option><option value="Pacific">Pacific</option><option value="Alaska">Alaska</option><option value="Hawaii">Hawaii</option><option value="UTC">UTC</option>
+                    </select>
+                  </label>
+                  <label style="display: flex; flex-direction: column; gap: 6px; font-weight: 600;">Period from<input type="date" value="{{cs.ps}}" onChange="{{cs.setPs}}" style="min-height: 44px; border-radius: 10px; border: 1px solid #c6c6c8; padding: 0 12px; background: #ffffff; box-sizing: border-box; font-weight: 400;"></label>
+                  <label style="display: flex; flex-direction: column; gap: 6px; font-weight: 600;">Period to<input type="date" value="{{cs.pe}}" onChange="{{cs.setPe}}" style="min-height: 44px; border-radius: 10px; border: 1px solid #c6c6c8; padding: 0 12px; background: #ffffff; box-sizing: border-box; font-weight: 400;"></label>
+                  <label style="display: flex; flex-direction: column; gap: 6px; font-weight: 600;">Main period from<input type="date" value="{{cs.ms}}" onChange="{{cs.setMs}}" style="min-height: 44px; border-radius: 10px; border: 1px solid #c6c6c8; padding: 0 12px; background: #ffffff; box-sizing: border-box; font-weight: 400;"></label>
+                  <label style="display: flex; flex-direction: column; gap: 6px; font-weight: 600;">Main period to<input type="date" value="{{cs.me}}" onChange="{{cs.setMe}}" style="min-height: 44px; border-radius: 10px; border: 1px solid #c6c6c8; padding: 0 12px; background: #ffffff; box-sizing: border-box; font-weight: 400;"></label>
+                </div>
+                <label style="display: flex; flex-direction: column; gap: 6px; font-weight: 600;">Still to obtain (one per line, printed in the timeline)<textarea value="{{cs.still}}" onChange="{{cs.setStill}}" rows="3" style="border-radius: 12px; border: 1px solid #c6c6c8; padding: 10px 12px; font-size: 14px; font-weight: 400; resize: vertical;"></textarea></label>
+              </section>
+            </sc-if>
           </sc-if>
 
           <sc-if value="{{tabNumbers}}" hint-placeholder-val="{{ false }}">
@@ -806,24 +926,42 @@
                   <label style="flex: 1 1 220px; display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: #3c3c43;">Label
                     <input value="{{n.label}}" onChange="{{n.edit}}" style="min-height: 44px; border-radius: 10px; border: 1px solid #c6c6c8; padding: 0 12px; background: #ffffff; box-sizing: border-box; min-height: 40px; font-size: 15px; color: #000000;">
                   </label>
+                  <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: #3c3c43;">Trust
+                    <select value="{{n.trust}}" onChange="{{n.setTrust}}" style="min-height: 44px; border-radius: 10px; border: 1px solid #c6c6c8; padding: 0 12px; background: #ffffff; box-sizing: border-box; min-height: 40px; font-size: 15px; color: #000000;">
+                      <option value="Unknown">Unknown</option><option value="Ours">Ours</option><option value="Trusted">Trusted</option><option value="Suspicious">Suspicious</option><option value="Attacker">Attacker or fake</option>
+                    </select>
+                  </label>
                   <span style="font-size: 13px; color: #3c3c43;">{{n.kind}}</span>
                 </div>
               </sc-for>
+              <sc-if value="{{numAddShow}}" hint-placeholder-val="{{ false }}">
+                <div style="display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; padding: 12px 20px; border-top: 1px solid #e5e5ea;">
+                  <label style="flex: 1 1 220px; display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: #3c3c43;">Add an IP address, phone number or account
+                    <input value="{{numNew}}" onChange="{{setNumNew}}" placeholder="203.0.113.77" style="min-height: 44px; border-radius: 10px; border: 1px solid #c6c6c8; padding: 0 12px; background: #ffffff; box-sizing: border-box; min-height: 40px; font-size: 15px; color: #000000;">
+                  </label>
+                  <button onClick="{{numAdd}}" style="min-height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid #c6c6c8; background: #ffffff; font-weight: 600; min-height: 40px;">Add</button>
+                </div>
+              </sc-if>
               <div style="padding: 14px 20px 6px; border-top: 1px solid #e5e5ea;"><button onClick="{{saveNumbers}}" style="min-height: 44px; padding: 0 22px; border-radius: 999px; border: 0; background: #0a6cdb; color: #ffffff; font-weight: 600;">Save known numbers and IPs</button></div>
             </section>
           </sc-if>
 
           <sc-if value="{{tabReview}}" hint-placeholder-val="{{ true }}">
             <div style="display: flex; flex-direction: column; gap: 14px;">
-              <div role="tablist" aria-label="Filter rows" style="display: flex; flex-wrap: wrap; gap: 8px;">
-                <sc-for list="{{filters}}" as="fl" hint-placeholder-count="4">
-                  <button role="tab" aria-selected="{{fl.on}}" onClick="{{fl.go}}" style="{{fl.style}}">{{fl.label}}</button>
-                </sc-for>
+              <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between;">
+                <div role="tablist" aria-label="Filter rows" style="display: flex; flex-wrap: wrap; gap: 8px;">
+                  <sc-for list="{{filters}}" as="fl" hint-placeholder-count="4">
+                    <button role="tab" aria-selected="{{fl.on}}" onClick="{{fl.go}}" style="{{fl.style}}">{{fl.label}}</button>
+                  </sc-for>
+                </div>
+                <sc-if value="{{ctShowDraftBtn}}" hint-placeholder-val="{{ false }}"><button onClick="{{ctDraft}}" style="min-height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid #c6c6c8; background: #ffffff; font-weight: 600; min-height: 40px;">{{ctDraftLabel}}</button></sc-if>
               </div>
+              <sc-if value="{{ctMsgReview}}" hint-placeholder-val="{{ false }}"><span style="{{ctMsgStyle}}">{{ctMsgReview}}</span></sc-if>
               <div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start;">
                 <section aria-label="Timeline rows" style="flex: 1 1 380px; min-width: 0; background: #ffffff; border-radius: 18px; padding: 6px 0; max-height: 600px; overflow-y: auto;">
-                  <div style="padding: 10px 20px 6px; font-size: 13px; font-weight: 600; color: #3c3c43;">Monday 11/02, morning</div>
+                  <sc-if value="{{rowsHead}}" hint-placeholder-val="{{ true }}"><div style="padding: 10px 20px 6px; font-size: 13px; font-weight: 600; color: #3c3c43;">{{rowsHead}}</div></sc-if>
                   <sc-for list="{{rowList}}" as="row" hint-placeholder-count="6">
+                    <sc-if value="{{row.dayHead}}" hint-placeholder-val="{{ false }}"><div style="padding: 12px 20px 6px; font-size: 13px; font-weight: 600; color: #3c3c43; border-top: 1px solid #e5e5ea;">{{row.dayHead}}</div></sc-if>
                     <button onClick="{{row.pick}}" aria-pressed="{{row.on}}" style="{{row.style}}">
                       <span style="width: 40px; flex: none; font-weight: 700; font-variant-numeric: tabular-nums;">{{row.t}}</span>
                       <span style="flex: 1; display: flex; flex-direction: column; gap: 3px; min-width: 0;">
@@ -840,7 +978,7 @@
 
                 <section aria-label="Selected row" style="flex: 1 1 420px; min-width: 0; background: #ffffff; border-radius: 18px; padding: 20px; display: flex; flex-direction: column; gap: 14px;">
                   <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;">
-                    <h2 style="margin: 0; font-size: 17px; font-weight: 600;">{{sel.t}} · Monday 11/02 · {{sel.time}}</h2>
+                    <h2 style="margin: 0; font-size: 17px; font-weight: 600;">{{sel.t}} · {{sel.day}} · {{sel.time}}</h2>
                     <span style="{{sel.badgeStyle}}">{{sel.statusText}}</span>
                   </div>
                   <div style="display: flex; flex-direction: column; gap: 6px;">
@@ -851,6 +989,13 @@
                     <label for="rv-edit" style="font-size: 13px; font-weight: 600; color: #3c3c43;">Your wording <span style="font-weight: 400;">(empty uses the draft)</span></label>
                     <textarea id="rv-edit" value="{{editText}}" onChange="{{onEdit}}" rows="4" style="border-radius: 12px; border: 1px solid #c6c6c8; padding: 12px 14px; font-size: 14px; line-height: 20px; resize: vertical;"></textarea>
                   </div>
+                  <sc-if value="{{sel.hasLink}}" hint-placeholder-val="{{ false }}">
+                    <div style="padding: 12px 14px; border-radius: 12px; border: 1px solid #ff9500; background: #fff4e5; display: flex; flex-direction: column; gap: 8px; font-size: 14px; line-height: 20px;">
+                      <span style="font-weight: 600; color: #8a4b00;">Proposed link: a statement {{sel.linkMinutes}} minutes from the record</span>
+                      <span style="color: #3c3c43;">{{sel.linkText}}</span>
+                      <div style="display: flex; flex-wrap: wrap; gap: 10px;"><button onClick="{{sel.approve}}" style="min-height: 44px; padding: 0 22px; border-radius: 999px; border: 0; background: #0a6cdb; color: #ffffff; font-weight: 600; min-height: 40px;">Approve the link</button><button onClick="{{sel.decline}}" style="min-height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid #c6c6c8; background: #ffffff; font-weight: 600; min-height: 40px;">Turn it down</button></div>
+                    </div>
+                  </sc-if>
                   <div role="radiogroup" aria-label="Keep or leave out" style="display: flex; gap: 4px; background: #e3e3e8; border-radius: 999px; padding: 3px; align-self: flex-start;">
                     <button role="radio" aria-checked="{{keepOn}}" onClick="{{setKeep}}" style="{{keepStyle}}">Keep</button>
                     <button role="radio" aria-checked="{{outOn}}" onClick="{{setOut}}" style="{{outStyle}}">Leave out</button>
@@ -892,7 +1037,8 @@
                   <div style="display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px;">
                     <label style="display: flex; flex-direction: column; gap: 6px; font-weight: 600;">Show times in
                       <select value="{{pubZone}}" onChange="{{setPubZone}}" style="min-height: 44px; border-radius: 10px; border: 1px solid #c6c6c8; padding: 0 12px; background: #ffffff; box-sizing: border-box; min-width: 220px; font-weight: 400;">
-                        <option value="Eastern">Case zone (Eastern)</option>
+                        <option value="{{caseZoneVal}}">Case zone ({{caseZoneWord}})</option>
+                        <option value="Eastern">Eastern</option>
                         <option value="Central">Central</option>
                         <option value="Mountain">Mountain</option>
                         <option value="Arizona">Arizona</option>
@@ -921,6 +1067,7 @@
                       </div>
                     </div>
                   </sc-if>
+                  <sc-if value="{{pubSample}}" hint-placeholder-val="{{ true }}">
                   <div style="display: flex; flex-direction: column; gap: 6px;">
                     <span style="font-size: 13px; font-weight: 600; color: #3c3c43;">How the published timeline looks (landscape, one table per day)</span>
                     <div style="overflow-x: auto; border: 1px solid #e5e5ea; border-radius: 10px;">
@@ -939,6 +1086,7 @@
                     </div>
                     <span style="font-size: 13px; color: #3c3c43;">Shaded rows: activity from addresses or numbers labelled attacker or fake, and the laptop in the same minutes. Printed by Edge; the built-in writer draws the same table on the bootable USB.</span>
                   </div>
+                  </sc-if>
                   <div style="display: flex; flex-wrap: wrap; gap: 10px;">
                     <button onClick="{{publishFinal}}" disabled="{{blocked}}" style="{{finalStyle}}">Publish version {{nextVersion}}</button>
                     <button onClick="{{publishDraft}}" style="min-height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid #c6c6c8; background: #ffffff; font-weight: 600;">Publish as a draft</button>
@@ -954,19 +1102,21 @@
                       <span style="width: 32px; font-weight: 700;">{{v.v}}</span>
                       <sc-if value="{{v.tag}}" hint-placeholder-val="{{ false }}"><span style="{{v.tagStyle}}">{{v.tag}}</span></sc-if>
                       <span style="flex: 1 1 160px; display: flex; flex-direction: column;"><span>{{v.text}}</span><span style="font-size: 13px; color: #3c3c43;">{{v.when}} · {{examiner}} · times {{v.zone}}</span></span>
-                      <button onClick="{{v.open}}" style="min-height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid #c6c6c8; background: #ffffff; font-weight: 600; min-height: 36px; padding: 0 14px; font-size: 13px;">Open PDF</button>
+                      <button onClick="{{v.open}}" style="min-height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid #c6c6c8; background: #ffffff; font-weight: 600; min-height: 36px; padding: 0 14px; font-size: 13px;">{{v.openLabel}}</button>
+                      <sc-if value="{{v.hasFolder}}" hint-placeholder-val="{{ false }}"><button onClick="{{v.folder}}" style="min-height: 44px; padding: 0 16px; border-radius: 999px; border: 0; background: transparent; color: #0a6cdb; font-weight: 600; min-height: 36px; padding: 0 10px; font-size: 13px;">Folder</button></sc-if>
                     </div>
                   </sc-for>
+                  <sc-if value="{{noVersions}}" hint-placeholder-val="{{ false }}"><div style="padding: 14px 20px; border-top: 1px solid #e5e5ea; color: #3c3c43;">Nothing published yet.</div></sc-if>
                 </section>
               </div>
               <section aria-label="Page preview" style="flex: 1 1 340px; min-width: 0; background: #ffffff; border-radius: 18px; padding: 20px; display: flex; flex-direction: column; gap: 10px;">
                 <span style="font-size: 12px; font-weight: 600; letter-spacing: 0.04em; color: #3c3c43;">PAGE 1 · PREVIEW</span>
                 <div style="border: 1px solid #c6c6c8; border-radius: 6px; padding: 22px; display: flex; flex-direction: column; gap: 10px; font-family: Georgia, 'Times New Roman', serif; font-size: 12px; line-height: 17px;">
-                  <span style="font-size: 16px; font-weight: 700; line-height: 21px;">Example Bank ACH Matter: Timeline of Events, 11/02–11/05/2026</span>
-                  <span style="color: #3c3c43;">{{org}} · User accounts user1 · Computer WORKSTATION-01 · {{previewStatus}}</span>
-                  <span><b>How to read this timeline.</b> Each row states what one record shows, with its source. No ratings or conclusions. Times are {{pubZone}}, converted from the moment each source recorded; where a source used a different time zone, its own time is shown under the row time.</span>
-                  <span><b>Sources.</b> B01 bank email · B02 bank screenshots · B03 ACH notices · C01 AT&amp;T · S01 statements · laptop records</span>
-                  <span style="font-weight: 700; padding-top: 6px; border-top: 1px solid #c6c6c8;">Monday 11/02, morning</span>
+                  <span style="font-size: 16px; font-weight: 700; line-height: 21px;">{{pvTitle}}</span>
+                  <span style="color: #3c3c43;">{{pvSub}} · {{previewStatus}}</span>
+                  <span><b>How to read this timeline.</b> Each row states what one record shows, with its source. No ratings or conclusions. Times are {{pubZoneWord}}, converted from the moment each source recorded; where a source used a different time zone, its own time is shown under the row time.</span>
+                  <span><b>Sources.&nbsp;</b>{{pvSources}}</span>
+                  <span style="font-weight: 700; padding-top: 6px; border-top: 1px solid #c6c6c8;">{{pvDay}}</span>
                   <sc-for list="{{previewRows}}" as="pr" hint-placeholder-count="4">
                     <div style="display: flex; gap: 10px;">
                       <span style="width: 30px; flex: none; font-weight: 700;">{{pr.t}}</span>
@@ -974,13 +1124,14 @@
                       <span>{{pr.shows}}</span>
                     </div>
                   </sc-for>
-                  <span style="padding-top: 8px; border-top: 1px solid #c6c6c8; color: #3c3c43; display: flex; justify-content: space-between;"><span>Example Bank ACH Matter · Timeline · {{previewFooter}} · times {{pubZone}}</span><span>Page 1 of 14</span></span>
+                  <span style="padding-top: 8px; border-top: 1px solid #c6c6c8; color: #3c3c43; display: flex; justify-content: space-between;"><span>{{pvFoot}} · Timeline · {{previewFooter}} · times {{pubZoneWord}}</span><span>{{pvPages}}</span></span>
                 </div>
                 <span style="font-size: 13px; color: #3c3c43;">Each version keeps its PDF, HTML, the rows as published and an evidence index with SHA-256 of every file. Versions are never overwritten.</span>
               </section>
             </div>
           </sc-if>
         </div>
+        </sc-if>
       </sc-if>
 
       <!-- ================= INCIDENT TRACE (Case-Wizard.ps1, Case-Progress.ps1) ================= -->

@@ -1224,7 +1224,7 @@ class Component extends DCLogic {
     });
     var selRow = ROWS.filter(function (r) { return r.id === s.selected; })[0];
     var selSi = statusInfo(selRow.id);
-    var sel = { t: selRow.id, time: selRow.time, draft: applyLabels(selRow.draft), statusText: selSi.text, badgeStyle: pill(selSi.kind), records: selRow.records, recCount: selRow.records.length };
+    var sel = { t: selRow.id, day: 'Monday 11/02', time: selRow.time, draft: applyLabels(selRow.draft), statusText: selSi.text, badgeStyle: pill(selSi.kind), records: selRow.records, recCount: selRow.records.length };
     var decision = s.rows[selRow.id].decision;
     var nextId = (function () {
       var ids = ROWS.map(function (r) { return r.id; }); var start = ids.indexOf(s.selected);
@@ -1232,7 +1232,7 @@ class Component extends DCLogic {
       return '';
     })();
     var numbers = [['412-555-0142', 'Phone number · C01'], ['203.0.113.248', 'IP address · B02'], ['203.0.113.30', 'IP address · B02']].map(function (n) {
-      return { value: n[0], kind: n[1], label: s.labels[n[0]], edit: function (e) { var l = copy(s.labels); l[n[0]] = e.target.value; self.setState({ labels: l }); } };
+      return { value: n[0], kind: n[1], trust: n[0] === '203.0.113.30' ? 'Ours' : 'Attacker', setTrust: function () {}, label: s.labels[n[0]], edit: function (e) { var l = copy(s.labels); l[n[0]] = e.target.value; self.setState({ labels: l }); } };
     });
     var sources = [
       ['B01', 'Example Bank emails', 'Statement from the bank · its Written dates become events'],
@@ -1251,7 +1251,7 @@ class Component extends DCLogic {
     var editedCount = ROWS.filter(function (r) { return !!s.rows[r.id].edit; }).length;
     var blocked = pendingCount > 0;
     var pubStats = [[keptRows, 'rows will print', false], [18, 'highlighted', false], [editedCount, 'edited by you', false], [pendingCount, 'still need review', blocked]].map(function (x) { return { n: x[0], label: x[1], numStyle: 'font-size: 26px; font-weight: 700; ' + (x[2] ? 'color: #a11b12;' : '') }; });
-    var versionList = s.versions.map(function (v) { return { v: v.v, tag: v.tag, zone: v.zone || 'Eastern', tagStyle: pill(v.tag === 'FINAL' ? 'green' : 'gray'), text: v.text, when: v.when, open: function () { self.say(OTHER_NOTE + 'published\\' + v.v + '\\timeline.pdf.'); } }; });
+    var versionList = s.versions.map(function (v) { return { v: v.v, tag: v.tag, zone: v.zone || 'Eastern', tagStyle: pill(v.tag === 'FINAL' ? 'green' : 'gray'), text: v.text, when: v.when, openLabel: 'Open PDF', open: function () { self.say(OTHER_NOTE + 'published\\' + v.v + '\\timeline.pdf.'); } }; });
     var zOff = ZONE_OFFSET[s.pubZone] || 0;
     var refHour = function (r) { var m = /^(\d{1,2}):(\d{2})/.exec(r.time); var h = m ? parseInt(m[1], 10) : 10; return (h < 8 ? h + 12 : h); };
     var previewRows = ROWS.filter(function (r) { return s.rows[r.id].decision !== 'out'; }).slice(0, 5).map(function (r) {
@@ -2128,6 +2128,10 @@ class Component extends DCLogic {
       zoneCheckRows: zp.map(function (r) { return { t: r.id + ' · ' + convertClock(r.time, zOff, refHour(r)), before: s.rows[r.id].edit, after: convertClock(s.rows[r.id].edit, zOff, refHour(r)) }; }),
       confirmZone: function () { var zc = copy(s.zoneChecked); zp.forEach(function (r) { zc[r.id + '|' + s.pubZone + '|' + s.rows[r.id].edit] = true; }); self.setState({ zoneChecked: zc, zoneCheckOpen: false }, function () { self.publish(s.zoneCheckFinal === true); }); },
       cancelZone: function () { self.setState({ zoneCheckOpen: false, caseTab: 'review' }); },
+      ctChoose: false, ctOpenCase: true, ctShowBack: false, ctBack: function () {}, ctTitle: 'Example Bank ACH Matter', ctSub: s.org + ' · user1 · WORKSTATION-01 · main period 11/02 – 11/05/2026 · Eastern',
+      ctList: [], ctListEmpty: false, ctNewOpen: false, ctMsg: '', ctMsgReview: '', ctMsgStyle: msgStyle(''), ctAddOpen: false, ctRunsOpen: false, ctRuns: [], ctRunsEmpty: false, ctShowSettings: false, cs: {},
+      noSources: false, caseZoneWord: 'Eastern', caseZoneVal: 'Eastern', numAddShow: false, ctShowDraftBtn: false, rowsHead: 'Monday 11/02, morning', pubSample: true, noVersions: false, pubZoneWord: s.pubZone,
+      pvTitle: 'Example Bank ACH Matter: Timeline of Events, 11/02–11/05/2026', pvSub: s.org + ' · User accounts user1 · Computer WORKSTATION-01', pvSources: 'B01 bank email · B02 bank screenshots · B03 ACH notices · C01 AT&T · S01 statements · laptop records', pvDay: 'Monday 11/02, morning', pvFoot: 'Example Bank ACH Matter', pvPages: 'Page 1 of 14',
       versionList: versionList, previewRows: previewRows, previewStatus: blocked ? 'Draft, 11/23/2026' : 'Final, 11/23/2026', previewFooter: blocked ? 'Draft' : 'Final',
 
       // fraud

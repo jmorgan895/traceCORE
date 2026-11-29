@@ -2,6 +2,22 @@
 
 ## Unreleased (7.4 work)
 
+- **Case timeline in the main window**: no more separate window.
+  - A list of the case timelines on the drive (rows needing review, last version published) and New case timeline
+    (name, client, period, case time zone, accounts, computers, people).
+  - Case and evidence: Add a source (choose the file, a short code, what it is, the time zone of its times, whose
+    account): the file is copied into the case, fingerprinted (SHA-256) and read; the original is not changed. Read a
+    source again, change the time zone of its times (a source with no zone is held out of the timeline until one is
+    set), Bring in collected records from an incident trace run in Reports (or any folder), and the case settings
+    (title, client, accounts, computers, people, case zone, period, main period, still to obtain).
+  - Known numbers and IPs: label and trust (Ours, Trusted, Suspicious, Attacker or fake) for each, and add new ones.
+  - Review the timeline: make or update the draft, rows by day with filters (needs review, highlighted, left out),
+    your wording or the tool's draft, Keep or Leave out, the records behind each row with their source, approve or
+    turn down a proposed link between a statement and a record, Next to review. Every change is in the review log.
+  - Publish: the times can be shown in another zone; rows you edited whose times would be converted are shown for
+    checking first. Publish a version (blocked while rows need review or a source has no zone) or a draft; every
+    version is new and kept, with Open PDF and its folder, and a preview of page 1.
+- The case engine (V72-Case, Draft, Review, Publish) is unchanged. The classic Case-Timeline window stays on the drive.
 - **Offline examination in the main window** (when traceCORE runs in Windows): no more separate window. The drives
   of this computer with their size, file system and BitLocker state, whether Windows is on them, and which one is the
   tool drive. Unlock BitLocker drive... with the 48-digit recovery key (any spacing) or the BitLocker password: it goes
