@@ -9677,94 +9677,6 @@
    "aliases": []
   },
   {
-   "id": "TC-MAC-FA-0067",
-   "version": "1.0.0",
-   "name": "Launch Agents property list (plist) files",
-   "platform": "macos",
-   "source_type": "plist",
-   "selectors": [
-    {
-     "path": "/Library/LaunchAgents/*.plist"
-    },
-    {
-     "path": "/System/Library/LaunchAgents/*.plist"
-    },
-    {
-     "path": "{home}/Library/LaunchAgents/*.plist"
-    }
-   ],
-   "adapter": "file_copy",
-   "parser": null,
-   "privilege": "user",
-   "sensitivity": "normal",
-   "volatility": "persistent",
-   "categories": [
-    "persistence"
-   ],
-   "profiles": [
-    "ransomware",
-    "remote-access"
-   ],
-   "questions": [],
-   "establishes": "Where this source is kept (Launch Agents property list (plist) files). A location only: traceCORE does not collect or interpret it unless a profile or the examiner asks for it.",
-   "limitations": "A location from ForensicArtifacts, not validated by traceCORE: paths and formats vary by version, and the presence of a file or key is not proof of an action.",
-   "validation": "proposed",
-   "fixtures": [],
-   "citations": [
-    "https://forensics.wiki/mac_os_x_10.9_artifacts_location#autorun-locations"
-   ],
-   "origin": "ForensicArtifacts:MacOSLaunchAgentsPlistFile@069e812",
-   "license": "Apache-2.0 (ForensicArtifacts project)",
-   "default_collect": false,
-   "aliases": [
-    "MacOSLaunchAgentsPlistFiles"
-   ]
-  },
-  {
-   "id": "TC-MAC-FA-0068",
-   "version": "1.0.0",
-   "name": "Launch Daemons property list (plist) files",
-   "platform": "macos",
-   "source_type": "plist",
-   "selectors": [
-    {
-     "path": "/Library/LaunchDaemons/*.plist"
-    },
-    {
-     "path": "/System/Library/LaunchDaemons/*.plist"
-    },
-    {
-     "path": "{home}/Library/LaunchDaemons/*.plist"
-    }
-   ],
-   "adapter": "file_copy",
-   "parser": null,
-   "privilege": "user",
-   "sensitivity": "normal",
-   "volatility": "persistent",
-   "categories": [
-    "persistence"
-   ],
-   "profiles": [
-    "ransomware",
-    "remote-access"
-   ],
-   "questions": [],
-   "establishes": "Where this source is kept (Launch Daemons property list (plist) files). A location only: traceCORE does not collect or interpret it unless a profile or the examiner asks for it.",
-   "limitations": "A location from ForensicArtifacts, not validated by traceCORE: paths and formats vary by version, and the presence of a file or key is not proof of an action.",
-   "validation": "proposed",
-   "fixtures": [],
-   "citations": [
-    "https://forensics.wiki/mac_os_x_10.9_artifacts_location#autorun-locations"
-   ],
-   "origin": "ForensicArtifacts:MacOSLaunchDaemonsPlistFile@069e812",
-   "license": "Apache-2.0 (ForensicArtifacts project)",
-   "default_collect": false,
-   "aliases": [
-    "MacOSLaunchDaemonsPlistFiles"
-   ]
-  },
-  {
    "id": "TC-MAC-FA-0069",
    "version": "1.0.0",
    "name": "Miscellaneous system log files",
@@ -10575,53 +10487,6 @@
    "default_collect": false,
    "aliases": [
     "MacOSPeriodicSystemFunctions"
-   ]
-  },
-  {
-   "id": "TC-MAC-FA-0088",
-   "version": "1.0.0",
-   "name": "Quarantine events SQLite database file",
-   "platform": "macos",
-   "source_type": "file",
-   "selectors": [
-    {
-     "path": "{home}/Library/Preferences/com.apple.LaunchServices.QuarantineEvents"
-    },
-    {
-     "path": "{home}/Library/Preferences/com.apple.LaunchServices.QuarantineEventsV2"
-    }
-   ],
-   "adapter": "file_copy",
-   "parser": null,
-   "privilege": "user",
-   "sensitivity": "restricted",
-   "volatility": "persistent",
-   "categories": [
-    "persistence",
-    "execution",
-    "logs",
-    "security-software"
-   ],
-   "profiles": [
-    "ransomware",
-    "remote-access",
-    "triage"
-   ],
-   "questions": [
-    "incident-awareness"
-   ],
-   "establishes": "Where this source is kept (Quarantine events SQLite database file). A location only: traceCORE does not collect or interpret it unless a profile or the examiner asks for it.",
-   "limitations": "A location from ForensicArtifacts, not validated by traceCORE: paths and formats vary by version, and the presence of a file or key is not proof of an action.",
-   "validation": "proposed",
-   "fixtures": [],
-   "citations": [
-    "https://forensics.wiki/mac_os_x_10.9_artifacts_location#preferences"
-   ],
-   "origin": "ForensicArtifacts:MacOSQuarantineEventsSQLiteDatabaseFile@069e812",
-   "license": "Apache-2.0 (ForensicArtifacts project)",
-   "default_collect": false,
-   "aliases": [
-    "MacOSQuarantineEvents"
    ]
   },
   {
@@ -11497,48 +11362,6 @@
    "license": "Apache-2.0 (ForensicArtifacts project)",
    "default_collect": false,
    "aliases": []
-  },
-  {
-   "id": "TC-MAC-FA-0110",
-   "version": "1.0.0",
-   "name": "Transparency, Consent, Control (TCC) framework SQLite database files",
-   "platform": "macos",
-   "source_type": "file",
-   "selectors": [
-    {
-     "path": "/Library/Application Support/com.apple.TCC/TCC.db"
-    },
-    {
-     "path": "{home}/Library/Application Support/com.apple.TCC/TCC.db"
-    }
-   ],
-   "adapter": "consistent_file_set",
-   "parser": null,
-   "privilege": "user",
-   "sensitivity": "restricted",
-   "volatility": "persistent",
-   "categories": [
-    "security-software"
-   ],
-   "profiles": [
-    "ransomware"
-   ],
-   "questions": [
-    "incident-awareness"
-   ],
-   "establishes": "Where this source is kept (Transparency, Consent, Control (TCC) framework SQLite database files). A location only: traceCORE does not collect or interpret it unless a profile or the examiner asks for it.",
-   "limitations": "A location from ForensicArtifacts, not validated by traceCORE: paths and formats vary by version, and the presence of a file or key is not proof of an action.",
-   "validation": "proposed",
-   "fixtures": [],
-   "citations": [
-    "https://forensics.wiki/tcc_database"
-   ],
-   "origin": "ForensicArtifacts:MacOSTCCSQLiteDatabaseFile@069e812",
-   "license": "Apache-2.0 (ForensicArtifacts project)",
-   "default_collect": false,
-   "aliases": [
-    "MacOSTCC"
-   ]
   },
   {
    "id": "TC-MAC-FA-0111",
@@ -15225,48 +15048,6 @@
     "https://forensics.wiki/apple_safari"
    ],
    "origin": "ForensicArtifacts:SafariHistoryPlistFile@069e812",
-   "license": "Apache-2.0 (ForensicArtifacts project)",
-   "default_collect": false,
-   "aliases": []
-  },
-  {
-   "id": "TC-MAC-FA-0190",
-   "version": "1.0.0",
-   "name": "Safari browser history SQLite database file",
-   "platform": "macos",
-   "source_type": "file",
-   "selectors": [
-    {
-     "path": "{home}/Library/Safari/History.db"
-    },
-    {
-     "path": "{home}/Library/Safari/History.db-wal"
-    }
-   ],
-   "adapter": "consistent_file_set",
-   "parser": null,
-   "privilege": "user",
-   "sensitivity": "restricted",
-   "volatility": "rotating",
-   "categories": [
-    "browser"
-   ],
-   "profiles": [
-    "account-takeover",
-    "bec",
-    "insider"
-   ],
-   "questions": [
-    "cloud-sign-ins"
-   ],
-   "establishes": "Where this source is kept (Safari browser history SQLite database file). A location only: traceCORE does not collect or interpret it unless a profile or the examiner asks for it.",
-   "limitations": "A location from ForensicArtifacts, not validated by traceCORE: paths and formats vary by version, and the presence of a file or key is not proof of an action.",
-   "validation": "proposed",
-   "fixtures": [],
-   "citations": [
-    "https://forensics.wiki/apple_safari"
-   ],
-   "origin": "ForensicArtifacts:SafariHistorySQLiteDatabaseFile@069e812",
    "license": "Apache-2.0 (ForensicArtifacts project)",
    "default_collect": false,
    "aliases": []

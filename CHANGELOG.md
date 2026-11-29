@@ -10,6 +10,23 @@ release, which will be 7.5.0. The edition files stay at 7.3.0 until the 7.5.0 re
 - The interface can now also talk to a native window on macOS and Linux (a small transport addition; Windows is
   unchanged). This is groundwork: there is no macOS or Linux release yet.
 
+### 7.5 Phase D1: macOS collector
+
+- **tccollect** (`src/collectors/macos`, Swift, no third-party code): collects macOS evidence read-only from the
+  traceCORE drive into an exchange package that any traceCORE examiner verifies and adds to a case.
+  `preflight` (macOS version, chip, FileVault, Full Disk Access, administrator, destination; changes nothing),
+  `plan` (what the chosen profile and the definitions will collect) and `collect`.
+- Collected for triage: software installs (install.log), package receipts, launch agents and daemons, downloads with
+  their source (quarantine events), Safari, Chrome and Firefox history (with journal files), privacy permissions
+  (TCC), remote support logs, and a filtered system log export (sign-ins, screen sharing, SSH, sudo). Running state
+  only with `--live`; Messages only with `--private`; ForensicArtifacts locations only with `--include`.
+- Every source is recorded as collected, partial, absent, denied, failed or skipped by scope, with the reason.
+  Access macOS refuses is "denied" and never worked around. Links are not followed; nothing is installed, loaded,
+  unloaded or snapshotted; the package is not written to the Mac being examined.
+- 15 macOS definitions added (TC-MAC-*); pack 2026.11.29.2 (726). Five ForensicArtifacts entries they replace are
+  covered by them.
+- Built and signed on the examiner's Mac (README and `lab-test.sh`); tested here only on a made-up macOS folder.
+
 ### 7.5 Phase C2: exchange screens
 
 - **Verify evidence** (More › Verify evidence): choose a package folder, a zip or an evidence pack; see "Verified" or

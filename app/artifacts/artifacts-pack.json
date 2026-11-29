@@ -1,15 +1,15 @@
 {
 "Kind": "traceCORE artifact definitions",
 "Format": 1,
-"Version": "2026.11.29",
-"Count": 716,
-"ContentSha256": "8af4146db6461d36235b363a8b5c12aae78e57df2f9fae08cfed1a5130b61899",
+"Version": "2026.11.29.2",
+"Count": 726,
+"ContentSha256": "c300ac31ff86095693d533ccd2b8cde258b4f7376e4f65072048da3db258d20f",
 "Summary": {
 "linux": {
 "proposed": 158
 },
 "macos": {
-"proposed": 195
+"proposed": 205
 },
 "windows": {
 "proposed": 348,
@@ -7098,6 +7098,183 @@
 "aliases": []
 },
 {
+"id": "TC-MAC-BRW-0001",
+"version": "1.0.0",
+"name": "Safari history",
+"platform": "macos",
+"source_type": "sqlite",
+"selectors": [
+{
+"path": "{home}/Library/Safari/History.db",
+"supporting": [
+"{home}/Library/Safari/History.db-wal",
+"{home}/Library/Safari/History.db-shm"
+]
+}
+],
+"adapter": "consistent_file_set",
+"parser": null,
+"privilege": "user",
+"sensitivity": "restricted",
+"volatility": "persistent",
+"categories": [
+"browser"
+],
+"profiles": [
+"triage",
+"bec",
+"insider",
+"account-takeover"
+],
+"questions": [
+"cloud-sign-ins",
+"document-activity"
+],
+"establishes": "Pages visited in Safari, with visit times.",
+"limitations": "Needs Full Disk Access; private windows are not recorded; history syncs with other devices signed in to the same Apple Account; a live copy is not atomic.",
+"validation": "proposed",
+"fixtures": [],
+"forensicartifacts": [
+"SafariHistorySQLiteDatabaseFile"
+],
+"citations": [],
+"origin": "traceCORE",
+"license": "Apache-2.0",
+"default_collect": true,
+"collected_by": "tccollect"
+},
+{
+"id": "TC-MAC-BRW-0002",
+"version": "1.0.0",
+"name": "Chrome history (macOS)",
+"platform": "macos",
+"source_type": "sqlite",
+"selectors": [
+{
+"path": "{home}/Library/Application Support/Google/Chrome/*/History",
+"supporting": [
+"{home}/Library/Application Support/Google/Chrome/*/History-journal"
+]
+}
+],
+"adapter": "consistent_file_set",
+"parser": null,
+"privilege": "user",
+"sensitivity": "restricted",
+"volatility": "persistent",
+"categories": [
+"browser"
+],
+"profiles": [
+"triage",
+"bec",
+"insider",
+"account-takeover"
+],
+"questions": [
+"cloud-sign-ins",
+"document-activity"
+],
+"establishes": "Pages visited and downloads in Chrome, per profile.",
+"limitations": "Incognito windows are not recorded; history may sync from other devices; cookies and saved passwords are never collected.",
+"validation": "proposed",
+"fixtures": [],
+"forensicartifacts": [],
+"citations": [],
+"origin": "traceCORE",
+"license": "Apache-2.0",
+"default_collect": true,
+"collected_by": "tccollect"
+},
+{
+"id": "TC-MAC-BRW-0003",
+"version": "1.0.0",
+"name": "Firefox history (macOS)",
+"platform": "macos",
+"source_type": "sqlite",
+"selectors": [
+{
+"path": "{home}/Library/Application Support/Firefox/Profiles/*/places.sqlite",
+"supporting": [
+"{home}/Library/Application Support/Firefox/Profiles/*/places.sqlite-wal"
+]
+}
+],
+"adapter": "consistent_file_set",
+"parser": null,
+"privilege": "user",
+"sensitivity": "restricted",
+"volatility": "persistent",
+"categories": [
+"browser"
+],
+"profiles": [
+"triage",
+"bec",
+"insider"
+],
+"questions": [
+"document-activity"
+],
+"establishes": "Pages visited and bookmarks in Firefox, per profile.",
+"limitations": "Private windows are not recorded; cookies and saved passwords are never collected.",
+"validation": "proposed",
+"fixtures": [],
+"forensicartifacts": [],
+"citations": [],
+"origin": "traceCORE",
+"license": "Apache-2.0",
+"default_collect": true,
+"collected_by": "tccollect"
+},
+{
+"id": "TC-MAC-DL-0001",
+"version": "1.0.0",
+"name": "Downloads with their source (quarantine events)",
+"platform": "macos",
+"source_type": "sqlite",
+"selectors": [
+{
+"path": "{home}/Library/Preferences/com.apple.LaunchServices.QuarantineEventsV2",
+"supporting": [
+"{home}/Library/Preferences/com.apple.LaunchServices.QuarantineEventsV2-wal",
+"{home}/Library/Preferences/com.apple.LaunchServices.QuarantineEventsV2-shm",
+"{home}/Library/Preferences/com.apple.LaunchServices.QuarantineEventsV2-journal"
+]
+}
+],
+"adapter": "consistent_file_set",
+"parser": null,
+"privilege": "user",
+"sensitivity": "restricted",
+"volatility": "persistent",
+"categories": [
+"browser",
+"filesystem"
+],
+"profiles": [
+"triage",
+"bec",
+"ransomware",
+"account-takeover"
+],
+"questions": [
+"document-activity"
+],
+"establishes": "Files downloaded or received, with the app that saved them, the address they came from and when.",
+"limitations": "A quarantine record is not proof the file was opened or run; users and cleanup tools can clear it; a live copy is not atomic.",
+"validation": "proposed",
+"fixtures": [],
+"forensicartifacts": [
+"MacOSQuarantineEventsSQLiteDatabaseFile"
+],
+"citations": [],
+"origin": "traceCORE",
+"license": "Apache-2.0",
+"default_collect": true,
+"collected_by": "tccollect"
+},
+{
 "id": "TC-MAC-FA-0001",
 "version": "1.0.0",
 "name": "Crowdstrike stores quarantined files encoded on disk",
@@ -9710,94 +9887,6 @@
 "aliases": []
 },
 {
-"id": "TC-MAC-FA-0067",
-"version": "1.0.0",
-"name": "Launch Agents property list (plist) files",
-"platform": "macos",
-"source_type": "plist",
-"selectors": [
-{
-"path": "/Library/LaunchAgents/*.plist"
-},
-{
-"path": "/System/Library/LaunchAgents/*.plist"
-},
-{
-"path": "{home}/Library/LaunchAgents/*.plist"
-}
-],
-"adapter": "file_copy",
-"parser": null,
-"privilege": "user",
-"sensitivity": "normal",
-"volatility": "persistent",
-"categories": [
-"persistence"
-],
-"profiles": [
-"ransomware",
-"remote-access"
-],
-"questions": [],
-"establishes": "Where this source is kept (Launch Agents property list (plist) files). A location only: traceCORE does not collect or interpret it unless a profile or the examiner asks for it.",
-"limitations": "A location from ForensicArtifacts, not validated by traceCORE: paths and formats vary by version, and the presence of a file or key is not proof of an action.",
-"validation": "proposed",
-"fixtures": [],
-"citations": [
-"https://forensics.wiki/mac_os_x_10.9_artifacts_location#autorun-locations"
-],
-"origin": "ForensicArtifacts:MacOSLaunchAgentsPlistFile@069e812",
-"license": "Apache-2.0 (ForensicArtifacts project)",
-"default_collect": false,
-"aliases": [
-"MacOSLaunchAgentsPlistFiles"
-]
-},
-{
-"id": "TC-MAC-FA-0068",
-"version": "1.0.0",
-"name": "Launch Daemons property list (plist) files",
-"platform": "macos",
-"source_type": "plist",
-"selectors": [
-{
-"path": "/Library/LaunchDaemons/*.plist"
-},
-{
-"path": "/System/Library/LaunchDaemons/*.plist"
-},
-{
-"path": "{home}/Library/LaunchDaemons/*.plist"
-}
-],
-"adapter": "file_copy",
-"parser": null,
-"privilege": "user",
-"sensitivity": "normal",
-"volatility": "persistent",
-"categories": [
-"persistence"
-],
-"profiles": [
-"ransomware",
-"remote-access"
-],
-"questions": [],
-"establishes": "Where this source is kept (Launch Daemons property list (plist) files). A location only: traceCORE does not collect or interpret it unless a profile or the examiner asks for it.",
-"limitations": "A location from ForensicArtifacts, not validated by traceCORE: paths and formats vary by version, and the presence of a file or key is not proof of an action.",
-"validation": "proposed",
-"fixtures": [],
-"citations": [
-"https://forensics.wiki/mac_os_x_10.9_artifacts_location#autorun-locations"
-],
-"origin": "ForensicArtifacts:MacOSLaunchDaemonsPlistFile@069e812",
-"license": "Apache-2.0 (ForensicArtifacts project)",
-"default_collect": false,
-"aliases": [
-"MacOSLaunchDaemonsPlistFiles"
-]
-},
-{
 "id": "TC-MAC-FA-0069",
 "version": "1.0.0",
 "name": "Miscellaneous system log files",
@@ -10608,53 +10697,6 @@
 "default_collect": false,
 "aliases": [
 "MacOSPeriodicSystemFunctions"
-]
-},
-{
-"id": "TC-MAC-FA-0088",
-"version": "1.0.0",
-"name": "Quarantine events SQLite database file",
-"platform": "macos",
-"source_type": "file",
-"selectors": [
-{
-"path": "{home}/Library/Preferences/com.apple.LaunchServices.QuarantineEvents"
-},
-{
-"path": "{home}/Library/Preferences/com.apple.LaunchServices.QuarantineEventsV2"
-}
-],
-"adapter": "file_copy",
-"parser": null,
-"privilege": "user",
-"sensitivity": "restricted",
-"volatility": "persistent",
-"categories": [
-"persistence",
-"execution",
-"logs",
-"security-software"
-],
-"profiles": [
-"ransomware",
-"remote-access",
-"triage"
-],
-"questions": [
-"incident-awareness"
-],
-"establishes": "Where this source is kept (Quarantine events SQLite database file). A location only: traceCORE does not collect or interpret it unless a profile or the examiner asks for it.",
-"limitations": "A location from ForensicArtifacts, not validated by traceCORE: paths and formats vary by version, and the presence of a file or key is not proof of an action.",
-"validation": "proposed",
-"fixtures": [],
-"citations": [
-"https://forensics.wiki/mac_os_x_10.9_artifacts_location#preferences"
-],
-"origin": "ForensicArtifacts:MacOSQuarantineEventsSQLiteDatabaseFile@069e812",
-"license": "Apache-2.0 (ForensicArtifacts project)",
-"default_collect": false,
-"aliases": [
-"MacOSQuarantineEvents"
 ]
 },
 {
@@ -11530,48 +11572,6 @@
 "license": "Apache-2.0 (ForensicArtifacts project)",
 "default_collect": false,
 "aliases": []
-},
-{
-"id": "TC-MAC-FA-0110",
-"version": "1.0.0",
-"name": "Transparency, Consent, Control (TCC) framework SQLite database files",
-"platform": "macos",
-"source_type": "file",
-"selectors": [
-{
-"path": "/Library/Application Support/com.apple.TCC/TCC.db"
-},
-{
-"path": "{home}/Library/Application Support/com.apple.TCC/TCC.db"
-}
-],
-"adapter": "consistent_file_set",
-"parser": null,
-"privilege": "user",
-"sensitivity": "restricted",
-"volatility": "persistent",
-"categories": [
-"security-software"
-],
-"profiles": [
-"ransomware"
-],
-"questions": [
-"incident-awareness"
-],
-"establishes": "Where this source is kept (Transparency, Consent, Control (TCC) framework SQLite database files). A location only: traceCORE does not collect or interpret it unless a profile or the examiner asks for it.",
-"limitations": "A location from ForensicArtifacts, not validated by traceCORE: paths and formats vary by version, and the presence of a file or key is not proof of an action.",
-"validation": "proposed",
-"fixtures": [],
-"citations": [
-"https://forensics.wiki/tcc_database"
-],
-"origin": "ForensicArtifacts:MacOSTCCSQLiteDatabaseFile@069e812",
-"license": "Apache-2.0 (ForensicArtifacts project)",
-"default_collect": false,
-"aliases": [
-"MacOSTCC"
-]
 },
 {
 "id": "TC-MAC-FA-0111",
@@ -15263,48 +15263,6 @@
 "aliases": []
 },
 {
-"id": "TC-MAC-FA-0190",
-"version": "1.0.0",
-"name": "Safari browser history SQLite database file",
-"platform": "macos",
-"source_type": "file",
-"selectors": [
-{
-"path": "{home}/Library/Safari/History.db"
-},
-{
-"path": "{home}/Library/Safari/History.db-wal"
-}
-],
-"adapter": "consistent_file_set",
-"parser": null,
-"privilege": "user",
-"sensitivity": "restricted",
-"volatility": "rotating",
-"categories": [
-"browser"
-],
-"profiles": [
-"account-takeover",
-"bec",
-"insider"
-],
-"questions": [
-"cloud-sign-ins"
-],
-"establishes": "Where this source is kept (Safari browser history SQLite database file). A location only: traceCORE does not collect or interpret it unless a profile or the examiner asks for it.",
-"limitations": "A location from ForensicArtifacts, not validated by traceCORE: paths and formats vary by version, and the presence of a file or key is not proof of an action.",
-"validation": "proposed",
-"fixtures": [],
-"citations": [
-"https://forensics.wiki/apple_safari"
-],
-"origin": "ForensicArtifacts:SafariHistorySQLiteDatabaseFile@069e812",
-"license": "Apache-2.0 (ForensicArtifacts project)",
-"default_collect": false,
-"aliases": []
-},
-{
 "id": "TC-MAC-FA-0191",
 "version": "1.0.0",
 "name": "Safari browser per site preferences SQLite database file",
@@ -15505,6 +15463,469 @@
 "license": "Apache-2.0 (ForensicArtifacts project)",
 "default_collect": false,
 "aliases": []
+},
+{
+"id": "TC-MAC-LIVE-0001",
+"version": "1.0.0",
+"name": "Running state (macOS)",
+"platform": "macos",
+"source_type": "live_state",
+"selectors": [
+{
+"what": "running processes, network connections and routes, signed-in users, recent logins"
+}
+],
+"adapter": "live_response",
+"parser": null,
+"privilege": "user",
+"sensitivity": "restricted",
+"volatility": "volatile",
+"categories": [
+"execution",
+"network",
+"accounts"
+],
+"profiles": [
+"remote-access",
+"ransomware",
+"account-takeover"
+],
+"questions": [
+"remote-control",
+"who-accessed"
+],
+"establishes": "What was running, connected and signed in at the time of collection.",
+"limitations": "Only true at that moment; collected first and only when chosen; it changes while it is read.",
+"validation": "proposed",
+"fixtures": [],
+"forensicartifacts": [],
+"citations": [],
+"origin": "traceCORE",
+"license": "Apache-2.0",
+"default_collect": false,
+"collected_by": "tccollect"
+},
+{
+"id": "TC-MAC-LOG-0001",
+"version": "1.0.0",
+"name": "System log (unified log export)",
+"platform": "macos",
+"source_type": "export",
+"selectors": [
+{
+"what": "unified log entries for sign-ins, screen sharing, SSH, sudo and authorisation, over the chosen window"
+}
+],
+"adapter": "native_log_export",
+"parser": null,
+"privilege": "user",
+"sensitivity": "restricted",
+"volatility": "rotating",
+"categories": [
+"logs",
+"accounts",
+"remote-access"
+],
+"profiles": [
+"triage",
+"remote-access",
+"account-takeover",
+"insider"
+],
+"questions": [
+"who-accessed",
+"remote-control"
+],
+"establishes": "Sign-ins, unlocks, screen sharing, SSH and sudo with exact times, from Apple's own log tool.",
+"limitations": "Exported with fixed filters, not the whole log (a full archive needs administrator rights); entries age out in days to weeks; private details are redacted by macOS.",
+"validation": "proposed",
+"fixtures": [],
+"forensicartifacts": [],
+"citations": [],
+"origin": "traceCORE",
+"license": "Apache-2.0",
+"default_collect": true,
+"collected_by": "tccollect"
+},
+{
+"id": "TC-MAC-MSG-0001",
+"version": "1.0.0",
+"name": "Messages database (private content)",
+"platform": "macos",
+"source_type": "sqlite",
+"selectors": [
+{
+"path": "{home}/Library/Messages/chat.db",
+"supporting": [
+"{home}/Library/Messages/chat.db-wal",
+"{home}/Library/Messages/chat.db-shm"
+]
+}
+],
+"adapter": "consistent_file_set",
+"parser": null,
+"privilege": "user",
+"sensitivity": "private-content",
+"volatility": "persistent",
+"categories": [
+"email-messaging"
+],
+"profiles": [
+"insider",
+"misconduct"
+],
+"questions": [
+"incident-awareness"
+],
+"establishes": "iMessage and SMS conversations synced to this Mac.",
+"limitations": "Private content: only collected when the examiner chooses it and the authority covers it; needs Full Disk Access; attachments are not collected.",
+"validation": "proposed",
+"fixtures": [],
+"forensicartifacts": [],
+"citations": [],
+"origin": "traceCORE",
+"license": "Apache-2.0",
+"default_collect": false,
+"collected_by": "tccollect"
+},
+{
+"id": "TC-MAC-PER-0001",
+"version": "1.0.0",
+"name": "Launch agents and daemons",
+"platform": "macos",
+"source_type": "directory",
+"selectors": [
+{
+"path": "/Library/LaunchAgents"
+},
+{
+"path": "/Library/LaunchDaemons"
+},
+{
+"path": "{home}/Library/LaunchAgents"
+}
+],
+"adapter": "directory_listing",
+"parser": null,
+"privilege": "user",
+"sensitivity": "normal",
+"volatility": "persistent",
+"categories": [
+"persistence"
+],
+"profiles": [
+"triage",
+"remote-access",
+"ransomware"
+],
+"questions": [
+"remote-control"
+],
+"establishes": "Programs set to start at login or boot, with their program path and settings.",
+"limitations": "Copied as files and never loaded or unloaded; Apple's own items in /System are not included; login items from System Settings are elsewhere.",
+"validation": "proposed",
+"fixtures": [],
+"forensicartifacts": [
+"MacOSLaunchAgentsPlistFile",
+"MacOSLaunchDaemonsPlistFile"
+],
+"citations": [],
+"origin": "traceCORE",
+"license": "Apache-2.0",
+"default_collect": true,
+"collected_by": "tccollect"
+},
+{
+"id": "TC-MAC-PER-0002",
+"version": "1.0.0",
+"name": "Background items (login and background task database)",
+"platform": "macos",
+"source_type": "directory",
+"selectors": [
+{
+"path": "/private/var/db/com.apple.backgroundtaskmanagement"
+}
+],
+"adapter": "directory_listing",
+"parser": null,
+"privilege": "root",
+"sensitivity": "normal",
+"volatility": "persistent",
+"categories": [
+"persistence"
+],
+"profiles": [
+"remote-access",
+"ransomware"
+],
+"questions": [
+"remote-control"
+],
+"establishes": "Login items and background tasks registered with macOS (Ventura and later).",
+"limitations": "Needs administrator rights; the format is undocumented and changes between versions (kept, not read yet).",
+"validation": "proposed",
+"fixtures": [],
+"forensicartifacts": [],
+"citations": [],
+"origin": "traceCORE",
+"license": "Apache-2.0",
+"default_collect": true,
+"collected_by": "tccollect"
+},
+{
+"id": "TC-MAC-RA-0001",
+"version": "1.0.0",
+"name": "Remote support tool logs (macOS)",
+"platform": "macos",
+"source_type": "directory",
+"selectors": [
+{
+"path": "/Library/Logs/TeamViewer"
+},
+{
+"path": "{home}/Library/Logs/TeamViewer"
+},
+{
+"path": "{home}/.anydesk"
+},
+{
+"path": "/Library/Application Support/AnyDesk"
+}
+],
+"adapter": "directory_listing",
+"parser": null,
+"privilege": "user",
+"sensitivity": "normal",
+"volatility": "rotating",
+"categories": [
+"remote-access",
+"logs"
+],
+"profiles": [
+"remote-access",
+"account-takeover",
+"triage"
+],
+"questions": [
+"remote-control"
+],
+"establishes": "Remote support sessions recorded by TeamViewer or AnyDesk on this Mac.",
+"limitations": "Locations vary by version and are not yet validated on a Mac; logs rotate; a session in the log does not say what was done.",
+"validation": "proposed",
+"fixtures": [],
+"forensicartifacts": [],
+"citations": [],
+"origin": "traceCORE",
+"license": "Apache-2.0",
+"default_collect": true,
+"collected_by": "tccollect"
+},
+{
+"id": "TC-MAC-SYS-0001",
+"version": "1.0.0",
+"name": "Software installs (install.log)",
+"platform": "macos",
+"source_type": "file",
+"selectors": [
+{
+"path": "/var/log/install.log"
+}
+],
+"adapter": "file_copy",
+"parser": null,
+"privilege": "user",
+"sensitivity": "normal",
+"volatility": "rotating",
+"categories": [
+"packages",
+"logs"
+],
+"profiles": [
+"triage",
+"remote-access",
+"ransomware"
+],
+"questions": [
+"remote-control",
+"incident-awareness"
+],
+"establishes": "Software and updates installed, with the installer, package name and local time.",
+"limitations": "Older entries rotate into compressed files that are not collected yet; an install is not proof the program ran.",
+"validation": "proposed",
+"fixtures": [],
+"forensicartifacts": [],
+"citations": [],
+"origin": "traceCORE",
+"license": "Apache-2.0",
+"default_collect": true,
+"collected_by": "tccollect"
+},
+{
+"id": "TC-MAC-SYS-0002",
+"version": "1.0.0",
+"name": "Crash and diagnostic reports",
+"platform": "macos",
+"source_type": "directory",
+"selectors": [
+{
+"path": "/Library/Logs/DiagnosticReports"
+},
+{
+"path": "{home}/Library/Logs/DiagnosticReports"
+}
+],
+"adapter": "directory_listing",
+"parser": null,
+"privilege": "user",
+"sensitivity": "restricted",
+"volatility": "rotating",
+"categories": [
+"system",
+"execution",
+"logs"
+],
+"profiles": [
+"ransomware",
+"remote-access"
+],
+"questions": [
+"remote-control"
+],
+"establishes": "Programs that crashed or hung, with path, version and time.",
+"limitations": "Only programs that failed are listed; reports may contain parts of memory and personal data.",
+"validation": "proposed",
+"fixtures": [],
+"forensicartifacts": [],
+"citations": [],
+"origin": "traceCORE",
+"license": "Apache-2.0",
+"default_collect": true,
+"collected_by": "tccollect"
+},
+{
+"id": "TC-MAC-SYS-0003",
+"version": "1.0.0",
+"name": "Package receipts",
+"platform": "macos",
+"source_type": "directory",
+"selectors": [
+{
+"path": "/var/db/receipts"
+}
+],
+"adapter": "directory_listing",
+"parser": null,
+"privilege": "user",
+"sensitivity": "normal",
+"volatility": "persistent",
+"categories": [
+"packages"
+],
+"profiles": [
+"triage"
+],
+"questions": [
+"remote-control"
+],
+"establishes": "Installer packages recorded by macOS, with identifier, version and install date.",
+"limitations": "Apps copied by dragging into Applications leave no receipt; receipts can be removed.",
+"validation": "proposed",
+"fixtures": [],
+"forensicartifacts": [],
+"citations": [],
+"origin": "traceCORE",
+"license": "Apache-2.0",
+"default_collect": true,
+"collected_by": "tccollect"
+},
+{
+"id": "TC-MAC-TCC-0001",
+"version": "1.0.0",
+"name": "Privacy permissions (TCC)",
+"platform": "macos",
+"source_type": "sqlite",
+"selectors": [
+{
+"path": "/Library/Application Support/com.apple.TCC/TCC.db"
+},
+{
+"path": "{home}/Library/Application Support/com.apple.TCC/TCC.db"
+}
+],
+"adapter": "consistent_file_set",
+"parser": null,
+"privilege": "admin",
+"sensitivity": "restricted",
+"volatility": "persistent",
+"categories": [
+"security-software",
+"accounts"
+],
+"profiles": [
+"remote-access",
+"insider",
+"triage"
+],
+"questions": [
+"remote-control"
+],
+"establishes": "Which apps were allowed screen recording, accessibility, Full Disk Access, camera or microphone, and when that changed.",
+"limitations": "Needs Full Disk Access; traceCORE never changes or works around these permissions; MDM-granted permissions are kept elsewhere.",
+"validation": "proposed",
+"fixtures": [],
+"forensicartifacts": [
+"MacOSTCCSQLiteDatabaseFile"
+],
+"citations": [],
+"origin": "traceCORE",
+"license": "Apache-2.0",
+"default_collect": true,
+"collected_by": "tccollect"
+},
+{
+"id": "TC-MAC-USR-0001",
+"version": "1.0.0",
+"name": "Shell history (macOS)",
+"platform": "macos",
+"source_type": "file",
+"selectors": [
+{
+"path": "{home}/.zsh_history"
+},
+{
+"path": "{home}/.bash_history"
+},
+{
+"path": "{home}/.zsh_sessions"
+}
+],
+"adapter": "file_copy",
+"parser": null,
+"privilege": "user",
+"sensitivity": "restricted",
+"volatility": "persistent",
+"categories": [
+"shell",
+"user-activity"
+],
+"profiles": [
+"ransomware",
+"remote-access",
+"insider"
+],
+"questions": [
+"remote-control"
+],
+"establishes": "Commands typed in Terminal by this user (zsh with times when extended history is on).",
+"limitations": "Incomplete: written when a window closes, easily cleared, and may contain secrets typed on the command line.",
+"validation": "proposed",
+"fixtures": [],
+"forensicartifacts": [],
+"citations": [],
+"origin": "traceCORE",
+"license": "Apache-2.0",
+"default_collect": true,
+"collected_by": "tccollect"
 },
 {
 "id": "TC-WIN-BRW-0001",

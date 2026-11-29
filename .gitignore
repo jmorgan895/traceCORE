@@ -24,3 +24,7 @@ Thumbs.db
 .idea/
 _site/
 packaging/out/
+
+# 7.5: Swift build output of the native collectors
+.build/
+.swiftpm/
