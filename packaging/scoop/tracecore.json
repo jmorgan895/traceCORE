@@ -1,0 +1,27 @@
+{
+    "version": "{{VERSION}}",
+    "description": "Portable Windows investigation and IT health toolkit that runs from a USB drive.",
+    "homepage": "https://jmorgan895.github.io/traceCORE/",
+    "license": "Apache-2.0",
+    "architecture": {
+        "64bit": {
+            "url": "{{URL}}",
+            "hash": "{{SHA256}}"
+        }
+    },
+    "bin": [["traceCORE.exe", "tracecore"]],
+    "persist": ["Reports", "Cases", "case"],
+    "notes": [
+        "To make a traceCORE drive, copy the whole folder below to the root of an exFAT USB drive:",
+        "  $dir",
+        "On the computers you examine, run traceCORE.exe from the drive; nothing is installed there."
+    ],
+    "checkver": "github",
+    "autoupdate": {
+        "architecture": {
+            "64bit": {
+                "url": "https://github.com/jmorgan895/traceCORE/releases/download/v$version/traceCORE-$version-windows-portable.zip"
+            }
+        }
+    }
+}

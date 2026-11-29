@@ -1,0 +1,47 @@
+name: Bug report
+description: Something in traceCORE does not work as it should.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Never attach case or client data** (evidence, reports, screenshots of real cases, names, IP addresses or
+        phone numbers from a case). Issues are public. For a security problem, follow SECURITY.md instead.
+  - type: input
+    id: version
+    attributes:
+      label: traceCORE version
+      description: Shown on the home screen under "This drive" (for example 7.4.0, public edition).
+    validations:
+      required: true
+  - type: dropdown
+    id: task
+    attributes:
+      label: Which task?
+      options: [Incident trace, Compromise check, Unified timeline / evidence pack, Case timeline, Evidence timeline, Offline examination, Microsoft 365 collection, Import tool output, IT health check, Usage timeline, Email check, Updates or Settings, Starting the app, Other]
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+      description: The steps, the message shown, and what you expected instead.
+    validations:
+      required: true
+  - type: input
+    id: windows
+    attributes:
+      label: Windows version
+      placeholder: Windows 11 Pro 24H2, 64-bit
+  - type: textarea
+    id: diag
+    attributes:
+      label: Diagnostics
+      description: Diagnostics > Save diagnostics makes a ZIP of traceCORE's own logs only (no evidence). Attach it here, after checking it holds nothing from a case.
+  - type: checkboxes
+    id: nodata
+    attributes:
+      label: Confirm
+      options:
+        - label: This issue contains no case or client data.
+          required: true

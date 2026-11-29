@@ -16,8 +16,8 @@
      The app window opens with the same screens as the design: Home, IT health check, Usage timeline,
      Evidence timeline, Case timeline, Incident trace, Offline examination, What it checks, Reports,
      Diagnostics and Settings. Nothing is installed on the computer; temporary files stay in Reports\_temp.
-     In this build Home, Incident trace, Reports and Diagnostics run in the new window; the other screens open
-     their current window (same engine) until they move over.
+     Every task runs in this window (7.4). The classic windows are still on the drive for Windows PE, where the
+     window cannot run: booting from the tool USB opens the classic Offline examination window by itself.
   3. If double-clicking traceCORE.exe does nothing, Windows is blocking it (usually the Defender rule that blocks
      unsigned programs started from a USB drive; it stays that way until traceCORE.exe is code-signed). Double-click
      "Start traceCORE.cmd" instead: it opens the same app and screens through Windows PowerShell and asks for

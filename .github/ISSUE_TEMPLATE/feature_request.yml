@@ -1,0 +1,15 @@
+name: Feature request
+description: An idea for traceCORE.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: What do you need to do?
+      description: The situation and what you would like traceCORE to do. Describe it in general terms; no case or client data.
+    validations:
+      required: true
+  - type: textarea
+    id: today
+    attributes:
+      label: How do you do it today?

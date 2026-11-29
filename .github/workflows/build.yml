@@ -53,3 +53,8 @@ jobs:
         with:
           name: traceCORE-app-only
           path: dist/*.zip
+      - name: Check the package manager templates fill in
+        run: |
+          mkdir -p /tmp/pk && head -c 4096 /dev/urandom > /tmp/pk/traceCORE-0.0.1-windows-portable.zip
+          python3 packaging/fill.py 0.0.1 /tmp/pk/traceCORE-0.0.1-windows-portable.zip /tmp/pk/out
+          python3 -c "import json; json.load(open('/tmp/pk/out/scoop/tracecore.json'))"

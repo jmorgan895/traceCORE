@@ -1,0 +1,22 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.6.0.schema.json
+PackageIdentifier: ElementalEnterprise.traceCORE
+PackageVersion: {{VERSION}}
+PackageLocale: en-US
+Publisher: Elemental Enterprise
+PublisherUrl: https://elementalenterprise.com
+PublisherSupportUrl: https://github.com/jmorgan895/traceCORE/issues
+PackageName: traceCORE
+PackageUrl: https://jmorgan895.github.io/traceCORE/
+License: Apache-2.0
+LicenseUrl: https://github.com/jmorgan895/traceCORE/blob/main/LICENSE
+ShortDescription: Portable Windows investigation and IT health toolkit that runs from a USB drive.
+Description: |-
+  traceCORE is the first tool to reach for after an incident. It fixes the timeline of what happened on a Windows
+  computer and hands police and insurers a checkable record: every event with its source, its original and UTC time,
+  SHA-256 hashes and a chain of custody. Install it on your own workstation to prepare traceCORE drives; on the
+  computers you examine it runs from the drive and installs nothing.
+Moniker: tracecore
+Tags: [forensics, incident-response, dfir, investigation, timeline, portable, it-health]
+ReleaseNotesUrl: https://github.com/jmorgan895/traceCORE/releases/tag/v{{VERSION}}
+ManifestType: defaultLocale
+ManifestVersion: 1.6.0

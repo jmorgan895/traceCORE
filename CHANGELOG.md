@@ -2,6 +2,19 @@
 
 ## Unreleased (7.4 work)
 
+- **Documentation site** (GitHub Pages, https://jmorgan895.github.io/traceCORE/): setting up the drive, your first
+  incident, one page per task, four pages for police and insurers (reading a report, chain of custody and hashes,
+  times and time zones, the evidence pack), security, optional tools, building, FAQ and roadmap. Built by
+  `docs/site/build.py` (plain HTML, no outside packages); the build fails on a broken link.
+- **Demo video** (about 75 seconds, captions, the made-up Northwind case) on the docs site, and a short GIF in the
+  README.
+- **README**: what's new in 7.4, links to the docs for each task, a "For police and insurers" section, and new
+  screenshots made from the Northwind test case in the real interface.
+- **winget and Scoop manifests** in `packaging/`, with `packaging/fill.py` to fill in the version, URL and SHA-256
+  from a release ZIP. They are submitted with the first signed release.
+- **GitHub**: bug report and feature request forms (no case or client data; the diagnostics ZIP), a pull request
+  checklist, and a docs workflow that publishes the site from main.
+- READ-ME.txt: no longer says that some screens open their own window.
 - **Case timeline in the main window**: no more separate window.
   - A list of the case timelines on the drive (rows needing review, last version published) and New case timeline
     (name, client, period, case time zone, accounts, computers, people).

@@ -22,3 +22,5 @@ app/runtime/
 Thumbs.db
 .vscode/
 .idea/
+_site/
+packaging/out/
