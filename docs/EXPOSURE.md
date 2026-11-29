@@ -24,6 +24,12 @@ case side: `app/V75-Exposure.ps1`.
   exploited.
 - Never: passwords, stealer logs, paste dumps, session tokens, file uploads, mass enumeration.
 
+## The screen
+
+Cases > a case > **Exposure**. Offline checks first (breached sites at a domain, CVE IDs); online lookups after
+the case allows them, each with a preview of what is sent; results with the three dates kept apart; Add as a finding
+writes a hypothesis citing the saved result. The Have I Been Pwned key is added in Settings > Online lookups.
+
 ## Rules
 
 - A lookup that sends case data needs the case to allow it, with a reason; allowing and stopping are recorded in the

@@ -10,6 +10,22 @@ release, which will be 7.5.0. The edition files stay at 7.3.0 until the 7.5.0 re
 - The interface can now also talk to a native window on macOS and Linux (a small transport addition; Windows is
   unchanged). This is groundwork: there is no macOS or Linux release yet.
 
+### 7.5 Phase G2: Exposure screen in a case
+
+- **New Exposure button on every case** (all platforms). It opens offline checks first: breached sites at a domain
+  (the HIBP catalogue on the drive) and CVE IDs (known exploited per CISA, and the FIRST EPSS score), each saying
+  what it does and does not show.
+- **Online lookups only after the case allows them**: a dialog asks which lookups and why (recorded in the custody
+  log); the band shows who allowed them and when, and Stop lookups turns them off again (recorded too).
+- **Before each lookup**, a preview shows exactly what is sent, where, with which key, what is not sent and what is
+  kept. The key store passphrase is asked for when the keys are locked.
+- **Results** show the site, the breach date, the date added to Have I Been Pwned, the kinds of data and whether HIBP
+  verified the breach; "no public record" is never "not exposed"; failed lookups (rate limit, refused, unavailable)
+  say why. **Add as a finding** writes a hypothesis citing the saved result and its fingerprint, with the
+  alternative explanation written in.
+- **Catalogues** can be downloaded or updated from the screen; **Settings > Online lookups** gains the Have I Been
+  Pwned key row (tested before it is saved).
+
 ### 7.5 Phase G1: exposure and vulnerability lookups (engine)
 
 - **Breach and vulnerability checks for a case, offline by default.** The Have I Been Pwned breach catalogue, the

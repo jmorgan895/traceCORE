@@ -36,7 +36,7 @@ function Invoke-TcExposeTool {
     $last=@($out -split "`r?`n" | Where-Object {$_.Trim()} | Select-Object -Last 1)
     if(-not $last.Count){throw 'The lookup tool gave no answer.'}
     # The raw line is kept: results are saved as Python wrote them (PowerShell 7 would turn ISO dates into local dates).
-    try{$o=($last[0] | ConvertFrom-Json)}catch{throw 'The lookup tool gave an answer traceCORE could not read.'}
+    try{$o=ConvertFrom-TcExpoJson ([string]$last[0])}catch{throw 'The lookup tool gave an answer traceCORE could not read.'}
     $o | Add-Member -NotePropertyName RawJson -NotePropertyValue ([string]$last[0]) -Force
     return $o
 }
@@ -144,4 +144,85 @@ function Get-TcExposureResults {
         $j=$null;try{$j=[IO.File]::ReadAllText($_.FullName) | ConvertFrom-Json}catch{}
         [pscustomobject]@{File=$_.FullName;Name=$_.Name;Provider=$(if($j -and $j.PSObject.Properties['Provider']){[string]$j.Provider}else{'cves'});Found=$(if($j -and $j.PSObject.Properties['Found']){[bool]$j.Found}else{$null});Result=$j}
     })
+}
+
+# ---------------------------------------------------------------- the Exposure screen (7.5 G2)
+function ConvertFrom-TcExpoJson {
+    # Results are read with ISO dates kept as text (PowerShell 7 would turn them into local dates).
+    param([string]$Text)
+    if($PSVersionTable.PSVersion.Major -gt 7 -or ($PSVersionTable.PSVersion.Major -eq 7 -and $PSVersionTable.PSVersion.Minor -ge 5)){return (Microsoft.PowerShell.Utility\ConvertFrom-Json -InputObject $Text -DateKind String)}
+    return (Microsoft.PowerShell.Utility\ConvertFrom-Json -InputObject $Text)
+}
+function Get-TcExpoCase {param($A) $c=Get-TcCaseObj ([string]$A.Matter) ([string]$A.Case);return $c}
+function ConvertTo-TcExpoView {
+    # One saved result as the screen shows it: a title, rows and the notes that say what it means.
+    param([IO.FileInfo]$File)
+    $j=ConvertFrom-TcExpoJson ([IO.File]::ReadAllText($File.FullName))
+    $kind=$(if($File.Name -match '_catalog-domain_'){'domain'}elseif($File.Name -match '_cves_'){'cves'}elseif($File.Name -match '_hibp-domain_'){'hibp-domain'}else{'hibp-account'})
+    $rows=@();$title='';$note=[string](Get-TcCaseProp $j 'Meaning' '')
+    $br={param($b) [pscustomobject]@{Title=[string]$b.Title;Domain=[string](Get-TcCaseProp $b 'Domain' '');Breached=[string](Get-TcCaseProp $b 'BreachDate' '');Added=[string](Get-TcCaseProp $b 'AddedDate' '');Data=((@(Get-TcCaseProp $b 'DataClasses' @())) -join ', ');Verified=[bool](Get-TcCaseProp $b 'IsVerified' $false);Fabricated=[bool](Get-TcCaseProp $b 'IsFabricated' $false);Spam=[bool](Get-TcCaseProp $b 'IsSpamList' $false)}}
+    switch($kind){
+        'domain'{$rows=@(@($j.Breaches) | ForEach-Object {& $br $_});$n=$rows.Count;$title=$(if($n){[string]$n+' breach'+$(if($n -ne 1){'es'}else{''})+' of a site at '+[string]$j.Query.Domain}else{'No breached site at '+[string]$j.Query.Domain+' in the catalogue'});$note=$note+' Catalogue downloaded '+([string]$j.Catalog.DownloadedUtc).Substring(0,[Math]::Min(10,([string]$j.Catalog.DownloadedUtc).Length))+' ('+[string]$j.Catalog.Entries+' breaches).'}
+        'cves'{$rows=@(@($j.Items) | ForEach-Object {[pscustomobject]@{Cve=[string]$_.Cve;InKev=[bool]$_.InKev;KevAdded=$(if($_.Kev){[string]$_.Kev.dateAdded}else{''});KevWhat=$(if($_.Kev){([string]$_.Kev.vendorProject+' '+[string]$_.Kev.product).Trim()+$(if([string]$_.Kev.knownRansomwareCampaignUse -eq 'Known'){' · ransomware use known'}else{''})}else{''});Epss=$(if($_.Epss){[double]$_.Epss.Score}else{-1});Pct=$(if($_.Epss){[double]$_.Epss.Percentile}else{-1})}});$title='Vulnerabilities: '+(($rows | ForEach-Object {$_.Cve}) -join ', ')
+               $k=$j.Catalogs;$d10={param($x) $x=[string]$x;if($x -match '^\d{4}-\d\d-\d\d'){$x.Substring(0,10)}else{$x}};$note=$note+' KEV downloaded '+(& $d10 (Get-TcCaseProp $k.kev 'DownloadedUtc' 'not on the drive'))+'; EPSS scores of '+(& $d10 (Get-TcCaseProp $k.epss 'ScoreDate' (Get-TcCaseProp $k.epss 'Missing' 'not on the drive')))+' (FIRST).'}
+        'hibp-account'{$rows=@(@($j.Breaches) | ForEach-Object {& $br $_});$n=$rows.Count;$title=[string]$j.Query.Value+' · '+$(if($j.Found){'in '+$n+' public breach'+$(if($n -ne 1){'es'}else{''})}else{'no public record'})}
+        'hibp-domain'{$al=@();if($j.PSObject.Properties['Aliases'] -and $j.Aliases){$al=@($j.Aliases.PSObject.Properties)};$rows=@($al | ForEach-Object {[pscustomobject]@{Alias=[string]$_.Name+'@'+[string]$j.Query.Value;Breaches=((@($_.Value)) -join ', ')}});$title=[string]$j.Query.Value+' · '+$(if($al.Count){[string]$al.Count+' address'+$(if($al.Count -ne 1){'es'}else{''})+' in public breaches'}else{'no public record'})}
+    }
+    return [pscustomobject]@{File=$File.FullName;Name=$File.Name;Kind=$kind;Title=$title;When=[string](Get-TcCaseProp $j 'LookupUtc' '');Found=[bool](Get-TcCaseProp $j 'Found' ($rows.Count -gt 0));Rows=$rows;Note=$note.Trim()
+        Fingerprint=[string](Get-TcCaseProp $j 'ResponseSha256' '');Attribution=[string](Get-TcCaseProp $j 'Attribution' '')}
+}
+function Get-UiExposure {
+    param($A)
+    $c=Get-TcExpoCase $A
+    $pol=Get-TcExposurePolicy ([string]$c.Path)
+    $cat=$null;try{$cat=Get-TcExposureCatalogs}catch{}
+    $cats=@(foreach($p in $script:TcExpoCatalogs){$m=$(if($cat){Get-TcCaseProp $cat $p $null}else{$null})
+        [pscustomobject]@{Id=$p;Name=@{'hibp-catalog'='Have I Been Pwned breaches';'kev'='CISA Known Exploited Vulnerabilities';'epss'='FIRST EPSS'}[$p];Present=[bool](Get-TcCaseProp $m 'Present' $false);Intact=[bool](Get-TcCaseProp $m 'Intact' $false)
+            Entries=[int](Get-TcCaseProp $m 'Entries' 0);Downloaded=[string](Get-TcCaseProp $m 'DownloadedUtc' '');ScoreDate=[string](Get-TcCaseProp $m 'ScoreDate' '')}})
+    $d=Join-Path (Get-TcExposureDir ([string]$c.Path)) 'results'
+    $res=@(Get-ChildItem -LiteralPath $d -File -Filter '*.json' -ErrorAction SilentlyContinue | Sort-Object Name -Descending | ForEach-Object {try{ConvertTo-TcExpoView $_}catch{}})
+    $keyed=$false;try{$ks=Get-UiKeysStatus;$keyed=[bool]$ks.Exists -and [bool](Get-TcCaseProp $ks.Last4 'hibp' '')}catch{}
+    $dom='';$mb=[string](Get-TcCaseProp $c 'Mailbox' '');if($mb -match '@(.+)$'){$dom=$Matches[1].ToLowerInvariant()}
+    return [pscustomobject]@{Matter=[string]$A.Matter;Case=[string]$A.Case;CaseName=[string](Get-TcCaseProp $c 'Name' $A.Case);Policy=$pol;Catalogs=$cats;Results=$res;HibpKey=$keyed;Mailbox=$mb;Domain=$dom}
+}
+function Invoke-UiExpCatalog {param($A) [void](Update-TcExposureCatalog ([string]$A.Provider));return (Get-UiExposure $A)}
+function Invoke-UiExpDomain {param($A) $c=Get-TcExpoCase $A;[void](Invoke-TcExposureDomainCheck ([string]$c.Path) ([string]$A.Domain));return (Get-UiExposure $A)}
+function Invoke-UiExpCves {
+    param($A)
+    $c=Get-TcExpoCase $A
+    $ids=@(([string]$A.Text) -split '[\s,;]+' | Where-Object {$_})
+    if(-not $ids.Count){throw 'Type one or more CVE IDs (CVE-2024-12345).'}
+    if($ids.Count -gt 200){throw 'At most 200 CVE IDs at a time.'}
+    [void](Invoke-TcExposureCves ([string]$c.Path) $ids);return (Get-UiExposure $A)
+}
+function Invoke-UiExpPolicy {
+    param($A)
+    $c=Get-TcExpoCase $A
+    [void](Set-TcExposurePolicy ([string]$c.Path) ([bool]$A.Allow) @(Get-TcCaseProp $A 'Providers' @() | ForEach-Object {[string]$_}) ([string](Get-TcCaseProp $A 'Reason' '')) (Get-TcCustodyWho))
+    return (Get-UiExposure $A)
+}
+function Get-UiExpPreview {param($A) return (Get-TcExposurePreview ([string]$A.Provider) ([string]$A.Value))}
+function Invoke-UiExpLookup {
+    param($A)
+    $c=Get-TcExpoCase $A
+    $r=Invoke-TcExposureLookup ([string]$c.Path) ([string]$A.Provider) ([string]$A.Value) ([string](Get-TcCaseProp $A 'Passphrase' ''))
+    $v=Get-UiExposure $A
+    $v | Add-Member -NotePropertyName Last -NotePropertyValue ([pscustomobject]@{Ok=[bool]$r.Ok;Kind=[string](Get-TcCaseProp $r 'Kind' '');Message=[string](Get-TcCaseProp $r 'Message' '');Value=([string]$A.Value).Trim();File=[string](Get-TcCaseProp $r 'File' '')}) -Force
+    return $v
+}
+function Invoke-UiExpFinding {
+    # A hypothesis from one saved result, citing the result file and its fingerprint. Breach data is context:
+    # the alternative explanation is written in, and the examiner decides what it supports.
+    param($A)
+    $c=Get-TcExpoCase $A
+    $dir=(Resolve-Path -LiteralPath (Join-Path (Get-TcExposureDir ([string]$c.Path)) 'results')).ProviderPath
+    $f=(Resolve-Path -LiteralPath ([string]$A.File)).ProviderPath
+    if(-not $f.StartsWith($dir+[IO.Path]::DirectorySeparatorChar,[StringComparison]::OrdinalIgnoreCase)){throw 'Only results in this case can be used.'}
+    $v=ConvertTo-TcExpoView (Get-Item -LiteralPath $f)
+    $sha=(Get-FileHash -LiteralPath $f -Algorithm SHA256).Hash.ToLowerInvariant()
+    $src=$(if($v.Kind -like 'hibp*'){'Have I Been Pwned'}elseif($v.Kind -eq 'cves'){'CISA KEV and FIRST EPSS'}else{'the Have I Been Pwned breach catalogue'})
+    $statement=$v.Title+' ('+$src+', '+$v.When+').'
+    $why='Exposure result '+$v.Name+' (SHA-256 '+$sha.Substring(0,16)+'), saved in this case.'
+    $alt=$(if($v.Kind -eq 'cves'){'Known exploitation elsewhere and a predicted score do not show these systems were exploited.'}else{'Public breach data shows a site was breached; it does not show this account was used by anyone else, or when.'})
+    return (Invoke-UiFindingSave ([pscustomobject]@{Matter=[string]$A.Matter;Case=[string]$A.Case;Statement=$statement;Status='Hypothesis';Why=$why;Alt=$alt;For=@();Against=@()}))
 }

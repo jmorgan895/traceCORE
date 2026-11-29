@@ -1032,6 +1032,37 @@
           return [when(String(x.When).replace(' ', 'T')), fl.map(function (f) { return f.Format; }).filter(function (v, i, a) { return a.indexOf(v) === i; }).join(', '), fl.length + ' file' + (fl.length === 1 ? '' : 's') + ' · ' + n + ' records · run by ' + x.RanBy + (x.On ? ' on ' + x.On : '') + ' · list SHA-256 ' + String(x.ListSha256).slice(0, 4) + '…' + String(x.ListSha256).slice(-4), x.Who]; }) };
     }
     // ----- compromise check (Phase 12)
+    // ----- exposure (7.5 G2): breach and vulnerability checks for one case
+    xpOpen(m, k) {
+      if (!m || !k) { return; }
+      var self = this;
+      this.setState({ xpCase: { Matter: m.id, Case: k.caseId }, xpData: null, xpFails: [], xpPrev: null, xpAllow: null, xpCrumbText: (m.name ? m.name + ' › ' : '') + (k.name || k.caseId), xpValue: '', xpCveText: '', xpDomain: '' });
+      this.go('exposure');
+      call('expGet', { Matter: m.id, Case: k.caseId }).then(function (r) { self.setState({ xpData: r, xpDomain: r.Domain || '', xpValue: r.Mailbox || '' }); }, function (e) { self.say(e.message); });
+    }
+    xpRun(cmd, a) {
+      var self = this, c = this.state.xpCase; if (!c) { return; }
+      this.setState({ xpBusy: true });
+      return call(cmd, Object.assign({ Matter: c.Matter, Case: c.Case }, a || {})).then(function (r) { self.setState({ xpData: r, xpBusy: false }); return r; }, function (e) { self.setState({ xpBusy: false }); self.say(e.message); });
+    }
+    xpDoAllow(a) { var self = this; this.xpRun('expPolicy', a).then(function (r) { if (r) { self.setState({ xpAllow: null }); self.say(a.Allow ? 'Online lookups allowed for this case; recorded in the custody log.' : 'Online lookups stopped for this case; recorded in the custody log.'); } }); }
+    xpDoPreview(p, v) { var self = this; call('expPreview', { Provider: p, Value: v }).then(function (r) { self.setState({ xpPrev: r, xpPass: '' }); }, function (e) { self.say(e.message); }); }
+    xpDoLookup() {
+      var self = this, pv = this.state.xpPrev; if (!pv) { return; }
+      var pass = this.state.kpSession || this.state.xpPass || '';
+      this.xpRun('expLookup', { Provider: pv.Provider, Value: pv.Sends, Passphrase: pass }).then(function (r) {
+        self.setState({ xpPass: '' }); if (!r) { return; }
+        self.setState({ xpPrev: null });
+        var last = r.Last || {};
+        if (!last.Ok) { self.setState({ xpFails: [last].concat(self.state.xpFails || []).slice(0, 5) }); self.say(last.Message); } else { self.say('Looked up and saved in this case.'); }
+      });
+    }
+    xpDoFinding(r) {
+      var self = this, c = this.state.xpCase; if (!c) { return; }
+      call('expFinding', { Matter: c.Matter, Case: c.Case, File: r.File }).then(function () { self.say('Finding written as a hypothesis, citing the saved result. Review it in Findings.'); }, function (e) { self.say(e.message); });
+    }
+    xpOpenFile(r) { var self = this; call('open', { Path: r.File }).catch(function (e) { self.say(e.message); }); }
+    xpLink(u) { var self = this; call('openUrl', { Url: u }).catch(function (e) { self.say(e.message); }); }
     cxOpen(m, k) {
       if (!m || !k) { return; }
       this.setState({ cxCase: { Matter: m.id, Case: k.caseId, m: m, k: k }, appCx: null, cxSel: '', cxDone: {} }); this.go('compromise'); this.cxLoad(false);
@@ -1332,7 +1363,7 @@
     }
     applyKeys(k) {
       var l = (k && k.Last4) || {}; var ks = {};
-      ['vt', 'us', 'mx'].forEach(function (id) { ks[id] = l[id] ? '••••' + l[id] : ''; });
+      ['vt', 'us', 'mx', 'hibp'].forEach(function (id) { ks[id] = l[id] ? '••••' + l[id] : ''; });
       this.setState({ appKeys: k || { Exists: false, Last4: {} }, kpExists: !!(k && k.Exists), olKeys: ks });
     }
     kpCreate() {
@@ -1630,9 +1661,9 @@
       v.uHasPending = pend > 0; v.uInstallAllLabel = 'Get the new release';
       // ----- settings > online lookups (7.3)
       var oid = s.olSel;
-      if (['vt', 'us', 'mx'].indexOf(oid) >= 0) {
-        var urls = { vt: 'https://www.virustotal.com/gui/join-us', us: 'https://urlscan.io/user/signup', mx: 'https://mxtoolbox.com/c/products/mxtoolboxapi' };
-        var names = { vt: 'VirusTotal', us: 'urlscan.io', mx: 'MXToolbox' };
+      if (['vt', 'us', 'mx', 'hibp'].indexOf(oid) >= 0) {
+        var urls = { vt: 'https://www.virustotal.com/gui/join-us', us: 'https://urlscan.io/user/signup', mx: 'https://mxtoolbox.com/c/products/mxtoolboxapi', hibp: 'https://haveibeenpwned.com/API/Key' };
+        var names = { vt: 'VirusTotal', us: 'urlscan.io', mx: 'MXToolbox', hibp: 'Have I Been Pwned' };
         v.olDetSetDraft = function (e) { var d = copy(self.state.olDraft || {}); d[oid] = e.target.value; self.setState({ olDraft: d }); };
         v.olDetSave = function () { if (!s.olBusy) { self.keyAction('keysSave', oid, { Key: (s.olDraft || {})[oid] || '' }, names[oid] + ' key works and is saved, encrypted, on this drive.'); } };
         v.olDetTest = function () { self.keyAction('keysTest', oid, null, names[oid] + ':'); };

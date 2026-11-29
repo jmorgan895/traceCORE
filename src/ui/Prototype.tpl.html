@@ -2531,7 +2531,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
                 <h2 style="margin: 0; font-size: 24px; line-height: 30px; font-weight: 700;">{{cmTitle}}</h2>
                 <span style="font-size: 13px; color: #3c3c43;">{{cmSub}}</span>
               </div>
-              <sc-if value="{{cmIsCase}}" hint-placeholder-val="{{ false }}"><button onClick="{{cmCompromise}}" style="%S%">Compromise check</button><button onClick="{{cmTimeline}}" style="%S%">Timeline</button><button onClick="{{cmImport}}" style="%S%">Import…</button><sc-if value="{{cmIsM365}}" hint-placeholder-val="{{ false }}"><button onClick="{{cmM365}}" style="%P%">Microsoft 365…</button></sc-if><button onClick="{{cmCoverage}}" style="%S%">Coverage</button><button onClick="{{cmPersist}}" style="%S%">Startup items</button><button onClick="{{cmRemote}}" style="%S%">Remote access</button><button onClick="{{cmFindings}}" style="%S%">{{cmFindingsLabel}}</button><button onClick="{{cmOpenCase}}" style="%P%">{{cmOpenLabel}}</button></sc-if>
+              <sc-if value="{{cmIsCase}}" hint-placeholder-val="{{ false }}"><button onClick="{{cmCompromise}}" style="%S%">Compromise check</button><button onClick="{{cmTimeline}}" style="%S%">Timeline</button><button onClick="{{cmImport}}" style="%S%">Import…</button><sc-if value="{{cmIsM365}}" hint-placeholder-val="{{ false }}"><button onClick="{{cmM365}}" style="%P%">Microsoft 365…</button></sc-if><button onClick="{{cmCoverage}}" style="%S%">Coverage</button><button onClick="{{cmExposure}}" style="%S%">Exposure</button><button onClick="{{cmPersist}}" style="%S%">Startup items</button><button onClick="{{cmRemote}}" style="%S%">Remote access</button><button onClick="{{cmFindings}}" style="%S%">{{cmFindingsLabel}}</button><button onClick="{{cmOpenCase}}" style="%P%">{{cmOpenLabel}}</button></sc-if>
               <sc-if value="{{cmIsMatter}}" hint-placeholder-val="{{ true }}"><button onClick="{{cmMatterTimeline}}" style="%P%">{{cmMatterTlLabel}}</button></sc-if>
             </div>
 
@@ -2742,6 +2742,77 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
             </sc-if>
           </section>
         </div>
+      </sc-if>
+      <sc-if value="{{isExposure}}" hint-placeholder-val="{{ false }}">
+        <div style="display: flex; flex-direction: column; gap: 14px; max-width: 1200px;">
+          <div style="display: flex; flex-direction: column; gap: 4px;">
+            <span style="font-size: 12px; font-weight: 600; letter-spacing: 0.04em; color: #636366;">{{xpCrumb}}</span>
+            <h1 style="%H1%">Exposure</h1>
+            <p style="margin: 0; color: #3c3c43; font-size: 14px;">Has this person's address or the organisation's domain turned up in public breach data, and are the vulnerabilities in this case known to be exploited? Public breach data is context, not proof of what happened.</p>
+          </div>
+          <sc-if value="{{xpLoading}}" hint-placeholder-val="{{ false }}"><section style="%CARD% padding: 16px 20px;"><span style="color: #636366;">Reading the case…</span></section></sc-if>
+          <sc-if value="{{xpReady}}" hint-placeholder-val="{{ true }}">
+            <div style="{{xpBandStyle}}"><span aria-hidden="true">{{xpBandMark}}</span><span><b>{{xpBandHead}}</b><span style="margin-left: 0.3em;">{{xpBandText}}</span> <button onClick="{{xpBandAction}}" style="%LINK% min-height: 24px; display: inline;">{{xpBandLink}}</button></span></div>
+            <div style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; align-items: start;">
+              <section style="%CARD% padding: 16px 20px; gap: 10px;">
+                <span style="font-size: 12px; font-weight: 600; letter-spacing: 0.04em; color: #636366;">BREACHED SITES AT A DOMAIN · OFFLINE</span>
+                <div style="display: flex; gap: 10px;"><input type="text" aria-label="Domain" value="{{xpDomain}}" onInput="{{xpSetDomain}}" placeholder="northwind.example" style="%INPUT% flex: 1; min-width: 0; font-weight: 400;"><button onClick="{{xpCheckDomain}}" style="%S%">Check</button></div>
+                <sc-if value="{{xpHasDom}}" hint-placeholder-val="{{ true }}"><div style="border: 1px solid #e5e5ea; border-radius: 12px; padding: 10px 14px; display: flex; flex-direction: column; gap: 6px;">
+                  <div style="display: flex; justify-content: space-between; gap: 10px;"><b>{{xpDomTitle}}</b><span style="font-size: 11px; font-weight: 600; padding: 2px 9px; border-radius: 999px; background: #fff4e0; color: #7a4b00; align-self: flex-start;">Context</span></div>
+                  <sc-if value="{{xpDomAny}}" hint-placeholder-val="{{ true }}"><div style="display: grid; grid-template-columns: minmax(0, 1.5fr) 96px 96px minmax(0, 1.6fr) 80px;"><span style="font-size: 11px; letter-spacing: 0.04em; color: #636366; font-weight: 600; padding: 6px 8px 6px 0; border-bottom: 1px solid #e5e5ea;">SITE</span><span style="font-size: 11px; letter-spacing: 0.04em; color: #636366; font-weight: 600; padding: 6px 8px 6px 0; border-bottom: 1px solid #e5e5ea;">BREACHED</span><span style="font-size: 11px; letter-spacing: 0.04em; color: #636366; font-weight: 600; padding: 6px 8px 6px 0; border-bottom: 1px solid #e5e5ea;">ADDED TO HIBP</span><span style="font-size: 11px; letter-spacing: 0.04em; color: #636366; font-weight: 600; padding: 6px 8px 6px 0; border-bottom: 1px solid #e5e5ea;">DATA</span><span style="font-size: 11px; letter-spacing: 0.04em; color: #636366; font-weight: 600; padding: 6px 8px 6px 0; border-bottom: 1px solid #e5e5ea;"></span><sc-for list="{{xpDomRows}}" as="b" hint-placeholder-count="2"><span style="padding: 8px 8px 8px 0; border-bottom: 1px solid #f0f0f3; font-size: 13px; min-width: 0; overflow-wrap: anywhere;">{{b.title}}<br><span style="font-size: 12px; line-height: 17px; color: #636366;">{{b.domain}}</span></span><span style="padding: 8px 8px 8px 0; border-bottom: 1px solid #f0f0f3; font-size: 13px; min-width: 0; overflow-wrap: anywhere;">{{b.breached}}</span><span style="padding: 8px 8px 8px 0; border-bottom: 1px solid #f0f0f3; font-size: 13px; min-width: 0; overflow-wrap: anywhere;">{{b.added}}</span><span style="padding: 8px 8px 8px 0; border-bottom: 1px solid #f0f0f3; font-size: 13px; min-width: 0; overflow-wrap: anywhere;">{{b.data}}</span><span style="padding: 8px 8px 8px 0; border-bottom: 1px solid #f0f0f3; font-size: 13px; min-width: 0; overflow-wrap: anywhere;"><span style="{{b.chip}}">{{b.flag}}</span></span></sc-for></div></sc-if>
+                  <span style="font-size: 12px; line-height: 17px; color: #636366;">{{xpDomNote}}</span></div></sc-if>
+                <sc-if value="{{xpNoHibpCat}}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; line-height: 17px; color: #636366;">The breach catalogue is not on this drive yet: Update it below (nothing about the case is sent).</span></sc-if>
+              </section>
+              <section style="%CARD% padding: 16px 20px; gap: 10px;">
+                <span style="font-size: 12px; font-weight: 600; letter-spacing: 0.04em; color: #636366;">VULNERABILITIES · OFFLINE</span>
+                <div style="display: flex; gap: 10px;"><input type="text" aria-label="CVE IDs" value="{{xpCveText}}" onInput="{{xpSetCves}}" placeholder="CVE-2024-12345, CVE-2025-1234" style="%INPUT% flex: 1; min-width: 0; font-weight: 400;"><button onClick="{{xpCheckCves}}" style="%S%">Check</button></div>
+                <sc-if value="{{xpHasCve}}" hint-placeholder-val="{{ true }}"><div style="border: 1px solid #e5e5ea; border-radius: 12px; padding: 10px 14px; display: flex; flex-direction: column; gap: 6px;">
+                  <div style="display: grid; grid-template-columns: 140px minmax(0, 1.6fr) minmax(0, 1fr);"><span style="font-size: 11px; letter-spacing: 0.04em; color: #636366; font-weight: 600; padding: 6px 8px 6px 0; border-bottom: 1px solid #e5e5ea;">CVE</span><span style="font-size: 11px; letter-spacing: 0.04em; color: #636366; font-weight: 600; padding: 6px 8px 6px 0; border-bottom: 1px solid #e5e5ea;">KNOWN EXPLOITED (CISA)</span><span style="font-size: 11px; letter-spacing: 0.04em; color: #636366; font-weight: 600; padding: 6px 8px 6px 0; border-bottom: 1px solid #e5e5ea;">EPSS</span><sc-for list="{{xpCveRows}}" as="v" hint-placeholder-count="2"><span style="padding: 8px 8px 8px 0; border-bottom: 1px solid #f0f0f3; font-size: 13px; min-width: 0; overflow-wrap: anywhere; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12px;">{{v.cve}}</span><span style="padding: 8px 8px 8px 0; border-bottom: 1px solid #f0f0f3; font-size: 13px; min-width: 0; overflow-wrap: anywhere;"><span style="{{v.chip}}">{{v.kev}}</span><br><span style="font-size: 12px; line-height: 17px; color: #636366;">{{v.what}}</span></span><span style="padding: 8px 8px 8px 0; border-bottom: 1px solid #f0f0f3; font-size: 13px; min-width: 0; overflow-wrap: anywhere;">{{v.epss}}</span></sc-for></div>
+                  <span style="font-size: 12px; line-height: 17px; color: #636366;">{{xpCveNote}}</span></div></sc-if>
+              </section>
+            </div>
+            <section style="%CARD% padding: 16px 20px; gap: 10px;">
+              <span style="font-size: 12px; font-weight: 600; letter-spacing: 0.04em; color: #636366;">LOOKUPS THAT SEND CASE DATA</span>
+              <sc-if value="{{xpBothAllowed}}" hint-placeholder-val="{{ false }}"><div style="%SEGBAR%"><sc-for list="{{xpProvTabs}}" as="pt" hint-placeholder-count="2"><button onClick="{{pt.go}}" style="{{pt.style}}">{{pt.label}}</button></sc-for></div></sc-if>
+              <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;"><input type="text" aria-label="Value to look up" value="{{xpValue}}" onInput="{{xpSetValue}}" disabled="{{xpLookupOff}}" placeholder="{{xpValueHint}}" style="%INPUT% flex: 1; min-width: 200px; font-weight: 400;"><button onClick="{{xpAsk}}" disabled="{{xpLookupOff}}" style="%P%">Look up…</button><sc-if value="{{xpLookupOff}}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; line-height: 17px; color: #636366;">{{xpOffWhy}}</span></sc-if></div>
+              <sc-for list="{{xpFails}}" as="fl" hint-placeholder-count="0"><div style="border: 1px solid #e5e5ea; border-radius: 12px; padding: 10px 14px; display: flex; flex-direction: column; gap: 6px; border-color: #f3c7c3;"><div style="display: flex; justify-content: space-between; gap: 10px;"><b>{{fl.title}}</b><span style="font-size: 11px; font-weight: 600; padding: 2px 9px; border-radius: 999px; background: #fff4e0; color: #7a4b00; align-self: flex-start;">{{fl.kind}}</span></div><span style="font-size: 12px; line-height: 17px; color: #636366;">{{fl.text}}</span></div></sc-for>
+              <sc-for list="{{xpLookups}}" as="lk" hint-placeholder-count="1"><div style="border: 1px solid #e5e5ea; border-radius: 12px; padding: 10px 14px; display: flex; flex-direction: column; gap: 6px;">
+                <div style="display: flex; justify-content: space-between; gap: 10px;"><b>{{lk.title}}</b><span style="font-size: 12px; line-height: 17px; color: #636366;">{{lk.when}}</span></div>
+                <sc-if value="{{lk.isAccount}}" hint-placeholder-val="{{ true }}"><sc-if value="{{lk.any}}" hint-placeholder-val="{{ true }}"><div style="display: grid; grid-template-columns: minmax(0, 1.5fr) 96px 96px minmax(0, 1.6fr) 80px;"><span style="font-size: 11px; letter-spacing: 0.04em; color: #636366; font-weight: 600; padding: 6px 8px 6px 0; border-bottom: 1px solid #e5e5ea;">SITE</span><span style="font-size: 11px; letter-spacing: 0.04em; color: #636366; font-weight: 600; padding: 6px 8px 6px 0; border-bottom: 1px solid #e5e5ea;">BREACHED</span><span style="font-size: 11px; letter-spacing: 0.04em; color: #636366; font-weight: 600; padding: 6px 8px 6px 0; border-bottom: 1px solid #e5e5ea;">ADDED TO HIBP</span><span style="font-size: 11px; letter-spacing: 0.04em; color: #636366; font-weight: 600; padding: 6px 8px 6px 0; border-bottom: 1px solid #e5e5ea;">DATA</span><span style="font-size: 11px; letter-spacing: 0.04em; color: #636366; font-weight: 600; padding: 6px 8px 6px 0; border-bottom: 1px solid #e5e5ea;"></span><sc-for list="{{lk.rows}}" as="b" hint-placeholder-count="2"><span style="padding: 8px 8px 8px 0; border-bottom: 1px solid #f0f0f3; font-size: 13px; min-width: 0; overflow-wrap: anywhere;">{{b.title}}<br><span style="font-size: 12px; line-height: 17px; color: #636366;">{{b.domain}}</span></span><span style="padding: 8px 8px 8px 0; border-bottom: 1px solid #f0f0f3; font-size: 13px; min-width: 0; overflow-wrap: anywhere;">{{b.breached}}</span><span style="padding: 8px 8px 8px 0; border-bottom: 1px solid #f0f0f3; font-size: 13px; min-width: 0; overflow-wrap: anywhere;">{{b.added}}</span><span style="padding: 8px 8px 8px 0; border-bottom: 1px solid #f0f0f3; font-size: 13px; min-width: 0; overflow-wrap: anywhere;">{{b.data}}</span><span style="padding: 8px 8px 8px 0; border-bottom: 1px solid #f0f0f3; font-size: 13px; min-width: 0; overflow-wrap: anywhere;"><span style="{{b.chip}}">{{b.flag}}</span></span></sc-for></div></sc-if></sc-if>
+                <sc-if value="{{lk.isDomain}}" hint-placeholder-val="{{ false }}"><div style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);"><span style="font-size: 11px; letter-spacing: 0.04em; color: #636366; font-weight: 600; padding: 6px 8px 6px 0; border-bottom: 1px solid #e5e5ea;">ADDRESS</span><span style="font-size: 11px; letter-spacing: 0.04em; color: #636366; font-weight: 600; padding: 6px 8px 6px 0; border-bottom: 1px solid #e5e5ea;">IN BREACHES</span><sc-for list="{{lk.aliases}}" as="al" hint-placeholder-count="2"><span style="padding: 8px 8px 8px 0; border-bottom: 1px solid #f0f0f3; font-size: 13px; min-width: 0; overflow-wrap: anywhere;">{{al.alias}}</span><span style="padding: 8px 8px 8px 0; border-bottom: 1px solid #f0f0f3; font-size: 13px; min-width: 0; overflow-wrap: anywhere;">{{al.breaches}}</span></sc-for></div></sc-if>
+                <span style="font-size: 12px; line-height: 17px; color: #636366;">{{lk.note}}</span>
+                <div style="display: flex; gap: 14px;"><button onClick="{{lk.finding}}" style="%LINK% min-height: 28px;">Add as a finding…</button><button onClick="{{lk.open}}" style="%LINK% min-height: 28px;">Open the saved result</button></div>
+              </div></sc-for>
+            </section>
+            <section style="%CARD% padding: 16px 20px; gap: 6px;">
+              <span style="font-size: 12px; font-weight: 600; letter-spacing: 0.04em; color: #636366;">CATALOGUES ON THIS DRIVE</span>
+              <sc-for list="{{xpCats}}" as="ct" hint-placeholder-count="3"><div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 13px; min-height: 32px;"><span>{{ct.text}}</span><button onClick="{{ct.update}}" disabled="{{xpBusy}}" style="%LINK% min-height: 28px; align-self: center;">{{ct.label}}</button></div></sc-for>
+              <span style="font-size: 12px; line-height: 17px; color: #636366;">Updating downloads the whole public catalogue; nothing about any case is sent. Mozilla Monitor: <button onClick="{{xpMozilla}}" style="%LINK% min-height: 20px; display: inline;">open monitor.mozilla.org</button> (the person checks their own address).</span>
+            </section>
+          </sc-if>
+        </div>
+        <sc-if value="{{xpAllowOn}}" hint-placeholder-val="{{ false }}">
+          <div role="dialog" aria-modal="true" aria-label="Allow online lookups" style="position: fixed; inset: 0; z-index: 50; background: rgba(0, 0, 0, 0.28); display: flex; align-items: center; justify-content: center; padding: 20px;">
+            <div style="width: 600px; max-width: 100%; background: #ffffff; border-radius: 18px; padding: 22px 24px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 18px 50px rgba(0, 0, 0, 0.25);">
+              <span style="font-size: 12px; font-weight: 600; letter-spacing: 0.04em; color: #636366;">ALLOW ONLINE LOOKUPS FOR THIS CASE</span><span style="font-size: 18px; font-weight: 700;">Which lookups, and why</span>
+              <sc-for list="{{xpAllowRows}}" as="ar" hint-placeholder-count="2"><label style="%CHK% min-height: 30px; padding-top: 4px;"><input type="checkbox" checked="{{ar.on}}" onChange="{{ar.toggle}}" style="%BOX%"><span><b>{{ar.name}}</b><br><span style="font-size: 12px; line-height: 17px; color: #636366;">{{ar.text}}</span></span></label></sc-for>
+              <label style="%LBL%"><span style="font-size: 12px; font-weight: 600; letter-spacing: 0.04em; color: #636366;">REASON (RECORDED IN THE CUSTODY LOG)</span><textarea value="{{xpReason}}" onInput="{{xpSetReason}}" rows="3" style="border-radius: 10px; border: 1px solid #c6c6c8; padding: 8px 12px; font: inherit; font-weight: 400; resize: vertical;"></textarea></label>
+              <span style="font-size: 12px; line-height: 17px; color: #636366;">Each lookup still shows what it sends before it goes. You can stop lookups for this case at any time; that is recorded too.</span>
+              <div style="display: flex; gap: 10px; justify-content: flex-end;"><button onClick="{{xpAllowCancel}}" style="%S%">Cancel</button><button onClick="{{xpAllowGo}}" style="%P%">Allow for this case</button></div>
+            </div>
+          </div>
+        </sc-if>
+        <sc-if value="{{xpPrevOn}}" hint-placeholder-val="{{ false }}">
+          <div role="dialog" aria-modal="true" aria-label="Before it is sent" style="position: fixed; inset: 0; z-index: 50; background: rgba(0, 0, 0, 0.28); display: flex; align-items: center; justify-content: center; padding: 20px;">
+            <div style="width: 620px; max-width: 100%; background: #ffffff; border-radius: 18px; padding: 22px 24px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 18px 50px rgba(0, 0, 0, 0.25);">
+              <span style="font-size: 12px; font-weight: 600; letter-spacing: 0.04em; color: #636366;">BEFORE IT IS SENT</span><span style="font-size: 18px; font-weight: 700; overflow-wrap: anywhere;">{{xpPrevTitle}}</span>
+              <div style="display: grid; grid-template-columns: 130px minmax(0, 1fr); font-size: 13px;"><sc-for list="{{xpPrevRows}}" as="pr" hint-placeholder-count="5"><span style="padding: 7px 0; border-bottom: 1px solid #f0f0f3; color: #636366;">{{pr.k}}</span><span style="padding: 7px 0; border-bottom: 1px solid #f0f0f3; overflow-wrap: anywhere;">{{pr.v}}</span></sc-for></div>
+              <sc-if value="{{xpNeedPass}}" hint-placeholder-val="{{ true }}"><div style="display: flex; gap: 10px; align-items: center;"><input type="password" aria-label="Key store passphrase" value="{{xpPass}}" onInput="{{xpSetPass}}" placeholder="Key store passphrase" style="%INPUT% flex: 1; font-weight: 400;"><span style="font-size: 12px; line-height: 17px; color: #636366;">Unlocks your saved keys for this lookup only.</span></div></sc-if>
+              <sc-if value="{{xpNoKey}}" hint-placeholder-val="{{ false }}"><span style="font-size: 13px; color: #7a1d15;">No Have I Been Pwned key is saved on this drive. Add it in Settings &gt; Online lookups first.</span></sc-if>
+              <div style="display: flex; gap: 10px; justify-content: flex-end;"><button onClick="{{xpPrevCancel}}" style="%S%">Cancel</button><button onClick="{{xpSend}}" disabled="{{xpCantSend}}" style="%P%">{{xpSendLabel}}</button></div>
+            </div>
+          </div>
+        </sc-if>
       </sc-if>
       <sc-if value="{{isCollect}}" hint-placeholder-val="{{ false }}">
         <div style="display: flex; flex-direction: column; gap: 14px; max-width: 1200px;">
@@ -3275,6 +3346,16 @@ var AL_SAMPLE = {"info":{"Version":"2026.11.29","Count":716,"ContentSha256":"8af
 function alSel(x) { if (!x) { return ''; } return x.path || x.key || x.query || x.what || (x.channel ? x.channel + (x.event_ids && x.event_ids.length ? ' ' + x.event_ids.join(', ') : '') : ''); }
 // Exchange screens sample (7.5 C2): real verifier output for the made-up Northwind macOS package, intact and damaged.
 var EX_SAMPLE = {"ok":{"Result":{"Ok":true,"Kind":"exchange package","Path":"E:\\Exchange\\mac-pkg","Problems":[],"Files":4,"Bytes":565,"Checked":4,"Signed":"not signed","ManifestSha256":"b9b650ec3b11aa8acf072c4e8ef470125d180b8ae7b10bbf1b36ee850cdc546a","PackageId":"3ec33f99-380b-4fa7-87da-e0cfe70ee221","Source":{"Os":"macos","OsVersion":"15.1","Device":"Northwind-MBP","Volume":"Macintosh HD - Data","Account":"sam"},"Acquisition":{"Os":"macos","Computer":"NW-EXAMINER-MAC","Examiner":"tech1 (made up)","StartUtc":"2026-11-25 19:00:00 UTC","EndUtc":"2026-11-25 19:04:10 UTC","Method":"live collection, read-only","Scope":"system and user logs for sam","TargetChanges":"none","Errors":["Unified log: 2 of 3 predicates returned no data (logging off for those)"]},"CustodyEntries":4,"Coverage":[{"Definition":"TC-MAC-FA-0046","Status":"denied","Why":"Full Disk Access not granted"},{"Definition":"TC-MAC-FA-0007","Status":"absent","Why":"no Office installed"}]},"Name":"mac-pkg","Path":"E:\\Exchange\\mac-pkg","OpenCase":"WORKSTATION-01","OpenMatter":"Northwind-Shelters_Wire-fraud"},"bad":{"Result":{"Ok":false,"Kind":"exchange package","Path":"E:\\Exchange\\mac-bad","Problems":[{"Code":"changed","Item":"files/var/log/install.log","Text":"size is 98, manifest says 97"},{"Code":"extra","Item":"files/planted.exe","Text":"in the package but not in the manifest"}],"Files":4,"Bytes":565,"Checked":3,"Signed":"not signed","ManifestSha256":"b9b650ec3b11aa8acf072c4e8ef470125d180b8ae7b10bbf1b36ee850cdc546a","PackageId":"3ec33f99-380b-4fa7-87da-e0cfe70ee221","Source":{"Os":"macos","OsVersion":"15.1","Device":"Northwind-MBP","Volume":"Macintosh HD - Data","Account":"sam"},"Acquisition":{"Os":"macos","Computer":"NW-EXAMINER-MAC","Examiner":"tech1 (made up)","StartUtc":"2026-11-25 19:00:00 UTC","EndUtc":"2026-11-25 19:04:10 UTC","Method":"live collection, read-only","Scope":"system and user logs for sam","TargetChanges":"none","Errors":["Unified log: 2 of 3 predicates returned no data (logging off for those)"]},"CustodyEntries":4,"Coverage":[{"Definition":"TC-MAC-FA-0046","Status":"denied","Why":"Full Disk Access not granted"},{"Definition":"TC-MAC-FA-0007","Status":"absent","Why":"no Office installed"}]},"Name":"mac-bad","Path":"E:\\Exchange\\mac-bad","OpenCase":"WORKSTATION-01","OpenMatter":""}};
+var XP_SAMPLE = { Matter: 'wire-fraud', Case: 'sam-mailbox', CaseName: 'SAM-MAILBOX', Mailbox: 'sam@northwind.example', Domain: 'northwind.example', HibpKey: true,
+  Policy: { AllowOnline: false, Providers: [], By: '', WhenUtc: '', Reason: '' },
+  Catalogs: [{ Id: 'hibp-catalog', Name: 'Have I Been Pwned breaches', Present: true, Intact: true, Entries: 812, Downloaded: '2026-11-29 16:02:11 UTC' }, { Id: 'kev', Name: 'CISA Known Exploited Vulnerabilities', Present: true, Intact: true, Entries: 1412, Downloaded: '2026-11-29 16:02:14 UTC' }, { Id: 'epss', Name: 'FIRST EPSS', Present: true, Intact: true, Entries: 287000, Downloaded: '2026-11-29 16:02:20 UTC', ScoreDate: '2026-11-28T12:55:00+0000' }],
+  Results: [
+    { File: 'x1', Name: 'r1', Kind: 'hibp-account', Title: 'sam@northwind.example · in 2 public breaches', When: '2026-11-29 21:20:04 UTC', Found: true, Fingerprint: '3b1f0c9ea90c', Attribution: 'Source: Have I Been Pwned (haveibeenpwned.com), CC BY 4.0', Note: 'The address is in these public breaches. The breach date is when the site was breached, not something the person did.',
+      Rows: [{ Title: 'Northwind Forum', Domain: 'forum.northwind.example', Breached: '2025-03-14', Added: '2025-06-01T10:00:00Z', Data: 'Email addresses, Passwords, Usernames', Verified: true }, { Title: 'Fabrikam Mail', Domain: 'fabrikam.example', Breached: '2023-07-20', Added: '2023-09-01T00:00:00Z', Data: 'Email addresses', Verified: true }] },
+    { File: 'x2', Name: 'r2', Kind: 'cves', Title: 'Vulnerabilities', When: '2026-11-29 21:12:00 UTC', Found: true, Note: 'KEV: known exploited somewhere in the world. EPSS: a prediction. Neither shows this case\'s systems were exploited.',
+      Rows: [{ Cve: 'CVE-2099-0001', InKev: true, KevAdded: '2099-01-01', KevWhat: 'Northwind Remote Helper · ransomware use known', Epss: 0.971, Pct: 0.999 }, { Cve: 'CVE-2099-0003', InKev: false, KevAdded: '', KevWhat: '', Epss: 0.0005, Pct: 0.1 }] },
+    { File: 'x3', Name: 'r3', Kind: 'domain', Title: '1 breach of a site at northwind.example', When: '2026-11-29 21:12:00 UTC', Found: true, Note: 'These are breaches OF this site. They do not show that any person in the case was affected.',
+      Rows: [{ Title: 'Northwind Forum', Domain: 'forum.northwind.example', Breached: '2025-03-14', Added: '2025-06-01T10:00:00Z', Data: 'Email addresses, Passwords, Usernames', Verified: true }] }] };
 var CL_SAMPLE = {
   setup: { Os: 'macos', HasCase: true, HasCollector: true, Profiles: [{ Id: 'triage', Name: 'Triage' }, { Id: 'wire-fraud', Name: 'Wire fraud' }, { Id: 'bec', Name: 'Business email compromise' }, { Id: 'remote-access', Name: 'Remote access' }], Profile: 'wire-fraud',
     Matter: 'wire-fraud', Case: 'northwind-mbp', CaseName: 'NORTHWIND-MBP', MatterName: 'Wire fraud', Client: 'Northwind Shelters', Users: [{ Name: 'sam', Me: true }, { Name: 'admin', Me: false }], Me: 'sam', Examiner: 'tech1',
@@ -4196,6 +4277,14 @@ class Component extends DCLogic {
   }
   raOpen(m, k) { this.go('remote', { raSel: 'sc2', raRec: '' }); }
   tlOpen(m, k) { this.go('timeline', { tlSel: 't7', tlPage: 1 }); }
+  // ----- exposure (7.5 G2). The prototype shows sample results; the app calls traceCORE.
+  xpOpen(m, k) { this.go('exposure', { xpData: XP_SAMPLE, xpDomain: 'northwind.example', xpCveText: 'CVE-2099-0001, CVE-2099-0003', xpValue: 'sam@northwind.example', xpFails: [] }); }
+  xpRun(cmd, a) { this.setState({ toast: 'Done (prototype).' }); }
+  xpDoAllow(a) { var d = Object.assign({}, this.state.xpData || XP_SAMPLE); d.Policy = { AllowOnline: !!a.Allow, Providers: a.Providers, By: 'tech1', WhenUtc: '2026-11-29 21:15:00 UTC', Reason: a.Reason }; this.setState({ xpData: d, xpAllow: null }); }
+  xpDoPreview(p, v) { this.setState({ xpPrev: { Provider: p, Sends: v, To: 'haveibeenpwned.com (Australia)', What: 'one email address', Key: 'your Have I Been Pwned key, in the request header (never stored with the result)', NotSent: 'no passwords, files, names or other case data', Kept: 'the breaches returned, the time and a fingerprint of the answer, in this case only' } }); }
+  xpDoLookup() { this.setState({ xpPrev: null, toast: 'Looked up and saved in the case (prototype).' }); }
+  xpDoFinding(r) { this.setState({ toast: 'Finding written as a hypothesis, citing the saved result (prototype).' }); }
+  xpOpenFile(r) { this.setState({ toast: 'The saved result opens (prototype).' }); }
   // ----- collect from this computer (7.5 F2). The prototype shows sample states; the app calls traceCORE.
   clLoad() { this.setState({ clView: 'setup', clSetup: CL_SAMPLE.setup }); }
   clStartRun() { this.setState({ clView: 'running', clStatus: CL_SAMPLE.status }); }
@@ -4319,7 +4408,7 @@ class Component extends DCLogic {
     var titles = {
       home: 'traceCORE 7.3', health: 'IT health check - traceCORE 7.3', usage: 'traceCORE 7.3 | Computer usage timeline', evidence: 'Evidence timeline - traceCORE 7.3',
       case: 'Case timeline - Example Bank ACH Matter', fraud: 'traceCORE 7.3 | Incident trace', offline: 'Offline examination - traceCORE 7.3',
-      unavail: 'Not available here - traceCORE', collect: 'Collect from this computer - traceCORE', checks: 'What this tool checks - traceCORE', library: 'Artifact library - traceCORE', verify: 'Verify evidence - traceCORE', reports: 'Reports - traceCORE', diag: 'Diagnostics - traceCORE', cases: 'Cases - traceCORE', findings: 'Findings - traceCORE', remote: 'Remote access - traceCORE', persist: 'Startup items - traceCORE', timeline: 'Timeline - traceCORE', coverage: 'Coverage - traceCORE', compromise: 'Compromise check - traceCORE', import: 'Import tool output - traceCORE', m365: 'Microsoft 365 - traceCORE', itwiz: 'IT profile - traceCORE', upd: 'Updates - traceCORE', settings: 'traceCORE - Settings', email: 'Email check - traceCORE 7.3'
+      unavail: 'Not available here - traceCORE', exposure: 'Exposure - traceCORE', collect: 'Collect from this computer - traceCORE', checks: 'What this tool checks - traceCORE', library: 'Artifact library - traceCORE', verify: 'Verify evidence - traceCORE', reports: 'Reports - traceCORE', diag: 'Diagnostics - traceCORE', cases: 'Cases - traceCORE', findings: 'Findings - traceCORE', remote: 'Remote access - traceCORE', persist: 'Startup items - traceCORE', timeline: 'Timeline - traceCORE', coverage: 'Coverage - traceCORE', compromise: 'Compromise check - traceCORE', import: 'Import tool output - traceCORE', m365: 'Microsoft 365 - traceCORE', itwiz: 'IT profile - traceCORE', upd: 'Updates - traceCORE', settings: 'traceCORE - Settings', email: 'Email check - traceCORE 7.3'
     };
 
     // ===== home
@@ -4777,6 +4866,7 @@ class Component extends DCLogic {
     // ===== settings: online lookups
     var OL_KEYS = [['vt', 'VirusTotal', 'Free key · 500 lookups a day', 'https://www.virustotal.com/gui/join-us', 'Reputation for links, domains and server addresses from about 90 security services. Only the address is sent – never the email or attachments.'],
       ['us', 'urlscan.io', 'Free key', 'https://urlscan.io/user/signup', 'Shows what a link\'s page looked like when someone else already scanned it – for example a fake Microsoft sign-in form – without traceCORE opening it.'],
+      ['hibp', 'Have I Been Pwned', 'Paid key · account and verified-domain lookups', 'https://haveibeenpwned.com/API/Key', 'Used only in a case\'s Exposure screen, after the case allows lookups: one email address (or a domain you verified with HIBP) at a time, shown before it is sent. Never passwords. The breach catalogue itself needs no key.'],
       ['mx', 'MXToolbox', 'Free account · 64 DNS lookups a day', 'https://mxtoolbox.com/c/products/mxtoolboxapi', 'The same DNS checks you run by hand on mxtoolbox.com (SPF, DKIM, DMARC, MX), added to the report automatically. A free account allows 64 DNS lookups a day and no blocklist lookups – blocklists need a paid plan, so the free blocklist check is used instead. One email uses about 4 lookups, so roughly 15 emails a day. The count resets at midnight UTC (7 PM Eastern).']];
     var DEF_SOURCES = [['Elemental pack', 'Rules for tricks, known-good senders, Microsoft and Google app IDs', '1,240 rules', 'GitHub Releases · signed'],
       ['Phishing links', 'Recent phishing and malware links', '48,310', 'URLhaus (abuse.ch)'], ['Criminal server ranges', 'Networks run by criminals', '1,412', 'Spamhaus DROP'],
@@ -5085,7 +5175,7 @@ class Component extends DCLogic {
       cvAv: CVX.av.map(function (x) { var on = s.cvSel === 'av:' + x.id; return { product: x.product, tool: x.tool, result: x.result, when: x.when, chip: cvChip(x.state), pick: function () { self.setState({ cvSel: 'av:' + x.id }); }, style: cvRow(on) + ' grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 130px 150px;' }; }),
       cvDetKind: cvCur ? cvCur[1] : '', cvDetTitle: cvCur ? cvCur[2] : '', cvHasAdvice: !!(cvCur && cvCur[4]), cvAdvice: cvCur ? (cvCur[4] || '') : '',
       cvDetRows: cvCur ? cvCur[3].map(function (r) { return { k: r[0], v: r[1], style: /Source|File|Custody/.test(r[0]) ? 'font-family: ui-monospace, Consolas, monospace; font-size: 12px;' : '' }; }) : [],
-      cmCoverage: function () { self.cvOpen(cmM, cmK); }
+      cmCoverage: function () { self.cvOpen(cmM, cmK); }, cmExposure: function () { self.xpOpen(cmM, cmK); }
     };
     // ===== unified timeline (prototype: TL_SAMPLE; the app supplies the real one through tlModel())
     var TLX = self.tlModel ? self.tlModel() : TL_SAMPLE;
@@ -5247,7 +5337,7 @@ class Component extends DCLogic {
       udCanRollback: !!s.uPrev[uSelU[0]] || uAutoToday(uSelU), udPrev: s.uPrev[uSelU[0]] || (uSelU[8].match(/Previous (\S+)/) || [0, 'previous'])[1],
       udRollback: function () { var inst = copy(self.state.uInst); var prev = copy(self.state.uPrev); var to = prev[uSelU[0]]; if (to) { inst[uSelU[0]] = to; delete prev[uSelU[0]]; } self.setState({ uInst: inst, uPrev: prev, toast: uSelU[2] + ' rolled back. The newer version stays on the drive in case you want it again.' }); }
     };
-    var OL_USAGE = { vt: '3 of 500 lookups used.', us: '2 of 1,000 searches used.', mx: '12 of 64 DNS lookups used · blocklists: paid plans only · resets 7 PM Eastern.' };
+    var OL_USAGE = { hibp: 'Pwned 1 · 10 requests a minute.', vt: '3 of 500 lookups used.', us: '2 of 1,000 searches used.', mx: '12 of 64 DNS lookups used · blocklists: paid plans only · resets 7 PM Eastern.' };
     var OL_FREE = [['dns', 'Mail records', 'SPF, DKIM, DMARC, MX', 'Today\'s SPF, DKIM, DMARC and MX records for the sender\'s domain, from public DNS over HTTPS (Cloudflare, Google). Shows whether the domain\'s policy is none, quarantine or reject.'],
       ['rdap', 'Owner and domain age', 'RDAP registry lookup', 'Who owns a server address or domain, and when the domain was registered, from RDAP – the official registry lookup that replaced WHOIS. New domains are a strong warning sign.'],
       ['rbl', 'Blocklists', '12 public lists', 'Spamhaus, SpamCop, Barracuda and 9 other public DNS blocklists, asked through this computer\'s own DNS. Some networks block these lookups; the report then says they could not be checked.'],
@@ -5263,7 +5353,7 @@ class Component extends DCLogic {
           masked: v ? '•••• •••• •••• ' + v.slice(-4) : '',
           setDraft: function (e) { var d = copy(self.state.olDraft); d[id] = e.target.value; self.setState({ olDraft: d }); },
           save: function () { var t = (self.state.olDraft[id] || '').trim(); var er = copy(self.state.olErr);
-            if (t.length < 20 || (id === 'mx' && !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(t))) { er[id] = (id === 'mx' ? 'An MXToolbox key looks like 8-4-4-4-12 letters and numbers (xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx). Copy it from MXToolbox › API.' : 'That doesn\'t look like a ' + k[1] + ' key. Copy the whole key from your ' + k[1] + ' account page.'); self.setState({ olErr: er }); return; }
+            if (t.length < 20 || (id === 'hibp' && !/^[0-9a-f]{32}$/i.test(t)) || (id === 'mx' && !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(t))) { er[id] = (id === 'mx' ? 'An MXToolbox key looks like 8-4-4-4-12 letters and numbers (xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx). Copy it from MXToolbox › API.' : 'That doesn\'t look like a ' + k[1] + ' key. Copy the whole key from your ' + k[1] + ' account page.'); self.setState({ olErr: er }); return; }
             var ks = copy(self.state.olKeys); ks[id] = t; var d = copy(self.state.olDraft); d[id] = ''; er[id] = '';
             self.setState({ olKeys: ks, olDraft: d, olErr: er, toast: k[1] + ' key works and is saved, encrypted, on this drive.' }); },
           test: function () { self.say(k[1] + ' key works. Today: ' + OL_USAGE[id]); },
@@ -5332,6 +5422,66 @@ class Component extends DCLogic {
         foot: !r.Ok && pkg ? 'Adding to a case is not offered for a package that does not verify.' : (!pkg ? '' : (x.OpenCase ? '' : 'Open a case to add this package to it.'))
       };
     }
+    // ===== exposure (7.5 G2)
+    var xd = s.xpData || null, xpol = xd && xd.Policy ? xd.Policy : { AllowOnline: false, Providers: [] };
+    var xl = function (a) { return a ? (Array.isArray(a) ? a : [a]) : []; };
+    var xprov = xl(xpol.Providers), xres = xd ? xl(xd.Results) : [];
+    var xmon = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    var xdate = function (t) { var m = /^(\d{4})-(\d\d)-(\d\d)/.exec(String(t || '')); return m ? (+m[3]) + ' ' + xmon[+m[2] - 1] + ' ' + m[1] : String(t || ''); };
+    var xwhen = function (t) { var m = /^(\d{4})-(\d\d)-(\d\d)[ T](\d\d):(\d\d)/.exec(String(t || '')); return m ? xdate(t) + ' ' + m[4] + ':' + m[5] + ' UTC' : String(t || ''); };
+    var xchip = function (bg, fg) { return 'font-size: 11px; font-weight: 600; padding: 2px 9px; border-radius: 999px; white-space: nowrap; background: ' + bg + '; color: ' + fg + ';'; };
+    var xbr = function (rows) { return xl(rows).map(function (b) { var f = b.Fabricated ? ['Fabricated', '#fbebeb', '#a1261c'] : (b.Spam ? ['Spam list', '#ececf0', '#636366'] : (b.Verified ? ['Verified', '#e5f4e4', '#1d6b27'] : ['Unverified', '#fff4e0', '#7a4b00']));
+      return { title: b.Title, domain: b.Domain, breached: xdate(b.Breached), added: xdate(b.Added), data: b.Data, flag: f[0], chip: xchip(f[1], f[2]) }; }); };
+    var xfirst = function (k) { for (var i = 0; i < xres.length; i++) { if (xres[i].Kind === k) { return xres[i]; } } return null; };
+    var xdom = xfirst('domain'), xcve = xfirst('cves');
+    var xcats = xd ? xl(xd.Catalogs) : [], xhcat = xcats.filter(function (c) { return c.Id === 'hibp-catalog'; })[0];
+    var xpProv = s.xpProv || 'hibp-account', xallowed = !!xpol.AllowOnline && xprov.indexOf(xpProv) >= 0;
+    var xpAllowSel = s.xpAllow ? s.xpAllow.sel : {};
+    var xpv = s.xpPrev || null;
+    var xpVals = {
+      isExposure: s.screen === 'exposure', xpLoading: !xd && s.screen === 'exposure', xpReady: !!xd,
+      xpCrumb: xd ? ('CASE · ' + (s.xpCrumbText || xd.CaseName)).toUpperCase() : '',
+      xpBandStyle: 'display: flex; gap: 12px; align-items: flex-start; padding: 12px 16px; border-radius: 14px; font-size: 13px; ' + (xpol.AllowOnline ? 'background: #fff4e0; color: #6b4200;' : 'background: #ececf0; color: #3c3c43;'),
+      xpBandMark: xpol.AllowOnline ? '!' : '●', xpBandHead: xpol.AllowOnline ? 'Online lookups allowed for this case' : 'Offline.',
+      xpBandText: xpol.AllowOnline ? '(' + xprov.map(function (p) { return p === 'hibp-account' ? 'account lookup' : 'domain search'; }).join(', ') + ') by ' + xpol.By + ', ' + xwhen(xpol.WhenUtc) + ': "' + xpol.Reason + '"' : 'Nothing about this case is sent anywhere. Checks below use catalogues on the drive.',
+      xpBandLink: xpol.AllowOnline ? 'Stop lookups' : 'Allow online lookups for this case…',
+      xpBandAction: function () { if (xpol.AllowOnline) { self.xpDoAllow({ Allow: false, Providers: [], Reason: '' }); } else { self.setState({ xpAllow: { sel: { 'hibp-account': true }, reason: '' } }); } },
+      xpDomain: s.xpDomain || '', xpSetDomain: function (e) { self.setState({ xpDomain: e.target.value }); }, xpCheckDomain: function () { self.xpRun('expDomain', { Domain: self.state.xpDomain || '' }); },
+      xpHasDom: !!xdom, xpDomTitle: xdom ? xdom.Title : '', xpDomAny: !!xdom && xl(xdom.Rows).length > 0, xpDomRows: xdom ? xbr(xdom.Rows) : [],
+      xpDomNote: xdom ? xdom.Note + ' Checked ' + xwhen(xdom.When) + '. Source: Have I Been Pwned (haveibeenpwned.com), CC BY 4.0.' : '',
+      xpNoHibpCat: !!xd && !(xhcat && xhcat.Present),
+      xpCveText: s.xpCveText || '', xpSetCves: function (e) { self.setState({ xpCveText: e.target.value }); }, xpCheckCves: function () { self.xpRun('expCves', { Text: self.state.xpCveText || '' }); },
+      xpHasCve: !!xcve, xpCveNote: xcve ? xcve.Note : '',
+      xpCveRows: xcve ? xl(xcve.Rows).map(function (v) { return { cve: v.Cve, kev: v.InKev ? 'Listed ' + xdate(v.KevAdded) : 'Not listed', chip: v.InKev ? xchip('#fbebeb', '#a1261c') : xchip('#ececf0', '#636366'), what: v.KevWhat,
+        epss: v.Epss < 0 ? 'no score' : (Math.round(v.Epss * 10000) / 100) + '% · ' + (v.Pct >= 0.99 ? 'top ' + (Math.round((1 - v.Pct) * 1000) / 10) + '%' : Math.round(v.Pct * 100) + 'th percentile') }; }) : [],
+      xpBothAllowed: !!xpol.AllowOnline && xprov.length > 1,
+      xpProvTabs: [['hibp-account', 'Email address'], ['hibp-domain', 'Verified domain']].map(function (t) { return { label: t[1], style: seg(xpProv === t[0]), go: function () { self.setState({ xpProv: t[0] }); } }; }),
+      xpValue: s.xpValue || '', xpSetValue: function (e) { self.setState({ xpValue: e.target.value }); },
+      xpValueHint: xpProv === 'hibp-domain' ? 'northwind.example' : 'name@northwind.example',
+      xpLookupOff: !xallowed, xpOffWhy: !xpol.AllowOnline ? 'Allow online lookups for this case first.' : 'This lookup is not allowed for this case.',
+      xpAsk: function () { var v = (self.state.xpValue || '').trim(); if (!v) { self.say('Type the ' + (xpProv === 'hibp-domain' ? 'domain' : 'email address') + ' first.'); return; } self.xpDoPreview(xpProv, v); },
+      xpFails: xl(s.xpFails).map(function (f) { return { title: f.Value + ' · not answered', kind: { quota: 'Rate limit', denied: 'Refused', 'no-key': 'No key', unavailable: 'Unavailable', malformed: 'Unreadable', 'bad-request': 'Not accepted', cancelled: 'Cancelled' }[f.Kind] || f.Kind, text: f.Message + ' Recorded in the custody log.' }; }),
+      xpLookups: xres.filter(function (r) { return r.Kind === 'hibp-account' || r.Kind === 'hibp-domain'; }).slice(0, 20).map(function (r) {
+        var rows = xl(r.Rows);
+        return { title: r.Title, when: 'Looked up ' + xwhen(r.When), isAccount: r.Kind === 'hibp-account', isDomain: r.Kind === 'hibp-domain', any: rows.length > 0, rows: r.Kind === 'hibp-account' ? xbr(rows) : [],
+          aliases: r.Kind === 'hibp-domain' ? rows.map(function (a) { return { alias: a.Alias, breaches: a.Breaches }; }) : [],
+          note: (r.Found ? r.Note : 'Have I Been Pwned has no public record for this ' + (r.Kind === 'hibp-domain' ? 'domain' : 'address') + '. That does not show it was never exposed.') + (r.Fingerprint ? ' Answer fingerprint ' + String(r.Fingerprint).slice(0, 4) + '…' + String(r.Fingerprint).slice(-4) + ' · saved read-only in this case and in the custody log.' : '') + ' Source: Have I Been Pwned, CC BY 4.0.',
+          finding: function () { self.xpDoFinding(r); }, open: function () { self.xpOpenFile(r); } }; }),
+      xpCats: xcats.map(function (c) { return { text: c.Name + (c.Present ? ' · ' + Number(c.Entries).toLocaleString('en-US') + (c.Id === 'epss' ? ' CVEs · scores of ' + xdate(c.ScoreDate) : (c.Id === 'kev' ? '' : ' breaches')) + ' · downloaded ' + xdate(c.Downloaded) + (c.Intact ? '' : ' · DOES NOT MATCH ITS FINGERPRINT, update it') : ' · not on this drive'),
+        label: c.Present ? 'Update' : 'Download', update: function () { self.xpRun('expCatalog', { Provider: c.Id }); } }; }),
+      xpBusy: !!s.xpBusy, xpMozilla: function () { if (self.xpLink) { self.xpLink('https://monitor.mozilla.org/'); } else { self.setState({ toast: 'monitor.mozilla.org opens in the browser (prototype).' }); } },
+      xpAllowOn: !!s.xpAllow,
+      xpAllowRows: [['hibp-account', 'Have I Been Pwned: account lookup', 'Sends one email address at a time to haveibeenpwned.com (Australia). Your own key.'], ['hibp-domain', 'Have I Been Pwned: domain search', 'Sends one domain you have verified on your HIBP dashboard. Your own key.']].map(function (r) {
+        return { name: r[1], text: r[2], on: !!xpAllowSel[r[0]], toggle: function () { var a = Object.assign({}, self.state.xpAllow); a.sel = Object.assign({}, a.sel); a.sel[r[0]] = !a.sel[r[0]]; self.setState({ xpAllow: a }); } }; }),
+      xpReason: s.xpAllow ? s.xpAllow.reason : '', xpSetReason: function (e) { var a = Object.assign({}, self.state.xpAllow); a.reason = e.target.value; self.setState({ xpAllow: a }); },
+      xpAllowCancel: function () { self.setState({ xpAllow: null }); },
+      xpAllowGo: function () { var a = self.state.xpAllow; var p = Object.keys(a.sel).filter(function (k) { return a.sel[k]; }); if (!p.length) { self.say('Choose at least one lookup.'); return; } if (!(a.reason || '').trim()) { self.say('Say why lookups are allowed for this case.'); return; } self.xpDoAllow({ Allow: true, Providers: p, Reason: a.reason }); },
+      xpPrevOn: !!xpv, xpPrevTitle: xpv ? 'Look up ' + xpv.Sends + '?' : '',
+      xpPrevRows: xpv ? [['Sends', xpv.Sends + ' (' + xpv.What + ')'], ['To', xpv.To + ', Have I Been Pwned API v3'], ['With', xpv.Key], ['Not sent', xpv.NotSent], ['Kept', xpv.Kept], ['Allowed by', xpol.By + ', ' + xwhen(xpol.WhenUtc) + ': "' + xpol.Reason + '"']].map(function (r) { return { k: r[0], v: r[1] }; }) : [],
+      xpNeedPass: !!xpv && !s.kpSession && !!(xd && xd.HibpKey), xpNoKey: !!xpv && !!xd && !xd.HibpKey, xpPass: s.xpPass || '', xpSetPass: function (e) { self.setState({ xpPass: e.target.value }); },
+      xpPrevCancel: function () { self.setState({ xpPrev: null, xpPass: '' }); }, xpCantSend: !!s.xpBusy || !(xd && xd.HibpKey), xpSendLabel: s.xpBusy ? 'Sending…' : 'Send this lookup',
+      xpSend: function () { self.xpDoLookup(); }
+    };
     // ===== collect from this computer (7.5 F2)
     var clS = s.clSetup === undefined ? CL_SAMPLE.setup : s.clSetup, clSt = s.clStatus === undefined ? CL_SAMPLE.status : s.clStatus, clR = s.clResult === undefined ? CL_SAMPLE.result : s.clResult;
     var clView = s.clView || 'setup', clMac = clS ? clS.Os === 'macos' : true, clPlace = clMac ? 'Mac' : 'computer';
@@ -5506,7 +5656,7 @@ class Component extends DCLogic {
     var ws = s.screen === 'library' || s.screen === 'email' || s.screen === 'upd' || s.screen === 'cases' || s.screen === 'findings' || s.screen === 'remote' || s.screen === 'persist' || s.screen === 'timeline' || s.screen === 'coverage' || s.screen === 'compromise' || s.screen === 'import' || s.screen === 'm365' || (s.screen === 'settings' && (s.setTab === 'online' || s.setTab === 'itp')) || s.screen === 'itwiz';
     var shellVals = { mainWs: ws ? 'yes' : 'no', mainStyle: 'flex: 1; min-width: 0; min-height: 0; box-sizing: border-box; display: flex; flex-direction: column; ' + (ws ? 'overflow: hidden; padding: 0; gap: 0;' : 'overflow-y: auto; padding: 28px 32px; gap: 24px;'),
       setRootStyle: (s.setTab === 'online' || s.setTab === 'itp') ? 'flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 16px; padding: 24px 28px; box-sizing: border-box;' : 'display: flex; flex-direction: column; gap: 20px;' };
-    return Object.assign(exVals, clVals, alVals, eVals, fVals, olVals, shellVals, uVals, cmVals, fdVals, itVals, raVals, peVals, tlVals, cvVals, cxVals, imVals, m3Vals, {
+    return Object.assign(exVals, clVals, xpVals, alVals, eVals, fVals, olVals, shellVals, uVals, cmVals, fdVals, itVals, raVals, peVals, tlVals, cvVals, cxVals, imVals, m3Vals, {
       internal: internal, windowTitle: titles[s.screen] + (internal ? ' - Internal edition' : ''),
       toast: s.toast, closeToast: function () { self.setState({ toast: '' }); },
       navMain: navMain, navMore: navMore,

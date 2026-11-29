@@ -376,6 +376,7 @@ function Open-UiClassic {
 
 $script:UiCommands=@{
     capabilities={param($a) Get-UiCapabilities}
+    expGet={param($a) Get-UiExposure $a};expCatalog={param($a) Invoke-UiExpCatalog $a};expDomain={param($a) Invoke-UiExpDomain $a};expCves={param($a) Invoke-UiExpCves $a};expPolicy={param($a) Invoke-UiExpPolicy $a};expPreview={param($a) Get-UiExpPreview $a};expLookup={param($a) Invoke-UiExpLookup $a};expFinding={param($a) Invoke-UiExpFinding $a}
     collectSetup={param($a) Get-UiCollectSetup $a};collectStart={param($a) Invoke-UiCollectStart $a};collectStatus={param($a) Get-UiCollectStatus $a};collectStop={param($a) Invoke-UiCollectStop $a};collectResult={param($a) Get-UiCollectResult $a};collectPrivacy={Open-UiPrivacySettings}
     info={Get-UiInfo};reports={[pscustomobject]@{Items=@(Get-UiReports)}};traceSetup={Get-UiTraceSetup}
     traceChecks={param($a) [pscustomobject]@{Items=@(Get-UiTraceChecks ([bool](Get-UiProp $a 'HasBank' $false)) ([int](Get-UiProp $a 'UserCount' 1)))}}

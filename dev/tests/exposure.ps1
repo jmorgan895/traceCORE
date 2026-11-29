@@ -21,6 +21,7 @@ function Write-RarLog {param($Level,$Area,$Text,$Data) $script:LogLines.Add(($Le
 . (Join-Path $app 'V72-Cases.ps1')
 . (Join-Path $app 'V72-Mail.ps1')
 . (Join-Path $app 'V75-Exposure.ps1')
+. (Join-Path $app 'V74-Findings.ps1')
 function Get-TcPython {$env:TC_PYTHON}
 function Get-TcKeyPath {return (Join-Path $env:RAR_DATA 'online-keys.dat')}
 
@@ -121,6 +122,30 @@ $cx=Invoke-TcExposeTool @('lookup','--provider','hibp-account','--value','found@
 $bad=Invoke-TcExposeTool @('lookup','--provider','hibp-account','--value','not an email') $KEY;Check (-not $bad.Ok -and $bad.Kind -eq 'bad-request' -and @(Reqs | Where-Object {$_.Path -like '*not an email*'}).Count -eq 0) 'values are checked before anything is sent'
 [void](Set-TcExposurePolicy $cd $false @() '' 'tech1')
 $bad='';try{[void](Invoke-TcExposureLookup $cd 'hibp-account' 'found@northwind.example' $PASS)}catch{$bad=$_.Exception.Message};Check ($bad -like 'This case does not allow*' -and (& $cus) -match 'Exposure lookups stopped') 'lookups can be stopped again for the case (recorded)'
+
+# the Exposure screen (G2)
+$A=[pscustomobject]@{Matter=$ms;Case='SAM-MAILBOX'}
+$u=Get-UiExposure $A
+$acct=@($u.Results | Where-Object {$_.Kind -eq 'hibp-account' -and $_.Title -like 'found@*'})[0]
+Check ($u.CaseName -eq 'SAM-MAILBOX' -and $u.Domain -eq 'northwind.example' -and $u.Mailbox -eq 'sam@northwind.example' -and $u.HibpKey -and -not $u.Policy.AllowOnline) 'the screen gets the case, its mailbox domain, whether a key is saved and the policy'
+Check (@($u.Catalogs).Count -eq 3 -and @($u.Catalogs | Where-Object {-not $_.Present}).Count -eq 0 -and [string](@($u.Catalogs | Where-Object {$_.Id -eq 'epss'})[0].ScoreDate) -like '2099-01-02T*') 'catalogue dates reach the screen as written (not turned into local dates)'
+Check ($acct -and [string]$acct.Rows[0].Breached -eq '2025-03-14' -and [string]$acct.Rows[0].Added -eq '2025-06-01T10:00:00Z' -and $acct.Title -like 'found@northwind.example · in 2 public breaches' -and $acct.Fingerprint -match '^[0-9a-f]{64}$') 'a saved lookup is shown with both dates as text, its title and fingerprint'
+$u=Invoke-UiExpCves ([pscustomobject]@{Matter=$ms;Case='SAM-MAILBOX';Text="CVE-2099-0002; cve-2099-0001`nCVE-2099-0003"})
+$cv=@($u.Results | Where-Object {$_.Kind -eq 'cves'})[0]
+Check (@($cv.Rows).Count -eq 3 -and @($cv.Rows | Where-Object {$_.InKev}).Count -eq 2 -and $cv.Note -match 'KEV downloaded 20' -and $cv.Note -match 'EPSS scores of 2099-01-02') 'CVE IDs typed with commas, semicolons or lines are checked, with the catalogue dates'
+$bad='';try{[void](Invoke-UiExpCves ([pscustomobject]@{Matter=$ms;Case='SAM-MAILBOX';Text='  '}))}catch{$bad=$_.Exception.Message};Check ($bad -like 'Type one or more*') 'an empty CVE box is refused'
+$u=Invoke-UiExpPolicy ([pscustomobject]@{Matter=$ms;Case='SAM-MAILBOX';Allow=$true;Providers=@('hibp-account');Reason='Screen test'})
+$u=Invoke-UiExpLookup ([pscustomobject]@{Matter=$ms;Case='SAM-MAILBOX';Provider='hibp-account';Value='busy@northwind.example';Passphrase=$PASS})
+Check ($u.Policy.AllowOnline -and -not $u.Last.Ok -and $u.Last.Kind -eq 'unavailable' -and $u.Last.Value -eq 'busy@northwind.example') 'the screen gets a failed lookup back with its kind, without an error box'
+$fr=Invoke-UiExpFinding ([pscustomobject]@{Matter=$ms;Case='SAM-MAILBOX';File=$acct.File})
+$fj=@(Get-ChildItem -LiteralPath (Join-Path $cd 'findings') -Filter 'F-*.json')[0];$ft=[IO.File]::ReadAllText($fj.FullName)
+Check ($ft -match '"Status":\s*"Hypothesis"' -and $ft -match [regex]::Escape((Split-Path $acct.File -Leaf)) -and $ft -match 'does not show this account was used' -and (& $cus) -match 'Finding written') 'Add as a finding writes a hypothesis citing the result file, with the alternative explanation'
+$bad='';try{[void](Invoke-UiExpFinding ([pscustomobject]@{Matter=$ms;Case='SAM-MAILBOX';File=(Join-Path $cd 'custody.jsonl')}))}catch{$bad=$_.Exception.Message};Check ($bad -eq 'Only results in this case can be used.') 'only this case''s exposure results can become findings'
+[void](Invoke-UiExpPolicy ([pscustomobject]@{Matter=$ms;Case='SAM-MAILBOX';Allow=$false;Providers=@();Reason=''}))
+$bs=[IO.File]::ReadAllText((Join-Path $app 'UI-Bridge.ps1'))
+Check ($bs -match 'expLookup=\{param\(\$a\) Invoke-UiExpLookup \$a\}' -and $bs -match 'expPreview=' -and $bs -match 'expFinding=' -and $bs -match "V75-Exposure\.ps1") 'the bridge lists the exposure commands'
+$ui=Join-Path $app 'ui';if(Test-Path -LiteralPath $ui){$aj=[IO.File]::ReadAllText((Join-Path $ui 'app.js'));$pj=[IO.File]::ReadAllText((Join-Path $ui 'proto.js'));$ix=[IO.File]::ReadAllText((Join-Path $ui 'index.html'))
+  Check ($aj -match "call\('expPreview'" -and $aj -match "call\('expGet'" -and $aj -match "'hibp'\]\.forEach" -and $pj -match 'cmExposure' -and $pj -match "\['hibp', 'Have I Been Pwned'" -and $ix -match 'BEFORE IT IS SENT' -and $ix -notmatch '<table[^>]*>\s*<tr><th[^>]*>SITE') 'the Exposure screen, its preview and the HIBP key row are in the window'}
 
 # what the providers saw, and where the key went
 $api=@(Reqs | Where-Object {$_.Path -like '/api/v3/*'})
