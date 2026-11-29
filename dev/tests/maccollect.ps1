@@ -79,5 +79,37 @@ $r=Tc @('collect','--defs',$pack,'--root',$root,'--out',$pk,'--examiner','x') $T
 if(-not (Get-Command Get-TcPython -ErrorAction SilentlyContinue)){function Get-TcPython {$env:TC_PYTHON}};$env:RAR_ROOT=$app
 $case=Join-Path $work 'case';[void](New-Item -ItemType Directory -Path $case)
 $im=Import-TcPackage $case $pk;Check ($im.Imported -and (Split-Path $im.Folder -Leaf) -like '*_macos') 'the macOS package is added to a case by the same verified import'
+
+# D2: the macOS package in the case timeline (case zone Eastern)
+$pk3=Join-Path $work 'pkg3';$r=Tc @('collect','--defs',$pack,'--root',$root,'--out',$pk3,'--examiner','tech1 (made up)','--include','TC-MAC-USR-0001') $T
+$env:RAR_DATA=Join-Path $work 'data';[void](New-Item -ItemType Directory -Path $env:RAR_DATA)
+function Get-UiProp {param($O,[string]$N,$D=$null) if($null -ne $O -and $O.PSObject.Properties[$N]){return $O.$N};return $D}
+. (Join-Path $app 'V72-Cases.ps1');. (Join-Path $app 'V73-CsvSafe.ps1');$env:RAR_ROOT=$app
+if(-not (Get-Command Get-TcPython -ErrorAction SilentlyContinue)){function Get-TcPython {$env:TC_PYTHON}}
+$cfgp=Get-TcItConfigPath;$keep=$null;if(Test-Path -LiteralPath $cfgp){$keep=[IO.File]::ReadAllText($cfgp);Remove-Item -LiteralPath $cfgp}
+try{
+[void](Invoke-UiCaseNewClient ([pscustomobject]@{Name='Northwind Shelters'}))
+[void](Invoke-UiCaseNewMatter ([pscustomobject]@{ClientId='Northwind-Shelters';Name='Wire fraud';PeriodStart='2026-11-01';PeriodEnd='2026-11-05';TimeZone='Eastern Standard Time';AuthBy='Owner';AuthHow='Signed engagement letter';Scope='Office computers'}))
+$ms=(Get-TcMatterDirs)[0].Name
+[void](Invoke-UiCaseNewCase ([pscustomobject]@{Matter=$ms;Name='NORTHWIND-MBP';Kind='Computer';Computer='Northwind-MBP';Custodian='Sam Example';Owner='The client company';ConsentBasis='Custodian consented in writing'}))
+$oc=Get-TcOpenCase;[void](Import-TcPackage $oc.CaseObj.Path $pk3)
+$b=(Invoke-UiTimelineBuild ([pscustomobject]@{Matter=$ms;Case=$oc.Case})).Json | ConvertFrom-Json;$parts=@(@($b.Runs)[0].Parts)
+function P([string]$n){$x=@($parts | Where-Object {[string]$_.Part -like $n});if($x.Count){return [string]$x[0].Records};return 'none'}
+Check (@($b.Runs).Count -eq 1 -and (P 'macOS: Software installed*') -eq '1' -and (P 'macOS: Downloads*') -eq '1' -and (P 'macOS: Browser history*') -eq '2' -and (P 'macOS: Privacy permissions*') -eq '2' -and (P 'macOS: Terminal commands*') -eq '2' -and (P 'macOS: Launch agents*') -eq '2') ('the macOS package is read as one run with a part per source ('+(@($parts | Where-Object {[string]$_.Part -like 'macOS:*'} | ForEach-Object {[string]$_.Part+' '+[string]$_.Records}) -join '; ')+')')
+Check ((P 'macOS: System log (sign-ins, SSH, screen sharing, sudo) (2 entries not understood)') -eq '5') 'system log: 5 records; 2 entries not understood are counted, not dropped silently'
+$recs=@(Import-Csv -LiteralPath (Join-Path (Get-TcMatter $ms).Path 'records.csv'))
+function RL([string]$like){return ,@($recs | Where-Object {$_.Action -like $like})}
+$x=RL 'Installed: RemoteHelper*';Check ($x.Count -eq 1 -and $x[0].Start -eq '2026-11-02 16:05:11' -and $x[0].Kind -eq 'Program installed') 'install.log time (with its own UTC offset) lands in case time'
+$x=RL 'Downloaded by Safari*';Check ($x.Count -eq 1 -and $x[0].Start -eq '2026-11-02 15:45:00' -and $x[0].Detail -like '*not proof the file was opened*' -and $x[0].Account -eq 'sam') 'download from the quarantine database (Mac absolute time) with its limit'
+$x=RL 'SSH sign-in accepted*';Check ($x.Count -eq 1 -and $x[0].Start -eq '2026-11-02 16:20:40' -and $x[0].Address -eq '203.0.113.45' -and $x[0].Account -eq 'sam' -and $x[0].Kind -eq 'Remote session') 'SSH sign-in from the system log with account and address'
+$x=RL 'Screen sharing sign-in succeeded';Check ($x.Count -eq 1 -and $x[0].Start -eq '2026-11-03 10:15:00') 'screen sharing sign-in (time with a -05:00 offset)'
+$x=RL '*allowed screen recording';Check ($x.Count -eq 1 -and $x[0].Kind -eq 'Permission' -and $x[0].Start -eq '2026-11-02 16:05:00') 'screen recording granted to the remote helper (TCC)'
+$x=RL 'Typed: sudo installer*';Check ($x.Count -eq 1 -and $x[0].Start -eq '2026-11-02 15:42:40') 'a zsh command with its time'
+Check (@($recs | Where-Object {$_.Kind -eq 'Browser' -and $_.SourceCode -eq 'Mac package'}).Count -eq 2) 'two browser visits kept as two records (no false duplicates)'
+$again=(Invoke-UiTimelineBuild ([pscustomobject]@{Matter=$ms;Case=$oc.Case})).Json | ConvertFrom-Json
+Check ($again.Indexed -eq $b.Indexed) 'building the timeline again gives the same records (no duplicates)'
+Check ((Test-TcPackage (@(Get-ChildItem -LiteralPath (Join-Path $oc.CaseObj.Path 'runs') -Directory)[0].FullName)).Ok) 'the package in the case still verifies after it was read (databases were read from copies)'
+[void](Invoke-UiCaseClose)
+}finally{if($null -ne $keep){[IO.File]::WriteAllText($cfgp,$keep)}else{Remove-Item -LiteralPath $cfgp -Force -ErrorAction SilentlyContinue}}
 }finally{Get-ChildItem -LiteralPath $work -Recurse -File -ErrorAction SilentlyContinue | ForEach-Object {try{$_.IsReadOnly=$false}catch{}};Remove-Item -LiteralPath $work -Recurse -Force -ErrorAction SilentlyContinue}
 "$fail failure(s)";if($fail){exit 1}

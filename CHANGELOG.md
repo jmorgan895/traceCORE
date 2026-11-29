@@ -10,6 +10,20 @@ release, which will be 7.5.0. The edition files stay at 7.3.0 until the 7.5.0 re
 - The interface can now also talk to a native window on macOS and Linux (a small transport addition; Windows is
   unchanged). This is groundwork: there is no macOS or Linux release yet.
 
+### 7.5 Phase D2: macOS packages in the case timeline
+
+- A macOS package added to a case (from tccollect) is now read into the case timeline, as one run named after the
+  Mac, with one part per source: software installed (install.log and package receipts), launch agents and daemons,
+  downloads with their source page (quarantine events), Safari, Chrome and Firefox history, privacy permissions
+  granted or refused (TCC), Terminal commands (zsh history with times), and from the system log SSH sign-ins
+  (accepted and failed), screen sharing sign-ins, sudo commands and screen unlocks.
+- Times are converted from each source's own clock (Mac absolute time, Chrome and Firefox microseconds, log offsets)
+  to UTC and shown in the case zone. Every record keeps its source's limit in its detail, for example "a quarantine
+  record is not proof the file was opened" or "time = file last modified" for launch items.
+- Entries the reader does not understand are counted in the part name, not dropped silently. The package stays
+  read-only: databases are read from temporary copies, and it still verifies afterwards.
+- Reader: `app/exchange/tcmac.py` (Python standard library), wired in by `V75-MacArtifacts.ps1`.
+
 ### 7.5 Phase D1: macOS collector
 
 - **tccollect** (`src/collectors/macos`, Swift, no third-party code): collects macOS evidence read-only from the

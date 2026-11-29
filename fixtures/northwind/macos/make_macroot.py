@@ -25,12 +25,15 @@ put('/Library/Logs/DiagnosticReports/RemoteHelper_2026-11-03-101500_Northwind-MB
 put(H + '/Library/Logs/DiagnosticReports/odd:name.ips', '{"note":"a name with a colon, as macOS allows"}\n')
 put(H + '/.zsh_history', ': 1793652101:0;curl -o /tmp/rh.pkg https://downloads.northwind.example/rh.pkg\n: 1793652160:0;sudo installer -pkg /tmp/rh.pkg -target /\n')
 q = db(H + '/Library/Preferences/com.apple.LaunchServices.QuarantineEventsV2', "CREATE TABLE LSQuarantineEvent (LSQuarantineEventIdentifier TEXT, LSQuarantineTimeStamp REAL, LSQuarantineAgentName TEXT, LSQuarantineDataURLString TEXT, LSQuarantineOriginURLString TEXT);"
-       "INSERT INTO LSQuarantineEvent VALUES ('E1', 783791100.0, 'Safari', 'https://downloads.northwind.example/rh.pkg', 'https://support.northwind.example/');", wal=True)
-s = db(H + '/Library/Safari/History.db', "CREATE TABLE history_items (id INTEGER, url TEXT); INSERT INTO history_items VALUES (1, 'https://support.northwind.example/');")
+       "INSERT INTO LSQuarantineEvent VALUES ('E1', 815345100.0, 'Safari', 'https://downloads.northwind.example/rh.pkg', 'https://support.northwind.example/');", wal=True)
+s = db(H + '/Library/Safari/History.db', "CREATE TABLE history_items (id INTEGER, url TEXT); INSERT INTO history_items VALUES (1, 'https://support.northwind.example/');"
+       "CREATE TABLE history_visits (id INTEGER, history_item INTEGER, visit_time REAL, title TEXT); INSERT INTO history_visits VALUES (1, 1, 815345040.5, 'Northwind remote support');")
 s.close()
-ch = db(H + '/Library/Application Support/Google/Chrome/Default/History', "CREATE TABLE urls (id INTEGER, url TEXT); INSERT INTO urls VALUES (1, 'https://mail.northwind.example/');"); ch.close()
+ch = db(H + '/Library/Application Support/Google/Chrome/Default/History', "CREATE TABLE urls (id INTEGER, url TEXT, title TEXT); INSERT INTO urls VALUES (1, 'https://mail.northwind.example/', 'Inbox');"
+        "CREATE TABLE visits (id INTEGER, url INTEGER, visit_time INTEGER); INSERT INTO visits VALUES (1, 1, 13438189140000000);"); ch.close()
 put(H + '/Library/Application Support/Google/Chrome/Default/History-journal', '')
-t = db('/Library/Application Support/com.apple.TCC/TCC.db', "CREATE TABLE access (service TEXT, client TEXT); INSERT INTO access VALUES ('kTCCServiceScreenCapture', 'com.northwind-example.remotehelper');"); t.close()
+t = db('/Library/Application Support/com.apple.TCC/TCC.db', "CREATE TABLE access (service TEXT, client TEXT, auth_value INTEGER, last_modified INTEGER); INSERT INTO access VALUES ('kTCCServiceScreenCapture', 'com.northwind-example.remotehelper', 2, 1793653500);"
+       "INSERT INTO access VALUES ('kTCCServiceAccessibility', 'com.northwind-example.remotehelper', 0, 1793653560);"); t.close()
 m = db(H + '/Library/Messages/chat.db', "CREATE TABLE message (text TEXT); INSERT INTO message VALUES ('made-up private message');"); m.close()
 os.makedirs(os.path.join(R, 'Users/Shared'), exist_ok=True); put('/Users/Shared/ignored.txt', 'x')
 # stand-in programs: they print fixed made-up output and record the arguments they were given
@@ -44,7 +47,15 @@ prog('lsof', 'echo "rhd 701 root 5u IPv4 TCP 192.0.2.15:50122->203.0.113.45:443 
 prog('netstat', 'echo "default 192.0.2.1 UGScg en0"')
 prog('who', 'echo "sam console Nov  3 08:58"')
 prog('last', 'echo "sam console Mon Nov  3 08:58 still logged in"')
-prog('log', 'echo \'{"timestamp":"2026-11-02 21:20:40.100000+0000","process":"sshd","eventMessage":"Accepted keyboard-interactive for sam from 203.0.113.45 port 51122"}\'')
+prog('log', 'cat <<"EOF2"\n'
+     '{"timestamp":"2026-11-02 21:20:40.100000+0000","process":"sshd","eventMessage":"Accepted keyboard-interactive for sam from 203.0.113.45 port 51122"}\n'
+     '{"timestamp":"2026-11-02 16:19:02.000000-0500","process":"sshd","eventMessage":"Failed password for invalid user admin from 198.51.100.77 port 40211 ssh2"}\n'
+     '{"timestamp":"2026-11-03 10:15:00.250000-0500","process":"screensharingd","eventMessage":"Authentication: SUCCEEDED :: User Name: sam :: Viewer Address: 203.0.113.45 :: Type: VNC DES"}\n'
+     '{"timestamp":"2026-11-02 16:22:10.000000-0500","process":"sudo","eventMessage":"     sam : TTY=ttys001 ; PWD=/Users/sam ; USER=root ; COMMAND=/usr/sbin/installer -pkg /tmp/rh.pkg -target /"}\n'
+     '{"timestamp":"2026-11-03 08:58:31.000000-0500","process":"loginwindow","eventMessage":"-[SessionAgentNotificationCenter sendBSDNotification:withDescription:] | sending BSD notification: com.apple.sessionagent.screenIsUnlocked"}\n'
+     '{"timestamp":"2026-11-03 08:58:31.000000-0500","process":"authd","eventMessage":"Succeeded authorizing right system.login.screensaver"}\n'
+     'not json at all\n'
+     'EOF2')
 prog('fdesetup', 'echo "FileVault is On."')
 prog('sw_vers', 'echo "15.1"')
 q.close()

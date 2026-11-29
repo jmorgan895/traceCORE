@@ -208,6 +208,7 @@ function Add-TcTimelineRunParts {
     $have=@($Recs | Where-Object {[string]$_.Kind -eq 'Remote session' -and [string]$_.Action -match '^(AnyDesk|TeamViewer)'})
     if(-not $have.Count){& $add 'AnyDesk and TeamViewer connection logs' {ConvertFrom-TcRemoteLogs $Case $Run 'Laptop remote-tool logs'}}
     if(Get-Command Add-TcWinArtifactParts -ErrorAction SilentlyContinue){Add-TcWinArtifactParts $Case $Run $add}   # 7.5: USB, networks, Remote Desktop client
+    if(Get-Command Add-TcMacParts -ErrorAction SilentlyContinue){Add-TcMacParts $Case $Run $add}   # 7.5 D2: macOS exchange packages
     $ev=Join-Path $Run 'events.csv';$changes=@();if(Test-Path -LiteralPath $ev){$changes=@(Get-TcClockChanges $ev)}
     $check=$null;$meta=Join-Path $Run 'metadata.json';if(Test-Path -LiteralPath $meta){$check=Get-TcTlP (Read-RcJson $meta) 'ClockCheck' $null}
     & $add 'Clock changes and clock check' {Add-TcClockNotes $Case $Recs.ToArray() $changes $check}
@@ -258,7 +259,8 @@ function Get-TcCaseRunFolders {
     $out=New-Object 'System.Collections.Generic.List[object]'
     foreach($r in @(Get-TcCaseRuns $C)){$p=[string]$r.Path;if(-not $p -or -not (Test-Path -LiteralPath $p)){continue}
         foreach($d in @(@(Get-Item -LiteralPath $p)+@(Get-ChildItem -LiteralPath $p -Directory -ErrorAction SilentlyContinue))){
-            if((Test-Path -LiteralPath (Join-Path $d.FullName 'events.csv')) -or (Test-Path -LiteralPath (Join-Path $d.FullName 'events.json'))){if(-not ($out | Where-Object {$_.FullName -eq $d.FullName})){$out.Add($d)}}}}
+            $isPkg=(Get-Command Get-TcPackageOs -ErrorAction SilentlyContinue) -and @('macos','linux') -contains (Get-TcPackageOs $d.FullName)   # 7.5: macOS/Linux packages have no events.csv
+            if($isPkg -or (Test-Path -LiteralPath (Join-Path $d.FullName 'events.csv')) -or (Test-Path -LiteralPath (Join-Path $d.FullName 'events.json'))){if(-not ($out | Where-Object {$_.FullName -eq $d.FullName})){$out.Add($d)}}}}
     return @($out | Sort-Object LastWriteTime)
 }
 function Invoke-UiTimelineBuild {
@@ -267,7 +269,8 @@ function Invoke-UiTimelineBuild {
     $c=Get-TcCaseObj ([string]$A.Matter) ([string]$A.Case);$m=Get-TcMatter ([string]$A.Matter)
     $runs=New-Object 'System.Collections.Generic.List[object]'
     foreach($d in (Get-TcCaseRunFolders $c)){
-        try{$x=Import-RcCaseReviewRun $m $d.FullName ([string](Get-TcCaseProp $c 'Computer' ''));$runs.Add([pscustomobject]@{Run=$d.Name;Records=$x.Records;Parts=@($x.Parts)})}
+        $cmp=[string](Get-TcCaseProp $c 'Computer' '');if((Get-Command Get-TcPackageOs -ErrorAction SilentlyContinue) -and (Get-TcPackageOs $d.FullName) -eq 'macos'){$dv=Get-TcPackageDevice $d.FullName;if($dv){$cmp=$dv}}
+        try{$x=Import-RcCaseReviewRun $m $d.FullName $cmp;$runs.Add([pscustomobject]@{Run=$d.Name;Records=$x.Records;Parts=@($x.Parts)})}
         catch{$runs.Add([pscustomobject]@{Run=$d.Name;Records=0;Parts=@([pscustomobject]@{Part='Run';Records=('failed: '+$_.Exception.Message)})})}
     }
     $em=@(Add-TcCaseEmailTimeline $m $c)

@@ -11,11 +11,11 @@ function Get-TcxRoot {if($env:RAR_ROOT -and (Test-Path -LiteralPath (Join-Path $
 
 function Invoke-TcxTool {
     # Runs tcx.py with fixed arguments; returns the last output line parsed as JSON. Throws when Python is missing.
-    param([string[]]$Arguments,[int]$TimeoutSec=3600)
+    param([string[]]$Arguments,[int]$TimeoutSec=3600,[ValidateSet('tcx.py','tcmac.py')][string]$Tool='tcx.py')
     $py=$null;try{$py=Get-TcPython}catch{};if(-not $py){throw 'Python is not available on this drive, so packages cannot be checked.'}
-    $tool=Join-Path (Join-Path (Get-TcxRoot) 'exchange') 'tcx.py'
+    $toolPath=Join-Path (Join-Path (Get-TcxRoot) 'exchange') $Tool   # not $tool: PowerShell names ignore case
     $info=New-Object System.Diagnostics.ProcessStartInfo;$info.FileName=$py
-    $info.Arguments=((@('-B','-s','-I',$tool)+$Arguments | ForEach-Object {'"'+([string]$_).Replace('"','\"')+'"'}) -join ' ')   # PowerShell 5.1 has no ArgumentList
+    $info.Arguments=((@('-B','-s','-I',$toolPath)+$Arguments | ForEach-Object {'"'+([string]$_).Replace('"','\"')+'"'}) -join ' ')   # PowerShell 5.1 has no ArgumentList
     $info.UseShellExecute=$false;$info.CreateNoWindow=$true;$info.RedirectStandardOutput=$true;$info.RedirectStandardError=$true
     $info.StandardOutputEncoding=[Text.Encoding]::UTF8;$info.StandardErrorEncoding=[Text.Encoding]::UTF8
     $p=[System.Diagnostics.Process]::Start($info);$eTask=$p.StandardError.ReadToEndAsync();$out=$p.StandardOutput.ReadToEnd()
