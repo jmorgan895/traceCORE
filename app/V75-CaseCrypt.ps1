@@ -47,7 +47,9 @@ function Invoke-TcAge {
     $i.RedirectStandardInput=$true;$i.RedirectStandardOutput=$true;$i.RedirectStandardError=$true
     $p=[Diagnostics.Process]::Start($i)
     $eTask=$p.StandardError.ReadToEndAsync();$oTask=$p.StandardOutput.ReadToEndAsync()
-    if($null -ne $Stdin){$p.StandardInput.Write($Stdin)};$p.StandardInput.Close()
+    # bytes straight to the stream: Windows PowerShell 5.1's writer would put a UTF-8 byte-order mark before the key,
+    # which age rejects (unknown identity type); closing the stream (not the writer) keeps the mark out at the end too
+    $bs=$p.StandardInput.BaseStream;if($null -ne $Stdin){$kb=[Text.Encoding]::ASCII.GetBytes($Stdin);$bs.Write($kb,0,$kb.Length);$bs.Flush()};$bs.Close()
     $p.WaitForExit();$o=$oTask.Result;$e=$eTask.Result
     return [pscustomobject]@{Code=$p.ExitCode;Out=$o;Err=(($e -split "`n" | Where-Object {$_ -and $_ -notmatch 'report unexpected or unhelpful errors'}) -join ' ').Trim()}
 }
