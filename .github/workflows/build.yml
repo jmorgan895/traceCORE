@@ -59,12 +59,14 @@ jobs:
         with:
           name: age-bins
           path: ${{ runner.temp }}/age
-      - name: Case encryption suite in Windows PowerShell 5.1
+      - name: Case encryption suites in Windows PowerShell 5.1
         shell: powershell
         run: |
           $env:TC_AGE = Join-Path $env:RUNNER_TEMP 'age\windows-x64'
           $PSVersionTable.PSVersion.ToString()
           & powershell -NoProfile -ExecutionPolicy Bypass -File dev\tests\casecrypt.ps1 (Resolve-Path app) (Resolve-Path fixtures\northwind)
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          & powershell -NoProfile -ExecutionPolicy Bypass -File dev\tests\caseseal.ps1 (Resolve-Path app) (Resolve-Path fixtures\northwind)
           if ($LASTEXITCODE -ne 0) { exit 1 }
 
   age-macos:
@@ -77,13 +79,15 @@ jobs:
         with:
           name: age-bins
           path: ${{ runner.temp }}/age
-      - name: Case encryption suite on macOS
+      - name: Case encryption suites on macOS
         shell: pwsh
         run: |
           $env:TC_AGE = Join-Path $env:RUNNER_TEMP 'age/macos-arm64'
           chmod +x (Join-Path $env:TC_AGE 'age') (Join-Path $env:TC_AGE 'age-keygen')
           & (Join-Path $env:TC_AGE 'age') --version
           & pwsh -NoProfile -File dev/tests/casecrypt.ps1 (Resolve-Path app) (Resolve-Path fixtures/northwind)
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          & pwsh -NoProfile -File dev/tests/caseseal.ps1 (Resolve-Path app) (Resolve-Path fixtures/northwind)
           if ($LASTEXITCODE -ne 0) { exit 1 }
 
   native-window:

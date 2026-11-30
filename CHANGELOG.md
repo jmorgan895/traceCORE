@@ -3,7 +3,45 @@
 ## Unreleased (7.4 and 7.5 work)
 
 Nothing after 7.3.0 has been released. The 7.4 work below was never published as a release; it ships in the first
-release, which will be 7.5.0. The edition files stay at 7.3.0 until the 7.5.0 release candidate.
+release, which will be 7.5.0. The edition files now say 7.5.0; the release candidate is still the gate for publishing it.
+
+### 7.5 Phase H2b-2: encrypted cases in use
+
+- **Settings › Case encryption.** Set it up with the drive passphrase. The recovery key is shown once; print it, save
+  it to a file (another drive only; the recovery steps are saved with it) or copy it. Finish by ticking that it is
+  stored away from the drive and typing its last 6 characters.
+- **New cases are encrypted.** A new case works as plain files while it is open; closing it encrypts what changed,
+  checks every encrypted copy against the original (SHA-256), then overwrites and removes the plain copies. A new case
+  that is not opened is sealed at once. Switching to another case seals the one that was open.
+- **Opening an encrypted case asks for the drive passphrase.** The case key stays in memory until the case closes;
+  the passphrase is not kept. A wrong passphrase leaves nothing decrypted. **Open read-only** also works and seals
+  again on close.
+- **Large evidence** (files over 2 GB) stays encrypted at opening and is listed on the case screen with
+  **Decrypt now**. Closing without needing it keeps it in the case.
+- **The case list** shows ENCRYPTED or NOT ENCRYPTED on each case. A sealed case shows only its name, kind, file count
+  and size; everything else, including file names, is encrypted.
+- **Encrypt this case** for cases made before setup: it shows the files, time and free space needed, closes the case
+  and encrypts it. The custody log records it.
+- **Left decrypted:** if traceCORE ended or the drive was pulled out while an encrypted case was open, the next start
+  checks the case, seals it again (no passphrase needed) and notes it in the custody log. A case open on another
+  computer is left alone.
+- **Use the recovery key** (Settings › Case encryption): for a lost passphrase. Every file of a sealed case is
+  decrypted into a folder on another drive; the case on the drive stays sealed. A mistyped key is caught.
+- Fixed in the engine: files left sealed at opening were dropped when the case was sealed again, and a seal cut off
+  while removing plain copies could lose the files already removed. The custody log and case.json are now removed
+  last, so a cut-off seal can still be logged.
+- Recovery keys are removed from run logs if one ever appears in a message.
+
+### 7.5: the app now says 7.5 everywhere
+
+- **New 7.5 icon** on the drive (Windows program and shortcut icon, the loading screen, the sidebar logo, the README
+  image). Mac app bundles now get a proper icon too (`traceCORE.icns`), and the Mac and Linux window shows the
+  traceCORE icon (it was looking for a file that did not exist).
+- **One version for the whole app.** The program, the window title, Updates, Diagnostics, run logs, the health check,
+  usage, evidence and case-timeline reports, the fix-it script and new cases' frozen versions all read the version
+  from `edition.json` (now 7.5.0) instead of their own old numbers (7.1, 7.2 and 7.3 were mixed before).
+  `traceCORE.exe` and its launcher carry file version 7.5.0.
+- Old cases keep the version they were frozen at; text about "matters made before 7.3" is history and stays.
 
 ### 7.5 (in progress)
 

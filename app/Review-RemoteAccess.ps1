@@ -948,7 +948,7 @@ function Invoke-RemoteAccessReview {
     $firewall=Get-FirewallEvidence $folder $StartUtc $EndUtc $QueryLimit $ExtraFirewallPaths ([long]$FirewallFileMB*1MB) ([long]$FirewallTotalMB*1MB)
     $isAdmin=Get-ReviewIsAdmin
     $meta=[pscustomobject][ordered]@{
-        ScriptVersion='7.1';CaseNumber=$CaseNumber;Examiner=$Examiner;Computer=$env:COMPUTERNAME;CollectedLocal=(Get-Date).ToString('yyyy-MM-dd HH:mm:ss zzz')
+        ScriptVersion=$(if(Get-Command Get-TcAppVersion -ErrorAction SilentlyContinue){Get-TcAppVersion -Short}else{'7.5'});CaseNumber=$CaseNumber;Examiner=$Examiner;Computer=$env:COMPUTERNAME;CollectedLocal=(Get-Date).ToString('yyyy-MM-dd HH:mm:ss zzz')
         CollectionStartUtc=$collectionStart.ToString('o');TimeZone=[TimeZoneInfo]::Local.Id;ClockCheck=$clockCheck
         StartLocal=$StartUtc.ToLocalTime().ToString('yyyy-MM-dd HH:mm:ss zzz');EndLocal=$EndUtc.ToLocalTime().ToString('yyyy-MM-dd HH:mm:ss zzz')
         StartUtc=$StartUtc.ToString('o');EndUtc=$EndUtc.ToString('o');EndExclusive=$true;Administrator=$isAdmin

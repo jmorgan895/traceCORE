@@ -32,14 +32,15 @@ using Microsoft.Web.WebView2.WinForms;
 [assembly: AssemblyCompany("Elemental Enterprise")]
 [assembly: AssemblyProduct("traceCORE")]
 [assembly: AssemblyCopyright("Copyright (c) 2026 Elemental Enterprise")]
-[assembly: AssemblyVersion("7.3.0.0")]
-[assembly: AssemblyFileVersion("7.3.0.0")]
-[assembly: AssemblyInformationalVersion("7.3")]
+[assembly: AssemblyVersion("7.5.0.0")]
+[assembly: AssemblyFileVersion("7.5.0.0")]
+[assembly: AssemblyInformationalVersion("7.5")]
 
 namespace TraceCore
 {
     internal static class Program
     {
+        internal const string AppVersion = "7.5.0";   // keep in step with AssemblyVersion above and edition.json
         internal static string DataRoot;   // the drive root (traceCORE.exe, Reports, Cases, case)
         internal static string AppRoot;    // traceCORE\ (scripts, tools, ui)
         internal static string LogPath;
@@ -56,7 +57,7 @@ namespace TraceCore
             ExePath = Hosted ? Path.Combine(DataRoot, "traceCORE.exe") : Application.ExecutablePath;
             try { Directory.CreateDirectory(Path.Combine(DataRoot, @"Reports\_logs")); } catch (Exception ex) { Log("could not create Reports\\_logs: " + ex.Message); }
             LogPath = Path.Combine(DataRoot, @"Reports\_logs\traceCORE-app.log");
-            Log("---- traceCORE 7.3.0 " + (Hosted ? "(inside Windows PowerShell)" : "(traceCORE.exe)") + " on " + Environment.MachineName + ", Windows " + Environment.OSVersion.Version + ", .NET " + Environment.Version + ", " + (Environment.Is64BitProcess ? "64" : "32") + "-bit, data " + DataRoot);
+            Log("---- traceCORE " + AppVersion + " " + (Hosted ? "(inside Windows PowerShell)" : "(traceCORE.exe)") + " on " + Environment.MachineName + ", Windows " + Environment.OSVersion.Version + ", .NET " + Environment.Version + ", " + (Environment.Is64BitProcess ? "64" : "32") + "-bit, data " + DataRoot);
             AppDomain.CurrentDomain.AssemblyResolve += ResolveFromBin;
             // Any error the app does not handle is written to the log and shown, never a silent exit.
             AppDomain.CurrentDomain.UnhandledException += (s, e) => { Log("unhandled: " + e.ExceptionObject); Fail("traceCORE stopped because of an error:" + Environment.NewLine + Environment.NewLine + ((e.ExceptionObject is Exception) ? ((Exception)e.ExceptionObject).Message : "" + e.ExceptionObject) + Environment.NewLine + Environment.NewLine + "Details are in Reports\\_logs\\traceCORE-app.log."); };

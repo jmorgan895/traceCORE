@@ -200,6 +200,11 @@ function Invoke-TcCaseSeal {
     $wf=Join-Path $CaseDir '.tcopen.json';$work=Read-TcCryptJson $wf
     $old=@{};if($null -ne $work){foreach($e in @($work.Files)){$old[[string]$e.Rel]=$e}}elseif(-not $newCase -and (Test-Path -LiteralPath (Join-Path $sd 'index.age'))){throw 'This case is not open (no working list); nothing to seal.'}
     $files=@(Get-TcCasePlainFiles $CaseDir);$n=0;$changed=0;$kept=0;$bytes=[long]0
+    # H2b-2: files left sealed at opening (Lazy) and, after a seal cut off while removing plain copies (Phase clearing),
+    # listed files whose plain copy is already gone stay in the case as they are
+    $have=@{};foreach($r in $files){$have[$r]=1}
+    $lazyKeep=@{};if($null -ne $work){foreach($r in @(Get-TcCryptP $work 'Lazy' @())){$lazyKeep[[string]$r]=1};if([string](Get-TcCryptP $work 'Phase' '') -eq 'clearing'){foreach($k0 in $old.Keys){$lazyKeep[$k0]=1}}}
+    $carry=@();foreach($k0 in $old.Keys){if($lazyKeep.ContainsKey($k0) -and -not $have.ContainsKey($k0) -and (Test-Path -LiteralPath (Join-Path $sd ([string]$old[$k0].Id+'.age')))){$carry+=$old[$k0]}}
     $verify=New-TcAgeIdentity   # throwaway: proves each encrypted copy decrypts to the same bytes, then dropped
     $index=New-Object 'System.Collections.Generic.List[object]';$drop=@()
     $st.State='sealing';Set-TcCaseCryptState $CaseDir $st
@@ -215,19 +220,25 @@ function Invoke-TcCaseSeal {
         if($null -ne $o){$drop+=[string]$o.Id}
         $index.Add([pscustomobject]@{Rel=$r;Id=$id;Sha256=$sha;Size=[long]$fi.Length;Modified=$fi.LastWriteTimeUtc.ToString('yyyy-MM-dd HH:mm:ss')});$changed++;$bytes+=$fi.Length
     }
-    foreach($k2 in $old.Keys){if(-not @($files | Where-Object {$_ -eq $k2}).Count){$drop+=[string]$old[$k2].Id}}
+    foreach($e in $carry){$index.Add($e);$kept++}
+    foreach($k2 in $old.Keys){if(-not $have.ContainsKey($k2) -and -not @($carry | Where-Object {[string]$_.Rel -eq $k2}).Count){$drop+=[string]$old[$k2].Id}}
     # the new index first (encrypted, checked), then the plain files go, then objects no longer listed
     $ix=Join-Path $sd 'index.age';$ixNew=$ix+'.new'
     $ixText=ConvertTo-Json -InputObject ([pscustomobject]@{Kind='traceCORE sealed case index';Files=$index.ToArray()}) -Depth 4 -Compress
     Protect-TcAgeText $ixText $ixNew (@($recips)+@($verify.Recipient))
     if((Unprotect-TcAgeText $ixNew $verify.Identity) -ne $ixText){Remove-Item -LiteralPath $ixNew -Force;throw 'The encrypted index did not check out; nothing was removed.'}
     if(Get-Command Move-TcStoreReplace -ErrorAction SilentlyContinue){Move-TcStoreReplace $ixNew $ix}else{Move-Item -LiteralPath $ixNew -Destination $ix -Force}
-    foreach($r in $files){Clear-TcPlainFile (Join-Path $CaseDir ($r.Replace('/',[IO.Path]::DirectorySeparatorChar)))}
+    # the working list now names the new index: a seal cut off from here on finishes without losing files
+    Write-TcCryptJson ([pscustomobject]@{Kind='traceCORE open case (working list)';Opened=[string](Get-TcCryptP $work 'Opened' '');Phase='clearing';Files=$index.ToArray();Lazy=@()}) $wf
+    # the custody log and case.json go last, so a seal cut off here can still be logged when it is finished
+    $order=@($files | Where-Object {$_ -notin @('custody.jsonl','case.json')})+@($files | Where-Object {$_ -in @('custody.jsonl','case.json')})
+    foreach($r in $order){Clear-TcPlainFile (Join-Path $CaseDir ($r.Replace('/',[IO.Path]::DirectorySeparatorChar)))}
     $keep=@{};foreach($e in $index){$keep[[string]$e.Id+'.age']=1};$keep['index.age']=1
     foreach($x in @(Get-ChildItem -LiteralPath $sd -File -Force)){if(-not $keep.ContainsKey($x.Name)){Remove-Item -LiteralPath $x.FullName -Force}}   # replaced objects and leftovers of a cut-off seal
     foreach($d in @(Get-ChildItem -LiteralPath $CaseDir -Recurse -Directory -Force | Sort-Object {$_.FullName.Length} -Descending)){$top=$d.FullName.Substring($CaseDir.TrimEnd('\','/').Length).TrimStart('\','/').Split([char[]]'\/')[0];if($script:TcCryptPlain -contains $top){continue};if(-not @(Get-ChildItem -LiteralPath $d.FullName -Force).Count){Remove-Item -LiteralPath $d.FullName -Force}}
     if(Test-Path -LiteralPath $wf){Remove-Item -LiteralPath $wf -Force}
-    $st.State='sealed';$st.Sealed=(Get-Date).ToString('yyyy-MM-dd HH:mm:ss');$st.Objects=$index.Count;Set-TcCaseCryptState $CaseDir $st
+    $tb=[long]0;foreach($e in $index){$tb+=[long]$e.Size}
+    $st.State='sealed';$st.Sealed=(Get-Date).ToString('yyyy-MM-dd HH:mm:ss');$st.Objects=$index.Count;$st | Add-Member -NotePropertyName Bytes -NotePropertyValue $tb -Force;Set-TcCaseCryptState $CaseDir $st
     $verify=$null
     return [pscustomobject]@{Files=$index.Count;Changed=$changed;Unchanged=$kept;Removed=$drop.Count;Bytes=$bytes;NewCase=$newCase}
 }
@@ -278,4 +289,175 @@ function Get-TcCaseEncryptPlan {
     foreach($r in $files){$l=(Get-Item -LiteralPath (Join-Path $CaseDir $r.Replace('/',[IO.Path]::DirectorySeparatorChar)) -Force).Length;$b+=$l;if($l -gt $big){$big=$l}}
     $free=[long]0;try{$root=[IO.Path]::GetPathRoot((Resolve-Path -LiteralPath $CaseDir).ProviderPath);$free=[long](New-Object IO.DriveInfo($root)).AvailableFreeSpace}catch{}
     return [pscustomobject]@{Files=$files.Count;Bytes=$b;Largest=$big;NeedBytes=($big*2+64MB);FreeBytes=$free;Enough=($free -eq 0 -or $free -ge ($big*2+64MB))}
+}
+
+# ================================================================ H2b-2: opening, closing and the screens
+# The case key of an open case is kept in memory only, for the life of the traceCORE process (all its engine runspaces
+# share it through the process): files left sealed at opening are decrypted with it when a step needs them. It is
+# dropped when the case closes. The passphrase itself is never kept.
+function Get-TcCryptMemName {param([string]$CaseDir) return ('traceCORE.casekey.'+([IO.Path]::GetFullPath($CaseDir).TrimEnd('\','/').ToLowerInvariant()))}
+function Set-TcCaseKeyMem {param([string]$CaseDir,[string]$Identity) [AppDomain]::CurrentDomain.SetData((Get-TcCryptMemName $CaseDir),$Identity)}
+function Get-TcCaseKeyMem {param([string]$CaseDir) $v=[AppDomain]::CurrentDomain.GetData((Get-TcCryptMemName $CaseDir));if($null -eq $v){return ''};return [string]$v}
+function Clear-TcCaseKeyMem {param([string]$CaseDir) [AppDomain]::CurrentDomain.SetData((Get-TcCryptMemName $CaseDir),$null)}
+
+$script:TcCryptLazyBytes=[long]2000000000   # files this large stay sealed at opening until a step needs them
+
+function Get-TcCryptProgressPath {return (Join-Path (Get-TcCryptConfigDir) 'crypt-progress.json')}
+function Set-TcCryptProgress {
+    param([string]$Action,[string]$Case,[double]$Pct,[string]$Text)
+    try{$d=Get-TcCryptConfigDir;if(-not (Test-Path -LiteralPath $d)){[void](New-Item -ItemType Directory -Force -Path $d)};[IO.File]::WriteAllText((Get-TcCryptProgressPath),(ConvertTo-Json -Compress -InputObject ([pscustomobject]@{Action=$Action;Case=$Case;Pct=[math]::Round($Pct,1);Text=$Text;At=(Get-Date).ToString('HH:mm:ss')})))}catch{}
+}
+function Clear-TcCryptProgress {try{$p=Get-TcCryptProgressPath;if(Test-Path -LiteralPath $p){Remove-Item -LiteralPath $p -Force}}catch{}}
+function Get-UiCryptProgress {$o=Read-TcCryptJson (Get-TcCryptProgressPath);if($null -eq $o){return [pscustomobject]@{Busy=$false}};$o | Add-Member -NotePropertyName Busy -NotePropertyValue $true -Force;return $o}
+
+function Get-TcCaseCryptView {
+    # what the case list and the case screen show about a case's encryption ('' = not encrypted)
+    param([string]$CaseDir)
+    $st=Get-TcCaseCrypt $CaseDir;if($null -eq $st){return [pscustomobject]@{State='';Files=0;Bytes=0;Sealed='';Lazy=@();LazyBytes=0}}
+    $lazy=@();$lb=[long]0
+    if([string]$st.State -ne 'sealed'){$w=Read-TcCryptJson (Join-Path $CaseDir '.tcopen.json');if($null -ne $w){foreach($r in @(Get-TcCryptP $w 'Lazy' @())){$e=@(@($w.Files) | Where-Object {[string]$_.Rel -eq [string]$r})[0];if($null -ne $e -and -not (Test-Path -LiteralPath (Join-Path $CaseDir ([string]$r).Replace('/',[IO.Path]::DirectorySeparatorChar)))){$lazy+=[pscustomobject]@{Rel=[string]$r;Size=[long]$e.Size};$lb+=[long]$e.Size}}}}
+    return [pscustomobject]@{State=[string]$st.State;Files=[int](Get-TcCryptP $st 'Objects' 0);Bytes=[long](Get-TcCryptP $st 'Bytes' 0);Sealed=[string](Get-TcCryptP $st 'Sealed' '');Lazy=$lazy;LazyBytes=$lb}
+}
+function Get-TcCaseLabel {
+    # the plain label of a case (name and kind for the list); nothing else about the case is readable while sealed
+    param($C)
+    return [pscustomobject]@{Id=[string]$C.Id;Name=[string]$C.Name;Kind=[string]$C.Kind;Computer=[string](Get-TcCryptP $C 'Computer' '');Mailbox=[string](Get-TcCryptP $C 'Mailbox' '');Created=[string](Get-TcCryptP $C 'Created' '')}
+}
+function Start-TcCryptNewCase {
+    # a new case that opens at once: its key is made now and its files are sealed when it closes
+    param([string]$CaseDir,$Label)
+    $k=New-TcCaseKey $CaseDir;$cfg=Get-TcCryptConfig
+    Set-TcCaseCryptState $CaseDir ([pscustomobject]@{Kind='traceCORE encrypted case';Format='age v1';CaseRecipient=$k.Recipient;RecoveryRecipient=[string]$cfg.RecoveryRecipient;State='open';Label=$Label;Sealed='';Objects=0;Bytes=0})
+    Write-TcCryptJson ([pscustomobject]@{Kind='traceCORE open case (working list)';Opened=(Get-Date).ToString('yyyy-MM-dd HH:mm:ss');Files=@();Lazy=@()}) (Join-Path $CaseDir '.tcopen.json')
+}
+function Invoke-TcCaseSealUi {
+    # seal with progress for the window; the key in memory is dropped
+    param([string]$CaseDir,[string]$Name,$Label=$null)
+    try{
+        Set-TcCryptProgress 'seal' $Name 0 'Starting'
+        $r=Invoke-TcCaseSeal -CaseDir $CaseDir -Label $Label -Progress {param($p,$t) Set-TcCryptProgress 'seal' $Name $p ('Encrypting and checking '+$t)}
+    }finally{Clear-TcCryptProgress}
+    Clear-TcCaseKeyMem $CaseDir
+    if(Get-Command Write-RarLog -ErrorAction SilentlyContinue){Write-RarLog 'Info' 'CaseCrypt' ('Case sealed: '+$Name+' ('+$r.Files+' files, '+$r.Changed+' encrypted now)')}
+    return $r
+}
+function Open-TcSealedCase {
+    # passphrase -> drive key -> case key (memory only) -> working copy. Returns the unseal result.
+    param([string]$CaseDir,[string]$Passphrase,[string]$Name)
+    if(-not $Passphrase){throw 'Enter the drive passphrase.'}
+    $drive=Read-TcCryptRing $Passphrase
+    $id=Get-TcCaseIdentity $CaseDir $drive;$drive=$null
+    try{
+        Set-TcCryptProgress 'open' $Name 0 'Starting'
+        $r=Invoke-TcCaseUnseal -CaseDir $CaseDir -CaseIdentity $id -LazyBytes $script:TcCryptLazyBytes -Progress {param($p,$t) Set-TcCryptProgress 'open' $Name $p ('Decrypting '+$t)}
+    }finally{Clear-TcCryptProgress}
+    Set-TcCaseKeyMem $CaseDir $id;$id=$null
+    return $r
+}
+function Get-TcCaseUnlockFacts {
+    # for the unlock dialog: what opening will decrypt now and what stays sealed until needed (sizes only, from the plain state)
+    param([string]$CaseDir)
+    $v=Get-TcCaseCryptView $CaseDir
+    return [pscustomobject]@{Files=$v.Files;Bytes=$v.Bytes;LazyFrom=$script:TcCryptLazyBytes}
+}
+function Invoke-TcCryptSweep {
+    # At start: a case left decrypted (the window ended or the drive was pulled out while it was open) is checked and sealed
+    # again. Needs no passphrase. A case open in another live window or on another computer is left alone.
+    param([string]$CasesRoot,[string]$OpenMatter='',[string]$OpenCase='')
+    $out=@()
+    if(-not $CasesRoot -or -not (Test-Path -LiteralPath $CasesRoot)){return $out}
+    foreach($m in @(Get-ChildItem -LiteralPath $CasesRoot -Directory -ErrorAction SilentlyContinue)){
+        $cd=Join-Path $m.FullName 'cases';if(-not (Test-Path -LiteralPath $cd)){continue}
+        foreach($k in @(Get-ChildItem -LiteralPath $cd -Directory -ErrorAction SilentlyContinue)){
+            $st=Get-TcCaseCrypt $k.FullName;if($null -eq $st -or [string]$st.State -eq 'sealed'){continue}
+            $ls='None';if(Get-Command Get-TcCaseLock -ErrorAction SilentlyContinue){$ls=[string](Get-TcCaseLock $k.FullName).State}
+            if($ls -in @('Mine','OtherWindow','OtherComputer')){continue}
+            $name=[string](Get-TcCryptP (Get-TcCryptP $st 'Label' $null) 'Name' $k.Name)
+            try{
+                $chk=$null;if(Get-Command Test-TcCaseStore -ErrorAction SilentlyContinue){try{$chk=Test-TcCaseStore $k.FullName}catch{}}
+                if((Test-Path -LiteralPath (Join-Path $k.FullName 'custody.jsonl')) -and (Get-Command Add-TcCustody -ErrorAction SilentlyContinue)){
+                    $sum=$(if($null -ne $chk -and $chk.Changes){'checked first: '+(@($chk.Items | ForEach-Object {[string]$_.Text}) -join '; ')}else{'checked first: nothing to repair'})
+                    [void](Add-TcCustody $k.FullName 'Case sealed at start' ('left decrypted on this drive; encrypted again on '+$env:COMPUTERNAME) $sum)
+                }
+                $r=Invoke-TcCaseSealUi $k.FullName $name
+                if($ls -eq 'Ended' -and (Get-Command Get-TcWriterLockPath -ErrorAction SilentlyContinue)){$lp=Get-TcWriterLockPath $k.FullName;if(Test-Path -LiteralPath $lp){Remove-Item -LiteralPath $lp -Force}}
+                $out+=[pscustomobject]@{Matter=$m.Name;Case=$k.Name;Name=$name;Ok=$true;Files=$r.Files;WasOpen=($m.Name -eq $OpenMatter -and $k.Name -eq $OpenCase)}
+            }catch{
+                $out+=[pscustomobject]@{Matter=$m.Name;Case=$k.Name;Name=$name;Ok=$false;Error=$_.Exception.Message;WasOpen=($m.Name -eq $OpenMatter -and $k.Name -eq $OpenCase)}
+                if(Get-Command Write-RarLog -ErrorAction SilentlyContinue){Write-RarLog 'Error' 'CaseCrypt' ('Could not seal '+$name+' at start: '+$_.Exception.Message)}
+            }
+        }
+    }
+    return $out
+}
+
+# ---------------------------------------------------------------- Settings > Case encryption
+function Get-UiCryptStatus {
+    $c=Get-TcCryptConfig;$age=$false;try{[void](Get-TcAgeExe);$age=$true}catch{}
+    $pp=$false;if(Get-Command Get-TcKeyPath -ErrorAction SilentlyContinue){try{$pp=Test-Path -LiteralPath (Get-TcKeyPath)}catch{}}
+    if(-not $pp){$pp=Test-Path -LiteralPath (Get-TcCryptKeyringPath)}
+    return [pscustomobject]@{On=($null -ne $c -and [bool](Get-TcCryptP $c 'Confirmed' $false));Pending=($null -ne $c -and -not [bool](Get-TcCryptP $c 'Confirmed' $false));Created=[string](Get-TcCryptP $c 'Created' '');Confirmed=[string](Get-TcCryptP $c 'ConfirmedAt' '');AgeReady=$age;PassphraseSet=$pp;LazyFrom=$script:TcCryptLazyBytes}
+}
+function Invoke-UiCryptSetup {
+    # returns the recovery key once, for the window to show; traceCORE keeps only its public half
+    param($A)
+    $c=Get-TcCryptConfig
+    if($null -ne $c -and -not [bool](Get-TcCryptP $c 'Confirmed' $false)){Remove-Item -LiteralPath (Get-TcCryptConfigPath) -Force;$kr=Get-TcCryptKeyringPath;if(Test-Path -LiteralPath $kr){Remove-Item -LiteralPath $kr -Force}}   # an unfinished setup starts again
+    $r=Initialize-TcCaseCrypt ([string](Get-TcCryptP $A 'Passphrase' ''))
+    if(Get-Command Write-RarLog -ErrorAction SilentlyContinue){Write-RarLog 'Info' 'CaseCrypt' 'Case encryption set up (waiting for the recovery key to be confirmed)'}
+    return [pscustomobject]@{RecoveryKey=$r.RecoveryIdentity}
+}
+function Invoke-UiCryptConfirm {
+    param($A)
+    [void](Confirm-TcCaseCrypt ([string](Get-TcCryptP $A 'LastSix' '')))
+    if(Get-Command Write-RarLog -ErrorAction SilentlyContinue){Write-RarLog 'Info' 'CaseCrypt' 'Case encryption turned on'}
+    return (Get-UiCryptStatus)
+}
+function Test-TcCryptOnThisDrive {
+    # true when Path is on the drive traceCORE runs from
+    param([string]$Path)
+    try{$a=[IO.Path]::GetPathRoot([IO.Path]::GetFullPath($Path));$b=[IO.Path]::GetPathRoot([IO.Path]::GetFullPath($script:TcCryptHere))
+        if(Get-TcCryptIsWindows){return ($a.ToUpperInvariant() -eq $b.ToUpperInvariant())}
+        # Mac and Linux: compare the mount the folder is on
+        $ma=(& df -P $Path 2>$null | Select-Object -Last 1) -split '\s+';$mb=(& df -P $script:TcCryptHere 2>$null | Select-Object -Last 1) -split '\s+'
+        return ($ma[-1] -eq $mb[-1])}catch{return $false}
+}
+function Get-TcRecoverySheet {
+    param([string]$Key)
+    $nl=[Environment]::NewLine
+    return ('traceCORE case encryption - RECOVERY KEY'+$nl+'Made '+(Get-Date).ToString('yyyy-MM-dd HH:mm')+' for the traceCORE drive used on '+$env:COMPUTERNAME+$nl+$nl+$Key+$nl+$nl+
+        'Keep this away from the traceCORE drive. With it, any encrypted case on that drive can be opened without the drive passphrase.'+$nl+$nl+
+        'With traceCORE: Settings > Case encryption > Use the recovery key, choose the case and a folder; every file is decrypted there.'+$nl+
+        'Without traceCORE: install age (https://age-encryption.org). Save the key line above in key.txt, then for each file in'+$nl+
+        '  <case>\sealed\  run:  age -d -i key.txt -o <name> <file>.age'+$nl+
+        'sealed\index.age lists each file''s real name, size and SHA-256 (decrypt it first, the same way).'+$nl)
+}
+function Invoke-UiCryptSaveRecovery {
+    param($A)
+    $key=[string](Get-TcCryptP $A 'Key' '');$dir=[string](Get-TcCryptP $A 'Folder' '')
+    if($key -notmatch '^AGE-SECRET-KEY-1[0-9A-Z]+$'){throw 'That is not a recovery key.'}
+    if(-not $dir -or -not (Test-Path -LiteralPath $dir -PathType Container)){throw 'Choose a folder.'}
+    if(Test-TcCryptOnThisDrive $dir){throw 'Choose a folder on another drive: a recovery key kept on this drive protects nothing.'}
+    $p=Join-Path $dir ('traceCORE-recovery-key-'+(Get-Date).ToString('yyyyMMdd-HHmm')+'.txt')
+    [IO.File]::WriteAllText($p,(Get-TcRecoverySheet $key),(New-Object Text.UTF8Encoding($false)))
+    return [pscustomobject]@{Path=$p}
+}
+function Invoke-UiCryptRecover {
+    # Use the recovery key: every file of a sealed case decrypted into a chosen folder (not this drive)
+    param($A)
+    $key=([string](Get-TcCryptP $A 'Key' '')).Trim();$dir=[string](Get-TcCryptP $A 'Folder' '')
+    if($key -notmatch '^AGE-SECRET-KEY-1[0-9A-Z]+$'){throw 'Paste the whole recovery key (it starts AGE-SECRET-KEY-1).'}
+    if(-not $dir -or -not (Test-Path -LiteralPath $dir -PathType Container)){throw 'Choose a folder for the decrypted files.'}
+    if(Test-TcCryptOnThisDrive $dir){throw 'Choose a folder on another drive: decrypted copies on this drive would defeat the encryption.'}
+    $cd=Get-TcCaseDir ([string]$A.Matter) ([string]$A.Case);$st=Get-TcCaseCrypt $cd
+    if($null -eq $st){throw 'This case is not encrypted.'};if([string]$st.State -ne 'sealed'){throw 'This case is open. Close it first (closing seals it), then use the recovery key.'}
+    $name=[string](Get-TcCryptP (Get-TcCryptP $st 'Label' $null) 'Name' ([string]$A.Case))
+    $to=Join-Path $dir ((Get-TcSafeSlug $name)+'-decrypted-'+(Get-Date).ToString('yyyyMMdd-HHmm'))
+    if(Test-Path -LiteralPath $to){throw ('Already there: '+$to)}
+    try{$n=Invoke-TcCaseRecoverExport $cd $key $to}catch{
+        if(Test-Path -LiteralPath $to){Remove-Item -LiteralPath $to -Recurse -Force -ErrorAction SilentlyContinue}
+        if($_.Exception.Message -match 'malformed secret key'){throw 'That is not a valid recovery key: check it for typing mistakes.'}
+        if($_.Exception.Message -match 'no identity matched|incorrect identity|failed to decrypt'){throw 'That recovery key does not open this case.'};throw}
+    if(Get-Command Write-RarLog -ErrorAction SilentlyContinue){Write-RarLog 'Info' 'CaseCrypt' ('Case decrypted with the recovery key: '+$name+' ('+$n+' files) to '+$to)}
+    return [pscustomobject]@{Files=$n;Folder=$to}
 }

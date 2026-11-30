@@ -93,7 +93,7 @@ static class Program
             .SetTemporaryFilesPath(Path.Combine(tempRoot, "webview"))
             .RegisterWebMessageReceivedHandler((s, msg) => OnMessage(msg))
             .Load(ui);
-        string icon = Path.Combine(AppRoot, "ui", "img", "icon.png");
+        string icon = Path.Combine(AppRoot, "ui", "img", "tc-icon.png");
         if (File.Exists(icon)) win.SetIconFile(icon);
         win.WaitForClose();
         Engines.StopAll();

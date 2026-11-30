@@ -16,9 +16,9 @@ using System.Windows.Forms;
 [assembly: AssemblyCompany("Elemental Enterprise")]
 [assembly: AssemblyProduct("traceCORE")]
 [assembly: AssemblyCopyright("Copyright (c) 2026 Elemental Enterprise")]
-[assembly: AssemblyVersion("7.2.0.0")]
-[assembly: AssemblyFileVersion("7.2.0.0")]
-[assembly: AssemblyInformationalVersion("7.2")]
+[assembly: AssemblyVersion("7.5.0.0")]
+[assembly: AssemblyFileVersion("7.5.0.0")]
+[assembly: AssemblyInformationalVersion("7.5")]
 
 internal static class Launcher
 {

@@ -3,7 +3,7 @@
 # "what to do", so the report stands on its own. They are fixed thresholds, not judgment: read the
 # evidence tables before acting on anything serious.
 
-$script:HcVersion='7.1'
+$script:HcVersion=$(if(Get-Command Get-TcAppVersion -ErrorAction SilentlyContinue){Get-TcAppVersion -Short}else{'7.5'})
 $script:HcAreaNames=[ordered]@{Performance='Performance & reliability';Security='Security health';Updates='Updates & software';Hardware='Hardware';Network='Network'}
 $script:HcSevOrder=@{Critical=0;High=1;Medium=2;Low=3}
 $script:HcSevLabel=@{Critical='Act now';High='Fix soon';Medium='Plan to fix';Low='Worth a look'}

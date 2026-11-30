@@ -308,7 +308,7 @@ function Invoke-EvBuild {
         Set-EvProgress 50 'Comparing sign-ins, calls and statements'
         $TL=Build-EvTimeline $recs $known $comp $win
         $sum=Get-EvSummary $TL $known $win
-        $meta=[pscustomobject]@{Case=$(if($req.Case){[string]$req.Case}else{'Evidence review'});Examiner=[string](Get-EvProp $req 'Examiner' '');Produced=(Get-Date).ToString('yyyy-MM-dd HH:mm');Version='7.1';Window=$win}
+        $meta=[pscustomobject]@{Case=$(if($req.Case){[string]$req.Case}else{'Evidence review'});Examiner=[string](Get-EvProp $req 'Examiner' '');Produced=(Get-Date).ToString('yyyy-MM-dd HH:mm');Version=$(if(Get-Command Get-TcAppVersion -ErrorAction SilentlyContinue){Get-TcAppVersion -Short}else{'7.5'});Window=$win}
         $out=Join-Path $SessionDir ('timeline_'+(Get-Date).ToString('yyyyMMdd_HHmmss'));[void](New-Item -ItemType Directory -Force -Path $out)
         Set-EvProgress 70 'Writing the report'
         $sources=@();if(Test-Path -LiteralPath (Join-Path $SessionDir 'sources.csv')){$sources=@(Import-Csv -LiteralPath (Join-Path $SessionDir 'sources.csv'))}

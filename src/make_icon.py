@@ -1,11 +1,11 @@
 # traceCORE icon: periodic-table style "Tc" tile with the version and ELEMENTAL ENTERPRISE under it.
-#   out: pkg60/RAR60/build/traceCORE.ico (16-256), icon-tc-*.png, pkg60/RAR60/ui/img/tc-icon.png
+#   out: pkg60/RAR60/build/traceCORE.ico (16-256), icon-tc-*.png, pkg60/RAR60/ui/img/tc-icon.png, host-native/traceCORE.icns
 import os
 from PIL import Image, ImageDraw, ImageFont
 S = os.path.dirname(os.path.abspath(__file__))
 FB = '/usr/share/fonts/truetype/google-fonts/Poppins-Bold.ttf'
 FM = '/usr/share/fonts/truetype/google-fonts/Poppins-Medium.ttf'
-VER = '7.3'
+VER = '7.5'
 
 def tile(px, tagline=True):
     k = 4  # supersample
@@ -56,6 +56,8 @@ tile(256).save(os.path.join(ui, 'tc-icon.png'))
 sizes = [16, 20, 24, 32, 40, 48, 64, 96, 128, 256]
 imgs = [tile(s, tagline=(s >= 64)) for s in sizes]
 imgs[-1].save(os.path.join(S, 'pkg60/RAR60/build/traceCORE.ico'), format='ICO', sizes=[(s, s) for s in sizes], append_images=imgs[:-1])
+# macOS app icon (the Mac app bundles copy host-native/traceCORE.icns when it exists)
+big.resize((512, 512), Image.LANCZOS).save(os.path.join(S, 'host-native', 'traceCORE.icns'), format='ICNS')
 sheet = Image.new('RGBA', (sum(sizes) + 20 * len(sizes), 280), (235, 235, 240, 255))
 x = 10
 for s, im in zip(sizes, imgs):

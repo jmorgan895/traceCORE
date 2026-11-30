@@ -1,5 +1,5 @@
 #requires -Version 5.1
-# traceCORE 7.3 - Email check (window commands) and the encrypted store for online-lookup keys.
+# traceCORE - Email check (window commands) and the encrypted store for online-lookup keys.
 # The checking itself is done by mail\tcmail.py on the Python that ships on this drive; nothing is installed.
 # Keys: config\online-keys.dat, AES-256 + HMAC-SHA256 with a key derived from the drive passphrase
 # (PBKDF2, 200 000 rounds). The passphrase and the keys are never written to logs, reports or cases.

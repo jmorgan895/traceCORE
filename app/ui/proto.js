@@ -964,6 +964,16 @@ class Component extends DCLogic {
   tlOpen(m, k) { this.go('timeline', { tlSel: 't7', tlPage: 1 }); }
   // ----- exposure (7.5 G2). The prototype shows sample results; the app calls traceCORE.
   lkCancel() { this.setState({ lkPrompt: null, lkReason: '' }); }
+  crUnlock(mode) { this.setState({ lkPrompt: null, ulPass: '' }); this.say('Prototype: the case would be decrypted and opened' + (mode === 'readonly' ? ' read-only.' : '.')); }
+  crExpand(rel) { this.say('Prototype: ' + rel + ' would be decrypted now.'); }
+  ecAsk(m, k) { this.setState({ ecPlan: { Name: k ? k.name : 'this case', Files: 1046, Bytes: 9.8e9, Largest: 8e9, NeedBytes: 16.1e9, FreeBytes: 142e9, Enough: true }, ecErr: '' }); }
+  ecRun() { this.setState({ ecPlan: null }); this.say('Prototype: the case would be encrypted.'); }
+  crSetupRun() { this.setState({ crKey: 'AGE-SECRET-KEY-1QX7Z4N9EXAMPLEEXAMPLEEXAMPLEEXAMPLEEXAMPLEEXAMPLEEXAMPLE8KD2R6WYQ', crPass: '', crPass2: '' }); }
+  crFinishRun() { this.setState({ crKey: '', crStored: false, crLast6: '', appCrypt: { On: true, Confirmed: '2026-11-30 18:40' } }); this.say('Case encryption is on (prototype).'); }
+  crPrint() { var st = document.getElementById('tcPrintCss'); if (!st) { st = document.createElement('style'); st.id = 'tcPrintCss'; st.textContent = '@media print { body * { visibility: hidden !important; } #tcRecPrint, #tcRecPrint * { visibility: visible !important; } #tcRecPrint { position: fixed; left: 0; top: 0; right: 0; font-size: 18px !important; } }'; document.head.appendChild(st); } try { window.print(); } catch (x) {} }
+  crSaveKey() { this.say('Prototype: you would choose a folder on another drive.'); }
+  crCopyKey() { this.say('Recovery key copied.'); }
+  crRecoverRun() { this.say('Prototype: the case would be decrypted into a folder you choose.'); }
   lkOpen(mode) { var p = this.state.lkPrompt || {}; this.setState({ lkPrompt: null, lkReason: '' }); this.say(mode === 'readonly' ? (p.Name || 'Case') + ' opened read-only.' : 'Case taken over and checked. Logged in the custody log.'); }
   cmChkDismiss() { this.setState({ cmChkShow: false }); }
   drvLoad(again) { if (again) { this.say('Looked again: ' + (DRV_SAMPLE.Targets.length) + ' USB drives.'); } this.setState({ drvSetup: DRV_SAMPLE }); }
@@ -1111,9 +1121,9 @@ class Component extends DCLogic {
     ]);
     var navMore = [navItem('What it checks', 'checks', 'checks'), navItem('Artifact library', 'library', 'library'), navItem('Verify evidence', 'verify', 'verify'), navItem('Reports', 'reports', 'reports'), navItem('Updates', 'upd', 'upd'), navItem('Diagnostics', 'diag', 'diag'), navItem('Settings', 'settings', 'settings')];
     var titles = {
-      home: 'traceCORE 7.3', health: 'IT health check - traceCORE 7.3', usage: 'traceCORE 7.3 | Computer usage timeline', evidence: 'Evidence timeline - traceCORE 7.3',
-      case: 'Case timeline - Example Bank ACH Matter', fraud: 'traceCORE 7.3 | Incident trace', offline: 'Offline examination - traceCORE 7.3',
-      unavail: 'Not available here - traceCORE', exposure: 'Exposure - traceCORE', collect: 'Collect from this computer - traceCORE', checks: 'What this tool checks - traceCORE', library: 'Artifact library - traceCORE', verify: 'Verify evidence - traceCORE', reports: 'Reports - traceCORE', diag: 'Diagnostics - traceCORE', cases: 'Cases - traceCORE', findings: 'Findings - traceCORE', remote: 'Remote access - traceCORE', persist: 'Startup items - traceCORE', timeline: 'Timeline - traceCORE', coverage: 'Coverage - traceCORE', compromise: 'Compromise check - traceCORE', import: 'Import tool output - traceCORE', m365: 'Microsoft 365 - traceCORE', itwiz: 'IT profile - traceCORE', upd: 'Updates - traceCORE', settings: 'traceCORE - Settings', email: 'Email check - traceCORE 7.3'
+      home: 'traceCORE 7.5', health: 'IT health check - traceCORE 7.5', usage: 'traceCORE 7.5 | Computer usage timeline', evidence: 'Evidence timeline - traceCORE 7.5',
+      case: 'Case timeline - Example Bank ACH Matter', fraud: 'traceCORE 7.5 | Incident trace', offline: 'Offline examination - traceCORE 7.5',
+      unavail: 'Not available here - traceCORE', exposure: 'Exposure - traceCORE', collect: 'Collect from this computer - traceCORE', checks: 'What this tool checks - traceCORE', library: 'Artifact library - traceCORE', verify: 'Verify evidence - traceCORE', reports: 'Reports - traceCORE', diag: 'Diagnostics - traceCORE', cases: 'Cases - traceCORE', findings: 'Findings - traceCORE', remote: 'Remote access - traceCORE', persist: 'Startup items - traceCORE', timeline: 'Timeline - traceCORE', coverage: 'Coverage - traceCORE', compromise: 'Compromise check - traceCORE', import: 'Import tool output - traceCORE', m365: 'Microsoft 365 - traceCORE', itwiz: 'IT profile - traceCORE', upd: 'Updates - traceCORE', settings: 'traceCORE - Settings', email: 'Email check - traceCORE 7.5'
     };
 
     // ===== home
@@ -1496,7 +1506,7 @@ class Component extends DCLogic {
     var env = DX ? DX.env.map(function (e) { return { k: e[0], v: e[1] }; }) : [['Windows', '11 Pro 24H2 · 26100.2605'], ['Administrator', 'Yes'], ['PowerShell', '5.1 · FullLanguage'], ['Execution policy', 'Process Bypass'], ['Defender', 'Real-time on'], ['Smart App Control', 'Evaluation'], ['Code signature', 'Valid · Elemental Enterprise'], ['Edition', internal ? 'Internal' : 'Public'], ['Started by', 'traceCORE.exe (signed launcher)'], ['Tool drive', 'E:\\ · exFAT · 212 GB free']].map(function (e) { return { k: e[0], v: e[1] }; });
 
     // ===== settings
-    var setTabs = [['components', 'Components'], ['general', 'General'], ['online', 'Online lookups'], ['itp', 'IT profiles'], ['licences', 'Licences']].map(function (t) { return { label: t[1], on: s.setTab === t[0], style: seg(s.setTab === t[0]), go: function () { self.setState({ setTab: t[0] }); } }; });
+    var setTabs = [['components', 'Components'], ['general', 'General'], ['online', 'Online lookups'], ['crypt', 'Case encryption'], ['itp', 'IT profiles'], ['licences', 'Licences']].map(function (t) { return { label: t[1], on: s.setTab === t[0], style: seg(s.setTab === t[0]), go: function () { self.setState({ setTab: t[0] }); } }; });
     function compState(c) {
       if (c.group === 'get') {
         if (internal) { return { text: 'INCLUDED (INTERNAL)', kind: 'blue' }; }
@@ -1586,6 +1596,10 @@ class Component extends DCLogic {
     CMX.forEach(function (c) { if (cmSelKind === 'c' && c.id === cmSelId) { cmC = c; } c.matters.forEach(function (m) { if (cmSelKind === 'm' && m.id === cmSelId) { cmC = c; cmM = m; } m.cases.forEach(function (k) { if (cmSelKind === 'k' && k.id === cmSelId) { cmC = c; cmM = m; cmK = k; } }); }); });
     if (!cmC && CMX.length) { cmC = CMX[0]; cmSelKind = 'c'; }
     var cmEmpty = !CMX.length;
+    var crCaseOn = !!(s.appCases && s.appCases.CryptOn);
+    function crSize(n) { n = Number(n) || 0; return n >= 1e9 ? (Math.round(n / 1e8) / 10) + ' GB' : n >= 1e6 ? Math.round(n / 1e6) + ' MB' : Math.max(1, Math.round(n / 1e3)) + ' KB'; }
+    function crTreeSub(k) { var st = k.crypt && k.crypt.State; var runs = k.runs.length + ' run' + (k.runs.length === 1 ? '' : 's');
+      if (k.sealed) { return 'ENCRYPTED · ' + k.kind + ' · sealed'; } return (st ? 'ENCRYPTED · ' : (crCaseOn ? 'NOT ENCRYPTED · ' : '')) + k.kind + ' · ' + runs; }
     var cmTree = [], cmOI0 = (s.appCases && s.appCases.Open) || null;
     function tnode(key, depth, name, sub, icon) { var sel = s.cmSel === key || (cmSelKind === 'c' && cmC && key === 'c:' + cmC.id && !s.cmNew); var open = key === 'k:' + s.cmOpen;
       cmTree.push({ name: name, sub: sub, icon: ICONS[icon] || icon, iconColor: sel ? '#0a6cdb' : '#636366', sel: sel, pick: function () { self.setState({ cmSel: key, cmNew: '' }); },
@@ -1593,7 +1607,7 @@ class Component extends DCLogic {
         style: 'width: 100%; display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 4px 16px 4px ' + (16 + depth * 20) + 'px; border: 0; text-align: left; ' + (sel && !s.cmNew ? 'background: #e8f1fc; box-shadow: inset 3px 0 0 #0a6cdb;' : 'background: transparent;') }); }
     CMX.forEach(function (c) { tnode('c:' + c.id, 0, c.name, c.matters.length + ' matter' + (c.matters.length === 1 ? '' : 's'), 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 7a4 4 0 1 0 0 .01M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8');
       c.matters.forEach(function (m) { tnode('m:' + m.id, 1, m.name, (m.period || 'no period set') + ' · ' + m.cases.length + ' case' + (m.cases.length === 1 ? '' : 's'), 'cases');
-        m.cases.forEach(function (k) { tnode('k:' + k.id, 2, k.name, (k.id === s.cmOpen ? (cmOI0 && cmOI0.ReadOnly ? 'READ-ONLY' + (cmOI0.LockedBy && cmOI0.LockedBy.Computer ? ' · open on ' + cmOI0.LockedBy.Computer : '') + ' · ' : 'OPEN · ') : '') + k.kind + ' · ' + k.runs.length + ' run' + (k.runs.length === 1 ? '' : 's'), k.kind === 'Mailbox' || k.kind === 'Email' ? 'email' : 'offline'); }); }); });
+        m.cases.forEach(function (k) { tnode('k:' + k.id, 2, k.name, (k.id === s.cmOpen ? (cmOI0 && cmOI0.ReadOnly ? 'READ-ONLY' + (cmOI0.LockedBy && cmOI0.LockedBy.Computer ? ' · open on ' + cmOI0.LockedBy.Computer : '') + ' · ' : 'OPEN · ') : '') + crTreeSub(k), k.kind === 'Mailbox' || k.kind === 'Email' ? 'email' : 'offline'); }); }); });
     var nIn = cmM ? cmM.cases.filter(function (k) { return self.cmInOf(k); }).length : 0;
     var cmNewKind = s.cmNew || '';
     var lkP = s.lkPrompt || null, lkOther = !!(lkP && lkP.State === 'OtherComputer');
@@ -1602,8 +1616,53 @@ class Component extends DCLogic {
     var cmSCWarn = cmSCItems.filter(function (i) { return i.Kind === 'warn'; }).length, cmSCFixed = cmSCItems.filter(function (i) { return i.Kind === 'fixed'; }).length, cmSCProb = cmSCItems.filter(function (i) { return i.Kind === 'problem'; }).length;
     var cmSCFrom = (cmSC && cmSC.From) ? cmSC.From : {}, cmSCOther = !!cmSCFrom.Computer && cmSCFrom.Computer !== String((s.appCases && s.appCases.Computer) || '').toUpperCase();
     var lkWho = function (u) { return String(u || '').split(String.fromCharCode(92)).pop(); };
+    // 7.5 H2b-2: case encryption (case screen, unlock and encrypt dialogs, Settings > Case encryption)
+    var crK = cmSelKind === 'k' && !cmNewKind ? cmK : null, crKC = (crK && crK.crypt) || {}, crKOpen = !!(crK && crK.id === s.cmOpen);
+    var crProg = s.crProg && s.crProg.Busy ? s.crProg : null;
+    var crSt = s.appCrypt || {}, crPhase = s.crKey ? 'key' : (crSt.On ? 'on' : 'off');
+    var crPassOk = String(s.crPass || '').length >= 12 && (crSt.PassphraseSet || s.crPass === s.crPass2);
+    var crFinOk = !!s.crStored && String(s.crLast6 || '').trim().length === 6;
+    var ulP = lkP && lkP.Kind === 'unlock' ? lkP : null, ulOk = String(s.ulPass || '').length > 0 && !s.ulBusy;
+    var ecP = s.ecPlan || null;
+    var rcSealed = []; (this.cmModel ? this.cmModel() : []).forEach(function (c) { c.matters.forEach(function (m) { m.cases.forEach(function (k) { if (k.sealed) { rcSealed.push({ id: k.id, name: c.name + ' › ' + m.name + ' › ' + k.name }); } }); }); });
+    var rcOk = !!s.rcCase && /^AGE-SECRET-KEY-1[0-9A-Za-z]+$/.test(String(s.rcKey || '').trim()) && !s.rcBusy;
+    var crVals = {
+      cmCaseBody: !!crK && !crK.sealed, cmSealedOn: !!(crK && crK.sealed),
+      cmCryptChipOn: !!crK && (!!crKC.State || crCaseOn), cmCryptChip: crKC.State ? 'ENCRYPTED' : 'NOT ENCRYPTED',
+      cmCryptChipStyle: 'font-size: 11px; font-weight: 600; padding: 2px 9px; border-radius: 999px; ' + (crKC.State ? 'background: #e8f1fc; color: #0a6cdb;' : 'background: #ececf0; color: #636366;'),
+      cmSealedFacts: crK && crK.sealed ? [{ k: 'Sealed', v: (crKC.Sealed || '').slice(0, 16) + ' · ' + (crKC.Files || 0) + ' files, ' + crSize(crKC.Bytes) + ', all encrypted' }, { k: 'Readable while sealed', v: 'Its name and kind (for this list). File names, sizes, runs, findings and the custody log are encrypted.' }, { k: 'To open it', v: 'Open this case and enter the drive passphrase. Lost it? Settings › Case encryption › Use the recovery key.' }] : [],
+      crBusyOn: !!crProg, crBusyHead: crProg ? (crProg.Action === 'seal' ? 'Sealing ' + (crProg.Case || 'the case') + '.' : 'Opening ' + (crProg.Case || 'the case') + '.') : '',
+      crBusyText: crProg ? ' ' + String(crProg.Text || '') + ' · ' + Math.round(crProg.Pct || 0) + '%' : '', crBusyBar: 'height: 6px; border-radius: 999px; background: #0a6cdb; width: ' + (crProg ? Math.max(2, Math.min(100, crProg.Pct || 0)) : 0) + '%;',
+      cmEncOpenOn: crKOpen && !crProg && (crKC.State === 'open' || crKC.State === 'sealing'), cmEncCanSeal: !(cmOI && cmOI.ReadOnly && cmOI.LockedBy && cmOI.LockedBy.Computer),
+      cmEncOpenText: 'A plain working copy of this case is on the drive while it is open. Close the case to encrypt what changed and remove the plain copies.',
+      cmSealNow: function () { self.cmCloseCase(); },
+      cmLazyOn: crKOpen && !!(crKC.Lazy && [].concat(crKC.Lazy).length), cmLazy: [].concat(crKC.Lazy || []).map(function (z) { return { rel: z.Rel, size: crSize(z.Size), go: function () { self.crExpand(z.Rel); } }; }),
+      cmPlainOn: crCaseOn && !!crK && !crK.sealed && !crKC.State && !cmRo, cmEncryptAsk: function () { self.ecAsk(cmM, crK); },
+      ulOn: !!ulP, ulText: ulP ? 'This case is encrypted. The drive passphrase unlocks its key for this session; traceCORE forgets it when it closes.' : '',
+      ulFacts: ulP ? [{ k: 'To decrypt', v: (ulP.Files || 0) + ' files, ' + crSize(ulP.Bytes) }, { k: 'Large evidence', v: 'Files over ' + crSize(ulP.LazyFrom || 2000000000) + ' stay encrypted until a step needs them' }] : [],
+      ulPass: s.ulPass || '', ulSetPass: function (e) { self.setState({ ulPass: e.target.value, ulErr: '' }); }, ulErr: s.ulErr || '', ulOff: !ulOk,
+      ulPStyle: ulOk ? 'min-height: 44px; padding: 0 22px; border-radius: 999px; border: 0; background: #0a6cdb; color: #ffffff; font-weight: 600;' : 'min-height: 44px; padding: 0 22px; border-radius: 999px; border: 0; background: #0a6cdb; color: #ffffff; font-weight: 600; opacity: 0.4;', ulSStyle: ulOk ? 'min-height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid #c6c6c8; background: #ffffff; font-weight: 600;' : 'min-height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid #c6c6c8; background: #ffffff; font-weight: 600; opacity: 0.4;', ulGoLabel: s.ulBusy ? 'Decrypting…' : 'Unlock and open',
+      ulCancel: function () { if (!s.ulBusy) { self.setState({ lkPrompt: null, ulPass: '', ulErr: '' }); } }, ulGo: function () { if (ulOk) { self.crUnlock('write'); } }, ulRead: function () { if (ulOk) { self.crUnlock('readonly'); } },
+      ecOn: !!ecP, ecTitle: ecP ? 'Encrypt ' + ecP.Name : '', ecErr: s.ecErr || '', ecOff: !ecP || !ecP.Enough || !!s.ecBusy, ecPStyle: ecP && ecP.Enough && !s.ecBusy ? 'min-height: 44px; padding: 0 22px; border-radius: 999px; border: 0; background: #0a6cdb; color: #ffffff; font-weight: 600;' : 'min-height: 44px; padding: 0 22px; border-radius: 999px; border: 0; background: #0a6cdb; color: #ffffff; font-weight: 600; opacity: 0.4;',
+      ecFacts: ecP ? [{ k: 'Files', v: ecP.Files + ' files, ' + crSize(ecP.Bytes) + (ecP.Largest > 1e9 ? ' (largest ' + crSize(ecP.Largest) + ')' : '') }, { k: 'Time', v: 'about ' + Math.max(1, Math.round(ecP.Bytes / 3e7 / 60)) + ' minute' + (Math.round(ecP.Bytes / 3e7 / 60) > 1 ? 's' : '') + ' on this drive; the case is closed meanwhile' }, { k: 'Free space needed', v: crSize(ecP.NeedBytes) + ' while it runs (largest file twice)' + (ecP.FreeBytes ? ' · ' + crSize(ecP.FreeBytes) + ' free ' + (ecP.Enough ? '✓' : '– not enough') : '') }] : [],
+      ecCancel: function () { if (!s.ecBusy) { self.setState({ ecPlan: null, ecErr: '' }); } }, ecGo: function () { if (ecP && ecP.Enough && !s.ecBusy) { self.ecRun(); } },
+      stCrypt: s.setTab === 'crypt', crOff: crPhase === 'off', crKeyOn: crPhase === 'key', crOnOn: crPhase === 'on',
+      crChip: crPhase === 'on' ? 'ON' : 'NOT SET UP', crChipStyle: 'font-size: 11px; font-weight: 600; padding: 2px 9px; border-radius: 999px; ' + (crPhase === 'on' ? 'background: #e5f4e4; color: #14501c;' : 'background: #ececf0; color: #636366;'),
+      crPassFact: crSt.PassphraseSet ? 'The drive passphrase (the one for online lookup keys)' : 'A drive passphrase you choose now (12 characters or more)',
+      crPass: s.crPass || '', crSetPass: function (e) { self.setState({ crPass: e.target.value, crErr: '' }); }, crPass2: s.crPass2 || '', crSetPass2: function (e) { self.setState({ crPass2: e.target.value, crErr: '' }); },
+      crNeedPass2: !crSt.PassphraseSet, crPassAuto: crSt.PassphraseSet ? 'current-password' : 'new-password', crPassHint: crSt.PassphraseSet ? 'The drive passphrase' : '12 characters or more',
+      crErr: s.crErr || '', crSetupOff: !crPassOk || !!s.crBusy, crSetupStyle: crPassOk && !s.crBusy ? 'min-height: 44px; padding: 0 22px; border-radius: 999px; border: 0; background: #0a6cdb; color: #ffffff; font-weight: 600;' : 'min-height: 44px; padding: 0 22px; border-radius: 999px; border: 0; background: #0a6cdb; color: #ffffff; font-weight: 600; opacity: 0.4;', crSetup: function () { if (crPassOk) { self.crSetupRun(); } },
+      crKey: s.crKey || '', crPrint: function () { self.crPrint(); }, crSave: function () { self.crSaveKey(); }, crCopy: function () { self.crCopyKey(); },
+      crStored: !!s.crStored, crToggleStored: function () { self.setState({ crStored: !s.crStored }); }, crLast6: s.crLast6 || '', crSetLast6: function (e) { self.setState({ crLast6: e.target.value, crErr: '' }); },
+      crFinishOff: !crFinOk, crFinishStyle: crFinOk ? 'min-height: 44px; padding: 0 22px; border-radius: 999px; border: 0; background: #0a6cdb; color: #ffffff; font-weight: 600;' : 'min-height: 44px; padding: 0 22px; border-radius: 999px; border: 0; background: #0a6cdb; color: #ffffff; font-weight: 600; opacity: 0.4;', crFinish: function () { if (crFinOk) { self.crFinishRun(); } },
+      crFacts: [{ k: 'Turned on', v: (crSt.Confirmed || crSt.Created || '').slice(0, 16) || '–' }, { k: 'Unlocked with', v: 'The drive passphrase' }, { k: 'Recovery key', v: 'Shown once at setup; traceCORE keeps only its public half' }, { k: 'Large evidence', v: 'Files over ' + crSize(crSt.LazyFrom || 2000000000) + ' stay encrypted at opening until a step needs them' }],
+      rcCases: rcSealed, rcCase: s.rcCase || '', rcSetCase: function (e) { self.setState({ rcCase: e.target.value, rcErr: '' }); }, rcKey: s.rcKey || '', rcSetKey: function (e) { self.setState({ rcKey: e.target.value, rcErr: '' }); },
+      rcErr: s.rcErr || '', rcOff: !rcOk, rcStyle: rcOk ? 'min-height: 44px; padding: 0 22px; border-radius: 999px; border: 0; background: #0a6cdb; color: #ffffff; font-weight: 600;' : 'min-height: 44px; padding: 0 22px; border-radius: 999px; border: 0; background: #0a6cdb; color: #ffffff; font-weight: 600; opacity: 0.4;', rcGo: function () { if (rcOk) { self.crRecoverRun(); } }
+    };
+    if (crK && crK.sealed) { crVals.cmSub = 'Not open · sealed: ' + (crKC.Files || 0) + ' files, ' + crSize(crKC.Bytes) + ', all encrypted'; }
+    else if (crKOpen && crKC.State && !cmRo) { crVals.cmSub = 'Open now – new runs and email checks are saved here · encrypted at rest'; }
     var lkVals = {
-      lkOn: !!lkP, lkIsOther: lkOther, lkComputer: lkP ? lkP.Computer : '',
+      lkOn: !!lkP && lkP.Kind !== 'unlock', lkIsOther: lkOther, lkComputer: lkP ? lkP.Computer : '',
       lkTitle: lkOther ? 'This case is open on another computer' : 'Open in another traceCORE window',
       lkText: !lkP ? '' : (lkOther ? 'traceCORE on ' + lkP.Computer + ' opened it and has not closed it. Either it is still open there, or the drive was removed without closing the case.' : 'This case is already open in another traceCORE window on this computer (since ' + String(lkP.Opened || '').slice(11, 16) + '). Only one window can change a case. Switch to that window, or open it here read-only.'),
       lkFacts: lkP ? [{ k: 'Computer ' + String.fromCharCode(183) + ' user', v: lkP.Computer + ' ' + String.fromCharCode(183) + ' ' + lkWho(lkP.User) }, { k: 'Opened', v: (lkP.Opened || '?') + ' (its clock)' }, { k: 'Last sign of life', v: String(lkP.Heartbeat || '?').slice(11, 16) + ' (its clock; it updates this every minute while open)' }] : [],
@@ -2457,7 +2516,7 @@ class Component extends DCLogic {
     var ws = s.screen === 'library' || s.screen === 'email' || s.screen === 'upd' || s.screen === 'cases' || s.screen === 'findings' || s.screen === 'remote' || s.screen === 'persist' || s.screen === 'timeline' || s.screen === 'coverage' || s.screen === 'compromise' || s.screen === 'import' || s.screen === 'm365' || (s.screen === 'settings' && (s.setTab === 'online' || s.setTab === 'itp')) || s.screen === 'itwiz';
     var shellVals = { mainWs: ws ? 'yes' : 'no', mainStyle: 'flex: 1; min-width: 0; min-height: 0; box-sizing: border-box; display: flex; flex-direction: column; ' + (ws ? 'overflow: hidden; padding: 0; gap: 0;' : 'overflow-y: auto; padding: 28px 32px; gap: 24px;'),
       setRootStyle: (s.setTab === 'online' || s.setTab === 'itp') ? 'flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 16px; padding: 24px 28px; box-sizing: border-box;' : 'display: flex; flex-direction: column; gap: 20px;' };
-    return Object.assign(exVals, clVals, xpVals, alVals, eVals, fVals, olVals, shellVals, uVals, drvVals, lkVals, cmVals, fdVals, itVals, raVals, peVals, tlVals, cvVals, cxVals, imVals, m3Vals, {
+    return Object.assign(exVals, clVals, xpVals, alVals, eVals, fVals, olVals, shellVals, uVals, drvVals, lkVals, cmVals, crVals, fdVals, itVals, raVals, peVals, tlVals, cvVals, cxVals, imVals, m3Vals, {
       internal: internal, windowTitle: titles[s.screen] + (internal ? ' - Internal edition' : ''),
       toast: s.toast, closeToast: function () { self.setState({ toast: '' }); },
       navMain: navMain, navMore: navMore,
@@ -2472,7 +2531,7 @@ class Component extends DCLogic {
       repIntro: 'Everything is saved in the Reports and Cases folders on this drive. 7.2 opens the folder in File Explorer; this is a proposed in-app list.',
       homeSub: 'WORKSTATION-01 · everything runs from this drive; results are saved in its Reports folder', homeSigned: 'Signed by Elemental Enterprise · 58 files verified', driveFree: '112 GB of 128 GB', driveBar: 'width: 12%; height: 6px; border-radius: 999px; background: #0a6cdb;',
       fKitText: 'Forensic toolkit found in tools\\Forensic-Bundle. Its files are integrity-checked at the start of every run.', fFreeText: 'Free space on this drive: 112 GB · Administrator rights: yes.',
-      tiles: tiles, recent: recent, versionText: internal ? '7.3 · internal edition' : '7.3 · public edition',
+      tiles: tiles, recent: recent, versionShort: '7.5', versionText: internal ? '7.5 · internal edition' : '7.5 · public edition',
       sysShort: internal ? 'Included (internal)' : (s.linked.sysinternals ? 'Linked · 8 of 8' : 'Not linked'),
 
       // health

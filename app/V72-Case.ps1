@@ -5,7 +5,7 @@
 # a reference into the original, so any line of a timeline can be traced back to the file it came from.
 # Needs V7-Evidence.ps1 (readers, OCR, parsing) dot-sourced first.
 
-$script:RcVersion='7.2'
+$script:RcVersion=$(if(Get-Command Get-TcAppVersion -ErrorAction SilentlyContinue){Get-TcAppVersion -Short}else{'7.5'})
 $script:RcRecordColumns=@('RecordId','Side','Kind','RecordLabel','Start','End','Precision','Account','Address','Action','Detail','Person','Written','Approximate','Computer','SourceCode','SourceRef','Checked','Hash','Utc','UtcEnd','RecordedZone','RecordedTime','Hold')
 $script:RcLabelColumns=@('Value','Type','Label','Trust','Definition','Note')
 $script:RcSourceTypes=[ordered]@{

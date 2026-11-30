@@ -8,7 +8,18 @@
 # policy), NotFound, InUse, Timeout, Network, Data, MissingTool, Unknown, with the script file and line.
 # Never logged: passwords, BitLocker recovery keys, key protectors, token secrets (redacted if they ever appear).
 
-$script:RarLogVersion='7.2'
+# 7.5: one version for the whole app, read from edition.json beside the scripts (the build writes it).
+function Get-TcAppVersion {
+    param([switch]$Short)
+    if(-not (Get-Variable -Name TcAppVersionCache -Scope Script -ErrorAction SilentlyContinue) -or -not $script:TcAppVersionCache){
+        $v='7.5.0'
+        try{$p=Join-Path $PSScriptRoot 'edition.json';if(Test-Path -LiteralPath $p){$j=[IO.File]::ReadAllText($p) | ConvertFrom-Json;if($j.PSObject.Properties['Version'] -and [string]$j.Version){$v=[string]$j.Version}}}catch{}
+        $script:TcAppVersionCache=$v
+    }
+    if($Short){$m=[regex]::Match($script:TcAppVersionCache,'^\d+\.\d+');if($m.Success){return $m.Value}}
+    return $script:TcAppVersionCache
+}
+$script:RarLogVersion=(Get-TcAppVersion)
 # 7.4: every CSV the tool writes is spreadsheet-safe (see V73-CsvSafe.ps1).
 if($PSScriptRoot -and (Test-Path -LiteralPath (Join-Path $PSScriptRoot 'V73-CsvSafe.ps1'))){. (Join-Path $PSScriptRoot 'V73-CsvSafe.ps1')}
 if(-not (Get-Variable -Name RarLog -Scope Global -ErrorAction SilentlyContinue)){$global:RarLog=$null}
@@ -18,6 +29,7 @@ function Protect-RarText {
     param([string]$T)
     if(-not $T){return $T}
     $t=[regex]::Replace($T,'\b\d{6}(-\d{6}){7}\b','[recovery key removed]')
+    $t=[regex]::Replace($t,'AGE-SECRET-KEY-1[0-9A-Za-z]+','[age key removed]')
     $t=[regex]::Replace($t,'(?i)(password|passwd|pwd|passphrase|secret|token|apikey|api_key|recoverypassword)(\s*[=:]\s*)("[^"]*"|''[^'']*''|\S+)','$1$2[removed]')
     $t=[regex]::Replace($t,'(?i)(-(Password|Passphrase|RecoveryPassword|Key)\s+)(\S+)','$1[removed]')
     $t

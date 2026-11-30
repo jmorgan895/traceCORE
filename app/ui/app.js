@@ -165,7 +165,7 @@
       if (screen === 'collect' && this.state.clView !== 'running') { this.clLoad(); }
       if (screen === 'offline') { this.offLoad(); }
       if (screen === 'case') { this.ctLoad(); }
-      if (screen === 'settings') { this.loadComponents(); this.loadSettings(); this.loadKeys(); }
+      if (screen === 'settings') { this.loadComponents(); this.loadSettings(); this.loadKeys(); this.crLoad(); }
       if (screen === 'email') { this.loadEmailList(); this.checkNet(); if (!extra || !extra.eQuick) { this.setState({ eQuick: false }); } }
       if (screen === 'cases') { this.loadCases(); }
       if (screen === 'upd') { this.loadUpd(); this.loadGh(); this.drvLoad(false); }
@@ -791,6 +791,9 @@
       if (t.Open && t.Open.Blocked) { st.cmOpen = ''; }
       if (t.Prompt) { st.lkPrompt = t.Prompt; st.lkReason = ''; if (t.Prompt.Matter) { st.cmSel = 'k:' + t.Prompt.Matter + '/' + t.Prompt.Case; } }
       if (t.StoreCheck && !(this.state.appCases && this.state.appCases.StoreCheck)) { st.cmChkShow = false; }
+      if (t.Prompt && t.Prompt.Kind === 'unlock') { st.ulPass = ''; st.ulErr = ''; st.ulBusy = false; }
+      if (t.Swept && !this.crSweptSaid) { this.crSweptSaid = true; var sw = [].concat(t.Swept), okN = sw.filter(function (x) { return x.Ok; }).length;
+        this.say(okN ? okN + ' encrypted case' + (okN === 1 ? ' was' : 's were') + ' left decrypted (traceCORE ended or the drive was removed while open) and ' + (okN === 1 ? 'has' : 'have') + ' been checked and sealed again. Logged in the custody log.' : 'An encrypted case left decrypted could not be sealed: see Diagnostics.'); }
       this.setState(st); this.lkBeat();
     }
     cmModel() {
@@ -808,7 +811,7 @@
             var co = k.Consent || null, cu = k.Custody || { Ok: true, Count: 0, Problem: '', Entries: [] };
             var consent = co && co.Custodian && co.Basis ? { custodian: co.Custodian, owner: co.Owner || '–', basis: co.Basis, note: co.Note || '–' } : null;
             var custody = list(cu.Entries).map(function (e) { return [String(e.TimeLocal || '').slice(0, 16), String(e.Who || '').split('\\').pop(), e.Action, (e.Item || '') + (e.Reason ? ' – ' + e.Reason : ''), String(e.Hash || '').slice(0, 4) + '…' + String(e.Hash || '').slice(-4)]; }).reverse();
-            return { id: m.Slug + '/' + k.Id, caseId: k.Id, name: k.Name, kind: k.Kind, who: who, uses: list(k.Uses), inMatter: !!k.InMatterTimeline, computer: k.Computer || '', path: k.Path,
+            return { crypt: k.Crypt || null, sealed: !!k.Sealed, id: m.Slug + '/' + k.Id, caseId: k.Id, name: k.Name, kind: k.Kind, who: who, uses: list(k.Uses), inMatter: !!k.InMatterTimeline, computer: k.Computer || '', path: k.Path,
               consent: consent, rawConsent: co, findingsCount: k.FindingsCount || 0, custody: custody, chainOk: cu.Ok !== false, chainCount: cu.Count, chainProblem: cu.Problem || '', block: k.Block || '',
               versions: 'App ' + (v.App || '?') + ' · Email engine ' + (v.MailEngine || '?') + ' · Definitions ' + (v.Definitions || '?'),
               matter: m.Slug,
@@ -843,7 +846,30 @@
       this.cmCall('caseOpen', { Matter: p.Matter, Case: p.Case, Mode: mode, Reason: why }, mode === 'readonly' ? (p.Name || 'The case') + ' is open read-only: nothing in it can be changed here.' : 'Case taken over from ' + p.Computer + ' and checked. Logged in the custody log.').then(function () { if (mode === 'takeover') { self.setState({ cmChkShow: true }); } }, function () {}); }
     lkBeat() { var self = this, o = (this.state.appCases || {}).Open; if (o && !o.ReadOnly && !o.Blocked) { if (!this.lkBeating) { this.lkBeating = true; this.tick('caseBeat', 60000, function () { var oo = (self.state.appCases || {}).Open; if (!oo || oo.ReadOnly || oo.Blocked) { self.lkBeating = false; return false; } call('caseHeartbeat').catch(function () {}); return true; }); } } }
     cmChkDismiss() { this.setState({ cmChkShow: false }); this.cmCall('caseCheckDismiss', {}); }
-    cmCloseCase() { this.cmCall('caseClose', {}, 'Case closed. New runs and email checks are not linked to any case until you open one.'); }
+    cmCloseCase() { var self = this, k = this.crOpenCase(); if (k && k.crypt && k.crypt.State) { this.crWatch(true); }
+      this.cmCall('caseClose', {}, k && k.crypt && k.crypt.State ? 'Case closed and sealed: every change encrypted and checked, plain copies removed.' : 'Case closed. New runs and email checks are not linked to any case until you open one.').then(function () { self.crWatch(false); }, function () { self.crWatch(false); }); }
+    // ----- case encryption (7.5 H2b-2)
+    crOpenCase() { var o = this.state.cmOpen, f = null; this.cmModel().forEach(function (c) { c.matters.forEach(function (m) { m.cases.forEach(function (k) { if (k.id === o) { f = k; } }); }); }); return f; }
+    crWatch(on) { var self = this; if (this.crTimer) { clearInterval(this.crTimer); this.crTimer = null; } if (!on) { this.setState({ crProg: null }); return; }
+      this.crTimer = setInterval(function () { call('cryptProgress').then(function (p) { if (self.crTimer) { self.setState({ crProg: p && p.Busy ? p : self.state.crProg }); } }).catch(function () {}); }, 700); }
+    crLoad() { var self = this; call('cryptStatus').then(function (c) { self.setState({ appCrypt: c }); }).catch(function () {}); }
+    crUnlock(mode) { var self = this, p = this.state.lkPrompt || {}, pass = this.state.ulPass || ''; this.setState({ ulBusy: true, ulErr: '' }); this.crWatch(true);
+      call('caseOpen', { Matter: p.Matter, Case: p.Case, Mode: mode, Passphrase: pass }).then(function (r) { self.crWatch(false); self.setState({ lkPrompt: null, ulPass: '', ulBusy: false }); self.applyCases(r); self.say((p.Name || 'The case') + (mode === 'readonly' ? ' is open read-only. Closing it seals it again.' : ' is open. Closing it encrypts what changed and removes the plain copies.')); },
+        function (e) { self.crWatch(false); self.setState({ ulBusy: false, ulErr: e.message, ulPass: '' }); }); }
+    crExpand(rel) { var self = this; this.setState({ crProg: { Busy: true, Action: 'open', Case: rel, Pct: 0, Text: 'Decrypting' } }); this.cmCall('caseExpand', { Rel: rel }, 'Decrypted: ' + rel + '. It is encrypted again when the case closes.').then(function () { self.setState({ crProg: null }); }, function () { self.setState({ crProg: null }); }); }
+    ecAsk(m, k) { var self = this; if (!m || !k) { return; } call('caseEncryptPlan', { Matter: m.id, Case: k.caseId }).then(function (p) { p.Matter = m.id; p.Case = k.caseId; self.setState({ ecPlan: p, ecErr: '' }); }, function (e) { self.say(e.message); }); }
+    ecRun() { var self = this, p = this.state.ecPlan; this.setState({ ecBusy: true, ecErr: '' }); this.crWatch(true);
+      call('caseEncrypt', { Matter: p.Matter, Case: p.Case }).then(function (r) { self.crWatch(false); self.setState({ ecPlan: null, ecBusy: false }); self.applyCases(r); self.say(p.Name + ' is encrypted: every file checked, plain copies overwritten and removed. Logged in the custody log.'); },
+        function (e) { self.crWatch(false); self.setState({ ecBusy: false, ecErr: e.message }); }); }
+    crSetupRun() { var self = this; this.setState({ crBusy: true, crErr: '' });
+      call('cryptSetup', { Passphrase: this.state.crPass || '' }).then(function (r) { self.setState({ crBusy: false, crKey: r.RecoveryKey, crPass: '', crPass2: '', crStored: false, crLast6: '' }); }, function (e) { self.setState({ crBusy: false, crErr: e.message }); }); }
+    crFinishRun() { var self = this;
+      call('cryptConfirm', { LastSix: this.state.crLast6 || '' }).then(function (c) { self.setState({ appCrypt: c, crKey: '', crStored: false, crLast6: '', crErr: '' }); self.loadCases(); self.say('Case encryption is on. New cases are encrypted.'); }, function (e) { self.setState({ crErr: e.message }); }); }
+    crSaveKey() { var self = this, key = this.state.crKey; call('pickFolder', {}).then(function (d) { if (!d) { return; } call('cryptSaveRecovery', { Key: key, Folder: d }).then(function (r) { self.say('Saved: ' + r.Path); }, function (e) { self.setState({ crErr: e.message }); self.say(e.message); }); }, function (e) { self.say(e.message); }); }
+    crCopyKey() { copyText(this.state.crKey || ''); this.say('Recovery key copied. Paste it somewhere off this drive, then clear the clipboard.'); }
+    crRecoverRun() { var self = this, id = String(this.state.rcCase || ''), at = id.indexOf('/'), key = String(this.state.rcKey || '').trim();
+      call('pickFolder', {}).then(function (d) { if (!d) { return; } self.setState({ rcBusy: true, rcErr: '' });
+        call('cryptRecover', { Matter: id.slice(0, at), Case: id.slice(at + 1), Key: key, Folder: d }).then(function (r) { self.setState({ rcBusy: false, rcKey: '' }); self.say(r.Files + ' files decrypted to ' + r.Folder + '.'); }, function (e) { self.setState({ rcBusy: false, rcErr: e.message }); }); }, function (e) { self.say(e.message); }); }
     cmImport(m) {
       var self = this;
       call('pickFile', { Filter: 'Records (*.csv;*.xlsx;*.pdf;*.png;*.jpg;*.txt)|*.csv;*.xlsx;*.pdf;*.png;*.jpg;*.txt|All files (*.*)|*.*', Start: 'last' }).then(function (p) {
@@ -1335,10 +1361,10 @@
     }
     updModel() {
       var u = this.state.appUpd || {}, r = this.state.appRel && this.state.appRel.Public, d = u.Definitions || {};
-      var latest = r && r.Ok ? String(r.Tag || '').replace(/^v/i, '').replace(/-.*$/, '') : (u.App || '7.3.0');
+      var latest = r && r.Ok ? String(r.Tag || '').replace(/^v/i, '').replace(/-.*$/, '') : (u.App || '7.5.0');
       var sig = r && r.Ok ? (r.Signed === 'ok' ? 'Verified: signed by Elemental Enterprise (key ' + (r.KeyId || '') + ').' : (r.Signed === 'bad' ? 'NOT TRUSTED: ' + (r.SignedMessage || 'the signature does not match.') + ' Do not install this release.' : 'This release is not signed yet.')) : '';
       var notes = r && r.Ok ? String(r.Notes || '').split(/\r?\n/).map(function (l) { return l.replace(/^[-*#\s]+/, ''); }).filter(function (l) { return l; }).slice(0, 6) : [r && r.Message ? r.Message : 'Press Check now to look for a newer release.'];
-      var list = [['app', 'APP', 'traceCORE', u.App || '7.3.0', latest || u.App, 'github.com/jmorgan895/traceCORE · Releases', 'The program, its scripts and this interface.', (sig ? [sig] : []).concat(notes.length ? notes : ['No notes.']), '', false],
+      var list = [['app', 'APP', 'traceCORE', u.App || '7.5.0', latest || u.App, 'github.com/jmorgan895/traceCORE · Releases', 'The program, its scripts and this interface.', (sig ? [sig] : []).concat(notes.length ? notes : ['No notes.']), '', false],
         ['defs', 'DEFINITIONS', 'Mail Intel definitions', d.Version || 'not downloaded', d.Version || 'not downloaded', 'Spamhaus DROP, OpenPhish, Phishing.Database, iptoasn, LOLRMM', 'What Email check knows offline: phishing links and domains, criminal server ranges, who runs each server, remote-access tools.', (d.Errors && d.Errors.length ? d.Errors : ['Updated automatically when traceCORE starts with internet and they are more than a day old.']), '', d.AgeDays === 0],
         ['mailengine', 'ENGINES', 'Email check engine', d.Engine || '1.0.0', d.Engine || '1.0.0', 'Ships with traceCORE', 'Reads .eml, .msg and headers and makes the report.', ['Updated with the program.'], '', false]];
       (u.Packs || []).forEach(function (k) { var have = k.Present, f = String(k.Fetched || '').slice(0, 10), old = have && k.AgeDays > 7;
@@ -1529,7 +1555,8 @@
       // window and home
       v.internal = internal;
       v.windowTitle = (v.windowTitle || 'traceCORE').replace(/ - Internal edition$/, '') + (internal ? ' - Internal edition' : '');
-      v.versionText = '7.3 · ' + (internal ? 'internal' : 'public') + ' edition';
+      v.versionShort = info.Version || '7.5';
+      v.versionText = v.versionShort + ' · ' + (internal ? 'internal' : 'public') + ' edition';
       v.homeSub = (info.Computer || 'This computer') + ' · everything runs from this drive; results are saved in its Reports folder' + (info.Admin === false && !(this.state.appCaps && this.state.appCaps.Os && this.state.appCaps.Os !== 'windows') ? ' · NOT running as administrator (limited coverage)' : '');
       v.homeSigned = info.Verified ? info.Verified : 'Checking the tool files …';
       v.driveFree = info.SizeGB ? (info.FreeGB + ' GB free of ' + info.SizeGB + ' GB' + (info.DriveFormat ? ' · ' + info.DriveFormat : '')) : '…';
@@ -1680,7 +1707,7 @@
       v.eCopy = function () { if (!er) { return; } var vv = eView(er, { s: s, self: self, copy: function () {} }); copyText(vv.eSummary + '\nChecked by traceCORE Email check. Report: ' + s.appEmailFolder); self.say('Summary copied for a ticket.'); };
       // ----- updates (7.3)
       var um = this.updModel(); var pend = um.filter(function (x) { return x[3] !== x[4] && x[0] === 'app'; }).length;
-      v.uSummary = 'Running traceCORE ' + ((s.appUpd && s.appUpd.App) || '7.3.0') + ' · definitions ' + (s.defVer || '–') + ' (' + (s.defAge || '') + ')' + (s.appRel ? ' · checked ' + s.appRel.Checked : ' · not checked yet');
+      v.uSummary = 'Running traceCORE ' + ((s.appUpd && s.appUpd.App) || '7.5.0') + ' · definitions ' + (s.defVer || '–') + ' (' + (s.defAge || '') + ')' + (s.appRel ? ' · checked ' + s.appRel.Checked : ' · not checked yet');
       v.homeUpd = pend ? 'New release available' : ('Definitions ' + (s.defAge || '–'));
       v.udCanRollback = false;
       v.uFootnote = 'Definitions download straight from their public sources and replace the old files only when the download is complete. Program updates come from the GitHub release ZIP for now; signed one-click installs, rollback and per-case versions come next. Nothing is installed on this computer.';

@@ -1,5 +1,5 @@
 #requires -Version 5.1
-# traceCORE 7.3 - clients, matters and cases.
+# traceCORE - clients (7.3 and later), matters and cases.
 #   Cases\clients.json                     the clients and their profiles (own IPs, banks, vendors, approvers, mail domains)
 #   Cases\<matter>\case.json               a matter: the case-timeline folder of 7.2 (sources = matter inputs, with SHA-256)
 #   Cases\<matter>\cases\<case>\case.json  one case inside the matter: a computer, a mailbox or a phone, and its runs
@@ -142,11 +142,21 @@ function Invoke-UiCaseNewCase {
     [void](Add-TcCustody $d 'Case created' ($name+' ('+$kind+$(if($c.Computer){', computer '+$c.Computer}else{''})+$(if($c.Mailbox){', mailbox '+$c.Mailbox}else{''})+')') ('Matter authority: '+(Format-TcAuthorityText (Get-TcAuthority $m))))
     if($consent.Custodian -or $consent.Basis){[void](Add-TcCustody $d 'Consent recorded' (Format-TcConsentText $consent) '')}
     [void](Add-TcCustody $m.Path 'Case added' $name '')
-    if([bool](Get-TcCaseProp $A 'Open' $true)){if(Get-Command Set-TcCaseLock -ErrorAction SilentlyContinue){$prev=Read-TcJsonFile (Get-TcOpenPath);if($null -ne $prev -and -not [bool](Get-TcCaseProp $prev 'ReadOnly' $false)){try{[void](Remove-TcCaseLock (Get-TcCaseObj ([string]$prev.Matter) ([string]$prev.Case)).Path)}catch{}};[void](Set-TcCaseLock $d -Replace)};Set-TcOpenCase $mslug $slug;[void](Add-TcCustody $d 'Case opened' ('on '+$env:COMPUTERNAME) '')}
+    # 7.5 H2b-2: with case encryption on, a new case is encrypted (it is sealed when it closes; at once if not opened)
+    $enc=((Get-Command Test-TcCryptOn -ErrorAction SilentlyContinue) -and (Test-TcCryptOn) -and -not [bool](Get-TcCaseProp $A 'Plain' $false))
+    if([bool](Get-TcCaseProp $A 'Open' $true)){
+        $prevOpen=Read-TcJsonFile (Get-TcOpenPath);if($null -ne $prevOpen){[void](Invoke-UiCaseClose)}   # the case open before is closed (and sealed) first
+        if(Get-Command Set-TcCaseLock -ErrorAction SilentlyContinue){[void](Set-TcCaseLock $d -Replace)}
+        if($enc){Start-TcCryptNewCase $d (Get-TcCaseLabel $c);[void](Add-TcCustody $d 'Case encrypted' 'new case; its files are encrypted when it closes' '')}
+        Set-TcOpenCase $mslug $slug;[void](Add-TcCustody $d 'Case opened' ('on '+$env:COMPUTERNAME) '')
+    }elseif($enc){
+        [void](Add-TcCustody $d 'Case encrypted' 'new case, sealed at once' '')
+        [void](Invoke-TcCaseSealUi $d $name (Get-TcCaseLabel $c))
+    }
     return (Get-UiCasesTree)
 }
 function Get-TcVersions {
-    $app='7.3';$defs='base'
+    $app=$(if(Get-Command Get-TcAppVersion -ErrorAction SilentlyContinue){Get-TcAppVersion -Short}else{'7.5'});$defs='base'
     try{$b=Read-TcJsonFile (Join-Path $script:TcCasesHere 'mail\mailintel-base.json');if($b){$defs=[string]$b.Version}}catch{}
     return [pscustomobject]@{App=$app;MailEngine='1.0.0';Definitions=$defs}
 }
@@ -175,11 +185,27 @@ function Invoke-UiCaseOpen {
     # and the tree carries Prompt for the examiner to choose.
     param($A)
     $script:TcStorePrompt=$null
-    $mat=[string]$A.Matter;$cs=[string]$A.Case;$c=Get-TcCaseObj $mat $cs
+    $mat=[string]$A.Matter;$cs=[string]$A.Case
     $mode=[string](Get-TcCaseProp $A 'Mode' 'write');$why=[string](Get-TcCaseProp $A 'Reason' '')
+    # 7.5 H2b-2: a sealed case needs the drive passphrase; without one the window asks for it
+    $cdir=Get-TcCaseDir $mat $cs;$cst=$null;if(Get-Command Get-TcCaseCrypt -ErrorAction SilentlyContinue){$cst=Get-TcCaseCrypt $cdir}
+    if($null -ne $cst -and [string]$cst.State -eq 'sealed'){
+        $lbl=Get-TcCaseProp $cst 'Label' $null;$nm=[string](Get-TcCaseProp $lbl 'Name' $cs)
+        $pass=[string](Get-TcCaseProp $A 'Passphrase' '')
+        if(-not $pass){$u=Get-TcCaseUnlockFacts $cdir;$script:TcStorePrompt=[pscustomobject]@{Kind='unlock';Matter=$mat;Case=$cs;Name=$nm;Files=$u.Files;Bytes=$u.Bytes;LazyFrom=$u.LazyFrom};return (Get-UiCasesTree)}
+        $prev=Read-TcJsonFile (Get-TcOpenPath);if($null -ne $prev){[void](Invoke-UiCaseClose)}
+        $ro=($mode -eq 'readonly')
+        if(-not $ro -and (Get-Command Set-TcCaseLock -ErrorAction SilentlyContinue)){$ls=Get-TcCaseLock $cdir;if($ls.State -in @('OtherComputer','OtherWindow')){throw 'This case is locked by another traceCORE. Open it there, or wait until it is closed.'};[void](Set-TcCaseLock $cdir -Replace)}
+        try{$ur=Open-TcSealedCase $cdir $pass $nm}catch{if(-not $ro -and (Get-Command Remove-TcCaseLock -ErrorAction SilentlyContinue)){[void](Remove-TcCaseLock $cdir)};throw}
+        Set-TcOpenCase $mat $cs $ro $null
+        $o=Read-TcJsonFile (Get-TcOpenPath);$o | Add-Member -NotePropertyName Unsealed -NotePropertyValue $true -Force;Write-TcJsonFile $o (Get-TcOpenPath)
+        [void](Add-TcCustody $cdir $(if($ro){'Case opened read-only'}else{'Case opened'}) ('on '+$env:COMPUTERNAME+'; decrypted '+$ur.Files+' files'+$(if(@($ur.Lazy).Count){', '+@($ur.Lazy).Count+' large files left encrypted until needed'}else{''})) '')
+        return (Get-UiCasesTree)
+    }
+    $c=Get-TcCaseObj $mat $cs
     if(Get-Command Open-TcCaseStore -ErrorAction SilentlyContinue){
         $prev=Read-TcJsonFile (Get-TcOpenPath)
-        if($null -ne $prev -and -not ([string]$prev.Matter -eq $mat -and [string]$prev.Case -eq $cs) -and -not [bool](Get-TcCaseProp $prev 'ReadOnly' $false)){try{$pc=Get-TcCaseObj ([string]$prev.Matter) ([string]$prev.Case);[void](Remove-TcCaseLock $pc.Path)}catch{}}
+        if($null -ne $prev -and -not ([string]$prev.Matter -eq $mat -and [string]$prev.Case -eq $cs)){[void](Invoke-UiCaseClose)}   # 7.5 H2b-2: closing seals an encrypted case
         $r=Open-TcCaseStore $mat $cs $c.Path $mode $why
         if(-not $r.Opened){$script:TcStorePrompt=[pscustomobject]@{Matter=$mat;Case=$cs;Name=[string]$c.Name;State=$r.Lock.State;Computer=$r.Lock.Computer;User=$r.Lock.User;Opened=$r.Lock.Opened;Heartbeat=$r.Lock.Heartbeat};return (Get-UiCasesTree)}
         Set-TcOpenCase $mat $cs $r.ReadOnly $(if($r.ReadOnly){$r.Lock}else{$null})
@@ -192,6 +218,7 @@ function Resume-TcOpenCase {
     $script:TcStorePrompt=$null
     $o=Read-TcJsonFile (Get-TcOpenPath);if($null -eq $o -or [bool](Get-TcCaseProp $o 'ReadOnly' $false) -or -not (Get-Command Get-TcCaseLock -ErrorAction SilentlyContinue)){return}
     $c=$null;try{$c=Get-TcCaseObj ([string]$o.Matter) ([string]$o.Case)}catch{return}
+    if((Get-Command Get-TcCaseCrypt -ErrorAction SilentlyContinue) -and $null -ne (Get-TcCaseCrypt $c.Path)){$s0=Get-TcCaseLock $c.Path;if($s0.State -in @('None','Ended')){return}}
     $s=Get-TcCaseLock $c.Path
     switch($s.State){
         'Mine' {if([bool](Get-TcCaseProp $o 'Blocked' $false)){Set-TcOpenCase ([string]$o.Matter) ([string]$o.Case)};[void](Update-TcCaseLockBeat $c.Path)}
@@ -204,7 +231,56 @@ function Resume-TcOpenCase {
         }
     }
 }
-function Invoke-UiCaseClose {$script:TcStorePrompt=$null;if(Get-Command Get-TcStoreCheckPath -ErrorAction SilentlyContinue){$cp=Get-TcStoreCheckPath;if(Test-Path -LiteralPath $cp){Remove-Item -LiteralPath $cp -Force}};$oc=$null;try{$oc=Get-TcOpenCase}catch{};$p=Get-TcOpenPath;if(Test-Path -LiteralPath $p){Remove-Item -LiteralPath $p -Force};if($null -ne $oc){[void](Add-TcCustody $oc.CaseObj.Path 'Case closed' ('on '+$env:COMPUTERNAME) '');if(Get-Command Remove-TcCaseLock -ErrorAction SilentlyContinue){[void](Remove-TcCaseLock $oc.CaseObj.Path)}};Get-UiCasesTree}
+function Invoke-UiCaseClose {
+    $script:TcStorePrompt=$null;if(Get-Command Get-TcStoreCheckPath -ErrorAction SilentlyContinue){$cp=Get-TcStoreCheckPath;if(Test-Path -LiteralPath $cp){Remove-Item -LiteralPath $cp -Force}}
+    $o=Read-TcJsonFile (Get-TcOpenPath);$oc=$null;try{$oc=Get-TcOpenCase}catch{}
+    # 7.5 H2b-2: an encrypted case this window decrypted (or holds the writer lock of) is sealed before it counts as closed
+    $dir='';if($null -ne $o){try{$dir=Get-TcCaseDir ([string]$o.Matter) ([string]$o.Case)}catch{}}
+    $cst=$null;if($dir -and (Get-Command Get-TcCaseCrypt -ErrorAction SilentlyContinue)){$cst=Get-TcCaseCrypt $dir}
+    if($null -ne $cst -and [string]$cst.State -ne 'sealed'){
+        $mine=[bool](Get-TcCaseProp $o 'Unsealed' $false);if(-not $mine -and -not [bool](Get-TcCaseProp $o 'ReadOnly' $false) -and (Get-Command Get-TcCaseLock -ErrorAction SilentlyContinue)){$mine=((Get-TcCaseLock $dir).State -eq 'Mine')}
+        if($mine){
+            $nm=[string](Get-TcCaseProp (Get-TcCaseProp $cst 'Label' $null) 'Name' ([string]$o.Case));$lbl=$null;try{$lbl=Get-TcCaseLabel (Get-TcCaseObj ([string]$o.Matter) ([string]$o.Case));$nm=$lbl.Name}catch{}
+            [void](Add-TcCustody $dir 'Case closed' ('on '+$env:COMPUTERNAME+'; encrypted and checked before the plain copies were removed') '')
+            [void](Invoke-TcCaseSealUi $dir $nm $lbl)
+            $p=Get-TcOpenPath;if(Test-Path -LiteralPath $p){Remove-Item -LiteralPath $p -Force}
+            if(-not [bool](Get-TcCaseProp $o 'ReadOnly' $false) -and (Get-Command Remove-TcCaseLock -ErrorAction SilentlyContinue)){[void](Remove-TcCaseLock $dir)}
+            return (Get-UiCasesTree)
+        }
+    }
+    $p=Get-TcOpenPath;if(Test-Path -LiteralPath $p){Remove-Item -LiteralPath $p -Force};if($null -ne $oc){[void](Add-TcCustody $oc.CaseObj.Path 'Case closed' ('on '+$env:COMPUTERNAME) '');if(Get-Command Remove-TcCaseLock -ErrorAction SilentlyContinue){[void](Remove-TcCaseLock $oc.CaseObj.Path)}};Get-UiCasesTree
+}
+function Invoke-UiCaseEncryptPlan {
+    param($A)
+    $c=Get-TcCaseObj ([string]$A.Matter) ([string]$A.Case);if($null -ne (Get-TcCaseCrypt $c.Path)){throw 'This case is already encrypted.'}
+    $p=Get-TcCaseEncryptPlan $c.Path;$p | Add-Member -NotePropertyName Name -NotePropertyValue ([string]$c.Name) -Force;return $p
+}
+function Invoke-UiCaseEncrypt {
+    # Encrypt this case: an existing plain case, closed first; every file encrypted, checked, then the plain copy removed
+    param($A)
+    if(-not (Test-TcCryptOn)){throw 'Set up case encryption first (Settings > Case encryption).'}
+    $mat=[string]$A.Matter;$cs=[string]$A.Case;$c=Get-TcCaseObj $mat $cs
+    if($null -ne (Get-TcCaseCrypt $c.Path)){throw 'This case is already encrypted.'}
+    $ls=Get-TcCaseLock $c.Path;if($ls.State -in @('OtherComputer','OtherWindow')){throw 'This case is open in another traceCORE. Close it there first.'}
+    $plan=Get-TcCaseEncryptPlan $c.Path;if(-not $plan.Enough){throw 'Not enough free space on this drive for the largest file twice over.'}
+    $o=Read-TcJsonFile (Get-TcOpenPath);if($null -ne $o -and [string]$o.Matter -eq $mat -and [string]$o.Case -eq $cs){[void](Invoke-UiCaseClose)}
+    [void](Set-TcCaseLock $c.Path -Replace)
+    try{
+        [void](Add-TcCustody $c.Path 'Case encrypted' ([string]$plan.Files+' files; each encrypted copy checked against the original (SHA-256), then the plain copy overwritten and removed') '')
+        $r=Invoke-TcCaseSealUi $c.Path ([string]$c.Name) (Get-TcCaseLabel $c)
+    }finally{[void](Remove-TcCaseLock $c.Path)}
+    return (Get-UiCasesTree)
+}
+function Invoke-UiCaseExpand {
+    # a large file of the open case, left sealed at opening, decrypted now (the case key is in memory while the case is open)
+    param($A)
+    $o=Read-TcJsonFile (Get-TcOpenPath);if($null -eq $o){throw 'No case is open.'}
+    $dir=Get-TcCaseDir ([string]$o.Matter) ([string]$o.Case);$id=Get-TcCaseKeyMem $dir
+    if(-not $id){throw 'Close the case and open it again with the passphrase to decrypt this file.'}
+    $p=Expand-TcSealedFile $dir ([string]$A.Rel) $id;$id=$null
+    [void](Add-TcCustody $dir 'File decrypted' ([string]$A.Rel) 'needed by a step')
+    return (Get-UiCasesTree)
+}
 
 function Get-TcCaseProfileFile {
     # The open case's client profile as a file the email engine reads (written to the case's notes folder).
@@ -283,7 +359,15 @@ function Get-UiCaseLegacy {
 
 # ---------------------------------------------------------------- the tree for the Cases screen
 function Get-UiCasesTree {
-    if(-not (Get-Variable -Name TcStoreResumed -Scope Script -ErrorAction SilentlyContinue)){$script:TcStoreResumed=$true;try{Resume-TcOpenCase}catch{}}
+    if(-not (Get-Variable -Name TcStoreResumed -Scope Script -ErrorAction SilentlyContinue)){$script:TcStoreResumed=$true;try{Resume-TcOpenCase}catch{}
+        # 7.5 H2b-2: encrypted cases left decrypted are sealed again (needs no passphrase)
+        if(Get-Command Invoke-TcCryptSweep -ErrorAction SilentlyContinue){try{
+            $o0=Read-TcJsonFile (Get-TcOpenPath)
+            $sw=@(Invoke-TcCryptSweep (Get-TcCasesRoot) $(if($o0){[string]$o0.Matter}else{''}) $(if($o0){[string]$o0.Case}else{''}))
+            if(@($sw | Where-Object {$_.WasOpen -and $_.Ok}).Count){$p0=Get-TcOpenPath;if(Test-Path -LiteralPath $p0){Remove-Item -LiteralPath $p0 -Force}}
+            if($sw.Count){$script:TcCryptSwept=$sw}
+        }catch{}}
+    }
     $clients=@(Get-TcClients);$open=Read-TcJsonFile (Get-TcOpenPath)
     $matters=New-Object 'System.Collections.Generic.List[object]'
     foreach($d in (Get-TcMatterDirs)){
@@ -292,14 +376,22 @@ function Get-UiCasesTree {
         $cases=New-Object 'System.Collections.Generic.List[object]'
         $cd=Join-Path $d.FullName 'cases'
         if(Test-Path -LiteralPath $cd){foreach($k in @(Get-ChildItem -LiteralPath $cd -Directory | Sort-Object Name)){
-            $c=Read-TcJsonFile (Join-Path $k.FullName 'case.json');if($null -eq $c){continue};$c | Add-Member -NotePropertyName Path -NotePropertyValue $k.FullName -Force
+            $cv=$null;if(Get-Command Get-TcCaseCryptView -ErrorAction SilentlyContinue){$cv=Get-TcCaseCryptView $k.FullName}
+            $c=Read-TcJsonFile (Join-Path $k.FullName 'case.json')
+            if($null -eq $c){
+                if($null -ne $cv -and $cv.State -eq 'sealed'){$lb=Get-TcCaseProp (Get-TcCaseCrypt $k.FullName) 'Label' $null
+                    $cases.Add([pscustomobject]@{Id=$k.Name;Name=[string](Get-TcCaseProp $lb 'Name' $k.Name);Kind=[string](Get-TcCaseProp $lb 'Kind' 'Other');Computer=[string](Get-TcCaseProp $lb 'Computer' '');WinUser='';Mailbox=[string](Get-TcCaseProp $lb 'Mailbox' '');Uses=@();InMatterTimeline=$false;Versions=$null;Runs=@();Path=$k.FullName;Consent=$null;Block='';FindingsCount=0;Custody=$null;Crypt=$cv;Sealed=$true})}
+                continue}
+            $c | Add-Member -NotePropertyName Path -NotePropertyValue $k.FullName -Force
             $cu=Read-TcCustody $k.FullName;$tail=@($cu.Entries | Select-Object -Last 200)
             $cases.Add([pscustomobject]@{Id=[string]$c.Id;Name=[string]$c.Name;Kind=[string]$c.Kind;Computer=[string]$c.Computer;WinUser=[string]$c.WinUser;Mailbox=[string]$c.Mailbox;Uses=@(Get-TcCaseProp $c 'Uses' @());InMatterTimeline=[bool](Get-TcCaseProp $c 'InMatterTimeline' $true);Versions=(Get-TcCaseProp $c 'Versions' $null);Runs=@(Get-TcCaseRuns $c);Path=$k.FullName
-                Consent=(Get-TcConsent $c);Block=(Get-TcCollectBlock $m $c);FindingsCount=@(Get-ChildItem -LiteralPath (Join-Path $k.FullName 'findings') -Filter 'F-*.json' -File -ErrorAction SilentlyContinue).Count;Custody=[pscustomobject]@{Ok=$cu.Ok;Count=$cu.Count;Problem=$cu.Problem;Entries=$tail}})
+                Consent=(Get-TcConsent $c);Block=(Get-TcCollectBlock $m $c);FindingsCount=@(Get-ChildItem -LiteralPath (Join-Path $k.FullName 'findings') -Filter 'F-*.json' -File -ErrorAction SilentlyContinue).Count;Custody=[pscustomobject]@{Ok=$cu.Ok;Count=$cu.Count;Problem=$cu.Problem;Entries=$tail};Crypt=$cv;Sealed=$false})
         }}
         $matters.Add([pscustomobject]@{Slug=$d.Name;Name=[string]$m.Name;ClientId=[string](Get-TcCaseProp $m 'ClientId' '');Organization=[string](Get-TcCaseProp $m 'Organization' '');PeriodStart=[string](Get-TcCaseProp $m 'PeriodStart' '');PeriodEnd=[string](Get-TcCaseProp $m 'PeriodEnd' '');TimeZone=[string](Get-TcCaseProp $m 'TimeZone' '');Inputs=$inputs;Cases=$cases.ToArray();Path=$d.FullName;Authority=(Get-TcAuthority $m);AuthOk=(Test-TcAuthorityComplete (Get-TcAuthority $m))})
     }
     $prompt=$null;if(Get-Variable -Name TcStorePrompt -Scope Script -ErrorAction SilentlyContinue){$prompt=$script:TcStorePrompt}
     $chk=$null;if($null -ne $open -and (Get-Command Get-TcStoreCheckPath -ErrorAction SilentlyContinue)){$x=Read-TcJsonFile (Get-TcStoreCheckPath);if($null -ne $x -and [string]$x.Matter -eq [string]$open.Matter -and [string]$x.Case -eq [string]$open.Case){$chk=$x}}
-    return [pscustomobject]@{Clients=$clients;Matters=$matters.ToArray();Open=$open;Root=(Get-TcCasesRoot);Computer=$env:COMPUTERNAME;Prompt=$prompt;StoreCheck=$chk}
+    $con=$false;if(Get-Command Test-TcCryptOn -ErrorAction SilentlyContinue){$con=Test-TcCryptOn}
+    $swept=$null;if(Get-Variable -Name TcCryptSwept -Scope Script -ErrorAction SilentlyContinue){$swept=$script:TcCryptSwept}
+    return [pscustomobject]@{Clients=$clients;Matters=$matters.ToArray();Open=$open;Root=(Get-TcCasesRoot);Computer=$env:COMPUTERNAME;Prompt=$prompt;StoreCheck=$chk;CryptOn=$con;Swept=$swept}
 }

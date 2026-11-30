@@ -45,7 +45,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
     <nav aria-label="Main" style="flex: none; width: 248px; overflow-y: auto; background: #ffffff; border-right: 1px solid #c6c6c8; padding: 20px 12px; display: flex; flex-direction: column; gap: 4px; box-sizing: border-box;">
       <button onClick="{{goHome}}" aria-label="traceCORE home" style="display: flex; align-items: center; gap: 10px; padding: 4px 4px 20px; border: 0; background: transparent; text-align: left;">
         <div aria-hidden="true" style="width: 58px; height: 58px; border-radius: 11px; background: #000000; position: relative; box-sizing: border-box; border: 2px solid #ffffff; outline: 3px solid #000000; flex: none;">
-          <span style="position: absolute; top: 4px; left: 6px; font-family: Poppins, sans-serif; font-weight: 600; font-size: 8px; color: #ffffff;">7.3</span>
+          <span style="position: absolute; top: 4px; left: 6px; font-family: Poppins, sans-serif; font-weight: 600; font-size: 8px; color: #ffffff;">{{versionShort}}</span>
           <span style="position: absolute; top: 11px; left: 0; right: 0; text-align: center; font-family: Poppins, sans-serif; font-weight: 600; font-size: 23px; line-height: 23px; color: #ffffff; letter-spacing: -0.5px;">Tc</span>
           <span style="position: absolute; bottom: 5px; left: 0; right: 0; text-align: center; font-family: Poppins, sans-serif; font-weight: 600; font-size: 5px; line-height: 6px; letter-spacing: 0.5px; color: #ffffff;">ELEMENTAL<br>ENTERPRISE</span>
         </div>
@@ -2644,13 +2644,17 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
             <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px;">
               <div style="flex: 1 1 360px; min-width: 0; display: flex; flex-direction: column; gap: 2px;">
                 <span style="font-size: 12px; font-weight: 600; letter-spacing: 0.04em; color: #636366;">{{cmCrumb}}</span>
-                <h2 style="margin: 0; font-size: 24px; line-height: 30px; font-weight: 700;">{{cmTitle}}</h2>
+                <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;"><h2 style="margin: 0; font-size: 24px; line-height: 30px; font-weight: 700;">{{cmTitle}}</h2><sc-if value="{{cmCryptChipOn}}" hint-placeholder-val="{{ false }}"><span style="{{cmCryptChipStyle}}">{{cmCryptChip}}</span></sc-if></div>
                 <span style="font-size: 13px; color: #3c3c43;">{{cmSub}}</span>
               </div>
-              <sc-if value="{{cmIsCase}}" hint-placeholder-val="{{ false }}"><button onClick="{{cmCompromise}}" style="%S%">Compromise check</button><button onClick="{{cmTimeline}}" style="%S%">Timeline</button><button onClick="{{cmImport}}" style="{{cmWriteS}}">Import…</button><sc-if value="{{cmIsM365}}" hint-placeholder-val="{{ false }}"><button onClick="{{cmM365}}" style="{{cmWriteP}}">Microsoft 365…</button></sc-if><button onClick="{{cmCoverage}}" style="%S%">Coverage</button><button onClick="{{cmExposure}}" style="%S%">Exposure</button><button onClick="{{cmPersist}}" style="%S%">Startup items</button><button onClick="{{cmRemote}}" style="%S%">Remote access</button><button onClick="{{cmFindings}}" style="%S%">{{cmFindingsLabel}}</button><button onClick="{{cmOpenCase}}" style="{{cmOpenStyle}}">{{cmOpenLabel}}</button></sc-if>
+              <sc-if value="{{cmSealedOn}}" hint-placeholder-val="{{ false }}"><button onClick="{{cmOpenCase}}" style="%P%">Open this case</button></sc-if><sc-if value="{{cmCaseBody}}" hint-placeholder-val="{{ false }}"><button onClick="{{cmCompromise}}" style="%S%">Compromise check</button><button onClick="{{cmTimeline}}" style="%S%">Timeline</button><button onClick="{{cmImport}}" style="{{cmWriteS}}">Import…</button><sc-if value="{{cmIsM365}}" hint-placeholder-val="{{ false }}"><button onClick="{{cmM365}}" style="{{cmWriteP}}">Microsoft 365…</button></sc-if><button onClick="{{cmCoverage}}" style="%S%">Coverage</button><button onClick="{{cmExposure}}" style="%S%">Exposure</button><button onClick="{{cmPersist}}" style="%S%">Startup items</button><button onClick="{{cmRemote}}" style="%S%">Remote access</button><button onClick="{{cmFindings}}" style="%S%">{{cmFindingsLabel}}</button><button onClick="{{cmOpenCase}}" style="{{cmOpenStyle}}">{{cmOpenLabel}}</button></sc-if>
               <sc-if value="{{cmIsMatter}}" hint-placeholder-val="{{ true }}"><button onClick="{{cmMatterTimeline}}" style="%P%">{{cmMatterTlLabel}}</button></sc-if>
             </div>
             <sc-if value="{{cmRoOn}}" hint-placeholder-val="{{ false }}"><div style="flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 12px 16px; border-radius: 14px; background: #fff4e0; color: #6b4200; font-size: 13px; line-height: 18px;"><span style="flex: 1 1 320px;"><b style="margin-right: 4px;">Read-only.</b>{{cmRoText}}</span><sc-if value="{{cmRoCanTake}}" hint-placeholder-val="{{ true }}"><button onClick="{{cmRoTake}}" style="%S% min-height: 34px;">Take over…</button></sc-if></div></sc-if>
+            <sc-if value="{{crBusyOn}}" hint-placeholder-val="{{ false }}"><div style="flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 12px 16px; border-radius: 14px; font-size: 13px; line-height: 18px; background: #e8f1fc; color: #0b3d75;"><span style="flex: 1 1 320px;"><b style="margin-right: 4px;">{{crBusyHead}}</b>{{crBusyText}}</span><div style="flex: 1 1 200px; height: 6px; border-radius: 999px; background: #c9dcf5;"><div style="{{crBusyBar}}"></div></div></div></sc-if>
+            <sc-if value="{{cmEncOpenOn}}" hint-placeholder-val="{{ false }}"><div style="flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 12px 16px; border-radius: 14px; font-size: 13px; line-height: 18px; background: #e8f1fc; color: #0b3d75;"><span style="flex: 1 1 320px;"><b style="margin-right: 4px;">Encrypted, open.</b>{{cmEncOpenText}}</span><sc-if value="{{cmEncCanSeal}}" hint-placeholder-val="{{ true }}"><button onClick="{{cmSealNow}}" style="%P% min-height: 34px;">Close and seal</button></sc-if></div></sc-if>
+            <sc-if value="{{cmLazyOn}}" hint-placeholder-val="{{ false }}"><section style="flex: none; background: #ffffff; border-radius: 16px; padding: 6px 0;"><h3 style="margin: 0; padding: 12px 20px 8px; font-size: 13px; font-weight: 600; color: #3c3c43;">LARGE FILES LEFT ENCRYPTED UNTIL A STEP NEEDS THEM</h3><sc-for list="{{cmLazy}}" as="lz" hint-placeholder-count="2"><div style="display: flex; align-items: center; gap: 12px; padding: 8px 20px; border-top: 1px solid #f0f0f3; font-size: 13px;"><span style="flex: 1; min-width: 0; overflow-wrap: anywhere;">{{lz.rel}}</span><span style="color: #636366;">{{lz.size}}</span><button onClick="{{lz.go}}" style="%S% min-height: 32px;">Decrypt now</button></div></sc-for></section></sc-if>
+            <sc-if value="{{cmPlainOn}}" hint-placeholder-val="{{ false }}"><div style="flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 12px 16px; border-radius: 14px; font-size: 13px; line-height: 18px; background: #ececf0; color: #3c3c43;"><span style="flex: 1 1 320px;"><b style="margin-right: 4px;">Not encrypted.</b>Made before case encryption was set up. It stays as it is until you choose.</span><button onClick="{{cmEncryptAsk}}" style="%S% min-height: 34px;">Encrypt this case…</button></div></sc-if>
             <sc-if value="{{cmChkOn}}" hint-placeholder-val="{{ false }}">
               <div style="{{cmChkBand}}"><span style="flex: 1 1 320px;"><b style="margin-right: 4px;">{{cmChkHead}}</b>{{cmChkText}}</span><button onClick="{{cmChkToggle}}" style="%S% min-height: 34px;">{{cmChkToggleLabel}}</button><button onClick="{{cmChkDismiss}}" style="%T% min-height: 34px;">Dismiss</button></div>
               <sc-if value="{{cmChkShow}}" hint-placeholder-val="{{ false }}">
@@ -2722,7 +2726,13 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
               </section>
             </sc-if>
 
-            <sc-if value="{{cmIsCase}}" hint-placeholder-val="{{ false }}">
+            <sc-if value="{{cmSealedOn}}" hint-placeholder-val="{{ false }}">
+              <section style="flex: none; background: #ffffff; border-radius: 16px; padding: 6px 0; max-width: 900px;">
+                <h3 style="margin: 0; padding: 12px 20px 8px; font-size: 13px; font-weight: 600; color: #3c3c43;">SEALED ON THIS DRIVE</h3>
+                <sc-for list="{{cmSealedFacts}}" as="sf" hint-placeholder-count="3"><div style="display: grid; grid-template-columns: 200px 1fr; gap: 12px; padding: 10px 20px; border-top: 1px solid #f0f0f3; font-size: 13px;"><span style="color: #636366;">{{sf.k}}</span><span>{{sf.v}}</span></div></sc-for>
+              </section>
+            </sc-if>
+            <sc-if value="{{cmCaseBody}}" hint-placeholder-val="{{ false }}">
               <div style="flex: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px;">
                 <div style="background: #ffffff; border-radius: 14px; padding: 14px 16px; display: flex; flex-direction: column; gap: 2px;"><span style="font-size: 12px; color: #636366;">What it covers</span><span style="font-weight: 600;">{{cmCaseWho}}</span></div>
                 <div style="background: #ffffff; border-radius: 14px; padding: 14px 16px; display: flex; flex-direction: column; gap: 2px;"><span style="font-size: 12px; color: #636366;">Period · time zone</span><span style="font-weight: 600;">{{cmCasePeriod}}</span></div>
@@ -3109,6 +3119,35 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
           </div>
         </div>
       </sc-if>
+      <sc-if value="{{ulOn}}" hint-placeholder-val="{{ false }}">
+        <div role="dialog" aria-modal="true" style="position: fixed; inset: 0; z-index: 50; background: rgba(0, 0, 0, 0.28); display: flex; align-items: center; justify-content: center; padding: 20px;" aria-label="Unlock the drive to open this case">
+          <div style="width: 580px; max-width: 100%; max-height: 90vh; overflow-y: auto; background: #ffffff; border-radius: 18px; padding: 22px 24px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 18px 50px rgba(0, 0, 0, 0.25);">
+            <span style="font-size: 19px; line-height: 25px; font-weight: 700;">Unlock the drive to open this case</span>
+            <span style="font-size: 14px; line-height: 20px; color: #3c3c43;">{{ulText}}</span>
+            <label style="%LBL%"><span style="font-size: 12px; font-weight: 600; letter-spacing: 0.04em; color: #636366;">DRIVE PASSPHRASE</span><input type="password" aria-label="Drive passphrase" value="{{ulPass}}" onInput="{{ulSetPass}}" autocomplete="current-password" style="%INPUT% font-weight: 400;"></label>
+            <div style="flex: none; display: flex; flex-direction: column; border: 1px solid #e5e5ea; border-radius: 12px; overflow: hidden;">
+              <sc-for list="{{ulFacts}}" as="uf" hint-placeholder-count="2"><div style="display: grid; grid-template-columns: 170px 1fr; gap: 12px; padding: 8px 12px; border-bottom: 1px solid #f0f0f3; font-size: 13px;"><span style="color: #636366;">{{uf.k}}</span><span>{{uf.v}}</span></div></sc-for>
+            </div>
+            <span style="font-size: 13px; color: #a11b12;">{{ulErr}}</span>
+            <div style="display: flex; flex-wrap: wrap; gap: 10px; justify-content: flex-end;"><button onClick="{{ulCancel}}" style="%S%">Cancel</button><button onClick="{{ulRead}}" disabled="{{ulOff}}" style="{{ulSStyle}}">Open read-only</button><button onClick="{{ulGo}}" disabled="{{ulOff}}" style="{{ulPStyle}}">{{ulGoLabel}}</button></div>
+            <span style="font-size: 12px; line-height: 17px; color: #636366;">Lost the passphrase? Use the recovery key (Settings › Case encryption › Use the recovery key).</span>
+          </div>
+        </div>
+      </sc-if>
+      <sc-if value="{{ecOn}}" hint-placeholder-val="{{ false }}">
+        <div role="dialog" aria-modal="true" style="position: fixed; inset: 0; z-index: 50; background: rgba(0, 0, 0, 0.28); display: flex; align-items: center; justify-content: center; padding: 20px;" aria-label="{{ecTitle}}">
+          <div style="width: 580px; max-width: 100%; max-height: 90vh; overflow-y: auto; background: #ffffff; border-radius: 18px; padding: 22px 24px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 18px 50px rgba(0, 0, 0, 0.25);">
+            <span style="font-size: 19px; line-height: 25px; font-weight: 700;">{{ecTitle}}</span>
+            <span style="font-size: 14px; line-height: 20px; color: #3c3c43;">Every file of this case is encrypted, each encrypted copy is checked against the original (SHA-256), then the plain copy is overwritten and removed. The custody log records it.</span>
+            <div style="flex: none; display: flex; flex-direction: column; border: 1px solid #e5e5ea; border-radius: 12px; overflow: hidden;">
+              <sc-for list="{{ecFacts}}" as="ef" hint-placeholder-count="3"><div style="display: grid; grid-template-columns: 170px 1fr; gap: 12px; padding: 8px 12px; border-bottom: 1px solid #f0f0f3; font-size: 13px;"><span style="color: #636366;">{{ef.k}}</span><span>{{ef.v}}</span></div></sc-for>
+            </div>
+            <span style="font-size: 12px; line-height: 17px; color: #636366;">Overwriting defeats ordinary undelete tools. Flash drives can keep old copies inside the chip, out of reach of the computer; for that, start from a new drive.</span>
+            <span style="font-size: 13px; color: #a11b12;">{{ecErr}}</span>
+            <div style="display: flex; flex-wrap: wrap; gap: 10px; justify-content: flex-end;"><button onClick="{{ecCancel}}" style="%S%">Cancel</button><button onClick="{{ecGo}}" disabled="{{ecOff}}" style="{{ecPStyle}}">Encrypt this case</button></div>
+          </div>
+        </div>
+      </sc-if>
       <sc-if value="{{exDlgOn}}" hint-placeholder-val="{{ false }}">
         <div role="dialog" aria-modal="true" aria-label="{{exDlgKind}}" style="position: fixed; inset: 0; z-index: 50; background: rgba(0, 0, 0, 0.28); display: flex; align-items: center; justify-content: center; padding: 20px;">
           <div style="width: 640px; max-width: 100%; max-height: 90vh; overflow-y: auto; background: #ffffff; border-radius: 18px; padding: 22px 24px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 18px 50px rgba(0, 0, 0, 0.25);">
@@ -3460,6 +3499,47 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
             </div>
           </sc-if>
 
+          <sc-if value="{{stCrypt}}" hint-placeholder-val="{{ false }}">
+            <section aria-label="Case encryption" style="background: #ffffff; border-radius: 18px; padding: 24px; display: flex; flex-direction: column; gap: 16px; max-width: 820px;">
+              <div style="display: flex; align-items: center; gap: 10px;"><h2 style="%H2%">Case encryption</h2><span style="{{crChipStyle}}">{{crChip}}</span></div>
+              <sc-if value="{{crOff}}" hint-placeholder-val="{{ true }}">
+                <p style="margin: 0; font-size: 14px; line-height: 20px; color: #3c3c43;">Encrypts every file of a case on this drive (age, a reviewed open format). A lost or stolen drive shows nothing but encrypted files. New cases are encrypted from now on; existing cases stay as they are until you choose <b>Encrypt this case</b>.</p>
+                <div style="display: flex; flex-direction: column; border: 1px solid #e5e5ea; border-radius: 12px; overflow: hidden;">
+                  <div style="display: grid; grid-template-columns: 170px 1fr; gap: 12px; padding: 8px 12px; border-bottom: 1px solid #f0f0f3; font-size: 13px;"><span style="color: #636366;">Unlocked with</span><span>{{crPassFact}}</span></div>
+                  <div style="display: grid; grid-template-columns: 170px 1fr; gap: 12px; padding: 8px 12px; border-bottom: 1px solid #f0f0f3; font-size: 13px;"><span style="color: #636366;">Recovery key</span><span>Made now and shown once. With it and the free age tool, any case can be decrypted without traceCORE or the passphrase.</span></div>
+                  <div style="display: grid; grid-template-columns: 170px 1fr; gap: 12px; padding: 8px 12px; border-bottom: 1px solid #f0f0f3; font-size: 13px; border-bottom: 0;"><span style="color: #636366;">While a case is open</span><span>Its files are decrypted on this drive. Closing the case encrypts changes, checks them and overwrites and removes the plain copies.</span></div>
+                </div>
+                <p style="margin: 0; font-size: 13px; line-height: 18px; color: #6b4200; background: #fff4e0; border-radius: 12px; padding: 10px 12px;"><b>Not protected against:</b> malware on the computer while a case is open, and recovery of old flash cells that held plain copies. Keep the recovery key away from this drive: without it and the passphrase, encrypted cases cannot be opened by anyone, including Elemental Enterprise.</p>
+                <label style="%LBL%"><span style="font-size: 12px; font-weight: 600; letter-spacing: 0.04em; color: #636366;">DRIVE PASSPHRASE</span><input type="password" aria-label="Drive passphrase" value="{{crPass}}" onInput="{{crSetPass}}" autocomplete="{{crPassAuto}}" placeholder="{{crPassHint}}" style="%INPUT% font-weight: 400; max-width: 420px;"></label>
+                <sc-if value="{{crNeedPass2}}" hint-placeholder-val="{{ false }}"><label style="%LBL%"><span style="font-size: 12px; font-weight: 600; letter-spacing: 0.04em; color: #636366;">TYPE IT AGAIN</span><input type="password" aria-label="Type it again" value="{{crPass2}}" onInput="{{crSetPass2}}" autocomplete="new-password" style="%INPUT% font-weight: 400; max-width: 420px;"></label></sc-if>
+                <span style="font-size: 13px; color: #a11b12;">{{crErr}}</span>
+                <div><button onClick="{{crSetup}}" disabled="{{crSetupOff}}" style="{{crSetupStyle}}">Set up case encryption</button></div>
+              </sc-if>
+              <sc-if value="{{crKeyOn}}" hint-placeholder-val="{{ false }}">
+                <div style="display: flex; align-items: center; gap: 10px;"><h3 style="margin: 0; font-size: 17px; font-weight: 600;">Your recovery key</h3><span style="font-size: 11px; font-weight: 600; padding: 2px 9px; border-radius: 999px; background: #fdecea; color: #a11b12;">SHOWN ONCE</span></div>
+                <p style="margin: 0; font-size: 14px; line-height: 20px; color: #3c3c43;">Print it or save it somewhere other than this drive (a safe, the office password manager). traceCORE keeps only the matching public half; it can't show this again.</p>
+                <div id="tcRecPrint" style="font: 600 15px/22px ui-monospace, Menlo, Consolas, monospace; letter-spacing: 0.02em; background: #f2f2f7; border-radius: 12px; padding: 14px 16px; word-break: break-all; user-select: all;">{{crKey}}</div>
+                <div style="display: flex; flex-wrap: wrap; gap: 10px;"><button onClick="{{crPrint}}" style="%S%">Print</button><button onClick="{{crSave}}" style="%S%">Save to a file…</button><button onClick="{{crCopy}}" style="%S%">Copy</button></div>
+                <span style="font-size: 12px; line-height: 17px; color: #636366;">Saving to a file refuses this drive. The recovery steps (with or without traceCORE) are printed with it.</span>
+                <label style="%CHK%"><input type="checkbox" checked="{{crStored}}" onChange="{{crToggleStored}}" style="%BOX%"><span>I have stored the recovery key away from this drive.</span></label>
+                <label style="%LBL%"><span style="font-size: 12px; font-weight: 600; letter-spacing: 0.04em; color: #636366;">TYPE ITS LAST 6 CHARACTERS</span><input type="text" aria-label="Last 6 characters" value="{{crLast6}}" onInput="{{crSetLast6}}" maxlength="6" autocomplete="off" style="%INPUT% font-weight: 400; max-width: 180px; font-family: ui-monospace, Menlo, Consolas, monospace; text-transform: uppercase;"></label>
+                <span style="font-size: 13px; color: #a11b12;">{{crErr}}</span>
+                <div><button onClick="{{crFinish}}" disabled="{{crFinishOff}}" style="{{crFinishStyle}}">Finish</button></div>
+              </sc-if>
+              <sc-if value="{{crOnOn}}" hint-placeholder-val="{{ false }}">
+                <p style="margin: 0; font-size: 14px; line-height: 20px; color: #3c3c43;">New cases on this drive are encrypted. Opening one asks for the drive passphrase; closing it encrypts what changed and removes the plain copies.</p>
+                <div style="display: flex; flex-direction: column; border: 1px solid #e5e5ea; border-radius: 12px; overflow: hidden;">
+                  <sc-for list="{{crFacts}}" as="cf" hint-placeholder-count="3"><div style="display: grid; grid-template-columns: 170px 1fr; gap: 12px; padding: 8px 12px; border-bottom: 1px solid #f0f0f3; font-size: 13px;"><span style="color: #636366;">{{cf.k}}</span><span>{{cf.v}}</span></div></sc-for>
+                </div>
+                <h3 style="margin: 8px 0 0; font-size: 17px; font-weight: 600;">Use the recovery key</h3>
+                <p style="margin: 0; font-size: 14px; line-height: 20px; color: #3c3c43;">For a lost passphrase: every file of a sealed case is decrypted into a folder you choose on another drive. The case on this drive stays sealed.</p>
+                <label style="%LBL%"><span style="font-size: 12px; font-weight: 600; letter-spacing: 0.04em; color: #636366;">CASE</span><select value="{{rcCase}}" onChange="{{rcSetCase}}" style="%INPUT% font-weight: 400; max-width: 520px;"><option value="">Choose a sealed case…</option><sc-for list="{{rcCases}}" as="rc" hint-placeholder-count="2"><option value="{{rc.id}}">{{rc.name}}</option></sc-for></select></label>
+                <label style="%LBL%"><span style="font-size: 12px; font-weight: 600; letter-spacing: 0.04em; color: #636366;">RECOVERY KEY</span><input type="password" aria-label="Recovery key" value="{{rcKey}}" onInput="{{rcSetKey}}" autocomplete="off" placeholder="AGE-SECRET-KEY-1…" style="%INPUT% font-weight: 400; font-family: ui-monospace, Menlo, Consolas, monospace;"></label>
+                <span style="font-size: 13px; color: #a11b12;">{{rcErr}}</span>
+                <div><button onClick="{{rcGo}}" disabled="{{rcOff}}" style="{{rcStyle}}">Choose a folder and decrypt…</button></div>
+              </sc-if>
+            </section>
+          </sc-if>
           <sc-if value="{{stLicences}}" hint-placeholder-val="{{ false }}">
             <section aria-label="Licences" style="%CARD% max-width: 820px;">
               <sc-if value="{{internal}}" hint-placeholder-val="{{ false }}">
@@ -4445,6 +4525,16 @@ class Component extends DCLogic {
   tlOpen(m, k) { this.go('timeline', { tlSel: 't7', tlPage: 1 }); }
   // ----- exposure (7.5 G2). The prototype shows sample results; the app calls traceCORE.
   lkCancel() { this.setState({ lkPrompt: null, lkReason: '' }); }
+  crUnlock(mode) { this.setState({ lkPrompt: null, ulPass: '' }); this.say('Prototype: the case would be decrypted and opened' + (mode === 'readonly' ? ' read-only.' : '.')); }
+  crExpand(rel) { this.say('Prototype: ' + rel + ' would be decrypted now.'); }
+  ecAsk(m, k) { this.setState({ ecPlan: { Name: k ? k.name : 'this case', Files: 1046, Bytes: 9.8e9, Largest: 8e9, NeedBytes: 16.1e9, FreeBytes: 142e9, Enough: true }, ecErr: '' }); }
+  ecRun() { this.setState({ ecPlan: null }); this.say('Prototype: the case would be encrypted.'); }
+  crSetupRun() { this.setState({ crKey: 'AGE-SECRET-KEY-1QX7Z4N9EXAMPLEEXAMPLEEXAMPLEEXAMPLEEXAMPLEEXAMPLEEXAMPLE8KD2R6WYQ', crPass: '', crPass2: '' }); }
+  crFinishRun() { this.setState({ crKey: '', crStored: false, crLast6: '', appCrypt: { On: true, Confirmed: '2026-11-30 18:40' } }); this.say('Case encryption is on (prototype).'); }
+  crPrint() { var st = document.getElementById('tcPrintCss'); if (!st) { st = document.createElement('style'); st.id = 'tcPrintCss'; st.textContent = '@media print { body * { visibility: hidden !important; } #tcRecPrint, #tcRecPrint * { visibility: visible !important; } #tcRecPrint { position: fixed; left: 0; top: 0; right: 0; font-size: 18px !important; } }'; document.head.appendChild(st); } try { window.print(); } catch (x) {} }
+  crSaveKey() { this.say('Prototype: you would choose a folder on another drive.'); }
+  crCopyKey() { this.say('Recovery key copied.'); }
+  crRecoverRun() { this.say('Prototype: the case would be decrypted into a folder you choose.'); }
   lkOpen(mode) { var p = this.state.lkPrompt || {}; this.setState({ lkPrompt: null, lkReason: '' }); this.say(mode === 'readonly' ? (p.Name || 'Case') + ' opened read-only.' : 'Case taken over and checked. Logged in the custody log.'); }
   cmChkDismiss() { this.setState({ cmChkShow: false }); }
   drvLoad(again) { if (again) { this.say('Looked again: ' + (DRV_SAMPLE.Targets.length) + ' USB drives.'); } this.setState({ drvSetup: DRV_SAMPLE }); }
@@ -4592,9 +4682,9 @@ class Component extends DCLogic {
     ]);
     var navMore = [navItem('What it checks', 'checks', 'checks'), navItem('Artifact library', 'library', 'library'), navItem('Verify evidence', 'verify', 'verify'), navItem('Reports', 'reports', 'reports'), navItem('Updates', 'upd', 'upd'), navItem('Diagnostics', 'diag', 'diag'), navItem('Settings', 'settings', 'settings')];
     var titles = {
-      home: 'traceCORE 7.3', health: 'IT health check - traceCORE 7.3', usage: 'traceCORE 7.3 | Computer usage timeline', evidence: 'Evidence timeline - traceCORE 7.3',
-      case: 'Case timeline - Example Bank ACH Matter', fraud: 'traceCORE 7.3 | Incident trace', offline: 'Offline examination - traceCORE 7.3',
-      unavail: 'Not available here - traceCORE', exposure: 'Exposure - traceCORE', collect: 'Collect from this computer - traceCORE', checks: 'What this tool checks - traceCORE', library: 'Artifact library - traceCORE', verify: 'Verify evidence - traceCORE', reports: 'Reports - traceCORE', diag: 'Diagnostics - traceCORE', cases: 'Cases - traceCORE', findings: 'Findings - traceCORE', remote: 'Remote access - traceCORE', persist: 'Startup items - traceCORE', timeline: 'Timeline - traceCORE', coverage: 'Coverage - traceCORE', compromise: 'Compromise check - traceCORE', import: 'Import tool output - traceCORE', m365: 'Microsoft 365 - traceCORE', itwiz: 'IT profile - traceCORE', upd: 'Updates - traceCORE', settings: 'traceCORE - Settings', email: 'Email check - traceCORE 7.3'
+      home: 'traceCORE 7.5', health: 'IT health check - traceCORE 7.5', usage: 'traceCORE 7.5 | Computer usage timeline', evidence: 'Evidence timeline - traceCORE 7.5',
+      case: 'Case timeline - Example Bank ACH Matter', fraud: 'traceCORE 7.5 | Incident trace', offline: 'Offline examination - traceCORE 7.5',
+      unavail: 'Not available here - traceCORE', exposure: 'Exposure - traceCORE', collect: 'Collect from this computer - traceCORE', checks: 'What this tool checks - traceCORE', library: 'Artifact library - traceCORE', verify: 'Verify evidence - traceCORE', reports: 'Reports - traceCORE', diag: 'Diagnostics - traceCORE', cases: 'Cases - traceCORE', findings: 'Findings - traceCORE', remote: 'Remote access - traceCORE', persist: 'Startup items - traceCORE', timeline: 'Timeline - traceCORE', coverage: 'Coverage - traceCORE', compromise: 'Compromise check - traceCORE', import: 'Import tool output - traceCORE', m365: 'Microsoft 365 - traceCORE', itwiz: 'IT profile - traceCORE', upd: 'Updates - traceCORE', settings: 'traceCORE - Settings', email: 'Email check - traceCORE 7.5'
     };
 
     // ===== home
@@ -4977,7 +5067,7 @@ class Component extends DCLogic {
     var env = DX ? DX.env.map(function (e) { return { k: e[0], v: e[1] }; }) : [['Windows', '11 Pro 24H2 · 26100.2605'], ['Administrator', 'Yes'], ['PowerShell', '5.1 · FullLanguage'], ['Execution policy', 'Process Bypass'], ['Defender', 'Real-time on'], ['Smart App Control', 'Evaluation'], ['Code signature', 'Valid · Elemental Enterprise'], ['Edition', internal ? 'Internal' : 'Public'], ['Started by', 'traceCORE.exe (signed launcher)'], ['Tool drive', 'E:\\ · exFAT · 212 GB free']].map(function (e) { return { k: e[0], v: e[1] }; });
 
     // ===== settings
-    var setTabs = [['components', 'Components'], ['general', 'General'], ['online', 'Online lookups'], ['itp', 'IT profiles'], ['licences', 'Licences']].map(function (t) { return { label: t[1], on: s.setTab === t[0], style: seg(s.setTab === t[0]), go: function () { self.setState({ setTab: t[0] }); } }; });
+    var setTabs = [['components', 'Components'], ['general', 'General'], ['online', 'Online lookups'], ['crypt', 'Case encryption'], ['itp', 'IT profiles'], ['licences', 'Licences']].map(function (t) { return { label: t[1], on: s.setTab === t[0], style: seg(s.setTab === t[0]), go: function () { self.setState({ setTab: t[0] }); } }; });
     function compState(c) {
       if (c.group === 'get') {
         if (internal) { return { text: 'INCLUDED (INTERNAL)', kind: 'blue' }; }
@@ -5067,6 +5157,10 @@ class Component extends DCLogic {
     CMX.forEach(function (c) { if (cmSelKind === 'c' && c.id === cmSelId) { cmC = c; } c.matters.forEach(function (m) { if (cmSelKind === 'm' && m.id === cmSelId) { cmC = c; cmM = m; } m.cases.forEach(function (k) { if (cmSelKind === 'k' && k.id === cmSelId) { cmC = c; cmM = m; cmK = k; } }); }); });
     if (!cmC && CMX.length) { cmC = CMX[0]; cmSelKind = 'c'; }
     var cmEmpty = !CMX.length;
+    var crCaseOn = !!(s.appCases && s.appCases.CryptOn);
+    function crSize(n) { n = Number(n) || 0; return n >= 1e9 ? (Math.round(n / 1e8) / 10) + ' GB' : n >= 1e6 ? Math.round(n / 1e6) + ' MB' : Math.max(1, Math.round(n / 1e3)) + ' KB'; }
+    function crTreeSub(k) { var st = k.crypt && k.crypt.State; var runs = k.runs.length + ' run' + (k.runs.length === 1 ? '' : 's');
+      if (k.sealed) { return 'ENCRYPTED · ' + k.kind + ' · sealed'; } return (st ? 'ENCRYPTED · ' : (crCaseOn ? 'NOT ENCRYPTED · ' : '')) + k.kind + ' · ' + runs; }
     var cmTree = [], cmOI0 = (s.appCases && s.appCases.Open) || null;
     function tnode(key, depth, name, sub, icon) { var sel = s.cmSel === key || (cmSelKind === 'c' && cmC && key === 'c:' + cmC.id && !s.cmNew); var open = key === 'k:' + s.cmOpen;
       cmTree.push({ name: name, sub: sub, icon: ICONS[icon] || icon, iconColor: sel ? '#0a6cdb' : '#636366', sel: sel, pick: function () { self.setState({ cmSel: key, cmNew: '' }); },
@@ -5074,7 +5168,7 @@ class Component extends DCLogic {
         style: 'width: 100%; display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 4px 16px 4px ' + (16 + depth * 20) + 'px; border: 0; text-align: left; ' + (sel && !s.cmNew ? 'background: #e8f1fc; box-shadow: inset 3px 0 0 #0a6cdb;' : 'background: transparent;') }); }
     CMX.forEach(function (c) { tnode('c:' + c.id, 0, c.name, c.matters.length + ' matter' + (c.matters.length === 1 ? '' : 's'), 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 7a4 4 0 1 0 0 .01M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8');
       c.matters.forEach(function (m) { tnode('m:' + m.id, 1, m.name, (m.period || 'no period set') + ' · ' + m.cases.length + ' case' + (m.cases.length === 1 ? '' : 's'), 'cases');
-        m.cases.forEach(function (k) { tnode('k:' + k.id, 2, k.name, (k.id === s.cmOpen ? (cmOI0 && cmOI0.ReadOnly ? 'READ-ONLY' + (cmOI0.LockedBy && cmOI0.LockedBy.Computer ? ' · open on ' + cmOI0.LockedBy.Computer : '') + ' · ' : 'OPEN · ') : '') + k.kind + ' · ' + k.runs.length + ' run' + (k.runs.length === 1 ? '' : 's'), k.kind === 'Mailbox' || k.kind === 'Email' ? 'email' : 'offline'); }); }); });
+        m.cases.forEach(function (k) { tnode('k:' + k.id, 2, k.name, (k.id === s.cmOpen ? (cmOI0 && cmOI0.ReadOnly ? 'READ-ONLY' + (cmOI0.LockedBy && cmOI0.LockedBy.Computer ? ' · open on ' + cmOI0.LockedBy.Computer : '') + ' · ' : 'OPEN · ') : '') + crTreeSub(k), k.kind === 'Mailbox' || k.kind === 'Email' ? 'email' : 'offline'); }); }); });
     var nIn = cmM ? cmM.cases.filter(function (k) { return self.cmInOf(k); }).length : 0;
     var cmNewKind = s.cmNew || '';
     var lkP = s.lkPrompt || null, lkOther = !!(lkP && lkP.State === 'OtherComputer');
@@ -5083,8 +5177,53 @@ class Component extends DCLogic {
     var cmSCWarn = cmSCItems.filter(function (i) { return i.Kind === 'warn'; }).length, cmSCFixed = cmSCItems.filter(function (i) { return i.Kind === 'fixed'; }).length, cmSCProb = cmSCItems.filter(function (i) { return i.Kind === 'problem'; }).length;
     var cmSCFrom = (cmSC && cmSC.From) ? cmSC.From : {}, cmSCOther = !!cmSCFrom.Computer && cmSCFrom.Computer !== String((s.appCases && s.appCases.Computer) || '').toUpperCase();
     var lkWho = function (u) { return String(u || '').split(String.fromCharCode(92)).pop(); };
+    // 7.5 H2b-2: case encryption (case screen, unlock and encrypt dialogs, Settings > Case encryption)
+    var crK = cmSelKind === 'k' && !cmNewKind ? cmK : null, crKC = (crK && crK.crypt) || {}, crKOpen = !!(crK && crK.id === s.cmOpen);
+    var crProg = s.crProg && s.crProg.Busy ? s.crProg : null;
+    var crSt = s.appCrypt || {}, crPhase = s.crKey ? 'key' : (crSt.On ? 'on' : 'off');
+    var crPassOk = String(s.crPass || '').length >= 12 && (crSt.PassphraseSet || s.crPass === s.crPass2);
+    var crFinOk = !!s.crStored && String(s.crLast6 || '').trim().length === 6;
+    var ulP = lkP && lkP.Kind === 'unlock' ? lkP : null, ulOk = String(s.ulPass || '').length > 0 && !s.ulBusy;
+    var ecP = s.ecPlan || null;
+    var rcSealed = []; (this.cmModel ? this.cmModel() : []).forEach(function (c) { c.matters.forEach(function (m) { m.cases.forEach(function (k) { if (k.sealed) { rcSealed.push({ id: k.id, name: c.name + ' › ' + m.name + ' › ' + k.name }); } }); }); });
+    var rcOk = !!s.rcCase && /^AGE-SECRET-KEY-1[0-9A-Za-z]+$/.test(String(s.rcKey || '').trim()) && !s.rcBusy;
+    var crVals = {
+      cmCaseBody: !!crK && !crK.sealed, cmSealedOn: !!(crK && crK.sealed),
+      cmCryptChipOn: !!crK && (!!crKC.State || crCaseOn), cmCryptChip: crKC.State ? 'ENCRYPTED' : 'NOT ENCRYPTED',
+      cmCryptChipStyle: 'font-size: 11px; font-weight: 600; padding: 2px 9px; border-radius: 999px; ' + (crKC.State ? 'background: #e8f1fc; color: #0a6cdb;' : 'background: #ececf0; color: #636366;'),
+      cmSealedFacts: crK && crK.sealed ? [{ k: 'Sealed', v: (crKC.Sealed || '').slice(0, 16) + ' · ' + (crKC.Files || 0) + ' files, ' + crSize(crKC.Bytes) + ', all encrypted' }, { k: 'Readable while sealed', v: 'Its name and kind (for this list). File names, sizes, runs, findings and the custody log are encrypted.' }, { k: 'To open it', v: 'Open this case and enter the drive passphrase. Lost it? Settings › Case encryption › Use the recovery key.' }] : [],
+      crBusyOn: !!crProg, crBusyHead: crProg ? (crProg.Action === 'seal' ? 'Sealing ' + (crProg.Case || 'the case') + '.' : 'Opening ' + (crProg.Case || 'the case') + '.') : '',
+      crBusyText: crProg ? ' ' + String(crProg.Text || '') + ' · ' + Math.round(crProg.Pct || 0) + '%' : '', crBusyBar: 'height: 6px; border-radius: 999px; background: #0a6cdb; width: ' + (crProg ? Math.max(2, Math.min(100, crProg.Pct || 0)) : 0) + '%;',
+      cmEncOpenOn: crKOpen && !crProg && (crKC.State === 'open' || crKC.State === 'sealing'), cmEncCanSeal: !(cmOI && cmOI.ReadOnly && cmOI.LockedBy && cmOI.LockedBy.Computer),
+      cmEncOpenText: 'A plain working copy of this case is on the drive while it is open. Close the case to encrypt what changed and remove the plain copies.',
+      cmSealNow: function () { self.cmCloseCase(); },
+      cmLazyOn: crKOpen && !!(crKC.Lazy && [].concat(crKC.Lazy).length), cmLazy: [].concat(crKC.Lazy || []).map(function (z) { return { rel: z.Rel, size: crSize(z.Size), go: function () { self.crExpand(z.Rel); } }; }),
+      cmPlainOn: crCaseOn && !!crK && !crK.sealed && !crKC.State && !cmRo, cmEncryptAsk: function () { self.ecAsk(cmM, crK); },
+      ulOn: !!ulP, ulText: ulP ? 'This case is encrypted. The drive passphrase unlocks its key for this session; traceCORE forgets it when it closes.' : '',
+      ulFacts: ulP ? [{ k: 'To decrypt', v: (ulP.Files || 0) + ' files, ' + crSize(ulP.Bytes) }, { k: 'Large evidence', v: 'Files over ' + crSize(ulP.LazyFrom || 2000000000) + ' stay encrypted until a step needs them' }] : [],
+      ulPass: s.ulPass || '', ulSetPass: function (e) { self.setState({ ulPass: e.target.value, ulErr: '' }); }, ulErr: s.ulErr || '', ulOff: !ulOk,
+      ulPStyle: ulOk ? '%P%' : '%P% opacity: 0.4;', ulSStyle: ulOk ? '%S%' : '%S% opacity: 0.4;', ulGoLabel: s.ulBusy ? 'Decrypting…' : 'Unlock and open',
+      ulCancel: function () { if (!s.ulBusy) { self.setState({ lkPrompt: null, ulPass: '', ulErr: '' }); } }, ulGo: function () { if (ulOk) { self.crUnlock('write'); } }, ulRead: function () { if (ulOk) { self.crUnlock('readonly'); } },
+      ecOn: !!ecP, ecTitle: ecP ? 'Encrypt ' + ecP.Name : '', ecErr: s.ecErr || '', ecOff: !ecP || !ecP.Enough || !!s.ecBusy, ecPStyle: ecP && ecP.Enough && !s.ecBusy ? '%P%' : '%P% opacity: 0.4;',
+      ecFacts: ecP ? [{ k: 'Files', v: ecP.Files + ' files, ' + crSize(ecP.Bytes) + (ecP.Largest > 1e9 ? ' (largest ' + crSize(ecP.Largest) + ')' : '') }, { k: 'Time', v: 'about ' + Math.max(1, Math.round(ecP.Bytes / 3e7 / 60)) + ' minute' + (Math.round(ecP.Bytes / 3e7 / 60) > 1 ? 's' : '') + ' on this drive; the case is closed meanwhile' }, { k: 'Free space needed', v: crSize(ecP.NeedBytes) + ' while it runs (largest file twice)' + (ecP.FreeBytes ? ' · ' + crSize(ecP.FreeBytes) + ' free ' + (ecP.Enough ? '✓' : '– not enough') : '') }] : [],
+      ecCancel: function () { if (!s.ecBusy) { self.setState({ ecPlan: null, ecErr: '' }); } }, ecGo: function () { if (ecP && ecP.Enough && !s.ecBusy) { self.ecRun(); } },
+      stCrypt: s.setTab === 'crypt', crOff: crPhase === 'off', crKeyOn: crPhase === 'key', crOnOn: crPhase === 'on',
+      crChip: crPhase === 'on' ? 'ON' : 'NOT SET UP', crChipStyle: 'font-size: 11px; font-weight: 600; padding: 2px 9px; border-radius: 999px; ' + (crPhase === 'on' ? 'background: #e5f4e4; color: #14501c;' : 'background: #ececf0; color: #636366;'),
+      crPassFact: crSt.PassphraseSet ? 'The drive passphrase (the one for online lookup keys)' : 'A drive passphrase you choose now (12 characters or more)',
+      crPass: s.crPass || '', crSetPass: function (e) { self.setState({ crPass: e.target.value, crErr: '' }); }, crPass2: s.crPass2 || '', crSetPass2: function (e) { self.setState({ crPass2: e.target.value, crErr: '' }); },
+      crNeedPass2: !crSt.PassphraseSet, crPassAuto: crSt.PassphraseSet ? 'current-password' : 'new-password', crPassHint: crSt.PassphraseSet ? 'The drive passphrase' : '12 characters or more',
+      crErr: s.crErr || '', crSetupOff: !crPassOk || !!s.crBusy, crSetupStyle: crPassOk && !s.crBusy ? '%P%' : '%P% opacity: 0.4;', crSetup: function () { if (crPassOk) { self.crSetupRun(); } },
+      crKey: s.crKey || '', crPrint: function () { self.crPrint(); }, crSave: function () { self.crSaveKey(); }, crCopy: function () { self.crCopyKey(); },
+      crStored: !!s.crStored, crToggleStored: function () { self.setState({ crStored: !s.crStored }); }, crLast6: s.crLast6 || '', crSetLast6: function (e) { self.setState({ crLast6: e.target.value, crErr: '' }); },
+      crFinishOff: !crFinOk, crFinishStyle: crFinOk ? '%P%' : '%P% opacity: 0.4;', crFinish: function () { if (crFinOk) { self.crFinishRun(); } },
+      crFacts: [{ k: 'Turned on', v: (crSt.Confirmed || crSt.Created || '').slice(0, 16) || '–' }, { k: 'Unlocked with', v: 'The drive passphrase' }, { k: 'Recovery key', v: 'Shown once at setup; traceCORE keeps only its public half' }, { k: 'Large evidence', v: 'Files over ' + crSize(crSt.LazyFrom || 2000000000) + ' stay encrypted at opening until a step needs them' }],
+      rcCases: rcSealed, rcCase: s.rcCase || '', rcSetCase: function (e) { self.setState({ rcCase: e.target.value, rcErr: '' }); }, rcKey: s.rcKey || '', rcSetKey: function (e) { self.setState({ rcKey: e.target.value, rcErr: '' }); },
+      rcErr: s.rcErr || '', rcOff: !rcOk, rcStyle: rcOk ? '%P%' : '%P% opacity: 0.4;', rcGo: function () { if (rcOk) { self.crRecoverRun(); } }
+    };
+    if (crK && crK.sealed) { crVals.cmSub = 'Not open · sealed: ' + (crKC.Files || 0) + ' files, ' + crSize(crKC.Bytes) + ', all encrypted'; }
+    else if (crKOpen && crKC.State && !cmRo) { crVals.cmSub = 'Open now – new runs and email checks are saved here · encrypted at rest'; }
     var lkVals = {
-      lkOn: !!lkP, lkIsOther: lkOther, lkComputer: lkP ? lkP.Computer : '',
+      lkOn: !!lkP && lkP.Kind !== 'unlock', lkIsOther: lkOther, lkComputer: lkP ? lkP.Computer : '',
       lkTitle: lkOther ? 'This case is open on another computer' : 'Open in another traceCORE window',
       lkText: !lkP ? '' : (lkOther ? 'traceCORE on ' + lkP.Computer + ' opened it and has not closed it. Either it is still open there, or the drive was removed without closing the case.' : 'This case is already open in another traceCORE window on this computer (since ' + String(lkP.Opened || '').slice(11, 16) + '). Only one window can change a case. Switch to that window, or open it here read-only.'),
       lkFacts: lkP ? [{ k: 'Computer ' + String.fromCharCode(183) + ' user', v: lkP.Computer + ' ' + String.fromCharCode(183) + ' ' + lkWho(lkP.User) }, { k: 'Opened', v: (lkP.Opened || '?') + ' (its clock)' }, { k: 'Last sign of life', v: String(lkP.Heartbeat || '?').slice(11, 16) + ' (its clock; it updates this every minute while open)' }] : [],
@@ -5938,7 +6077,7 @@ class Component extends DCLogic {
     var ws = s.screen === 'library' || s.screen === 'email' || s.screen === 'upd' || s.screen === 'cases' || s.screen === 'findings' || s.screen === 'remote' || s.screen === 'persist' || s.screen === 'timeline' || s.screen === 'coverage' || s.screen === 'compromise' || s.screen === 'import' || s.screen === 'm365' || (s.screen === 'settings' && (s.setTab === 'online' || s.setTab === 'itp')) || s.screen === 'itwiz';
     var shellVals = { mainWs: ws ? 'yes' : 'no', mainStyle: 'flex: 1; min-width: 0; min-height: 0; box-sizing: border-box; display: flex; flex-direction: column; ' + (ws ? 'overflow: hidden; padding: 0; gap: 0;' : 'overflow-y: auto; padding: 28px 32px; gap: 24px;'),
       setRootStyle: (s.setTab === 'online' || s.setTab === 'itp') ? 'flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 16px; padding: 24px 28px; box-sizing: border-box;' : 'display: flex; flex-direction: column; gap: 20px;' };
-    return Object.assign(exVals, clVals, xpVals, alVals, eVals, fVals, olVals, shellVals, uVals, drvVals, lkVals, cmVals, fdVals, itVals, raVals, peVals, tlVals, cvVals, cxVals, imVals, m3Vals, {
+    return Object.assign(exVals, clVals, xpVals, alVals, eVals, fVals, olVals, shellVals, uVals, drvVals, lkVals, cmVals, crVals, fdVals, itVals, raVals, peVals, tlVals, cvVals, cxVals, imVals, m3Vals, {
       internal: internal, windowTitle: titles[s.screen] + (internal ? ' - Internal edition' : ''),
       toast: s.toast, closeToast: function () { self.setState({ toast: '' }); },
       navMain: navMain, navMore: navMore,
@@ -5953,7 +6092,7 @@ class Component extends DCLogic {
       repIntro: 'Everything is saved in the Reports and Cases folders on this drive. 7.2 opens the folder in File Explorer; this is a proposed in-app list.',
       homeSub: 'WORKSTATION-01 · everything runs from this drive; results are saved in its Reports folder', homeSigned: 'Signed by Elemental Enterprise · 58 files verified', driveFree: '112 GB of 128 GB', driveBar: 'width: 12%; height: 6px; border-radius: 999px; background: #0a6cdb;',
       fKitText: 'Forensic toolkit found in tools\\Forensic-Bundle. Its files are integrity-checked at the start of every run.', fFreeText: 'Free space on this drive: 112 GB · Administrator rights: yes.',
-      tiles: tiles, recent: recent, versionText: internal ? '7.3 · internal edition' : '7.3 · public edition',
+      tiles: tiles, recent: recent, versionShort: '7.5', versionText: internal ? '7.5 · internal edition' : '7.5 · public edition',
       sysShort: internal ? 'Included (internal)' : (s.linked.sysinternals ? 'Linked · 8 of 8' : 'Not linked'),
 
       // health
