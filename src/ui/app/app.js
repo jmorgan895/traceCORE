@@ -168,7 +168,7 @@
       if (screen === 'settings') { this.loadComponents(); this.loadSettings(); this.loadKeys(); }
       if (screen === 'email') { this.loadEmailList(); this.checkNet(); if (!extra || !extra.eQuick) { this.setState({ eQuick: false }); } }
       if (screen === 'cases') { this.loadCases(); }
-      if (screen === 'upd') { this.loadUpd(); this.loadGh(); }
+      if (screen === 'upd') { this.loadUpd(); this.loadGh(); this.drvLoad(false); }
       if (screen === 'reports' || screen === 'home') { var me = this; call('reports').then(function (r) { me.setState({ appReports: r.Items || [] }); }).catch(function () {}); }
     }
     // ----- settings: components (7.2.2) and general
@@ -1053,6 +1053,26 @@
       this.setState({ xpBusy: true });
       return call(cmd, Object.assign({ Matter: c.Matter, Case: c.Case }, a || {})).then(function (r) { self.setState({ xpData: r, xpBusy: false }); return r; }, function (e) { self.setState({ xpBusy: false }); self.say(e.message); });
     }
+    // ----- 7.5 H1b: this drive (copy to a drive, earlier versions, prepare a new drive)
+    drvNorm(d) { if (!d) { return d; } d.Platforms = list(d.Platforms); d.Versions = list(d.Versions); d.Targets = list(d.Targets).map(function (t) { t.Copy = list(t.Copy).map(function (c) { c.Info = null; return c; }); t.Parts = list(t.Parts); return t; }); if (d.Zip) { d.Zip.Platforms = list(d.Zip.Platforms); } return d; }
+    drvLoad(again) { var self = this; call('driveSetup').then(function (d) { d = self.drvNorm(d); var st = { drvSetup: d }; if (d.RunningJob && !self.state.drvJob) { st.drvJob = { kind: 'copy', id: d.RunningJob, prog: null }; } self.setState(st); if (st.drvJob) { self.drvPoll(); } if (again) { self.say('Looked again: ' + list(d.Targets).length + ' USB drive' + (list(d.Targets).length === 1 ? '' : 's') + '.'); } if (self.state.dcMount) { self.drvReplan(); } }, function (e) { self.say(e.message); }); }
+    drvFrom(k) { this.setState({ dcFrom: k, dcPlan: null }); this.drvReplan(); }
+    drvChooseZip() { var self = this; call('pickFile', { Filter: 'traceCORE release (*.zip)|*.zip', Start: 'last' }).then(function (p) { if (!p) { return; } self.say('Checking the release ZIP against its signed manifest…');
+      return call('driveZip', { Path: p }).then(function (z) { z.Platforms = list(z.Platforms); var d = Object.assign({}, self.state.drvSetup || {}); d.Zip = z; self.setState({ drvSetup: d, dcFrom: 'zip', dcPlan: null }); self.say('Release ZIP ' + z.Version + ' ' + z.Edition + ': signed manifest valid.'); self.drvReplan(); }); }).catch(function (e) { self.say(e.message); }); }
+    drvPick(m) { this.setState({ dcMount: m, dcPlan: null }); this.drvReplan(m); }
+    drvPlats() { var s = this.state, d = s.drvSetup || {}, src = (s.dcFrom === 'zip' && d.Zip) ? list(d.Zip.Platforms) : list(d.Platforms), pick = s.dcPlats || {}; return src.map(function (p) { return p.Id; }).filter(function (id) { return id === 'windows-x64' || pick[id] !== false; }); }
+    drvReplan(m) { var self = this, mount = m || this.state.dcMount; if (!mount) { return; } var from = (this.state.dcFrom === 'zip' && (this.state.drvSetup || {}).Zip) ? 'zip' : 'drive';
+      call('drivePlan', { Source: from, Mount: mount, Platforms: this.drvPlats() }).then(function (p) { if (self.state.dcMount === mount) { p.Mount = mount; p.Problems = list(p.Problems); p.Warnings = list(p.Warnings); p.Kept = list(p.Kept); self.setState({ dcPlan: p }); } }, function (e) { self.setState({ dcPlan: null }); self.say(e.message); }); }
+    drvCopy() { var self = this, s = this.state, from = (s.dcFrom === 'zip' && (s.drvSetup || {}).Zip) ? 'zip' : 'drive', lab = s.dcPlan && s.dcPlan.Identity ? s.dcPlan.Identity.Label : '';
+      this.setState({ dcBusy: true }); call('driveCopy', { Source: from, Mount: s.dcMount, Platforms: this.drvPlats() }).then(function (r) { self.setState({ dcBusy: false, drvJob: { kind: 'copy', id: r.Job, label: lab, prog: null } }); self.drvPoll(); }, function (e) { self.setState({ dcBusy: false }); self.say(e.message); }); }
+    drvPrepare(id, confirm) { var self = this; call('drivePrepare', { Disk: id, Confirm: confirm, Platforms: list((this.state.drvSetup || {}).Platforms).map(function (p) { return p.Id; }) }).then(function (r) { self.setState({ drvJob: { kind: 'prepare', id: r.Job, label: 'TRACECORE', prog: null } }); self.drvPoll(); }, function (e) { self.say(e.message); }); }
+    drvPoll() { var self = this; this.tick('drv', 800, function () { var j = self.state.drvJob; if (!j || !j.id) { return false; }
+      call('driveJob', { Job: j.id }).then(function (p) { var cur = self.state.drvJob; if (!cur || cur.id !== j.id) { return; } if (p) { p.Steps = list(p.Steps); if (p.Result) { p.Result.Changed = list(p.Result.Changed); } } self.setState({ drvJob: Object.assign({}, cur, { prog: p }) }); if (p && p.Done) { self.stop('drv'); self.drvLoad(false); } }, function () {}); return true; }); }
+    drvStop() { var j = this.state.drvJob, self = this; if (j && j.id) { call('driveJobStop', { Job: j.id }).then(function () { self.say('Stopping after the current file…'); }, function (e) { self.say(e.message); }); } }
+    drvEject() { var self = this, p = (this.state.drvJob || {}).prog, m = p && p.Result ? p.Result.Mount : ''; if (!m) { return; } call('driveEject', { Mount: m }).then(function (r) { self.say(r.Message); self.drvLoad(false); }, function (e) { self.say(e.message); }); }
+    drvGoBack(folder) { var self = this; call('driveRollback', { Folder: folder }).then(function (r) { self.say(r.Message); self.drvLoad(false); }, function (e) { self.say(e.message); }); }
+    drvCancelBack() { var self = this; call('driveRollbackCancel').then(function () { self.say('Going back cancelled. Nothing changed.'); self.drvLoad(false); }, function (e) { self.say(e.message); }); }
+    drvTidy(folders) { var self = this; call('driveTidy', { Folders: folders }).then(function (r) { self.say('Removed ' + r.Removed + ' older version' + (r.Removed === 1 ? '' : 's') + ', ' + r.Freed + ' freed.'); self.drvLoad(false); }, function (e) { self.say(e.message); }); }
     xpDoAllow(a) { var self = this; this.xpRun('expPolicy', a).then(function (r) { if (r) { self.setState({ xpAllow: null }); self.say(a.Allow ? 'Online lookups allowed for this case; recorded in the custody log.' : 'Online lookups stopped for this case; recorded in the custody log.'); } }); }
     xpDoPreview(p, v) { var self = this; call('expPreview', { Provider: p, Value: v }).then(function (r) { self.setState({ xpPrev: r, xpPass: '' }); }, function (e) { self.say(e.message); }); }
     xpDoLookup() {

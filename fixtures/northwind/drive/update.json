@@ -1,0 +1,18 @@
+{
+ "Kind": "traceCORE update manifest",
+ "Version": "7.5.0",
+ "Edition": "internal",
+ "KeyId": "test-drive",
+ "Published": "2026-11-29 12:00:00",
+ "Parts": [
+  {
+   "Id": "app",
+   "Kind": "App",
+   "Version": "7.5.0",
+   "File": "traceCORE-7.5.0-test.zip",
+   "Sha256": "f793c3133b2bb22fe061b67ee97f35688ddcf15744209ce13cf9e95b67159971",
+   "Size": 8390,
+   "Url": "https://example.invalid/traceCORE-7.5.0-test.zip"
+  }
+ ]
+}

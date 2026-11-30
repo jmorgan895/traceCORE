@@ -1,0 +1,21 @@
+{
+   "blockdevices": [
+      {"name":"loop0", "path":"/dev/loop0", "size":67108864, "type":"loop", "tran":null, "rm":false, "hotplug":false, "ro":true, "model":null, "serial":null, "fstype":"squashfs", "label":null, "mountpoint":"/snap/core/1", "fsavail":0},
+      {"name":"nvme0n1", "path":"/dev/nvme0n1", "size":512110190592, "type":"disk", "tran":"nvme", "rm":false, "hotplug":false, "ro":false, "model":"Example NVMe 512GB", "serial":"EXAMPLE-NVME-0001", "fstype":null, "label":null, "mountpoint":null, "fsavail":null,
+         "children": [
+            {"name":"nvme0n1p1", "path":"/dev/nvme0n1p1", "size":536870912, "type":"part", "tran":"nvme", "rm":false, "hotplug":false, "ro":false, "model":null, "serial":null, "fstype":"vfat", "label":null, "mountpoint":"/boot/efi", "fsavail":530000000},
+            {"name":"nvme0n1p2", "path":"/dev/nvme0n1p2", "size":511571247104, "type":"part", "tran":"nvme", "rm":false, "hotplug":false, "ro":false, "model":null, "serial":null, "fstype":"ext4", "label":null, "mountpoint":"/", "fsavail":300000000000}
+         ]
+      },
+      {"name":"sda", "path":"/dev/sda", "size":256060514304, "type":"disk", "tran":"usb", "rm":true, "hotplug":true, "ro":false, "model":"Extreme", "serial":"EXAMPLE0004F2A", "fstype":null, "label":null, "mountpoint":null, "fsavail":null,
+         "children": [
+            {"name":"sda1", "path":"/dev/sda1", "size":256059465728, "type":"part", "tran":null, "rm":true, "hotplug":true, "ro":false, "model":null, "serial":null, "fstype":"exfat", "label":"TRACECORE", "mountpoint":"/media/tech/TRACECORE", "fsavail":212000000000}
+         ]
+      },
+      {"name":"sdb", "path":"/dev/sdb", "size":"64023257088", "type":"disk", "tran":"usb", "rm":"1", "hotplug":"1", "ro":"0", "model":"DataTraveler", "serial":"EXAMPLE7781", "fstype":null, "label":null, "mountpoint":null, "fsavail":null,
+         "children": [
+            {"name":"sdb1", "path":"/dev/sdb1", "size":"64022208512", "type":"part", "rm":"1", "hotplug":"1", "ro":"0", "fstype":"vfat", "label":"KINGSTON", "mountpoint":"/media/tech/KINGSTON", "fsavail":"58000000000"}
+         ]
+      }
+   ]
+}

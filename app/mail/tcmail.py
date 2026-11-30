@@ -944,7 +944,8 @@ def main(argv):
     elif a.action == 'verify-manifest':
         import tctrust
         r = tctrust.check_manifest(open(a.inp, 'rb').read(), open(a.out, encoding='ascii', errors='replace').read(), a.report or os.path.join(os.path.dirname(HERE), 'addons', 'update-key.json'))
-        if r.get('Ok'): r = {'Ok': True, 'KeyId': r['KeyId'], 'Version': r['Manifest'].get('Version', ''), 'Parts': len(r['Manifest'].get('Parts', []))}
+        if r.get('Ok'): r = {'Ok': True, 'KeyId': r['KeyId'], 'Version': r['Manifest'].get('Version', ''), 'Edition': r['Manifest'].get('Edition', ''), 'Parts': len(r['Manifest'].get('Parts', [])),
+                              'PartList': [{'Id': x.get('Id'), 'Kind': x.get('Kind'), 'Version': x.get('Version'), 'File': x.get('File'), 'Sha256': x.get('Sha256'), 'Size': x.get('Size')} for x in r['Manifest'].get('Parts', [])]}
         sys.stdout.write(json.dumps(r))
     elif a.action == 'part-fetch':
         import tctrust

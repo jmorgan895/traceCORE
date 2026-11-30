@@ -10,6 +10,28 @@ release, which will be 7.5.0. The edition files stay at 7.3.0 until the 7.5.0 re
 - The interface can now also talk to a native window on macOS and Linux (a small transport addition; Windows is
   unchanged). This is groundwork: there is no macOS or Linux release yet.
 
+### 7.5 Phase H1b: copy to a drive, earlier versions, prepare a new drive
+
+- **Updates > This drive > Copy traceCORE to a drive** makes a new traceCORE drive or brings an older one up to
+  date, from this drive or from a downloaded release ZIP (only with the release's `update.json` and
+  `update.json.sig` beside it, signed with the key the drive trusts). Choose the platforms; Windows always goes.
+- **Nothing of the drive's own is touched:** Cases, Reports, `case\`, settings, saved keys and sign-ins and linked
+  tools stay as they are (checked before and after; settings and keys by SHA-256). This drive's settings and keys are
+  never copied to another drive. Editions are never mixed, and a newer drive is never downgraded.
+- **Safe against pulling the drive out:** files go to a holding folder, every file is read back and compared with
+  SHA-256, then the drive switches over with a journal. Until then it starts the version it had; the next copy
+  reuses what was checked or finishes the switch. The copy is logged in `Reports\_drive\copy-log.json` on that drive.
+- **Not offered:** this computer's system disk and internal disks, the drive traceCORE runs from, read-only drives
+  and drives holding an operating system (evidence). FAT32 drives are offered with the 4 GB file-size warning.
+- **Earlier versions:** the version a copy replaces is kept in `traceCORE\versions\`. Going back checks it against
+  its manifest (a changed one is not offered) and switches the moment traceCORE closes, then reopens it. Tidy up
+  removes older kept versions.
+- **Prepare a new drive (experimental):** erases one USB drive after its size and serial end are typed, makes one
+  exFAT partition named TRACECORE and copies traceCORE to it. Windows asks for administrator approval, a Mac for
+  your password (diskutil), Linux through pkexec (needs exfatprogs and sfdisk). The drive's identity is checked again
+  just before erasing.
+- **Command line:** `Drive-Copy.ps1 -To <drive> [-Platforms ...] [-Zip release.zip]` does the same without a window.
+
 ### 7.5 Phase H1: the universal drive
 
 - **One drive for Windows, Mac and Linux.** `build.py --universal` adds `Start traceCORE.app` (one launcher for Apple

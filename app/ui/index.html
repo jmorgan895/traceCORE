@@ -1770,6 +1770,116 @@
                 </sc-if>
                 <span style="font-size: 12px; line-height: 17px; color: #636366; max-width: 680px;">Lost a drive? Remove its access at github.com › Settings › Applications › traceCORE Internal, or remove the person from the repo to cut off all their drives.</span>
               </sc-if>
+              <sc-if value="{{uIsDrvCopy}}" hint-placeholder-val="{{ false }}">
+                <h2 style="margin: 0; font-size: 22px; line-height: 28px; font-weight: 700;">Copy traceCORE to a drive</h2>
+                <sc-if value="{{dcShowForm}}" hint-placeholder-val="{{ true }}">
+                <span style="font-size: 14px; line-height: 20px; color: #3c3c43; max-width: 720px;">Puts this traceCORE on another drive, or brings an older traceCORE drive up to date. Cases, Reports, case{{dcSep}} files, settings and saved keys already on that drive are never changed.</span>
+                <span style="font-size: 11px; font-weight: 600; letter-spacing: 0.04em; color: #636366;">COPY FROM</span>
+                <div role="tablist" aria-label="Copy from" style="display: flex; gap: 4px; background: #e3e3e8; border-radius: 999px; padding: 3px; align-self: flex-start;"><button role="tab" aria-selected="{{dcFromDriveOn}}" onClick="{{dcFromDrive}}" style="{{dcFromDriveStyle}}">{{dcFromDriveLabel}}</button><button role="tab" aria-selected="{{dcFromZipOn}}" onClick="{{dcFromZip}}" style="{{dcFromZipStyle}}">{{dcFromZipLabel}}</button></div>
+                <sc-if value="{{dcZipNote}}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; line-height: 17px; color: #636366; max-width: 720px;">{{dcZipNote}}</span></sc-if>
+                <span style="font-size: 11px; font-weight: 600; letter-spacing: 0.04em; color: #636366;">COPY TO</span>
+                <sc-if value="{{dcNoTargets}}" hint-placeholder-val="{{ false }}"><div style="padding: 12px 14px; border-radius: 12px; background: #f2f2f7; color: #3c3c43; font-size: 13px; max-width: 720px;">No USB drive found. Plug one in, then press Look again.</div></sc-if>
+                <sc-for list="{{dcTargets}}" as="dt" hint-placeholder-count="3">
+                  <button onClick="{{dt.pick}}" aria-pressed="{{dt.sel}}" disabled="{{dt.off}}" style="{{dt.style}}">
+                    <span style="{{dt.dot}}"></span>
+                    <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; text-align: left;">
+                      <span style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px;"><b style="font-weight: 600;">{{dt.title}}</b><sc-if value="{{dt.chip}}" hint-placeholder-val="{{ true }}"><span style="{{dt.chipStyle}}">{{dt.chip}}</span></sc-if></span>
+                      <span style="font-size: 12px; line-height: 17px; color: #636366;">{{dt.sub}}</span>
+                    </span>
+                  </button>
+                </sc-for>
+                <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px; max-width: 720px;"><span style="flex: 1 1 300px; font-size: 12px; line-height: 17px; color: #636366;">{{dcHidden}}</span><button onClick="{{dcRefresh}}" style="min-height: 44px; padding: 0 16px; border-radius: 999px; border: 0; background: transparent; color: #0a6cdb; font-weight: 600; min-height: 32px;">Look again</button></div>
+                <span style="font-size: 11px; font-weight: 600; letter-spacing: 0.04em; color: #636366;">PLATFORMS</span>
+                <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; max-width: 720px;">
+                  <sc-for list="{{dcPlats}}" as="dp" hint-placeholder-count="4">
+                    <label style="display: flex; gap: 8px; align-items: flex-start; padding: 10px 12px; border-radius: 12px; background: #f2f2f7; font-size: 13px; line-height: 18px;"><input type="checkbox" checked="{{dp.on}}" disabled="{{dp.always}}" onChange="{{dp.toggle}}" style="width: 18px; height: 18px; accent-color: #0a6cdb; flex: none; margin: 1px 0 0;"><span style="display: flex; flex-direction: column;"><span style="font-weight: 600;">{{dp.name}}</span><span style="font-size: 12px; color: #636366;">{{dp.sub}}</span></span></label>
+                  </sc-for>
+                </div>
+                <sc-if value="{{dcHasPlan}}" hint-placeholder-val="{{ true }}">
+                  <span style="font-size: 11px; font-weight: 600; letter-spacing: 0.04em; color: #636366;">BEFORE COPYING</span>
+                  <div style="flex: none; display: flex; flex-direction: column; border: 1px solid #e5e5ea; border-radius: 12px; overflow: hidden; max-width: 720px;">
+                    <sc-for list="{{dcFacts}}" as="df" hint-placeholder-count="5">
+                      <div style="display: grid; grid-template-columns: 170px 1fr; gap: 12px; padding: 9px 14px; border-bottom: 1px solid #f0f0f3; font-size: 13px; line-height: 18px;"><span style="color: #636366;">{{df.k}}</span><span style="overflow-wrap: anywhere;">{{df.v}}</span></div>
+                    </sc-for>
+                  </div>
+                  <sc-for list="{{dcWarnings}}" as="dw" hint-placeholder-count="1"><div style="padding: 12px 14px; border-radius: 12px; background: #fff4e0; color: #6b4200; font-size: 13px; line-height: 18px; max-width: 720px;">{{dw}}</div></sc-for>
+                  <sc-for list="{{dcProblems}}" as="dx" hint-placeholder-count="1"><div style="padding: 12px 14px; border-radius: 12px; background: #fbebeb; color: #7a1d15; font-size: 13px; line-height: 18px; max-width: 720px;">{{dx}}</div></sc-for>
+                </sc-if>
+                <div style="display: flex; flex-wrap: wrap; gap: 10px;"><button onClick="{{dcCopy}}" disabled="{{dcCopyOff}}" style="{{dcCopyStyle}}">{{dcCopyLabel}}</button></div>
+                </sc-if>
+                <sc-if value="{{dcShowJob}}" hint-placeholder-val="{{ false }}">
+                  <sc-if value="{{djRunning}}" hint-placeholder-val="{{ false }}"><div style="display: flex; align-items: center; gap: 14px; padding: 12px 14px; border-radius: 12px; background: #e8f1fc; color: #0858b3; font-size: 13px; max-width: 720px;"><span style="font-weight: 600;">{{djText}}</span><div style="flex: 1; height: 6px; border-radius: 999px; background: #c9dcf5;"><div style="width: {{djPct}}%; height: 6px; border-radius: 999px; background: #0a6cdb;"></div></div><span>{{djPct}}%</span></div></sc-if>
+                  <sc-if value="{{djOk}}" hint-placeholder-val="{{ false }}"><div style="padding: 12px 14px; border-radius: 12px; background: #e5f4e4; color: #14501c; font-size: 13px; line-height: 18px; max-width: 720px;"><b style="margin-right: 4px;">Done.</b>{{djDoneText}}</div></sc-if>
+                  <sc-if value="{{djErr}}" hint-placeholder-val="{{ false }}"><div style="padding: 12px 14px; border-radius: 12px; background: #fbebeb; color: #7a1d15; font-size: 13px; line-height: 18px; max-width: 720px;"><b style="margin-right: 4px;">Not finished.</b>{{djErr}}</div></sc-if>
+                  <div style="flex: none; display: flex; flex-direction: column; border: 1px solid #e5e5ea; border-radius: 12px; overflow: hidden; max-width: 720px;">
+                    <sc-for list="{{djSteps}}" as="js" hint-placeholder-count="5">
+                      <div style="display: flex; gap: 10px; padding: 9px 14px; border-bottom: 1px solid #f0f0f3; font-size: 13px; line-height: 18px;"><span style="{{js.dot}}">{{js.mark}}</span><span style="display: flex; flex-direction: column;"><span>{{js.name}}</span><span style="font-size: 12px; color: #636366;">{{js.detail}}</span></span></div>
+                    </sc-for>
+                  </div>
+                  <span style="font-size: 12px; line-height: 17px; color: #636366; max-width: 720px;">{{djNote}}</span>
+                  <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+                    <sc-if value="{{djRunning}}" hint-placeholder-val="{{ false }}"><button onClick="{{djStop}}" style="min-height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid #c6c6c8; background: #ffffff; font-weight: 600;">Stop</button></sc-if>
+                    <sc-if value="{{djOk}}" hint-placeholder-val="{{ false }}"><button onClick="{{djEject}}" style="min-height: 44px; padding: 0 22px; border-radius: 999px; border: 0; background: #0a6cdb; color: #ffffff; font-weight: 600;">{{djEjectLabel}}</button></sc-if>
+                    <sc-if value="{{djFinished}}" hint-placeholder-val="{{ false }}"><button onClick="{{djAgain}}" style="min-height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid #c6c6c8; background: #ffffff; font-weight: 600;">{{djAgainLabel}}</button></sc-if>
+                  </div>
+                </sc-if>
+              </sc-if>
+              <sc-if value="{{uIsDrvVer}}" hint-placeholder-val="{{ false }}">
+                <h2 style="margin: 0; font-size: 22px; line-height: 28px; font-weight: 700;">Earlier versions</h2>
+                <span style="font-size: 14px; line-height: 20px; color: #3c3c43; max-width: 720px;">If a release misbehaves, go back to the version before it. Only the program changes: cases, reports and settings stay, and every case already records which version made each run.</span>
+                <sc-if value="{{dvPending}}" hint-placeholder-val="{{ false }}"><div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 12px; background: #e8f1fc; color: #0b3d75; font-size: 13px; line-height: 18px; max-width: 720px;"><span style="flex: 1 1 300px;">{{dvPending}}</span><button onClick="{{dvCancel}}" style="min-height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid #c6c6c8; background: #ffffff; font-weight: 600; min-height: 34px;">Cancel</button></div></sc-if>
+                <div style="display: grid; grid-template-columns: 110px 150px minmax(0, 1fr) 160px; font-size: 13px; max-width: 760px;">
+                  <span style="padding: 8px 10px 8px 0; font-size: 11px; font-weight: 600; letter-spacing: 0.04em; color: #636366; border-bottom: 1px solid #e5e5ea;">VERSION</span><span style="padding: 8px 10px 8px 0; font-size: 11px; font-weight: 600; letter-spacing: 0.04em; color: #636366; border-bottom: 1px solid #e5e5ea;">KEPT</span><span style="padding: 8px 10px 8px 0; font-size: 11px; font-weight: 600; letter-spacing: 0.04em; color: #636366; border-bottom: 1px solid #e5e5ea;">CHECK</span><span style="border-bottom: 1px solid #e5e5ea;"></span>
+                  <sc-for list="{{dvRows}}" as="dv" hint-placeholder-count="3">
+                    <span style="{{dv.verStyle}}">{{dv.ver}}</span><span style="padding: 9px 10px 9px 0; border-bottom: 1px solid #f0f0f3;">{{dv.kept}}</span><span style="padding: 9px 10px 9px 0; border-bottom: 1px solid #f0f0f3;">{{dv.check}}</span>
+                    <span style="padding: 4px 0; border-bottom: 1px solid #f0f0f3; display: flex; align-items: center;"><sc-if value="{{dv.canGo}}" hint-placeholder-val="{{ false }}"><button onClick="{{dv.go}}" style="min-height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid #c6c6c8; background: #ffffff; font-weight: 600; min-height: 34px; padding: 0 14px;">Go back to {{dv.ver}}</button></sc-if><sc-if value="{{dv.bad}}" hint-placeholder-val="{{ false }}"><span style="font-size: 11px; font-weight: 600; padding: 2px 9px; border-radius: 999px; background: #fbebeb; color: #a1261c;">DAMAGED</span></sc-if></span>
+                  </sc-for>
+                </div>
+                <sc-if value="{{dvNone}}" hint-placeholder-val="{{ false }}"><span style="font-size: 13px; color: #3c3c43;">No earlier versions on this drive yet. Copy traceCORE to a drive keeps the version it replaces.</span></sc-if>
+                <div style="padding: 12px 14px; border-radius: 12px; background: #fff4e0; color: #6b4200; font-size: 13px; line-height: 18px; max-width: 720px;">An earlier version does not know about what came after it. Cases and reports made with a newer version stay on the drive, but it may not show their newer parts (for example Mac and Linux collections, Exposure or cloud imports before 7.5).</div>
+                <span style="font-size: 12px; line-height: 17px; color: #636366; max-width: 720px;">Going back needs traceCORE closed: it switches the moment you close it, then opens again. Kept versions stay until you choose Tidy up, which keeps the newest one.</span>
+                <sc-if value="{{dvCanTidy}}" hint-placeholder-val="{{ false }}"><div style="display: flex; gap: 10px;"><button onClick="{{dvTidy}}" style="min-height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid #c6c6c8; background: #ffffff; font-weight: 600;">{{dvTidyLabel}}</button></div></sc-if>
+              </sc-if>
+              <sc-if value="{{uIsDrvPrep}}" hint-placeholder-val="{{ false }}">
+                <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;"><h2 style="margin: 0; font-size: 22px; line-height: 28px; font-weight: 700;">Prepare a new drive</h2><span style="font-size: 11px; font-weight: 600; padding: 2px 9px; border-radius: 999px; background: #fff4e0; color: #7a4b00;">EXPERIMENTAL</span></div>
+                <sc-if value="{{dpShowForm}}" hint-placeholder-val="{{ true }}">
+                <span style="font-size: 14px; line-height: 20px; color: #3c3c43; max-width: 720px;">Erases one USB drive you choose, makes a single exFAT partition named TRACECORE, then copies traceCORE to it (every platform this drive has). Use this for a new drive, not one you already use.</span>
+                <span style="font-size: 11px; font-weight: 600; letter-spacing: 0.04em; color: #636366;">DRIVE TO ERASE</span>
+                <sc-if value="{{dpNoDisks}}" hint-placeholder-val="{{ false }}"><div style="padding: 12px 14px; border-radius: 12px; background: #f2f2f7; color: #3c3c43; font-size: 13px; max-width: 720px;">No USB drive found. Plug one in, then press Look again.</div></sc-if>
+                <sc-for list="{{dpDisks}}" as="dd" hint-placeholder-count="2">
+                  <button onClick="{{dd.pick}}" aria-pressed="{{dd.sel}}" disabled="{{dd.off}}" style="{{dd.style}}">
+                    <span style="{{dd.dot}}"></span>
+                    <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; text-align: left;">
+                      <span style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px;"><b style="font-weight: 600;">{{dd.title}}</b><sc-if value="{{dd.off}}" hint-placeholder-val="{{ false }}"><span style="font-size: 11px; font-weight: 600; padding: 2px 9px; border-radius: 999px; background: #ececf0; color: #636366;">NOT OFFERED</span></sc-if></span>
+                      <span style="font-size: 12px; line-height: 17px; color: #636366;">{{dd.sub}}</span>
+                    </span>
+                  </button>
+                </sc-for>
+                <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px; max-width: 720px;"><span style="flex: 1 1 300px; font-size: 12px; line-height: 17px; color: #636366;">Never offered: system disks, internal disks, the drive traceCORE is running from, drives in use as evidence, and anything that can't be identified as a single USB disk.</span><button onClick="{{dcRefresh}}" style="min-height: 44px; padding: 0 16px; border-radius: 999px; border: 0; background: transparent; color: #0a6cdb; font-weight: 600; min-height: 32px;">Look again</button></div>
+                <sc-if value="{{dpHasSel}}" hint-placeholder-val="{{ true }}">
+                  <div style="padding: 12px 14px; border-radius: 12px; background: #fbebeb; color: #7a1d15; font-size: 13px; line-height: 18px; max-width: 720px;"><b>Everything on {{dpSelName}} will be lost</b>{{dpSelParts}}. Copy off anything you need first. This can't be undone.</div>
+                  <label style="display: flex; flex-direction: column; gap: 6px; font-size: 11px; font-weight: 600; letter-spacing: 0.04em; color: #636366;">TYPE THE DRIVE'S SIZE AND SERIAL END TO CONFIRM: {{dpConfirmWant}}<input type="text" value="{{dpConfirm}}" onInput="{{dpOnConfirm}}" autocomplete="off" spellcheck="false" style="min-height: 44px; border-radius: 10px; border: 1px solid #c6c6c8; padding: 0 12px; background: #ffffff; box-sizing: border-box; width: 280px; font-size: 14px; letter-spacing: 0; color: #1c1c1e; font-weight: 400;"></label>
+                  <div style="display: flex; flex-wrap: wrap; gap: 10px;"><button onClick="{{dpErase}}" disabled="{{dpEraseOff}}" style="{{dpEraseStyle}}">Erase and prepare</button></div>
+                </sc-if>
+                <span style="font-size: 12px; line-height: 17px; color: #636366; max-width: 720px;">{{dpOsNote}}</span>
+                </sc-if>
+                <sc-if value="{{dpShowJob}}" hint-placeholder-val="{{ false }}">
+                  <sc-if value="{{djRunning}}" hint-placeholder-val="{{ false }}"><div style="display: flex; align-items: center; gap: 14px; padding: 12px 14px; border-radius: 12px; background: #e8f1fc; color: #0858b3; font-size: 13px; max-width: 720px;"><span style="font-weight: 600;">{{djText}}</span><div style="flex: 1; height: 6px; border-radius: 999px; background: #c9dcf5;"><div style="width: {{djPct}}%; height: 6px; border-radius: 999px; background: #0a6cdb;"></div></div><span>{{djPct}}%</span></div></sc-if>
+                  <sc-if value="{{djOk}}" hint-placeholder-val="{{ false }}"><div style="padding: 12px 14px; border-radius: 12px; background: #e5f4e4; color: #14501c; font-size: 13px; line-height: 18px; max-width: 720px;"><b style="margin-right: 4px;">Done.</b>{{djDoneText}}</div></sc-if>
+                  <sc-if value="{{djErr}}" hint-placeholder-val="{{ false }}"><div style="padding: 12px 14px; border-radius: 12px; background: #fbebeb; color: #7a1d15; font-size: 13px; line-height: 18px; max-width: 720px;"><b style="margin-right: 4px;">Not finished.</b>{{djErr}}</div></sc-if>
+                  <div style="flex: none; display: flex; flex-direction: column; border: 1px solid #e5e5ea; border-radius: 12px; overflow: hidden; max-width: 720px;">
+                    <sc-for list="{{djSteps}}" as="js" hint-placeholder-count="5">
+                      <div style="display: flex; gap: 10px; padding: 9px 14px; border-bottom: 1px solid #f0f0f3; font-size: 13px; line-height: 18px;"><span style="{{js.dot}}">{{js.mark}}</span><span style="display: flex; flex-direction: column;"><span>{{js.name}}</span><span style="font-size: 12px; color: #636366;">{{js.detail}}</span></span></div>
+                    </sc-for>
+                  </div>
+                  <span style="font-size: 12px; line-height: 17px; color: #636366; max-width: 720px;">{{djNote}}</span>
+                  <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+                    <sc-if value="{{djRunning}}" hint-placeholder-val="{{ false }}"><button onClick="{{djStop}}" style="min-height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid #c6c6c8; background: #ffffff; font-weight: 600;">Stop</button></sc-if>
+                    <sc-if value="{{djOk}}" hint-placeholder-val="{{ false }}"><button onClick="{{djEject}}" style="min-height: 44px; padding: 0 22px; border-radius: 999px; border: 0; background: #0a6cdb; color: #ffffff; font-weight: 600;">{{djEjectLabel}}</button></sc-if>
+                    <sc-if value="{{djFinished}}" hint-placeholder-val="{{ false }}"><button onClick="{{djAgain}}" style="min-height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid #c6c6c8; background: #ffffff; font-weight: 600;">{{djAgainLabel}}</button></sc-if>
+                  </div>
+                </sc-if>
+              </sc-if>
               <sc-if value="{{uIsPart}}" hint-placeholder-val="{{ true }}">
               <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
                 <h2 style="margin: 0; font-size: 22px; line-height: 28px; font-weight: 700;">{{udName}}</h2>

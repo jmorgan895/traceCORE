@@ -1,0 +1,5 @@
+{"Disks":[{"Number":0,"FriendlyName":"Example NVMe 512GB","SerialNumber":"EXAMPLE_NVME_0001.","Size":512110190592,"BusType":"NVMe","IsSystem":true,"IsBoot":true,"IsReadOnly":false},
+          {"Number":2,"FriendlyName":"SanDisk Extreme","SerialNumber":"  EXAMPLE0004F2A","Size":256060514304,"BusType":"USB","IsSystem":false,"IsBoot":false,"IsReadOnly":false},
+          {"Number":3,"FriendlyName":"Samsung T7","SerialNumber":"EXAMPLET7000","Size":1000204886016,"BusType":"USB","IsSystem":false,"IsBoot":false,"IsReadOnly":true}],
+ "Partitions":[{"DiskNumber":0,"PartitionNumber":3,"DriveLetter":"C","Size":511000000000},{"DiskNumber":2,"PartitionNumber":1,"DriveLetter":"F","Size":256059465728},{"DiskNumber":2,"PartitionNumber":2,"DriveLetter":"\u0000","Size":1048576},{"DiskNumber":3,"PartitionNumber":1,"DriveLetter":"D","Size":1000202788864}],
+ "Volumes":[{"DriveLetter":"C","FileSystem":"NTFS","FileSystemLabel":"Windows","SizeRemaining":200000000000},{"DriveLetter":"F","FileSystem":"exFAT","FileSystemLabel":"TRACECORE","SizeRemaining":212000000000},{"DriveLetter":"D","FileSystem":"NTFS","FileSystemLabel":"EVIDENCE-01","SizeRemaining":500000000000}]}

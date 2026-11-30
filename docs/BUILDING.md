@@ -121,6 +121,26 @@ agrees (or runs `--stage [DIR]`), copies this computer's program files to `~/.lo
 stay on the drive. `--clean-staging` removes only folders with its `.tracecore-staging` marker. Not tested on a real
 removable drive or a Mac yet: docs/7.5/LAB-RESULTS.md.
 
+## Copying to a drive, going back, preparing a drive (7.5)
+
+The Updates screen (This drive) does this; the same engine runs without a window:
+
+    pwsh traceCORE/Drive-Copy.ps1 -To F:\ [-Platforms windows-x64,macos-arm64,macos-x64,linux-x64] [-Zip release.zip]
+    powershell -File traceCORE\Drive-Copy.ps1 -To E:\            (Windows PowerShell 5.1)
+
+`-Zip` needs `update.json` and `update.json.sig` from the same release beside the ZIP. The release tool lists every
+program ZIP (universal and per platform) in the signed manifest: pass one `--asset edition=path` per ZIP, universal
+first. A copy writes only to `traceCORE/.staging` on the destination until every file has been read back, then
+switches with a journal; the replaced version goes to `traceCORE/versions/<version>/`. Cases, Reports, `case/`,
+`traceCORE/config`, `settings.json` and linked tools are never written. Logs: `Reports/_drive/copy-log.json`,
+`prepare-log.json` and `rollback-log.jsonl` on the drive concerned.
+
+Prepare a new drive (experimental) erases one removable disk: Windows Clear-Disk/Initialize-Disk/New-Partition/
+Format-Volume (administrator approval), macOS `diskutil eraseDisk ExFAT TRACECORE MBR`, Linux wipefs + sfdisk (or
+parted) + mkfs.exfat through pkexec, each after checking the disk's size and serial again. Disks of 2 TB and more get
+GPT. Never offered: system and internal disks, the running drive, read-only disks and disks holding an operating
+system.
+
 ## Changing the screens
 
 Edit `src/ui/Prototype.tpl.html` (all screens and their sample data) and `src/ui/app/app.js` (connects the screens to
