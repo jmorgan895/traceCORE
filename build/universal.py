@@ -318,6 +318,19 @@ def assemble(dist, version, edition, opts):
             comps.append({'Id': kind, 'Name': c['name'], 'Version': c['version'], 'Licence': c['licence'], 'Url': c['url'],
                           'Sha256': c['sha256'], 'Page': c.get('page', '')})
             used.setdefault(kind, {})[p] = c
+        ag = (opts.get('age') or {}).get(p)
+        if ag:
+            ad = os.path.join(pd, 'age')
+            os.makedirs(ad, exist_ok=True)
+            for n in ('age', 'age-keygen', 'LICENSE'):
+                shutil.copyfile(os.path.join(ag, n), os.path.join(ad, n))
+                if n != 'LICENSE':
+                    os.chmod(os.path.join(ad, n), 0o755)
+            import agebuild
+            comps.append(agebuild.component(p))
+        else:
+            notes.append('age not included: case encryption shows it as missing')
+            summary['Warnings'].append('%s: age not built' % p)
         tc = opts.get('tccollect', {}).get(p)
         if tc:
             shutil.copyfile(tc, os.path.join(pd, 'tccollect')); os.chmod(os.path.join(pd, 'tccollect'), 0o755)

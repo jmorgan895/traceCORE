@@ -122,6 +122,7 @@ def main():
     ap.add_argument('--pins', help=argparse.SUPPRESS)       # tests: another components.json
     ap.add_argument('--dist', help=argparse.SUPPRESS)       # tests: another output folder instead of dist/
     ap.add_argument('--no-exe', action='store_true', help='skip traceCORE.exe (no C# compiler here; not for releases)')
+    ap.add_argument('--no-age', action='store_true', help='skip age (case encryption then reports it missing; not for releases)')
     a = ap.parse_args()
 
     ed = json.load(open(os.path.join(ROOT, 'app', 'edition.json'), encoding='utf-8-sig'))
@@ -144,6 +145,16 @@ def main():
     if not a.no_exe:
         build_windows_exe(dist, app)
 
+    ages = {}
+    if not a.no_age:
+        import agebuild
+        plats = ['windows-x64'] + ((a.platforms.split(',') if a.platforms else ['macos-arm64', 'macos-x64', 'linux-x64']) if a.universal else [])
+        ages = agebuild.build(plats, os.path.join(ROOT, 'build', '.cache'), a.pins)
+        ad = os.path.join(app, 'bin', 'age')
+        os.makedirs(ad, exist_ok=True)
+        for n in ('age.exe', 'age-keygen.exe', 'LICENSE'):
+            shutil.copyfile(os.path.join(ages['windows-x64'], n), os.path.join(ad, n))
+
     if a.toolkit:
         tk = os.path.join(app, 'tools', 'Forensic-Bundle')
         shutil.copytree(a.toolkit, tk)
@@ -162,7 +173,7 @@ def main():
         tcc = {}
         if a.tccollect_linux_x64: tcc['linux-x64'] = a.tccollect_linux_x64
         if a.tccollect_macos: tcc['macos-arm64'] = tcc['macos-x64'] = a.tccollect_macos
-        uni = universal.assemble(dist, ver, ed.get('Edition', ''), {'pins': a.pins, 'host_out': a.host_out, 'tccollect': tcc, 'mac_launcher': a.mac_launcher,
+        uni = universal.assemble(dist, ver, ed.get('Edition', ''), {'pins': a.pins, 'host_out': a.host_out, 'tccollect': tcc, 'mac_launcher': a.mac_launcher, 'age': ages,
                                                                'platforms': tuple(x.strip() for x in a.platforms.split(',')) if a.platforms else None})
 
     # fingerprints of the app's own files; traceCORE.exe will not start if any of them changed

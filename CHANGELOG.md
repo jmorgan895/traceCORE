@@ -10,6 +10,21 @@ release, which will be 7.5.0. The edition files stay at 7.3.0 until the 7.5.0 re
 - The interface can now also talk to a native window on macOS and Linux (a small transport addition; Windows is
   unchanged). This is groundwork: there is no macOS or Linux release yet.
 
+### 7.5 Phase H2b-1: case encryption engine (age), built into the drive
+
+- **age** (age-encryption.org, BSD-3-Clause) is now on every drive: `traceCORE\bin\age\` on Windows and
+  `traceCORE/platform/<os>-<arch>/age/` on Mac and Linux. It is built from the pinned v1.3.2 source; every binary must
+  match its pinned SHA-256 (the build is reproducible), and it is listed in each platform manifest.
+- **The engine** (no screens yet; they come in H2b-2): a drive key behind the drive passphrase, a recovery key shown
+  once and confirmed by its last 6 characters, one key per case (made without the passphrase), sealing and opening a
+  case, re-encrypting only what changed, large evidence left sealed until a step needs it.
+- **Checked before anything is removed:** every encrypted copy is decrypted once and compared (SHA-256) before the
+  plain copy is overwritten and removed. A damaged sealed file stops opening and leaves no plain text behind (age
+  writes checked chunks as it goes, so traceCORE always decrypts to a temporary name).
+- **Recovery without traceCORE:** with the recovery key, the standard age tool decrypts any sealed file.
+- **CI:** age is built and checked in CI; the public repository also runs the encryption suite on Windows (Windows
+  PowerShell 5.1) and macOS.
+
 ### 7.5 Phase H2a: one writer per case, safe writes, checks after a pulled-out drive
 
 - **One traceCORE writes a case at a time.** Opening a case takes its writer lock (`case-writer.lock`: computer,

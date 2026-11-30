@@ -69,6 +69,38 @@
     "sha256": "df15fe60d3ff55bf9dcf25824b5572756bb8816ff93865a273d3301d7066a8b7",
     "member_root": "python"
    }
+  },
+  "age": {
+   "name": "age (case encryption)",
+   "tag": "v1.3.2",
+   "commit": "b74dce4cdbe35b5e5f66c06d9612b72f89028758",
+   "repo": "https://github.com/FiloSottile/age",
+   "toolchain": "go1.27.0",
+   "licence": "BSD-3-Clause",
+   "page": "https://age-encryption.org",
+   "about": "Built from the tag by build/agebuild.py (reproducible: -trimpath, CGO off, toolchain from age go.mod); each SHA-256 below was produced twice from separate checkouts on 30 Nov 2026 and matched. Change a pin only together with that check.",
+   "sha256": {
+    "windows-x64": {
+     "age": "bea7cb1d529714e9051eb6ee71ccc6737f1c6ed4fc81c2eb794dfcba9a1712ae",
+     "age-keygen": "5ef09b37325d6995d4f63e0c1ae3018aa85b9221d2a604a30c855cf4e1f6921a"
+    },
+    "macos-arm64": {
+     "age": "a7adad0184f595efaa55a7277c09b8e0d6b0f055cbff98e287dab7fbe65bc40b",
+     "age-keygen": "92cf85c0ea78b3feb8dd37db0e17a7e607393e63e068d1a5be09fcd579be394e"
+    },
+    "macos-x64": {
+     "age": "ab88ad2be49bc4fbd906e85223bb798fbc636e1ffb593c7060e3d3d803839825",
+     "age-keygen": "cf41571eaf739c35fb85ffa753878fc59ddf14ac8d0478462fcd0d3fef9b86ff"
+    },
+    "linux-x64": {
+     "age": "964f1c79ccb43dfd0001ab7089e0a2862c93c5b231781675b5a4722ff33748e4",
+     "age-keygen": "507ac92174d2b7963e321a94c1090845cdedc6d2ca6f52719cec119bf09e46a9"
+    },
+    "linux-arm64": {
+     "age": "8e4572d033996d3de225fdc3a5a00af6d2b62a6096079e9ab92f5914fdd28bf1",
+     "age-keygen": "bc5038e9c666580a4976f5df6422007cd47a75f7611b3f5eb948d90ff105ce69"
+    }
+   }
   }
  }
 }

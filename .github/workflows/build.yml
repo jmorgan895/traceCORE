@@ -26,6 +26,11 @@ jobs:
             for ($i = $start; $i -lt $bytes.Length; $i++) { if ($bytes[$i] -gt 127) { $bad++; Write-Host "::error file=$($_.FullName)::non-ASCII byte"; break } }
           }
           if ($bad) { exit 1 }
+      - name: Build age from its pinned source (7.5 H2b; every binary must match its pinned SHA-256)
+        shell: bash
+        run: |
+          python3 build/agebuild.py --out "$RUNNER_TEMP/age" --platforms linux-x64,windows-x64,macos-arm64
+          echo "TC_AGE=$RUNNER_TEMP/age/age-v1.3.2/linux-x64" >> "$GITHUB_ENV"
       - name: Run the test suites (made-up Northwind case)
         shell: pwsh
         run: |
@@ -39,6 +44,47 @@ jobs:
             if ($code -ne 0) { $failed += $t.Name; Write-Host "::error::$($t.Name) failed" } else { Write-Host "$($t.Name): passed" }
           }
           if ($failed) { exit 1 }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: age-bins
+          path: ${{ runner.temp }}/age/age-v1.3.2
+
+  age-windows:
+    # 7.5 H2b: case encryption through Windows PowerShell 5.1 on Windows (the age engine and the casecrypt suite)
+    needs: tests
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: age-bins
+          path: ${{ runner.temp }}/age
+      - name: Case encryption suite in Windows PowerShell 5.1
+        shell: powershell
+        run: |
+          $env:TC_AGE = Join-Path $env:RUNNER_TEMP 'age\windows-x64'
+          $PSVersionTable.PSVersion.ToString()
+          & powershell -NoProfile -ExecutionPolicy Bypass -File dev\tests\casecrypt.ps1 (Resolve-Path app) (Resolve-Path fixtures\northwind)
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+
+  age-macos:
+    # 7.5 H2b: case encryption on macOS (Apple silicon) with PowerShell 7
+    needs: tests
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: age-bins
+          path: ${{ runner.temp }}/age
+      - name: Case encryption suite on macOS
+        shell: pwsh
+        run: |
+          $env:TC_AGE = Join-Path $env:RUNNER_TEMP 'age/macos-arm64'
+          chmod +x (Join-Path $env:TC_AGE 'age') (Join-Path $env:TC_AGE 'age-keygen')
+          & (Join-Path $env:TC_AGE 'age') --version
+          & pwsh -NoProfile -File dev/tests/casecrypt.ps1 (Resolve-Path app) (Resolve-Path fixtures/northwind)
+          if ($LASTEXITCODE -ne 0) { exit 1 }
 
   native-window:
     # 7.5 Phase F/H1: builds the macOS and Linux window, assembles the universal drive and opens the Linux window

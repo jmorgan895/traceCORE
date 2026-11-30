@@ -69,7 +69,7 @@ ml = os.path.join(out, 'mac-launcher'); open(ml, 'w').write('stand-in'); os.chmo
 $fx=Join-Path $work 'fx';[void](New-Item -ItemType Directory -Path $fx)
 $r=Run $py @($mk,$fx,$py);Check ($r.Code -eq 0) ('made-up runtimes and window written'+$(if($r.Code){': '+$r.Err}else{''}))
 $build=Join-Path $repo 'build/build.py'
-$common=@('--universal','--no-exe','--host-out',(Join-Path $fx 'host'),'--tccollect-linux-x64',(Join-Path $fx 'tccollect'),'--mac-launcher',(Join-Path $fx 'mac-launcher'))
+$common=@('--universal','--no-exe','--no-age','--host-out',(Join-Path $fx 'host'),'--tccollect-linux-x64',(Join-Path $fx 'tccollect'),'--mac-launcher',(Join-Path $fx 'mac-launcher'))
 
 # what the builder refuses
 foreach($t in @(@('badhash','does not match its pinned SHA-256'),@('evil','unsafe path'),@('clash','clash on exFAT'))){
@@ -101,6 +101,7 @@ $sums=[IO.File]::ReadAllLines((Join-Path $pl 'linux-x64/SHA256SUMS'));$ex=[IO.Fi
 Check ($sums.Count -eq $names.Count -and $sums[0] -match '^[0-9a-f]{64}  \./' -and ($ex -contains 'pwsh/pwsh') -and ($ex -contains 'python/bin/python3') -and ($ex -contains 'traceCORE') -and ($ex -contains 'tccollect') -and -not ($ex -contains 'Modules/m.psd1')) 'SHA256SUMS for sha256sum/shasum, and the list of programs (exFAT keeps no permission bits)'
 $mm=Get-Content -Raw -LiteralPath (Join-Path $pl 'macos-arm64/MANIFEST.json') | ConvertFrom-Json
 Check (@($mm.Notes) -join ' ' -match 'tccollect not included') 'a platform without tccollect says so in its manifest'
+Check ((@($m.Notes) -join ' ' -match 'age not included') -and -not (Test-Path (Join-Path $pl 'linux-x64/age'))) 'built with --no-age: no age, and the manifest says case encryption will show it as missing'
 $pk=Get-Content -Raw -LiteralPath (Join-Path $drive 'traceCORE/PACKAGE-SHA256.json') | ConvertFrom-Json
 Check (@($pk.PSObject.Properties.Name | Where-Object {$_ -like 'platform/*'}).Count -eq 0 -and @($pk.PSObject.Properties.Name) -contains 'versions/components.json') 'traceCORE.exe''s file list leaves the platform folders to their own manifests'
 $vc=Get-Content -Raw -LiteralPath (Join-Path $drive 'traceCORE/versions/components.json') | ConvertFrom-Json

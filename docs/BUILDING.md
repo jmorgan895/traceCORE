@@ -141,6 +141,17 @@ parted) + mkfs.exfat through pkexec, each after checking the disk's size and ser
 GPT. Never offered: system and internal disks, the running drive, read-only disks and disks holding an operating
 system.
 
+## age (case encryption, 7.5)
+
+`build.py` builds age and age-keygen from the pinned tag (`build/agebuild.py`, pins in `build/components.json` "age"):
+the commit is checked, Go fetches the toolchain age's go.mod names, and each binary must match its pinned SHA-256
+(the build is reproducible with -trimpath and CGO off). Needs git and Go; `--no-age` skips it (encryption then reports
+age as missing; not for releases). The Windows copy goes to `traceCORE/bin/age/`, Mac and Linux copies to
+`traceCORE/platform/<p>/age/`. On the release Mac, sign the two Mac age binaries with the app bundles; the arm64 build
+already carries the ad-hoc signature Apple silicon needs.
+
+    python3 build/agebuild.py --out /tmp/age --platforms linux-x64     # just the binaries (tests: TC_AGE=/tmp/age/age-v1.3.2/linux-x64)
+
 ## Changing the screens
 
 Edit `src/ui/Prototype.tpl.html` (all screens and their sample data) and `src/ui/app/app.js` (connects the screens to
