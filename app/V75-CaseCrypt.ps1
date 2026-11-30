@@ -45,7 +45,14 @@ function Invoke-TcAge {
     param([string]$Tool,[string]$Arguments,[string]$Stdin=$null)
     $i=New-Object Diagnostics.ProcessStartInfo;$i.FileName=(Get-TcAgeExe $Tool);$i.Arguments=$Arguments;$i.UseShellExecute=$false;$i.CreateNoWindow=$true
     $i.RedirectStandardInput=$true;$i.RedirectStandardOutput=$true;$i.RedirectStandardError=$true
-    $p=[Diagnostics.Process]::Start($i)
+    # Windows PowerShell 5.1 (.NET Framework) writes the console input encoding's byte-order mark into standard input as
+    # the process starts; age then rejects the key. Start with a mark-free UTF-8 input encoding, then put it back.
+    $oldEnc=$null
+    if($PSVersionTable.PSVersion.Major -lt 6){
+        try{$cur=[Console]::InputEncoding;if($cur.GetPreamble().Length -gt 0){$oldEnc=$cur;[Console]::InputEncoding=(New-Object Text.UTF8Encoding $false)}}catch{$oldEnc=$null}
+        if($null -ne $Stdin){$pre=$(try{[Console]::InputEncoding.GetPreamble().Length}catch{0});if($pre -gt 0){throw 'Cannot pass the key to age safely here (the console input encoding adds a byte-order mark). Run traceCORE from its window.'}}
+    }
+    try{$p=[Diagnostics.Process]::Start($i)}finally{if($null -ne $oldEnc){try{[Console]::InputEncoding=$oldEnc}catch{}}}
     $eTask=$p.StandardError.ReadToEndAsync();$oTask=$p.StandardOutput.ReadToEndAsync()
     # bytes straight to the stream: Windows PowerShell 5.1's writer would put a UTF-8 byte-order mark before the key,
     # which age rejects (unknown identity type); closing the stream (not the writer) keeps the mark out at the end too
