@@ -42,7 +42,7 @@ Check ($r.State -eq 'done' -and $I.signins.Count -eq 9 -and $I.dir.Count -eq 2 -
 $rd=Join-Path (Join-Path $oc.CaseObj.Path 'm365') $r.Run;$aq=@(Read-TcAcquisitions $rd)
 Check ($aq.Count -eq 1 -and $aq[0].Kind -eq 'Microsoft 365 collection' -and -not [bool]$aq[0].ChangedThePc -and $aq[0].Method -like '*signed in as it-admin@northwind.example*nothing in the tenant was changed' -and $aq[0].Computer -like 'Northwind Shelters (northwind.example*' -and $aq[0].Range -eq '2026-10-19 to 2026-11-28') 'acquisition record: tenant, who signed in, permissions, range, nothing changed'
 $okh=@(@($aq[0].Files) | Where-Object {(Get-FileHash -LiteralPath (Join-Path $oc.CaseObj.Path $_.File) -Algorithm SHA256).Hash.ToLowerInvariant() -eq $_.Sha256}).Count
-Check (@($aq[0].Files).Count -eq 8 -and $okh -eq 8) ('every file is fingerprinted in the record ('+@($aq[0].Files).Count+')')
+Check (@($aq[0].Files).Count -eq 9 -and $okh -eq 9 -and @($aq[0].Files | Where-Object {$_.File -like '*provenance.json'}).Count -eq 1) ('every file is fingerprinted in the record ('+@($aq[0].Files).Count+')')
 [void](Get-UiM365Status $A);$cu=Read-TcCustody $oc.CaseObj.Path
 Check (@($cu.Entries | Where-Object {[string]$_.Action -eq 'Acquisition: Microsoft 365 collection'}).Count -eq 1 -and $cu.Ok) 'the collection is in the custody log once; chain intact'
 $leak=@(Get-ChildItem -LiteralPath $env:RAR_DATA -Recurse -File | Where-Object {$_.Length -lt 20MB -and ([IO.File]::ReadAllText($_.FullName) -match 'ACCESS-1|REFRESH-1|DEV-CODE-123')})
@@ -57,7 +57,25 @@ Check (@($recs | Where-Object {$_.Kind -eq 'App consent' -and $_.Action -eq 'Con
 Check (@($recs | Where-Object {$_.Kind -eq 'Sign-in method registered' -and $_.Action -like 'microsoftAuthenticator registered for sam@northwind.example: SM-A155F'}).Count -eq 1 -and @($recs | Where-Object {$_.Action -like '*Pixel 6a*' -or $_.Action -like '*YubiKey*'}).Count -eq 0) 'an authenticator added in the period is a record; older ones are outside the period'
 Check (@($recs | Where-Object {$_.Kind -eq 'Mailbox permission added' -and $_.Action -eq 'FullAccess on shared@northwind.example for sam@northwind.example'}).Count -eq 1) 'mailbox permission added'
 $pk=Invoke-UiTimelineExport $A;$ac=@(Import-Csv -LiteralPath (Join-Path $pk.Path 'acquisitions.csv'))
-Check (@($ac | Where-Object {$_.Kind -eq 'Microsoft 365 collection'}).Count -eq 8) 'evidence pack lists the collection''s files in acquisitions.csv'
+Check (@($ac | Where-Object {$_.Kind -eq 'Microsoft 365 collection'}).Count -eq 9) 'evidence pack lists the collection''s files in acquisitions.csv'
+# 7.5 G3: provenance of every answer, risky users and detections, Conditional Access, the beta sign-in log
+$pv=[IO.File]::ReadAllText((Join-Path $rd 'provenance.json')) | ConvertFrom-Json
+$ps=$pv.Items.signins
+Check ($ps.Pages -eq 2 -and @($ps.Requests | Where-Object {$_.RequestId -like '00000000-0000-4000-8000-*' -and $_.Sha256 -match '^[0-9a-f]{64}$' -and $_.Status -eq 200}).Count -eq 2 -and [IO.File]::ReadAllText((Join-Path $rd 'provenance.json')) -match '"Start": "2026-10-19T00:00:00Z"' -and $ps.ResponsesSha256 -match '^[0-9a-f]{64}$') 'provenance: each page with Microsoft''s request id, time, status and the SHA-256 of the raw answer, and the range asked'
+Check ([IO.File]::ReadAllText((Join-Path $rd 'provenance.json')) -notmatch 'ACCESS-1|Bearer' -and [string]$pv.Items.methods.RangeAsked -eq 'current state (no range)') 'provenance never holds the token; snapshots say they are current state'
+$env:RAR_ROOT=$root
+$c3=Invoke-UiM365Collect ([pscustomobject]@{Matter=$ms;Case=$oc.Case;Items=@('risk','ca','nisi');From='2026-10-19';To='2026-11-28'})
+$s3r=Wait-Run $A;$r3=@($s3r.Runs)[0];$I3=@{};foreach($x in @($r3.Items)){$I3[[string]$x.Id]=$x};$rd3=Join-Path (Join-Path $oc.CaseObj.Path 'm365') $r3.Run
+Check ($r3.State -eq 'done' -and $I3.risk.State -eq 'ok' -and $I3.risk.Count -eq 1 -and $I3.ca.Count -eq 1 -and $I3.ca.Note -like '*snapshot*' -and $I3.nisi.Count -eq 2 -and $I3.nisi.Note -like '*Graph beta*') 'risk detections in the range, Conditional Access (marked as a snapshot) and the beta sign-ins are collected'
+$rk=[IO.File]::ReadAllText((Join-Path $rd3 'risk.json')) | ConvertFrom-Json
+Check (@($rk.RiskyUsers).Count -eq 1 -and @($rk.Detections).Count -eq 1 -and [string]$rk.Detections[0].id -eq 'rd1' -and $rk.RangeFilteredBy -eq 'by Microsoft') 'risk detections are asked for the range (the September one is not read)'
+$bf=@((Invoke-RestMethod -Uri ('http://127.0.0.1:'+$srv['bec'].Port+'/beta-filters') -NoProxy) | ForEach-Object {$_})
+Check ($bf.Count -eq 3 -and @($bf | Where-Object {$_ -match "createdDateTime ge 2026-10-19T00:00:00Z and createdDateTime le 2026-11-28T23:59:59Z and signInEventTypes/any\(t: t eq '(nonInteractiveUser|servicePrincipal|managedIdentity)'\)"}).Count -eq 3) 'the beta sign-in log is asked for each kind with the date range'
+$env:RAR_ROOT=$app;[void](Invoke-UiTimelineBuild $A);$recs=@(Import-Csv -LiteralPath (Join-Path (Get-TcMatter $ms).Path 'records.csv') | Where-Object {$_.Computer -eq 'NORTHWIND.EXAMPLE'});$env:RAR_ROOT=$root
+Check (@($recs | Where-Object {$_.Kind -eq 'Cloud risk detection' -and $_.Action -eq 'Risk detected for sam@northwind.example: unfamiliarFeatures from Lagos, NG' -and $_.Address -eq '102.89.40.17'}).Count -eq 1) 'a risk detection is a timeline record with its user, type, place and address'
+Check (@($recs | Where-Object {$_.Kind -eq 'Cloud sign-in (non-interactive)' -and $_.Action -eq 'Token used by Mail Sync Pro for sam@northwind.example'}).Count -eq 1 -and @($recs | Where-Object {$_.Kind -eq 'App sign-in' -and $_.Action -eq 'Mail Sync Pro signed in as itself to Microsoft Graph' -and $_.Address -eq '203.0.113.77'}).Count -eq 1) 'non-interactive and app sign-ins are timeline records'
+Check (@($recs | Where-Object {$_.Kind -eq 'Conditional Access policy' -and $_.Action -eq 'Policy last changed: Require MFA for all users' -and $_.Start -eq '2026-11-03 04:25:00'}).Count -eq 1) 'a Conditional Access policy changed in the period is on the timeline (as it is now)'
+$gpv=[IO.File]::ReadAllText((Join-Path $rd3 'provenance.json')) | ConvertFrom-Json;Check (@($gpv.Items.nisi.Requests | Where-Object {$_.Url -like '*/beta/auditLogs/signIns*'}).Count -eq 3 -and [string]$gpv.GraphBeta -like '*/beta') 'provenance names the beta endpoint for those sign-ins'
 if($env:TC_DUMP){[IO.File]::WriteAllText((Join-Path $env:TC_DUMP 'm3-status.json'),(Get-UiM365Status $A).Json);[IO.File]::WriteAllText((Join-Path $env:TC_DUMP 'm3-tree.json'),(ConvertTo-Json -InputObject (Get-UiCasesTree) -Depth 12))}
 # another tenant is stopped
 $env:RAR_ROOT=$root
@@ -74,9 +92,10 @@ Check (-not $s3.SignedIn -and $err -like 'Sign in*first*') 'signing out forgets 
 [void](Invoke-UiCaseClose);[void](Invoke-UiCaseOpen ([pscustomobject]@{Matter=$ms;Case=$oc.Case}))
 Use-Mock 'nop1';[void](Invoke-UiM365Start $A);[void](Invoke-UiM365Poll $A);[void](Invoke-UiM365Poll $A)
 Start-Sleep -Seconds 1
-[void](Invoke-UiM365Collect ([pscustomobject]@{Matter=$ms;Case=$oc.Case;Items=@('signins','dir');From='2026-11-01';To='2026-11-05'}))
+[void](Invoke-UiM365Collect ([pscustomobject]@{Matter=$ms;Case=$oc.Case;Items=@('signins','dir','risk');From='2026-11-01';To='2026-11-05'}))
 $s4=Wait-Run $A;$r4=@($s4.Runs)[0];$I4=@{};foreach($x in @($r4.Items)){$I4[[string]$x.Id]=$x}
 Check ($I4.signins.State -eq 'gap' -and $I4.signins.Note -like 'needs Entra ID P1*' -and $I4.dir.State -eq 'ok' -and @(@(Read-TcAcquisitions (Join-Path (Join-Path $oc.CaseObj.Path 'm365') $r4.Run))[0].Notes | Where-Object {$_ -like 'Sign-ins: needs Entra ID P1*'}).Count -eq 1) 'no Entra ID P1: sign-ins recorded as a gap, the rest still collected'
+Check ($I4.risk.State -eq 'gap' -and $I4.risk.Note -like '*P1 or P2*') 'no licence for risk data: recorded as a gap that says what is needed'
 Use-Mock 'expired';[void](Invoke-UiM365Start $A);[void](Invoke-UiM365Poll $A);[void](Invoke-UiM365Poll $A)
 Start-Sleep -Seconds 1
 [void](Invoke-UiM365Collect ([pscustomobject]@{Matter=$ms;Case=$oc.Case;Items=@('signins','dir','methods');From='2026-11-01';To='2026-11-05'}))

@@ -9,7 +9,7 @@
 
 $script:TcM365=@{}
 $script:TcM365Proc=@{}
-$script:TcM365Items=[ordered]@{signins='Sign-ins';dir='Directory changes';ual='Audit log: mailboxes';methods='Sign-in methods';apps='App permissions'}
+$script:TcM365Items=[ordered]@{signins='Sign-ins';dir='Directory changes';ual='Audit log: mailboxes';methods='Sign-in methods';apps='App permissions';risk='Risky users and risk detections';ca='Conditional Access policies';nisi='Other sign-ins (non-interactive, apps)'}
 
 function Get-TcM3P {param($O,[string]$N,$D=$null) if($null -ne $O -and $O.PSObject.Properties[$N] -and $null -ne $O.$N){return $O.$N};return $D}
 function Get-TcM365Cfg {
@@ -167,6 +167,21 @@ function ConvertFrom-TcM365Run {
         $act=$(switch($kind){'Mailbox rule changed'{$op+' "'+[string]$pa['Name']+'" on '+[string]$r.userPrincipalName}'Mailbox forwarding set'{'Forwarding set on '+[string]$pa['Identity']+' to '+(([string]$(if($pa.ContainsKey('ForwardingSmtpAddress')){$pa['ForwardingSmtpAddress']}else{$pa['ForwardingAddress']})) -replace '^(?i)smtp:','')}'Mailbox permission added'{[string]$pa['AccessRights']+' on '+[string]$pa['Identity']+' for '+$(if($pa.ContainsKey('User')){$pa['User']}else{$pa['Trustee']})}default{$op+' by '+[string]$r.userPrincipalName}})
         $det=(@($pa.Keys | Sort-Object | Where-Object {$_ -ne 'Name'} | ForEach-Object {$_+': '+$pa[$_]}) -join '; ')
         & $add (Get-TcM365Utc ([string]$r.createdDateTime)) $kind $act $det ('audit-log.json id '+[string]$r.id) ([string]$r.userPrincipalName) ([string](Get-TcM3P $r 'clientIp' ''))}
+    # 7.5 G3: risk detections, the sign-ins people do not see (non-interactive, apps), and Conditional Access changes
+    $rk=& $rd 'risk.json'
+    foreach($x in @(Get-TcM3P $rk 'Detections' @())){if($null -eq $x){continue};$loc=Get-TcM3P $x 'location' $null
+        $where=(@([string](Get-TcM3P $loc 'city' ''),[string](Get-TcM3P $loc 'countryOrRegion' '')) | Where-Object {$_}) -join ', '
+        & $add (Get-TcM365Utc ([string]$x.detectedDateTime)) 'Cloud risk detection' ('Risk detected for '+[string]$x.userPrincipalName+': '+[string](Get-TcM3P $x 'riskEventType' '')+$(if($where){' from '+$where}else{''})) ((@(('Level: '+[string](Get-TcM3P $x 'riskLevel' '')),('State: '+[string](Get-TcM3P $x 'riskState' '')),('Timing: '+[string](Get-TcM3P $x 'detectionTimingType' '')),('Source: '+[string](Get-TcM3P $x 'source' ''))) | Where-Object {$_ -notmatch ': $'}) -join '; ') ('risk.json detection '+[string]$x.id) ([string]$x.userPrincipalName) ([string](Get-TcM3P $x 'ipAddress' ''))}
+    $ot=& $rd 'signins-other.json'
+    foreach($x in @(Get-TcM3P $ot 'NonInteractive' @())){if($null -eq $x){continue};$ok=([int](Get-TcM3P (Get-TcM3P $x 'status' $null) 'errorCode' 0) -eq 0)
+        & $add (Get-TcM365Utc ([string]$x.createdDateTime)) $(if($ok){'Cloud sign-in (non-interactive)'}else{'Cloud sign-in failed (non-interactive)'}) ('Token used by '+[string](Get-TcM3P $x 'appDisplayName' '')+' for '+[string]$x.userPrincipalName) 'Non-interactive: an app signed in with a token it already had (Microsoft Graph beta)' ('signins-other.json non-interactive '+[string]$x.id) ([string]$x.userPrincipalName) ([string](Get-TcM3P $x 'ipAddress' ''))}
+    foreach($k in 'ServicePrincipal','ManagedIdentity'){foreach($x in @(Get-TcM3P $ot $k @())){if($null -eq $x){continue}
+        & $add (Get-TcM365Utc ([string]$x.createdDateTime)) 'App sign-in' ([string](Get-TcM3P $x 'servicePrincipalName' 'An app')+' signed in as itself'+$(if([string](Get-TcM3P $x 'resourceDisplayName' '')){' to '+[string]$x.resourceDisplayName}else{''})) ((@(('App id: '+[string](Get-TcM3P $x 'appId' '')),('Kind: '+$(if($k -eq 'ServicePrincipal'){'service principal'}else{'managed identity'})),'Microsoft Graph beta') | Where-Object {$_}) -join '; ') ('signins-other.json '+$k+' '+[string]$x.id) '' ([string](Get-TcM3P $x 'ipAddress' ''))}}
+    $ca=& $rd 'conditional-access.json'
+    foreach($x in @(Get-TcM3P $ca 'Policies' @())){if($null -eq $x){continue}
+        $md=[string](Get-TcM3P $x 'modifiedDateTime' '');$cd2=[string](Get-TcM3P $x 'createdDateTime' '')
+        if($cd2){& $add (Get-TcM365Utc $cd2) 'Conditional Access policy' ('Policy created: '+[string]$x.displayName) ('State now: '+[string](Get-TcM3P $x 'state' '')) ('conditional-access.json policy '+[string]$x.id+' created') '' ''}
+        if($md -and $md -ne $cd2){& $add (Get-TcM365Utc $md) 'Conditional Access policy' ('Policy last changed: '+[string]$x.displayName) ('State now: '+[string](Get-TcM3P $x 'state' '')+'; the policy file shows it as it is now, not what changed (see Directory changes for the change itself)') ('conditional-access.json policy '+[string]$x.id+' modified') '' ''}}
     $am=& $rd 'auth-methods.json'
     foreach($u in @(Get-TcM3P $am 'Users' @())){foreach($x in @(Get-TcM3P $u 'Methods' @())){$cd=[string](Get-TcM3P $x 'createdDateTime' '');if(-not $cd){continue}
         $ty=([string](Get-TcM3P $x '@odata.type' '')) -replace '^#microsoft\.graph\.','' -replace 'AuthenticationMethod$',''
@@ -195,7 +210,7 @@ function Get-TcM365Data {
     # wins), sign-in methods and app permissions from the newest run that collected them, and what each item covered.
     param($C)
     $si=[ordered]@{};$da=[ordered]@{};$ua=[ordered]@{};$am=$null;$ap=$null;$amRun='';$apRun='';$tn=$null
-    $cov=@{signins=@();dir=@();ual=@();methods=@();apps=@()};$gaps=New-Object 'System.Collections.Generic.List[string]';$runs=New-Object 'System.Collections.Generic.List[string]'
+    $cov=@{signins=@();dir=@();ual=@();methods=@();apps=@();risk=@();ca=@();nisi=@()};$gaps=New-Object 'System.Collections.Generic.List[string]';$runs=New-Object 'System.Collections.Generic.List[string]'
     foreach($d in @(Get-TcM365Runs $C | Sort-Object Name)){
         $p=Read-TcM365Json $d.FullName 'progress.json';$rq=Read-TcM365Json $d.FullName 'request.json'
         if($null -eq $p -or @('done','stopped','failed') -notcontains [string](Get-TcM3P $p 'State' '')){continue}

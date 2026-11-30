@@ -10,6 +10,20 @@ release, which will be 7.5.0. The edition files stay at 7.3.0 until the 7.5.0 re
 - The interface can now also talk to a native window on macOS and Linux (a small transport addition; Windows is
   unchanged). This is groundwork: there is no macOS or Linux release yet.
 
+### 7.5 Phase G3: Microsoft 365 gaps (read only)
+
+- **Three more things to collect from a Microsoft 365 tenant:** risky users and Microsoft's risk detections for the
+  range; Conditional Access policies and named locations (a snapshot of how they are now); and the sign-ins people do
+  not see: non-interactive token use, service principals and managed identities (Microsoft Graph beta, labelled as
+  such).
+- On the case timeline: Cloud risk detection, Cloud sign-in (non-interactive), App sign-in, and Conditional Access
+  policy created or last changed.
+- **Provenance for every answer** (`provenance.json`): the address asked, time, HTTP status, Microsoft's request id
+  and a SHA-256 of the raw answer, with the range asked or "current state". Fingerprinted with the collection.
+- Missing licences or roles (Entra ID P1/P2, Security Reader) are recorded as gaps that say what is needed.
+- The Reader app needs three more read-only permissions (IdentityRiskyUser.Read.All, IdentityRiskEvent.Read.All,
+  Policy.Read.All); see docs/M365.md. Nothing in the tenant is changed.
+
 ### 7.5 Phase G2: Exposure screen in a case
 
 - **New Exposure button on every case** (all platforms). It opens offline checks first: breached sites at a domain

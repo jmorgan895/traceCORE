@@ -981,7 +981,7 @@
       var when = function (w) { if (!w) { return ''; } var d = new Date(w.replace(' ', 'T') + 'Z'); var h = d.getHours(); return d.getDate() + ' ' + M[d.getMonth()] + ' ' + d.getFullYear() + ' ' + (h % 12 || 12) + ':' + ('0' + d.getMinutes()).slice(-2) + ' ' + (h < 12 ? 'AM' : 'PM'); };
       var c = s.m3Case || {};
       if (!t) { return { caseName: c.k ? c.k.name || '' : '', scope: 'Reading this case…', who: '', tenant: '', code: s.m3Code, granted: '', items: S.items, runs: [], scopes: S.scopes }; }
-      var plain = { 'AuditLog.Read.All': 'sign-ins and directory changes', 'Directory.Read.All': 'users and apps', 'UserAuthenticationMethod.Read.All': 'sign-in methods', 'AuditLogsQuery-Exchange.Read.All': 'the mailbox audit log', 'AuditLogsQuery-Entra.Read.All': 'the Entra audit log', 'MailboxSettings.Read': 'your own mailbox rules' };
+      var plain = { 'AuditLog.Read.All': 'sign-ins and directory changes', 'Directory.Read.All': 'users and apps', 'UserAuthenticationMethod.Read.All': 'sign-in methods', 'AuditLogsQuery-Exchange.Read.All': 'the mailbox audit log', 'AuditLogsQuery-Entra.Read.All': 'the Entra audit log', 'IdentityRiskyUser.Read.All': 'risky users', 'IdentityRiskEvent.Read.All': 'risk detections', 'Policy.Read.All': 'Conditional Access policies', 'MailboxSettings.Read': 'your own mailbox rules' };
       var sc = (t.Scopes ? (Array.isArray(t.Scopes) ? t.Scopes : [t.Scopes]) : []).filter(function (x) { return plain[x]; });
       return { caseName: t.CaseName, scope: t.Domain + (t.PeriodStart ? ' · incident window ' + day(t.PeriodStart) + ' – ' + day(t.PeriodEnd) : '') + ' · read only: nothing in the tenant is changed',
         who: t.User, tenant: t.TenantId + ' (signed in for ' + t.Domain + ')', code: s.m3Code,
@@ -989,7 +989,7 @@
         items: S.items, scopes: S.scopes,
         runs: t.Runs.map(function (r) { var it = r.Items ? (Array.isArray(r.Items) ? r.Items : [r.Items]) : []; var going = r.State === 'running' || r.State === 'starting';
           var parts = it.map(function (x) { var st = x.State === 'ok' ? 'ok' : (x.State === 'running' ? 'run' : (x.State === 'waiting' && going ? 'run' : 'gap'));
-            return [st, x.Name, x.Note ? ' · ' + x.Note : '', x.State === 'ok' ? x.Count + (x.Id === 'methods' ? ' users' : x.Id === 'apps' ? ' consents' : ' records') : x.State === 'running' ? 'reading…' : x.State === 'waiting' ? (going ? 'waiting' : 'not tried') : 'not collected']; });
+            return [st, x.Name, x.Note ? ' · ' + x.Note : '', x.State === 'ok' ? x.Count + (x.Id === 'methods' ? ' users' : x.Id === 'apps' ? ' consents' : x.Id === 'risk' ? ' detections' : x.Id === 'ca' ? ' policies' : ' records') : x.State === 'running' ? 'reading…' : x.State === 'waiting' ? (going ? 'waiting' : 'not tried') : 'not collected']; });
           if (r.Message) { parts.unshift(['gap', r.State === 'stopped' ? 'Stopped' : 'Failed', ' · ' + r.Message, '']); }
           return { title: (going ? 'Collecting… started ' : 'Collected ') + when(r.Started) + (r.Examiner ? ' by ' + r.Examiner : ''), sub: day(r.From) + ' – ' + day(r.To) + (r.Acquisition ? ' · ' + r.Acquisition + ' · list SHA-256 ' + String(r.ListSha256).slice(0, 4) + '…' + String(r.ListSha256).slice(-4) : ''), parts: parts }; }) };
     }

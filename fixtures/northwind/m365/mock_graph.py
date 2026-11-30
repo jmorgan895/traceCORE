@@ -1,6 +1,8 @@
 # A stand-in for Microsoft's sign-in and Graph API, for traceCORE's tests only. Made-up data for "Northwind Shelters":
 # a business email compromise (foreign sign-in, an authenticator added, a forwarding rule, a consented mail app).
 # Usage: python mock_graph.py PORT SCENARIO   (SCENARIO: bec | nop1 | expired)
+# 7.5 G3: risky users and risk detections, Conditional Access policies and named locations, and the beta sign-in log
+# (non-interactive, service principal, managed identity). Every answer carries a made-up request-id header.
 import base64, json, sys, urllib.parse
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
@@ -65,12 +67,27 @@ UAL = [
     {'id': 'r3', 'createdDateTime': '2026-11-01T15:00:00Z', 'auditLogRecordType': 'exchangeAdmin', 'operation': 'Add-MailboxPermission', 'userPrincipalName': 'it-admin@northwind.example', 'clientIp': '198.51.100.20', 'objectId': 'shared@northwind.example',
      'auditData': {'Parameters': [{'Name': 'Identity', 'Value': 'shared@northwind.example'}, {'Name': 'User', 'Value': 'sam@northwind.example'}, {'Name': 'AccessRights', 'Value': 'FullAccess'}]}}]
 
+RISKYUSERS = [{'id': 'u1', 'userPrincipalName': 'sam@northwind.example', 'riskLevel': 'high', 'riskState': 'atRisk', 'riskDetail': 'none', 'riskLastUpdatedDateTime': '2026-11-03T09:15:00Z'}]
+RISKDET = [{'id': 'rd1', 'userPrincipalName': 'sam@northwind.example', 'riskEventType': 'unfamiliarFeatures', 'riskLevel': 'high', 'riskState': 'atRisk', 'detectedDateTime': '2026-11-03T09:12:03Z',
+            'ipAddress': '102.89.40.17', 'location': {'city': 'Lagos', 'countryOrRegion': 'NG'}, 'detectionTimingType': 'realtime', 'source': 'IdentityProtection'},
+           {'id': 'rd0', 'userPrincipalName': 'sam@northwind.example', 'riskEventType': 'anonymizedIPAddress', 'riskLevel': 'low', 'riskState': 'dismissed', 'detectedDateTime': '2026-09-01T10:00:00Z',
+            'ipAddress': '203.0.113.9', 'location': {'city': '', 'countryOrRegion': ''}, 'detectionTimingType': 'offline', 'source': 'IdentityProtection'}]
+CAPOL = [{'id': 'ca1', 'displayName': 'Require MFA for all users', 'state': 'enabled', 'createdDateTime': '2025-01-10T12:00:00Z', 'modifiedDateTime': '2026-11-03T09:25:00Z',
+          'conditions': {'users': {'includeUsers': ['All'], 'excludeUsers': ['u1']}}, 'grantControls': {'operator': 'OR', 'builtInControls': ['mfa']}}]
+CALOC = [{'id': 'nl1', 'displayName': 'Office', '@odata.type': '#microsoft.graph.ipNamedLocation', 'isTrusted': True, 'ipRanges': [{'cidrAddress': '198.51.100.0/24'}], 'modifiedDateTime': '2025-01-10T12:00:00Z'}]
+NISI = {'nonInteractiveUser': [{'id': 'n1', 'createdDateTime': '2026-11-03T10:02:00Z', 'userPrincipalName': 'sam@northwind.example', 'appDisplayName': 'Mail Sync Pro', 'ipAddress': '102.89.40.17',
+                                'isInteractive': False, 'signInEventTypes': ['nonInteractiveUser'], 'status': {'errorCode': 0}, 'location': {'city': 'Lagos', 'countryOrRegion': 'NG'}}],
+        'servicePrincipal': [{'id': 'p1', 'createdDateTime': '2026-11-03T10:05:00Z', 'servicePrincipalName': 'Mail Sync Pro', 'servicePrincipalId': 'sp-mailsync', 'appId': 'a1b2', 'ipAddress': '203.0.113.77',
+                              'signInEventTypes': ['servicePrincipal'], 'status': {'errorCode': 0}, 'resourceDisplayName': 'Microsoft Graph'}],
+        'managedIdentity': []}
+
 
 class H(BaseHTTPRequestHandler):
     def log_message(self, *a): pass
 
     def send(self, code, obj):
-        b = json.dumps(obj).encode(); self.send_response(code); self.send_header('Content-Type', 'application/json'); self.send_header('Content-Length', str(len(b))); self.end_headers(); self.wfile.write(b)
+        b = json.dumps(obj).encode(); self.send_response(code); self.send_header('Content-Type', 'application/json'); self.send_header('Content-Length', str(len(b)))
+        STATE.setdefault('rid', 0); STATE['rid'] += 1; self.send_header('request-id', '00000000-0000-4000-8000-%012d' % STATE['rid']); self.end_headers(); self.wfile.write(b)
 
     def body(self):
         n = int(self.headers.get('Content-Length') or 0); return self.rfile.read(n).decode() if n else ''
@@ -95,6 +112,7 @@ class H(BaseHTTPRequestHandler):
     def do_GET(self):
         u = urllib.parse.urlparse(self.path); p = u.path; q = urllib.parse.parse_qs(u.query); STATE['calls'].append(('GET', p))
         if p == '/calls': return self.send(200, STATE['calls'])
+        if p == '/beta-filters': return self.send(200, STATE.get('beta', []))
         if self.headers.get('Authorization') != 'Bearer ACCESS-1': return self.send(401, {'error': {'code': 'InvalidAuthenticationToken', 'message': 'Access token is empty or expired.'}})
         if p == '/v1.0/organization':
             return self.send(200, {'value': [{'id': '1f6c2a3b-0000-4000-8000-0000000077d0', 'displayName': 'Northwind Shelters', 'verifiedDomains': [{'name': 'northwind.example'}, {'name': 'northwindshelters.onmicrosoft.com'}]}]})
@@ -113,6 +131,21 @@ class H(BaseHTTPRequestHandler):
         if p == '/v1.0/security/auditLog/queries/q1':
             STATE['qpolls'] += 1; return self.send(200, {'id': 'q1', 'status': 'running' if STATE['qpolls'] < 2 else 'succeeded'})
         if p == '/v1.0/security/auditLog/queries/q1/records': return self.send(200, {'value': UAL})
+        if p.startswith('/v1.0/identityProtection/'):
+            if SCEN == 'nop1': return self.send(403, {'error': {'code': 'Forbidden', 'message': 'Your tenant is not licensed for this feature. identityProtection requires Entra ID P1 or P2.'}})
+            if p.endswith('/riskyUsers'): return self.send(200, {'value': RISKYUSERS})
+            if p.endswith('/riskDetections'):
+                f = (q.get('$filter') or [''])[0]
+                if 'detectedDateTime ge' not in f or 'le' not in f: return self.send(400, {'error': {'code': 'BadRequest', 'message': 'filter expected'}})
+                return self.send(200, {'value': [d for d in RISKDET if d['detectedDateTime'] >= '2026-10-19']})
+        if p == '/v1.0/identity/conditionalAccess/policies': return self.send(200, {'value': CAPOL})
+        if p == '/v1.0/identity/conditionalAccess/namedLocations': return self.send(200, {'value': CALOC})
+        if p == '/beta/auditLogs/signIns':
+            f = (q.get('$filter') or [''])[0]; STATE.setdefault('beta', []).append(f)
+            for k, v in NISI.items():
+                if "signInEventTypes/any(t: t eq '%s')" % k in f and 'createdDateTime ge' in f: return self.send(200, {'value': v})
+            return self.send(400, {'error': {'code': 'BadRequest', 'message': 'unexpected filter ' + f}})
+        if p == '/beta-filters': return self.send(200, STATE.get('beta', []))
         return self.send(404, {'error': {'code': 'notFound', 'message': p}})
 
 
