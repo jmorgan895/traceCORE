@@ -64,6 +64,63 @@ bash src/host-native/macos-app.sh out arm64 dist     # on a Mac; signs and notar
 The program looks for the `traceCORE` folder above where it is, as `traceCORE.exe` does. See
 `src/host-native/README.md` for its rules.
 
+## Universal drive (7.5)
+
+`python3 build/build.py --universal` builds the Windows drive as before and adds macOS and Linux to the same folder:
+
+```
+Start traceCORE.app/              macOS: one universal launcher (arm64 + x86_64) that opens this Mac's traceCORE.app
+Start-traceCORE-linux.sh          Linux: runs traceCORE/platform/launch.sh
+traceCORE/platform/launch.sh      macOS and Linux: open, --verify, --verify-package FILE, collect, --stage, --clean-staging
+traceCORE/platform/macos-arm64/   traceCORE.app, pwsh/ (PowerShell 7), python/ (Python 3), tccollect, MANIFEST.json,
+traceCORE/platform/macos-x64/       SHA256SUMS, EXECUTABLES
+traceCORE/platform/linux-x64/     traceCORE (the window), pwsh/, python/, tccollect, the same three lists
+traceCORE/platform/windows-x64/   MANIFEST.json of the Windows parts, which keep their 7.4 places
+traceCORE/versions/components.json  every pinned component and each platform manifest's SHA-256
+```
+
+```
+python3 build/build.py --universal \
+    --tccollect-linux-x64 <static musl tccollect> --tccollect-macos <universal tccollect built on a Mac>
+# -> dist/traceCORE-<v>-universal.zip, -windows.zip, -macos.zip, -linux-x64.zip (each with .sha256)
+```
+
+- **Downloads are pinned.** PowerShell 7.6.9 (LTS) and CPython 3.13.18 (python-build-standalone 20261026) come from
+  the URLs in `build/components.json` and are refused unless their SHA-256 matches; each pin was compared with the
+  hash its maker publishes. Change a pin only together with that check. They go into the build output and the
+  release ZIPs only, never into git.
+- **Needs:** Python 3.8+, the .NET 10 SDK for the window (or `--host-out` with `src/host-native/build.sh` output),
+  and `ziglang` 0.13.0 from PyPI (hash in `build/components.json`) to build `Start traceCORE.app` on Linux or Windows.
+  On a Mac, `clang -arch arm64 -arch x86_64 src/host-native/launcher/macos-launch.c` and `--mac-launcher` do the same.
+  The Windows parts need the C# compiler as before (`--no-exe` skips them; not for releases).
+- **tccollect** is not built here: pass the static Linux build (src/collectors/tccollect/README.md) and the Mac build
+  made and signed on the release Mac. A platform without it says so in its manifest, and Collect from this computer
+  shows it as missing.
+- **exFAT** keeps no links or permission bits. Links are replaced by copies, programs are listed in `EXECUTABLES` and
+  keep their mode in the ZIPs, and the build stops if two names would clash on exFAT or a name is not allowed there.
+  Python is trimmed to `bin/python3` and the standard library (no pip, Tk, headers or compiled caches: Python would
+  write caches on first use and the drive would stop matching its manifest; traceCORE runs it with `-B`).
+- **linux-arm64** is not on the 7.5 drive: there is no hardware to validate it (`--platforms` can still add it).
+- **Signing:** on the release Mac, sign and notarize `Start traceCORE.app` and both `traceCORE.app` bundles with
+  `src/host-native/macos-app.sh` before zipping. Until then they are ad-hoc signed only and Gatekeeper refuses them
+  when they come from a downloaded ZIP; traceCORE never turns Gatekeeper off.
+
+### On the examiner's computer (footprint)
+
+Nothing is installed. The window keeps its caches on the drive (`Reports/_temp/home`, `Reports/_temp/webview`), .NET
+unpacks its native parts to `Reports/_temp/dotnet`, PowerShell telemetry and update checks are off and Python writes
+no caches. macOS still writes WebKit data under `~/Library/WebKit/com.elementalenterprise.tracecore` and
+`~/Library/Caches/com.elementalenterprise.tracecore`, and records the app in Launch Services, as for any app opened.
+A staged copy (below) is the one thing written elsewhere, only when the examiner asks for it.
+
+### Drives that cannot run programs
+
+If the drive is mounted `noexec` or policy blocks programs on it, `launch.sh` says so and, only when the examiner
+agrees (or runs `--stage [DIR]`), copies this computer's program files to `~/.local/share/traceCORE-staging/<v>-<os>-<arch>`
+(or DIR), checks every file against the manifest, restores the program modes and runs from there; cases and reports
+stay on the drive. `--clean-staging` removes only folders with its `.tracecore-staging` marker. Not tested on a real
+removable drive or a Mac yet: docs/7.5/LAB-RESULTS.md.
+
 ## Changing the screens
 
 Edit `src/ui/Prototype.tpl.html` (all screens and their sample data) and `src/ui/app/app.js` (connects the screens to

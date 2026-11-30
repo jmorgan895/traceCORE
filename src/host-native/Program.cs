@@ -49,7 +49,7 @@ static class Program
         Directory.CreateDirectory(tempRoot);
         foreach (var d in SafeDirs(tempRoot))
         {
-            if (Path.GetFileName(d) == "webview") continue;
+            if (Path.GetFileName(d) == "webview" || Path.GetFileName(d) == "home") continue;
             try { if (Directory.GetLastWriteTime(d) < DateTime.Now.AddDays(-2)) Directory.Delete(d, true); } catch { }
         }
         string temp = Path.Combine(tempRoot, "s" + Guid.NewGuid().ToString("N")[..10]);
@@ -66,6 +66,17 @@ static class Program
         Environment.SetEnvironmentVariable("RAR_HOST_EXE", null);
         Environment.SetEnvironmentVariable("TC_PWSH", Pwsh);
         Environment.SetEnvironmentVariable("TMPDIR", temp);
+        // 7.5 H1: keep the window's and PowerShell's caches on the drive, not in the examiner's home folder
+        // (WebKitGTK and PowerShell follow XDG; macOS WebKit still writes ~/Library/WebKit, see BUILDING.md).
+        string home = Path.Combine(tempRoot, "home");
+        Environment.SetEnvironmentVariable("XDG_CACHE_HOME", Path.Combine(home, "cache"));
+        Environment.SetEnvironmentVariable("XDG_DATA_HOME", Path.Combine(home, "data"));
+        Environment.SetEnvironmentVariable("POWERSHELL_TELEMETRY_OPTOUT", "1");
+        Environment.SetEnvironmentVariable("POWERSHELL_UPDATECHECK", "Off");
+        Environment.SetEnvironmentVariable("PYTHONDONTWRITEBYTECODE", "1");
+        Environment.SetEnvironmentVariable("PYTHONNOUSERSITE", "1");
+        string? plat = Layout.PlatformDir(AppRoot);
+        if (plat != null) Environment.SetEnvironmentVariable("TC_PLATFORM_DIR", plat);
 
         bool dev = Environment.GetEnvironmentVariable("TC_DEV") == "1";
         string ui = Path.Combine(AppRoot, "ui", "index.html");
@@ -207,11 +218,26 @@ static class Layout
     // Reports and Cases live at the drive root next to the app folder, as with traceCORE.exe.
     internal static string DataRootFor(string appRoot) => Directory.GetParent(appRoot.TrimEnd('/'))?.FullName ?? appRoot;
 
-    // PowerShell 7: the drive's own copy (traceCORE/runtime/pwsh-<os>-<arch>/pwsh) first, then an installed one.
+    // 7.5 H1: this computer's folder on the universal drive, traceCORE/platform/<macos|linux>-<arm64|x64>
+    // (TC_PLATFORM_DIR when the launcher staged it to a folder the examiner chose).
+    internal static string? PlatformDir(string appRoot)
+    {
+        string? env = Environment.GetEnvironmentVariable("TC_PLATFORM_DIR");
+        if (!string.IsNullOrEmpty(env) && Directory.Exists(env)) return env;
+        string os = OperatingSystem.IsMacOS() ? "macos" : "linux";
+        string arch = RuntimeInformation.OSArchitecture == Architecture.Arm64 ? "arm64" : "x64";
+        string d = Path.Combine(appRoot, "platform", os + "-" + arch);
+        return Directory.Exists(d) ? d : null;
+    }
+
+    // PowerShell 7: the drive's own copy (traceCORE/platform/<os>-<arch>/pwsh/pwsh, or the older
+    // traceCORE/runtime/pwsh-<os>-<arch>/pwsh) first, then an installed one.
     internal static string? FindPwsh(string appRoot)
     {
         string? env = Environment.GetEnvironmentVariable("TC_PWSH");
         if (!string.IsNullOrEmpty(env) && File.Exists(env)) return env;
+        string? plat = PlatformDir(appRoot);
+        if (plat != null && File.Exists(Path.Combine(plat, "pwsh", "pwsh"))) return Path.Combine(plat, "pwsh", "pwsh");
         string os = OperatingSystem.IsMacOS() ? "osx" : "linux";
         string arch = RuntimeInformation.OSArchitecture == Architecture.Arm64 ? "arm64" : "x64";
         string bundled = Path.Combine(appRoot, "runtime", "pwsh-" + os + "-" + arch, "pwsh");

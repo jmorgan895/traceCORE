@@ -1,5 +1,23 @@
 ﻿traceCORE - VERSION 7.2 (PORTABLE, BOOTABLE, READY TO RUN)
 
+ON A MAC OR A LINUX COMPUTER (7.5 universal drive)
+  Start traceCORE.app         Mac: double-click it (Apple silicon and Intel). It opens this Mac's traceCORE.
+  Start-traceCORE-linux.sh    Linux: double-click it, or in a terminal: bash /media/<you>/<drive>/Start-traceCORE-linux.sh
+  traceCORE/platform/         the programs for each computer (macos-arm64, macos-x64, linux-x64), with their own
+                              PowerShell 7 and Python 3 and a list of every file with its SHA-256 (MANIFEST.json)
+  The same Cases and Reports are used on every computer. Nothing is installed.
+  Mac: if macOS says the app cannot be checked or is damaged, this copy has not been signed and notarized yet; ask for
+       the signed build. traceCORE never turns off Gatekeeper. Collecting needs Full Disk Access for some items
+       (System Settings > Privacy & Security); traceCORE says which were denied.
+  Linux: the window needs WebKitGTK 4.1 (the launcher says how to install it if missing). Never start it with sudo:
+       collecting asks for administrator rights itself. If the drive is mounted so programs cannot run from it, the
+       launcher offers to copy this computer's programs to your home folder, checks them and runs from there
+       (remove the copy with: bash Start-traceCORE-linux.sh --clean-staging).
+  Without a window (terminal, SSH; on a Mac use bash traceCORE/platform/launch.sh):
+       --verify                 check every program file against the drive's list
+       --verify-package FILE    check an evidence exchange package
+       collect plan|collect ... run the collector (see collect --help)
+
   THE DRIVE
     traceCORE.exe     the app: double-click it and accept the administrator prompt
     Start traceCORE.cmd  the same app, opened through Windows PowerShell - use it when traceCORE.exe does nothing

@@ -41,7 +41,8 @@ jobs:
           if ($failed) { exit 1 }
 
   native-window:
-    # 7.5 Phase F: builds the macOS and Linux window and opens the Linux one under a virtual display (WebKitGTK).
+    # 7.5 Phase F/H1: builds the macOS and Linux window, assembles the universal drive and opens the Linux window
+    # from it under a virtual display (WebKitGTK).
     needs: tests
     runs-on: ubuntu-latest
     steps:
@@ -53,10 +54,18 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y libwebkit2gtk-4.1-0 libgtk-3-0 libnotify4 xvfb xdotool imagemagick
       - name: Build linux-x64, linux-arm64, osx-arm64, osx-x64
         run: bash src/host-native/build.sh "$RUNNER_TEMP/hn"
-      - name: Open the Linux window and check the interface and engine talk
+      - name: Assemble the universal drive (7.5 H1; pinned PowerShell and Python, checked against their SHA-256)
         run: |
-          mkdir -p "$RUNNER_TEMP/drive" && cp -r app "$RUNNER_TEMP/drive/traceCORE" && cp -r "$RUNNER_TEMP/hn/linux-x64" "$RUNNER_TEMP/drive/"
-          bash src/host-native/xvfb-check.sh "$RUNNER_TEMP/drive" "$RUNNER_TEMP/shots"
+          printf 'ziglang==0.13.0 --hash=sha256:3ce0c9f16547e5d61b32e0d226926e9a2552ef4b91fccf7ab5ea1a623a77824b\n' > "$RUNNER_TEMP/zig.txt"
+          python3 -m pip install --break-system-packages --require-hashes -r "$RUNNER_TEMP/zig.txt"
+          python3 build/build.py --universal --no-exe --no-zip --host-out "$RUNNER_TEMP/hn"
+      - name: Open the Linux window from the drive (Start-traceCORE-linux.sh, the drive's own PowerShell) and verify it after
+        run: |
+          drive=$(ls -d dist/traceCORE-*/ | head -1)
+          bash src/host-native/xvfb-check.sh "$drive" "$RUNNER_TEMP/shots"
+          grep -q 'PowerShell .*/traceCORE/platform/linux-x64/pwsh/pwsh' "$drive"/Reports/_temp/s*/host.log
+          bash "$drive/Start-traceCORE-linux.sh" --verify
+          file "$drive/Start traceCORE.app/Contents/MacOS/Start traceCORE" | grep -q 'universal binary with 2 architectures'
       - uses: actions/upload-artifact@v4
         if: always()
         with:

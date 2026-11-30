@@ -21,7 +21,10 @@ function Get-TcPython {
     }else{
         # 7.5 macOS and Linux: the drive's own Python for this computer first, then an installed Python 3.
         $os=$(if($IsMacOS){'osx'}else{'linux'});$arch=$(if([string][Runtime.InteropServices.RuntimeInformation]::OSArchitecture -eq 'Arm64'){'arm64'}else{'x64'})
-        $cands=@((Join-Path $script:TcMailHere ('tools/Forensic-Bundle/runtimes/python-'+$os+'-'+$arch+'/bin/python3')),'/opt/homebrew/bin/python3','/usr/local/bin/python3','/usr/bin/python3')
+        # 7.5 H1: the universal drive keeps it in platform/<macos|linux>-<arch>/python (TC_PLATFORM_DIR when staged).
+        $pos=$(if($IsMacOS){'macos'}else{'linux'})
+        $plat=$(if($env:TC_PLATFORM_DIR -and (Test-Path -LiteralPath $env:TC_PLATFORM_DIR)){$env:TC_PLATFORM_DIR}else{Join-Path $script:TcMailHere ('platform/'+$pos+'-'+$arch)})
+        $cands=@((Join-Path $plat 'python/bin/python3'),(Join-Path $script:TcMailHere ('tools/Forensic-Bundle/runtimes/python-'+$os+'-'+$arch+'/bin/python3')),'/opt/homebrew/bin/python3','/usr/local/bin/python3','/usr/bin/python3')
         foreach($p in $cands){if(Test-Path -LiteralPath $p){return $p}}
     }
     throw 'The Python that ships with traceCORE was not found (tools\Forensic-Bundle\runtimes\python). Email check needs it.'

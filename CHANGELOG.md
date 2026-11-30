@@ -10,6 +10,25 @@ release, which will be 7.5.0. The edition files stay at 7.3.0 until the 7.5.0 re
 - The interface can now also talk to a native window on macOS and Linux (a small transport addition; Windows is
   unchanged). This is groundwork: there is no macOS or Linux release yet.
 
+### 7.5 Phase H1: the universal drive
+
+- **One drive for Windows, Mac and Linux.** `build.py --universal` adds `Start traceCORE.app` (one launcher for Apple
+  silicon and Intel Macs), `Start-traceCORE-linux.sh`, and a folder per platform under `traceCORE/platform/` with the
+  window, its own PowerShell 7 and Python 3, and the collector. Windows parts keep their places. Release ZIPs: one
+  universal, plus smaller ones for Windows, macOS and Linux x64.
+- **Every program file is listed** with its SHA-256 in the platform's manifest; `Start-traceCORE-linux.sh --verify`
+  (or `bash traceCORE/platform/launch.sh --verify` on a Mac) checks them and reports changed or added files. The
+  window does not open if its program was changed.
+- **Without a window:** `collect`, `--verify-package FILE` work over SSH or on a server.
+- **Drives that cannot run programs** (noexec, policy): the launcher explains and, only if the examiner agrees, copies
+  this computer's programs to a folder in the home folder, checks them and runs from there; `--clean-staging` removes
+  only those copies. Gatekeeper, noexec and endpoint policy are never worked around. The window never opens as root.
+- **Less left on the examiner's computer:** caches and .NET's unpacked parts stay on the drive (macOS still keeps
+  WebKit data in ~/Library, see BUILDING.md).
+- Pinned downloads (PowerShell 7.6.9, Python 3.13.18) are refused unless their SHA-256 matches.
+- Checked on Linux x64 only (from an exFAT image, and noexec), with made-up runtimes in the tests. Not yet on a real
+  USB drive, a Mac or Windows: the owner's lab round trip.
+
 ### 7.5 Phase G4: cloud audit exports (Okta, Google Workspace, Exchange Online)
 
 - **The Import screen reads five more exports:** the Okta System Log (JSON), Google Workspace audit from the Reports

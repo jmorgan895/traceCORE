@@ -111,6 +111,25 @@ Not shipped: download from the maker and link in Settings > Components
   libpff's licence (LGPL) carries obligations when it is shipped, so traceCORE does not include it. Get the maker's Python package from PyPI once and link it; traceCORE checks its fingerprint before every use.
   https://pypi.org/project/libpff-python/20261030/
 
+Shipped on the 7.5 universal drive for macOS and Linux (traceCORE/platform/<os>-<arch>; release ZIPs only)
+--------------------------------------------------------------------------------------------------------------
+* PowerShell 7.6.9 - Microsoft
+  Licence: MIT (pwsh/LICENSE.txt, pwsh/ThirdPartyNotices.txt)
+  https://github.com/PowerShell/PowerShell/releases/tag/v7.6.9
+
+* CPython 3.13.18 (python-build-standalone 20261026, install_only_stripped) - Python Software Foundation; build by Astral
+  Licence: PSF-2.0 (python/lib/python3.13/LICENSE.txt); the libraries built into it (OpenSSL, SQLite, zlib, xz, bzip2,
+  libffi, mpdecimal and others) under their own licences, listed by the project
+  https://github.com/astral-sh/python-build-standalone/releases/tag/20261026
+
+* .NET 10 runtime - Microsoft (part of the native window)
+  Licence: MIT
+  https://github.com/dotnet/runtime
+
+* Photino.NET 4.0.16 and Photino.Native - TryPhotino
+  Licence: Apache-2.0
+  https://github.com/tryphotino/photino.NET
+
 Provided by Windows
 -------------------
 * Windows PowerShell 5.1 and .NET Framework 4.7.2+ - Microsoft

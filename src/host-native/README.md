@@ -20,9 +20,19 @@ Windows (`app/ui`) and talks to the same engine (`app/UI-Bridge.ps1`, here under
 - Only `{id, cmd, args}` messages with a plain command name pass; the engine runs only the commands it lists.
 - The engine starts with fixed arguments and no shell. Up to three engine processes, like the three engine runspaces
   of `traceCORE.exe`. If one stops, its open request fails with a clear message and a new one is started.
-- PowerShell 7: the drive's own copy (`traceCORE/runtime/pwsh-<osx|linux>-<arm64|x64>/pwsh`) first, then an installed
-  one. Python for the email check and packages: the drive's own (`tools/Forensic-Bundle/runtimes/python-<os>-<arch>`)
-  first, then an installed Python 3.
+- PowerShell 7: the drive's own copy (`traceCORE/platform/<macos|linux>-<arm64|x64>/pwsh/pwsh` on the 7.5 universal
+  drive, or the older `traceCORE/runtime/pwsh-<osx|linux>-<arch>/pwsh`) first, then an installed one. Python for the
+  email check and packages: the platform folder's `python/bin/python3` first, then an installed Python 3.
+  `TC_PLATFORM_DIR` points to a staged copy of the platform folder when the launcher made one.
+- Caches stay on the drive: `XDG_CACHE_HOME` and `XDG_DATA_HOME` point to `Reports/_temp/home` for the window and its
+  engines; PowerShell telemetry and update checks are off; Python writes no caches.
+
+## Launchers (7.5 H1)
+
+`launcher/launch.sh` (copied to `traceCORE/platform/launch.sh`) opens the window on Linux and macOS and does the
+work that needs no window: `--verify`, `--verify-package FILE`, `collect ...`, `--stage [DIR]`, `--clean-staging`.
+`launcher/macos-launch.c` is `Start traceCORE.app` at the drive root: one universal file (built with zig cc by
+`build/universal.py`, or clang on a Mac) that opens `traceCORE/platform/macos-<arch>/traceCORE.app` with open(1).
 
 ## What is switched off
 

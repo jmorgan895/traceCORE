@@ -18,10 +18,14 @@ function Get-TcCollectDataRoot {
     return (Split-Path $PSScriptRoot -Parent)
 }
 function Get-TcCollectorExe {
-    # The drive's tccollect for this computer: platform/macos/tccollect or platform/linux-<x64|arm64>/tccollect.
+    # The drive's tccollect for this computer: traceCORE/platform/<macos|linux>-<arm64|x64>/tccollect on the 7.5
+    # universal drive (TC_PLATFORM_DIR when the launcher staged it), else the F2 places platform/macos/tccollect or
+    # platform/linux-<x64|arm64>/tccollect.
     if($env:TC_TCCOLLECT -and (Test-Path -LiteralPath $env:TC_TCCOLLECT)){return $env:TC_TCCOLLECT}
     $os=Get-TcCollectOs
     $arch=$(if([string][Runtime.InteropServices.RuntimeInformation]::OSArchitecture -eq 'Arm64'){'arm64'}else{'x64'})
+    if($env:TC_PLATFORM_DIR -and (Test-Path -LiteralPath (Join-Path $env:TC_PLATFORM_DIR 'tccollect'))){return (Join-Path $env:TC_PLATFORM_DIR 'tccollect')}
+    $u=Join-Path $PSScriptRoot ('platform/'+$os+'-'+$arch+'/tccollect');if(Test-Path -LiteralPath $u){return $u}
     $rel=$(if($os -eq 'macos'){'platform/macos/tccollect'}else{'platform/linux-'+$arch+'/tccollect'})
     foreach($base in @((Get-TcCollectDataRoot),(Split-Path $PSScriptRoot -Parent),$PSScriptRoot)){$p=Join-Path $base $rel;if(Test-Path -LiteralPath $p){return $p}}
     return $null
