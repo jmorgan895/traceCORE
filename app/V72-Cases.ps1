@@ -31,9 +31,9 @@ function Get-TcCasesRoot {
 }
 function Get-TcCaseProp {param($O,[string]$N,$D=$null) if($null -ne $O -and $O.PSObject.Properties[$N] -and $null -ne $O.$N){return $O.$N};return $D}
 function Read-TcJsonFile {param([string]$Path) if(-not (Test-Path -LiteralPath $Path)){return $null};$t=[IO.File]::ReadAllText($Path,[Text.Encoding]::UTF8);if(-not $t.Trim()){return $null};return ($t | ConvertFrom-Json)}
-function Write-TcJsonFile {param($Obj,[string]$Path) $d=Split-Path -Parent $Path;if(-not (Test-Path -LiteralPath $d)){[void](New-Item -ItemType Directory -Path $d -Force)};[IO.File]::WriteAllText($Path,(ConvertTo-Json -InputObject $Obj -Depth 8),(New-Object Text.UTF8Encoding $false))}
+function Write-TcJsonFile {param($Obj,[string]$Path) $t=(ConvertTo-Json -InputObject $Obj -Depth 8);if(Get-Command Write-TcStoreText -ErrorAction SilentlyContinue){Write-TcStoreText $Path $t;return};$d=Split-Path -Parent $Path;if(-not (Test-Path -LiteralPath $d)){[void](New-Item -ItemType Directory -Path $d -Force)};[IO.File]::WriteAllText($Path,$t,(New-Object Text.UTF8Encoding $false))}
 function Get-TcWho {try{return [Security.Principal.WindowsIdentity]::GetCurrent().Name}catch{return [Environment]::UserName}}
-function Get-TcSafeSlug {param([string]$Text) $s=($Text -replace '[^A-Za-z0-9]+','-').Trim('-');if(-not $s){$s='item'};if($s.Length -gt 50){$s=$s.Substring(0,50).Trim('-')};return $s}
+function Get-TcSafeSlug {param([string]$Text) $s=($Text -replace '[^A-Za-z0-9]+','-').Trim('-');if(-not $s){$s='item'};if($s.Length -gt 50){$s=$s.Substring(0,50).Trim('-')};if(@('CON','PRN','AUX','NUL','COM1','COM2','COM3','COM4','COM5','COM6','COM7','COM8','COM9','LPT1','LPT2','LPT3','LPT4','LPT5','LPT6','LPT7','LPT8','LPT9') -contains $s.ToUpperInvariant()){$s=$s+'-item'};return $s}
 
 # ---------------------------------------------------------------- clients
 function Get-TcClients {
@@ -142,7 +142,7 @@ function Invoke-UiCaseNewCase {
     [void](Add-TcCustody $d 'Case created' ($name+' ('+$kind+$(if($c.Computer){', computer '+$c.Computer}else{''})+$(if($c.Mailbox){', mailbox '+$c.Mailbox}else{''})+')') ('Matter authority: '+(Format-TcAuthorityText (Get-TcAuthority $m))))
     if($consent.Custodian -or $consent.Basis){[void](Add-TcCustody $d 'Consent recorded' (Format-TcConsentText $consent) '')}
     [void](Add-TcCustody $m.Path 'Case added' $name '')
-    if([bool](Get-TcCaseProp $A 'Open' $true)){Set-TcOpenCase $mslug $slug;[void](Add-TcCustody $d 'Case opened' ('on '+$env:COMPUTERNAME) '')}
+    if([bool](Get-TcCaseProp $A 'Open' $true)){if(Get-Command Set-TcCaseLock -ErrorAction SilentlyContinue){$prev=Read-TcJsonFile (Get-TcOpenPath);if($null -ne $prev -and -not [bool](Get-TcCaseProp $prev 'ReadOnly' $false)){try{[void](Remove-TcCaseLock (Get-TcCaseObj ([string]$prev.Matter) ([string]$prev.Case)).Path)}catch{}};[void](Set-TcCaseLock $d -Replace)};Set-TcOpenCase $mslug $slug;[void](Add-TcCustody $d 'Case opened' ('on '+$env:COMPUTERNAME) '')}
     return (Get-UiCasesTree)
 }
 function Get-TcVersions {
@@ -161,15 +161,50 @@ function Invoke-UiCaseSet {
 
 # ---------------------------------------------------------------- the open case
 function Get-TcOpenPath {return (Join-Path $script:TcCasesHere 'config\open-case.json')}
-function Set-TcOpenCase {param([string]$Matter,[string]$Case) Write-TcJsonFile ([pscustomobject]@{Matter=$Matter;Case=$Case;Since=(Get-Date).ToString('yyyy-MM-dd HH:mm:ss')}) (Get-TcOpenPath)}
+function Set-TcOpenCase {param([string]$Matter,[string]$Case,[bool]$ReadOnly=$false,$LockedBy=$null) Write-TcJsonFile ([pscustomobject]@{Matter=$Matter;Case=$Case;Since=(Get-Date).ToString('yyyy-MM-dd HH:mm:ss');ReadOnly=$ReadOnly;LockedBy=$LockedBy}) (Get-TcOpenPath)}
 function Get-TcOpenCase {
     $o=Read-TcJsonFile (Get-TcOpenPath);if($null -eq $o){return $null}
+    # 7.5 H2a: a case opened read-only, or left open by another computer, takes no new runs
+    if([bool](Get-TcCaseProp $o 'ReadOnly' $false) -or [bool](Get-TcCaseProp $o 'Blocked' $false)){return $null}
     try{$c=Get-TcCaseObj ([string]$o.Matter) ([string]$o.Case);$m=Get-TcMatter ([string]$o.Matter)}catch{return $null}
     $client=@(Get-TcClients | Where-Object {[string]$_.Id -eq [string](Get-TcCaseProp $m 'ClientId' '')})
     return [pscustomobject]@{Matter=[string]$o.Matter;Case=[string]$o.Case;CaseObj=$c;MatterObj=$m;Client=$(if($client.Count){$client[0]}else{$null})}
 }
-function Invoke-UiCaseOpen {param($A) $c=Get-TcCaseObj ([string]$A.Matter) ([string]$A.Case);Set-TcOpenCase ([string]$A.Matter) ([string]$A.Case);[void](Add-TcCustody $c.Path 'Case opened' ('on '+$env:COMPUTERNAME) '');Get-UiCasesTree}
-function Invoke-UiCaseClose {$oc=$null;try{$oc=Get-TcOpenCase}catch{};$p=Get-TcOpenPath;if(Test-Path -LiteralPath $p){Remove-Item -LiteralPath $p -Force};if($null -ne $oc){[void](Add-TcCustody $oc.CaseObj.Path 'Case closed' ('on '+$env:COMPUTERNAME) '')};Get-UiCasesTree}
+function Invoke-UiCaseOpen {
+    # 7.5 H2a: Mode write (default) | readonly | takeover (Reason). When another window or computer has the case, nothing opens
+    # and the tree carries Prompt for the examiner to choose.
+    param($A)
+    $script:TcStorePrompt=$null
+    $mat=[string]$A.Matter;$cs=[string]$A.Case;$c=Get-TcCaseObj $mat $cs
+    $mode=[string](Get-TcCaseProp $A 'Mode' 'write');$why=[string](Get-TcCaseProp $A 'Reason' '')
+    if(Get-Command Open-TcCaseStore -ErrorAction SilentlyContinue){
+        $prev=Read-TcJsonFile (Get-TcOpenPath)
+        if($null -ne $prev -and -not ([string]$prev.Matter -eq $mat -and [string]$prev.Case -eq $cs) -and -not [bool](Get-TcCaseProp $prev 'ReadOnly' $false)){try{$pc=Get-TcCaseObj ([string]$prev.Matter) ([string]$prev.Case);[void](Remove-TcCaseLock $pc.Path)}catch{}}
+        $r=Open-TcCaseStore $mat $cs $c.Path $mode $why
+        if(-not $r.Opened){$script:TcStorePrompt=[pscustomobject]@{Matter=$mat;Case=$cs;Name=[string]$c.Name;State=$r.Lock.State;Computer=$r.Lock.Computer;User=$r.Lock.User;Opened=$r.Lock.Opened;Heartbeat=$r.Lock.Heartbeat};return (Get-UiCasesTree)}
+        Set-TcOpenCase $mat $cs $r.ReadOnly $(if($r.ReadOnly){$r.Lock}else{$null})
+        if($r.ReadOnly){if(Get-Command Write-RarLog -ErrorAction SilentlyContinue){Write-RarLog 'Info' 'Cases' ('Case opened read-only: '+$mat+'/'+$cs)};return (Get-UiCasesTree)}
+    }else{Set-TcOpenCase $mat $cs}
+    [void](Add-TcCustody $c.Path 'Case opened' ('on '+$env:COMPUTERNAME) '');Get-UiCasesTree
+}
+function Resume-TcOpenCase {
+    # At start (the window asks for the cases): the case left open on this drive is checked against its lock.
+    $script:TcStorePrompt=$null
+    $o=Read-TcJsonFile (Get-TcOpenPath);if($null -eq $o -or [bool](Get-TcCaseProp $o 'ReadOnly' $false) -or -not (Get-Command Get-TcCaseLock -ErrorAction SilentlyContinue)){return}
+    $c=$null;try{$c=Get-TcCaseObj ([string]$o.Matter) ([string]$o.Case)}catch{return}
+    $s=Get-TcCaseLock $c.Path
+    switch($s.State){
+        'Mine' {if([bool](Get-TcCaseProp $o 'Blocked' $false)){Set-TcOpenCase ([string]$o.Matter) ([string]$o.Case)};[void](Update-TcCaseLockBeat $c.Path)}
+        'Ended' {[void](Open-TcCaseStore ([string]$o.Matter) ([string]$o.Case) $c.Path 'write' '');Set-TcOpenCase ([string]$o.Matter) ([string]$o.Case)}
+        'None' {[void](Open-TcCaseStore ([string]$o.Matter) ([string]$o.Case) $c.Path 'write' '');Set-TcOpenCase ([string]$o.Matter) ([string]$o.Case)}
+        default {
+            $v=ConvertTo-TcLockView $s
+            if(-not [bool](Get-TcCaseProp $o 'Blocked' $false)){$o | Add-Member -NotePropertyName Blocked -NotePropertyValue $true -Force;Write-TcJsonFile $o (Get-TcOpenPath)}
+            $script:TcStorePrompt=[pscustomobject]@{Matter=[string]$o.Matter;Case=[string]$o.Case;Name=[string]$c.Name;State=$v.State;Computer=$v.Computer;User=$v.User;Opened=$v.Opened;Heartbeat=$v.Heartbeat;AtStart=$true}
+        }
+    }
+}
+function Invoke-UiCaseClose {$script:TcStorePrompt=$null;if(Get-Command Get-TcStoreCheckPath -ErrorAction SilentlyContinue){$cp=Get-TcStoreCheckPath;if(Test-Path -LiteralPath $cp){Remove-Item -LiteralPath $cp -Force}};$oc=$null;try{$oc=Get-TcOpenCase}catch{};$p=Get-TcOpenPath;if(Test-Path -LiteralPath $p){Remove-Item -LiteralPath $p -Force};if($null -ne $oc){[void](Add-TcCustody $oc.CaseObj.Path 'Case closed' ('on '+$env:COMPUTERNAME) '');if(Get-Command Remove-TcCaseLock -ErrorAction SilentlyContinue){[void](Remove-TcCaseLock $oc.CaseObj.Path)}};Get-UiCasesTree}
 
 function Get-TcCaseProfileFile {
     # The open case's client profile as a file the email engine reads (written to the case's notes folder).
@@ -248,6 +283,7 @@ function Get-UiCaseLegacy {
 
 # ---------------------------------------------------------------- the tree for the Cases screen
 function Get-UiCasesTree {
+    if(-not (Get-Variable -Name TcStoreResumed -Scope Script -ErrorAction SilentlyContinue)){$script:TcStoreResumed=$true;try{Resume-TcOpenCase}catch{}}
     $clients=@(Get-TcClients);$open=Read-TcJsonFile (Get-TcOpenPath)
     $matters=New-Object 'System.Collections.Generic.List[object]'
     foreach($d in (Get-TcMatterDirs)){
@@ -263,5 +299,7 @@ function Get-UiCasesTree {
         }}
         $matters.Add([pscustomobject]@{Slug=$d.Name;Name=[string]$m.Name;ClientId=[string](Get-TcCaseProp $m 'ClientId' '');Organization=[string](Get-TcCaseProp $m 'Organization' '');PeriodStart=[string](Get-TcCaseProp $m 'PeriodStart' '');PeriodEnd=[string](Get-TcCaseProp $m 'PeriodEnd' '');TimeZone=[string](Get-TcCaseProp $m 'TimeZone' '');Inputs=$inputs;Cases=$cases.ToArray();Path=$d.FullName;Authority=(Get-TcAuthority $m);AuthOk=(Test-TcAuthorityComplete (Get-TcAuthority $m))})
     }
-    return [pscustomobject]@{Clients=$clients;Matters=$matters.ToArray();Open=$open;Root=(Get-TcCasesRoot);Computer=$env:COMPUTERNAME}
+    $prompt=$null;if(Get-Variable -Name TcStorePrompt -Scope Script -ErrorAction SilentlyContinue){$prompt=$script:TcStorePrompt}
+    $chk=$null;if($null -ne $open -and (Get-Command Get-TcStoreCheckPath -ErrorAction SilentlyContinue)){$x=Read-TcJsonFile (Get-TcStoreCheckPath);if($null -ne $x -and [string]$x.Matter -eq [string]$open.Matter -and [string]$x.Case -eq [string]$open.Case){$chk=$x}}
+    return [pscustomobject]@{Clients=$clients;Matters=$matters.ToArray();Open=$open;Root=(Get-TcCasesRoot);Computer=$env:COMPUTERNAME;Prompt=$prompt;StoreCheck=$chk}
 }

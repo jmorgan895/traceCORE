@@ -209,7 +209,7 @@ function Invoke-UiImportRun {
     foreach($p in $paths){
         if(-not (Test-Path -LiteralPath $p -PathType Leaf)){throw ('Not found: '+$p)}
         $fmt=Get-TcImFormat $p;if(-not $fmt.Format){throw ((Split-Path -Leaf $p)+': '+$fmt.Why)}
-        $n++;$dst=Join-Path $fd (('{0:D3}_' -f $n)+(Split-Path -Leaf $p))
+        $n++;$lf=Split-Path -Leaf $p;if(Get-Command Get-TcPortableName -ErrorAction SilentlyContinue){$lf=Get-TcPortableName $lf};$dst=Join-Path $fd (('{0:D3}_' -f $n)+$lf)
         $h0=(Get-FileHash -LiteralPath $p -Algorithm SHA256).Hash.ToLowerInvariant()
         Copy-Item -LiteralPath $p -Destination $dst
         $h1=(Get-FileHash -LiteralPath $dst -Algorithm SHA256).Hash.ToLowerInvariant();if($h0 -ne $h1){throw ('The copy of '+(Split-Path -Leaf $p)+' does not match the original; nothing was imported.')}

@@ -788,7 +788,10 @@
       var st = { appCases: t, cmOpen: open }; var self = this;
       if (this.state.appCases && open !== this.state.cmOpen) { setTimeout(function () { self.refresh(); }, 0); }
       if (this.state.cmSel === 'c:' || !this.state.cmSel) { st.cmSel = open ? 'k:' + open : (t.Clients && t.Clients.length ? 'c:' + t.Clients[0].Id : 'c:'); }
-      this.setState(st);
+      if (t.Open && t.Open.Blocked) { st.cmOpen = ''; }
+      if (t.Prompt) { st.lkPrompt = t.Prompt; st.lkReason = ''; if (t.Prompt.Matter) { st.cmSel = 'k:' + t.Prompt.Matter + '/' + t.Prompt.Case; } }
+      if (t.StoreCheck && !(this.state.appCases && this.state.appCases.StoreCheck)) { st.cmChkShow = false; }
+      this.setState(st); this.lkBeat();
     }
     cmModel() {
       var t = this.state.appCases; if (!t) { return []; }
@@ -834,7 +837,12 @@
     cmInOf(k) { return !!k.inMatter; }
     cmToggleIn(m, k) { this.cmCall('caseSet', { Matter: m.id, Case: k.caseId, InMatterTimeline: !k.inMatter }); }
     cmToggleUse(m, k, code) { var u = k.uses.slice(); var at = u.indexOf(code); if (at >= 0) { u.splice(at, 1); } else { u.push(code); } this.cmCall('caseSet', { Matter: m.id, Case: k.caseId, Uses: u }); }
-    cmOpenCase(m, k) { this.cmCall('caseOpen', { Matter: m.id, Case: k.caseId }, 'Case open: ' + k.name + '. New runs and email checks are saved in it.'); }
+    cmOpenCase(m, k) { var self = this; this.cmCall('caseOpen', { Matter: m.id, Case: k.caseId }).then(function (r) { var t = JSON.parse(r.Json); if (!t.Prompt) { self.say('Case open: ' + k.name + '. New runs and email checks are saved in it.'); } }, function () {}); }
+    lkCancel() { var p = this.state.lkPrompt; this.setState({ lkPrompt: null, lkReason: '' }); if (p && p.AtStart) { this.cmCall('caseClose', {}, 'The case was not opened here. It is still marked open on ' + p.Computer + '.'); } }
+    lkOpen(mode) { var p = this.state.lkPrompt || {}, self = this, why = this.state.lkReason || ''; this.setState({ lkPrompt: null, lkReason: '' });
+      this.cmCall('caseOpen', { Matter: p.Matter, Case: p.Case, Mode: mode, Reason: why }, mode === 'readonly' ? (p.Name || 'The case') + ' is open read-only: nothing in it can be changed here.' : 'Case taken over from ' + p.Computer + ' and checked. Logged in the custody log.').then(function () { if (mode === 'takeover') { self.setState({ cmChkShow: true }); } }, function () {}); }
+    lkBeat() { var self = this, o = (this.state.appCases || {}).Open; if (o && !o.ReadOnly && !o.Blocked) { if (!this.lkBeating) { this.lkBeating = true; this.tick('caseBeat', 60000, function () { var oo = (self.state.appCases || {}).Open; if (!oo || oo.ReadOnly || oo.Blocked) { self.lkBeating = false; return false; } call('caseHeartbeat').catch(function () {}); return true; }); } } }
+    cmChkDismiss() { this.setState({ cmChkShow: false }); this.cmCall('caseCheckDismiss', {}); }
     cmCloseCase() { this.cmCall('caseClose', {}, 'Case closed. New runs and email checks are not linked to any case until you open one.'); }
     cmImport(m) {
       var self = this;

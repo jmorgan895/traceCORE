@@ -963,6 +963,9 @@ class Component extends DCLogic {
   raOpen(m, k) { this.go('remote', { raSel: 'sc2', raRec: '' }); }
   tlOpen(m, k) { this.go('timeline', { tlSel: 't7', tlPage: 1 }); }
   // ----- exposure (7.5 G2). The prototype shows sample results; the app calls traceCORE.
+  lkCancel() { this.setState({ lkPrompt: null, lkReason: '' }); }
+  lkOpen(mode) { var p = this.state.lkPrompt || {}; this.setState({ lkPrompt: null, lkReason: '' }); this.say(mode === 'readonly' ? (p.Name || 'Case') + ' opened read-only.' : 'Case taken over and checked. Logged in the custody log.'); }
+  cmChkDismiss() { this.setState({ cmChkShow: false }); }
   drvLoad(again) { if (again) { this.say('Looked again: ' + (DRV_SAMPLE.Targets.length) + ' USB drives.'); } this.setState({ drvSetup: DRV_SAMPLE }); }
   drvFrom(k) { this.setState({ dcFrom: k, dcPlan: null }); this.drvReplan(); }
   drvChooseZip() { var d = Object.assign({}, this.state.drvSetup || DRV_SAMPLE); d.Zip = { Version: '7.5.1', Edition: 'Internal', KeyId: 'elemental-2026', Platforms: d.Platforms }; this.setState({ drvSetup: d, dcFrom: 'zip', dcPlan: null }); this.drvReplan(); }
@@ -1583,23 +1586,48 @@ class Component extends DCLogic {
     CMX.forEach(function (c) { if (cmSelKind === 'c' && c.id === cmSelId) { cmC = c; } c.matters.forEach(function (m) { if (cmSelKind === 'm' && m.id === cmSelId) { cmC = c; cmM = m; } m.cases.forEach(function (k) { if (cmSelKind === 'k' && k.id === cmSelId) { cmC = c; cmM = m; cmK = k; } }); }); });
     if (!cmC && CMX.length) { cmC = CMX[0]; cmSelKind = 'c'; }
     var cmEmpty = !CMX.length;
-    var cmTree = [];
+    var cmTree = [], cmOI0 = (s.appCases && s.appCases.Open) || null;
     function tnode(key, depth, name, sub, icon) { var sel = s.cmSel === key || (cmSelKind === 'c' && cmC && key === 'c:' + cmC.id && !s.cmNew); var open = key === 'k:' + s.cmOpen;
       cmTree.push({ name: name, sub: sub, icon: ICONS[icon] || icon, iconColor: sel ? '#0a6cdb' : '#636366', sel: sel, pick: function () { self.setState({ cmSel: key, cmNew: '' }); },
         nameStyle: 'font-size: ' + (depth === 0 ? '15px; font-weight: 700;' : '14px; font-weight: 600;') + ' overflow: hidden; text-overflow: ellipsis; white-space: nowrap;' + (open ? ' color: #0a6cdb;' : ''),
         style: 'width: 100%; display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 4px 16px 4px ' + (16 + depth * 20) + 'px; border: 0; text-align: left; ' + (sel && !s.cmNew ? 'background: #e8f1fc; box-shadow: inset 3px 0 0 #0a6cdb;' : 'background: transparent;') }); }
     CMX.forEach(function (c) { tnode('c:' + c.id, 0, c.name, c.matters.length + ' matter' + (c.matters.length === 1 ? '' : 's'), 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 7a4 4 0 1 0 0 .01M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8');
       c.matters.forEach(function (m) { tnode('m:' + m.id, 1, m.name, (m.period || 'no period set') + ' · ' + m.cases.length + ' case' + (m.cases.length === 1 ? '' : 's'), 'cases');
-        m.cases.forEach(function (k) { tnode('k:' + k.id, 2, k.name, (k.id === s.cmOpen ? 'OPEN · ' : '') + k.kind + ' · ' + k.runs.length + ' run' + (k.runs.length === 1 ? '' : 's'), k.kind === 'Mailbox' || k.kind === 'Email' ? 'email' : 'offline'); }); }); });
+        m.cases.forEach(function (k) { tnode('k:' + k.id, 2, k.name, (k.id === s.cmOpen ? (cmOI0 && cmOI0.ReadOnly ? 'READ-ONLY' + (cmOI0.LockedBy && cmOI0.LockedBy.Computer ? ' · open on ' + cmOI0.LockedBy.Computer : '') + ' · ' : 'OPEN · ') : '') + k.kind + ' · ' + k.runs.length + ' run' + (k.runs.length === 1 ? '' : 's'), k.kind === 'Mailbox' || k.kind === 'Email' ? 'email' : 'offline'); }); }); });
     var nIn = cmM ? cmM.cases.filter(function (k) { return self.cmInOf(k); }).length : 0;
     var cmNewKind = s.cmNew || '';
+    var lkP = s.lkPrompt || null, lkOther = !!(lkP && lkP.State === 'OtherComputer');
+    var cmOI = (s.appCases && s.appCases.Open) || null, cmRo = !!(cmOI && cmOI.ReadOnly && cmK && cmK.id === s.cmOpen), cmLb = (cmOI && cmOI.LockedBy) || {};
+    var cmSC = (s.appCases && s.appCases.StoreCheck && cmK && cmK.id === s.cmOpen && !cmRo) ? s.appCases.StoreCheck : null, cmSCItems = cmSC ? [].concat((cmSC.Check || {}).Items || []) : [];
+    var cmSCWarn = cmSCItems.filter(function (i) { return i.Kind === 'warn'; }).length, cmSCFixed = cmSCItems.filter(function (i) { return i.Kind === 'fixed'; }).length, cmSCProb = cmSCItems.filter(function (i) { return i.Kind === 'problem'; }).length;
+    var cmSCFrom = (cmSC && cmSC.From) ? cmSC.From : {}, cmSCOther = !!cmSCFrom.Computer && cmSCFrom.Computer !== String((s.appCases && s.appCases.Computer) || '').toUpperCase();
+    var lkWho = function (u) { return String(u || '').split(String.fromCharCode(92)).pop(); };
+    var lkVals = {
+      lkOn: !!lkP, lkIsOther: lkOther, lkComputer: lkP ? lkP.Computer : '',
+      lkTitle: lkOther ? 'This case is open on another computer' : 'Open in another traceCORE window',
+      lkText: !lkP ? '' : (lkOther ? 'traceCORE on ' + lkP.Computer + ' opened it and has not closed it. Either it is still open there, or the drive was removed without closing the case.' : 'This case is already open in another traceCORE window on this computer (since ' + String(lkP.Opened || '').slice(11, 16) + '). Only one window can change a case. Switch to that window, or open it here read-only.'),
+      lkFacts: lkP ? [{ k: 'Computer ' + String.fromCharCode(183) + ' user', v: lkP.Computer + ' ' + String.fromCharCode(183) + ' ' + lkWho(lkP.User) }, { k: 'Opened', v: (lkP.Opened || '?') + ' (its clock)' }, { k: 'Last sign of life', v: String(lkP.Heartbeat || '?').slice(11, 16) + ' (its clock; it updates this every minute while open)' }] : [],
+      lkReason: s.lkReason || '', lkSetReason: function (e) { self.setState({ lkReason: e.target.value }); },
+      lkTakeOff: !String(s.lkReason || '').trim(), lkTakeStyle: String(s.lkReason || '').trim() ? 'min-height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid #c6c6c8; background: #ffffff; font-weight: 600;' : 'min-height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid #c6c6c8; background: #ffffff; font-weight: 600; opacity: 0.4;',
+      lkCancel: function () { self.lkCancel(); }, lkRead: function () { self.lkOpen('readonly'); }, lkTake: function () { if (String(self.state.lkReason || '').trim()) { self.lkOpen('takeover'); } },
+      cmRoOn: cmRo, cmRoCanTake: cmRo && !!cmLb.Computer && cmLb.State === 'OtherComputer',
+      cmRoText: cmRo ? (cmLb.State === 'OtherWindow' ? 'This case is open in another traceCORE window on this computer since ' + String(cmLb.Opened || '').slice(11, 16) + '. You can look, search, export and print; runs, imports, findings and edits are off until it is closed there.' : (cmLb.Computer ? 'This case is open on ' + cmLb.Computer + (cmLb.User ? ' (' + lkWho(cmLb.User) + ')' : '') + ' since ' + String(cmLb.Opened || '').slice(0, 16) + '. ' : 'Opened read-only. ') + 'You can look, search, export and print; runs, imports, findings and edits are off until it is closed there or you take over.') : '',
+      cmRoTake: function () { self.setState({ lkPrompt: { Matter: cmM ? cmM.id : '', Case: cmK ? cmK.caseId : '', Name: cmK ? cmK.name : '', State: 'OtherComputer', Computer: cmLb.Computer, User: cmLb.User, Opened: cmLb.Opened, Heartbeat: cmLb.Heartbeat }, lkReason: '' }); },
+      cmWriteS: cmRo ? 'min-height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid #c6c6c8; background: #ffffff; font-weight: 600; opacity: 0.4;' : 'min-height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid #c6c6c8; background: #ffffff; font-weight: 600;', cmWriteP: cmRo ? 'min-height: 44px; padding: 0 22px; border-radius: 999px; border: 0; background: #0a6cdb; color: #ffffff; font-weight: 600; opacity: 0.4;' : 'min-height: 44px; padding: 0 22px; border-radius: 999px; border: 0; background: #0a6cdb; color: #ffffff; font-weight: 600;', cmOpenStyle: cmRo ? 'min-height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid #c6c6c8; background: #ffffff; font-weight: 600; opacity: 0.4;' : 'min-height: 44px; padding: 0 22px; border-radius: 999px; border: 0; background: #0a6cdb; color: #ffffff; font-weight: 600;',
+      cmChkOn: !!cmSC, cmChkShow: !!s.cmChkShow, cmChkToggle: function () { self.setState({ cmChkShow: !self.state.cmChkShow }); }, cmChkToggleLabel: s.cmChkShow ? 'Hide details' : 'Details', cmChkDismiss: function () { self.cmChkDismiss(); },
+      cmChkBand: 'flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 12px 16px; border-radius: 14px; font-size: 13px; line-height: 18px; ' + (cmSCProb ? 'background: #fbebeb; color: #7a1d15;' : (cmSCWarn ? 'background: #fff4e0; color: #6b4200;' : 'background: #e5f4e4; color: #14501c;')),
+      cmChkHead: cmSCOther ? 'Checked after the case was left open' : 'Checked after traceCORE ended',
+      cmChkTitle: cmSC ? 'CHECK ' + String.fromCharCode(183) + ' ' + String((cmSC.Check || {}).When || '').slice(0, 16) + ' ON ' + String((cmSC.Check || {}).Computer || '').toUpperCase() : '',
+      cmChkText: !cmSC ? '' : (cmSCOther ? 'on ' + cmSCFrom.Computer + ' (' + String(cmSCFrom.Opened || '').slice(0, 16) + '). ' : 'without closing the case. ') + (cmSCProb ? cmSCProb + ' problem' + (cmSCProb === 1 ? ' needs' : 's need') + ' a look.' : 'Nothing is damaged' + (cmSCFixed ? '; ' + cmSCFixed + ' thing' + (cmSCFixed === 1 ? ' was' : 's were') + ' put right' : '') + (cmSCWarn ? '; ' + cmSCWarn + ' step' + (cmSCWarn === 1 ? '' : 's') + ' did not finish' : '') + '.'),
+      cmChkItems: cmSCItems.map(function (i) { var bad = i.Kind === 'problem', w = i.Kind === 'warn'; return { text: i.Text, mark: bad || w ? '!' : String.fromCharCode(10003), dot: 'flex: none; width: 20px; height: 20px; margin-top: 1px; border-radius: 50%; color: #ffffff; font-size: 12px; font-weight: 700; text-align: center; line-height: 20px; background: ' + (bad ? '#c4281c' : (w ? '#c98a00' : '#1d8a2e')) + ';' }; })
+    };
     var cmVals = {
       isCases: s.screen === 'cases', cmTree: cmTree, cmEmpty: cmEmpty && !cmNewKind, cmShowDetail: !cmEmpty && !cmNewKind,
       cmIsClient: !cmNewKind && cmSelKind === 'c' && !!cmC, cmIsMatter: !cmNewKind && cmSelKind === 'm', cmIsCase: !cmNewKind && cmSelKind === 'k',
       cmIsUnassigned: !cmNewKind && cmSelKind === 'm' && !!cmC && cmC.id === '_none',
       cmCrumb: !cmC ? '' : cmSelKind === 'c' ? 'CLIENT' : cmSelKind === 'm' ? 'MATTER · ' + cmC.name.toUpperCase() : 'CASE · ' + cmC.name.toUpperCase() + ' › ' + cmM.name.toUpperCase(),
       cmTitle: cmK ? cmK.name : cmM ? cmM.name : cmC ? cmC.name : '',
-      cmSub: cmK ? (cmK.id === s.cmOpen ? 'Open now – new runs and email checks are saved here' : 'Not open') : cmM ? (cmM.period || 'No period set') + (cmM.tz ? ' · ' + cmM.tz : '') + ' · ' + cmM.inputs.length + ' matter inputs · ' + cmM.cases.length + ' cases' : cmC ? cmC.matters.length + ' matter(s)' : '',
+      cmSub: cmK ? (cmK.id === s.cmOpen ? (cmRo ? 'Open read-only – runs are not saved here' : 'Open now – new runs and email checks are saved here') : 'Not open') : cmM ? (cmM.period || 'No period set') + (cmM.tz ? ' · ' + cmM.tz : '') + ' · ' + cmM.inputs.length + ' matter inputs · ' + cmM.cases.length + ' cases' : cmC ? cmC.matters.length + ' matter(s)' : '',
       cmProfile: cmC ? cmC.profile.map(function (p) { return { k: p[0], v: p[1] }; }) : [],
       cmInputs: cmM ? cmM.inputs.map(function (i) { return { id: i[0], name: i[1], size: i[2], when: i[3], sha: i[4] }; }) : [], cmNoInputs: !!cmM && cmM.inputs.length === 0,
       cmMatterCases: cmM ? cmM.cases.map(function (k) { return { name: k.name, sub: k.who + ' · ' + k.runs.length + ' run(s)', on: self.cmInOf(k), toggle: function () { self.cmToggleIn(cmM, k); }, open: function () { self.setState({ cmSel: 'k:' + k.id }); } }; }) : [],
@@ -1611,7 +1639,7 @@ class Component extends DCLogic {
       cmCaseUses: cmK && cmM ? cmM.inputs.map(function (i) { var on = self.cmUsesOf(cmK).indexOf(i[0]) >= 0; return { id: i[0], name: i[1], on: on, toggle: function () { self.cmToggleUse(cmM, cmK, i[0]); } }; }) : [],
       cmCaseNoUses: !!cmK && (!cmM.inputs.length || self.cmUsesOf(cmK).length === 0),
       cmCaseRuns: cmK ? cmK.runs.map(function (r) { var pk = r[4] || null, tr = !pk && /^Incident trace/.test(r[0]); return { what: r[0], when: r[1], state: r[2], sub: r[5] || '', hasSub: !!r[5], stateStyle: pk ? 'color: #1d6b27; font-weight: 600; font-size: 13px; line-height: 18px;' : 'overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #636366;', open: function () { self.cmOpenRun(r); }, hasAct: !!pk || tr, actLabel: pk ? 'Verify again' : 'Export as package…', act: function () { if (pk) { self.exVerifyPath(r[3]); } else { self.exExportOpen(r, cmK); } } }; }) : [], cmCaseNoRuns: !!cmK && !cmK.runs.length, cmAddPkg: function () { self.exAddPick(cmK); },
-      cmOpenLabel: cmK && cmK.id === s.cmOpen ? 'Open now' : 'Open this case', cmOpenCase: function () { if (cmK && cmK.id !== s.cmOpen) { self.cmOpenCase(cmM, cmK); } },
+      cmOpenLabel: cmK && cmK.id === s.cmOpen ? (cmRo ? 'Read-only' : 'Open now') : 'Open this case', cmOpenCase: function () { if (cmK && cmK.id !== s.cmOpen) { self.cmOpenCase(cmM, cmK); } },
       cmLegacy: cmK ? self.cmLegacy().map(function (l) { return { name: l.Name, when: l.When, link: function () { self.cmLink(cmM, cmK, l.Path); } }; }) : [],
       cmHasLegacy: !!cmK && self.cmLegacy().length > 0,
       cmAssignOptions: CMX.filter(function (c) { return c.id !== '_none'; }).map(function (c) { return { id: c.id, name: c.name }; }),
@@ -2429,7 +2457,7 @@ class Component extends DCLogic {
     var ws = s.screen === 'library' || s.screen === 'email' || s.screen === 'upd' || s.screen === 'cases' || s.screen === 'findings' || s.screen === 'remote' || s.screen === 'persist' || s.screen === 'timeline' || s.screen === 'coverage' || s.screen === 'compromise' || s.screen === 'import' || s.screen === 'm365' || (s.screen === 'settings' && (s.setTab === 'online' || s.setTab === 'itp')) || s.screen === 'itwiz';
     var shellVals = { mainWs: ws ? 'yes' : 'no', mainStyle: 'flex: 1; min-width: 0; min-height: 0; box-sizing: border-box; display: flex; flex-direction: column; ' + (ws ? 'overflow: hidden; padding: 0; gap: 0;' : 'overflow-y: auto; padding: 28px 32px; gap: 24px;'),
       setRootStyle: (s.setTab === 'online' || s.setTab === 'itp') ? 'flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 16px; padding: 24px 28px; box-sizing: border-box;' : 'display: flex; flex-direction: column; gap: 20px;' };
-    return Object.assign(exVals, clVals, xpVals, alVals, eVals, fVals, olVals, shellVals, uVals, drvVals, cmVals, fdVals, itVals, raVals, peVals, tlVals, cvVals, cxVals, imVals, m3Vals, {
+    return Object.assign(exVals, clVals, xpVals, alVals, eVals, fVals, olVals, shellVals, uVals, drvVals, lkVals, cmVals, fdVals, itVals, raVals, peVals, tlVals, cvVals, cxVals, imVals, m3Vals, {
       internal: internal, windowTitle: titles[s.screen] + (internal ? ' - Internal edition' : ''),
       toast: s.toast, closeToast: function () { self.setState({ toast: '' }); },
       navMain: navMain, navMore: navMore,

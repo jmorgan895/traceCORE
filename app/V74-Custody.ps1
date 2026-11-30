@@ -51,7 +51,7 @@ function Add-TcCustody {
     $now=Get-Date
     $e=[pscustomobject][ordered]@{Seq=$seq;TimeUtc=($now.ToUniversalTime().ToString('yyyy-MM-dd HH:mm:ss')+' UTC');TimeLocal=($now.ToString('yyyy-MM-dd HH:mm:ss')+' (UTC'+$now.ToString('zzz')+')');Who=(Get-TcCustodyWho);Computer=[string]$env:COMPUTERNAME;Action=$Action;Item=$Item;Reason=$Reason;Prev=$prev;Hash=''}
     $e.Hash=Get-TcCustodyEntryHash $e
-    [IO.File]::AppendAllText($f,(ConvertTo-Json -InputObject $e -Compress -Depth 3)+"`n",(New-Object Text.UTF8Encoding $false))
+    $ln=(ConvertTo-Json -InputObject $e -Compress -Depth 3);if(Get-Command Add-TcStoreLine -ErrorAction SilentlyContinue){Add-TcStoreLine $f $ln}else{[IO.File]::AppendAllText($f,$ln+"`n",(New-Object Text.UTF8Encoding $false))}
     return $e
 }
 function Add-TcCustodyOpenCase {

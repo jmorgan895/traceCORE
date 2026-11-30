@@ -10,6 +10,24 @@ release, which will be 7.5.0. The edition files stay at 7.3.0 until the 7.5.0 re
 - The interface can now also talk to a native window on macOS and Linux (a small transport addition; Windows is
   unchanged). This is groundwork: there is no macOS or Linux release yet.
 
+### 7.5 Phase H2a: one writer per case, safe writes, checks after a pulled-out drive
+
+- **One traceCORE writes a case at a time.** Opening a case takes its writer lock (`case-writer.lock`: computer,
+  user, window, heartbeat every minute). A case open in another window, or left open on another computer, is not
+  opened silently: you choose **Open read-only** (look, search, export; runs, imports, findings and edits are off) or,
+  for another computer, **Take over** with a reason that goes in the custody log.
+- **A drive that arrives with a case still open** on another computer asks the same question when traceCORE starts,
+  and takes no runs until you answer.
+- **Checked before taking over** (and after a traceCORE window ended without closing the case): a custody entry cut
+  off half way is set aside (kept in a file), half-written files are removed or the last complete version put back,
+  an import that never got its record is set aside to import again, one that missed the custody log is recorded,
+  runs and Microsoft 365 collections that never finished are marked unfinished, and every case record is read. The
+  result shows on the case until dismissed.
+- **Safer writes:** case records are written to a temporary file, flushed to the drive and renamed into place; custody
+  entries are flushed as they are written.
+- **Names that survive exFAT:** imported files and case folders never use names Windows reserves (CON, NUL...),
+  forbidden characters or the macOS accent form; names that would clash on exFAT are found.
+
 ### 7.5 Phase H1b: copy to a drive, earlier versions, prepare a new drive
 
 - **Updates > This drive > Copy traceCORE to a drive** makes a new traceCORE drive or brings an older one up to

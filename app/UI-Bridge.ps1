@@ -11,6 +11,7 @@ $script:UiHere=[IO.Path]::GetDirectoryName($PSCommandPath)
 . (Join-Path $script:UiHere 'V75-Collect.ps1')
 . (Join-Path $script:UiHere 'V75-Exposure.ps1')
 . (Join-Path $script:UiHere 'V75-Drive.ps1')
+. (Join-Path $script:UiHere 'V75-CaseStore.ps1')
 . (Join-Path $script:UiHere 'GUI-Helpers.ps1')
 . (Join-Path $script:UiHere 'Case-Progress.ps1')
 . (Join-Path $script:UiHere 'V5-Forensic.ps1')
@@ -379,6 +380,7 @@ $script:UiCommands=@{
     capabilities={param($a) Get-UiCapabilities}
     expGet={param($a) Get-UiExposure $a};expCatalog={param($a) Invoke-UiExpCatalog $a};expDomain={param($a) Invoke-UiExpDomain $a};expCves={param($a) Invoke-UiExpCves $a};expPolicy={param($a) Invoke-UiExpPolicy $a};expPreview={param($a) Get-UiExpPreview $a};expLookup={param($a) Invoke-UiExpLookup $a};expFinding={param($a) Invoke-UiExpFinding $a}
     collectSetup={param($a) Get-UiCollectSetup $a};collectStart={param($a) Invoke-UiCollectStart $a};collectStatus={param($a) Get-UiCollectStatus $a};collectStop={param($a) Invoke-UiCollectStop $a};collectResult={param($a) Get-UiCollectResult $a};collectPrivacy={Open-UiPrivacySettings}
+    caseHeartbeat={$o=Get-TcOpenCase;if($null -ne $o){[pscustomobject]@{Beat=(Update-TcCaseLockBeat $o.CaseObj.Path)}}else{[pscustomobject]@{Beat=$false}}};caseCheckDismiss={$p=Get-TcStoreCheckPath;if(Test-Path -LiteralPath $p){Remove-Item -LiteralPath $p -Force};Get-UiCasesJson}
     driveSetup={Get-UiDriveSetup};driveZip={param($a) Invoke-UiDriveZip $a};drivePlan={param($a) Invoke-UiDrivePlan $a};driveCopy={param($a) Invoke-UiDriveCopyStart $a};driveJob={param($a) Get-UiDriveJob $a};driveJobStop={param($a) Invoke-UiDriveJobStop $a};driveRollback={param($a) Invoke-UiDriveRollback $a};driveRollbackCancel={Invoke-UiDriveRollbackCancel};driveTidy={param($a) Invoke-UiDriveTidy $a};drivePrepare={param($a) Invoke-UiDrivePrepareStart $a};driveEject={param($a) Invoke-UiDriveEject $a}
     info={Get-UiInfo};reports={[pscustomobject]@{Items=@(Get-UiReports)}};traceSetup={Get-UiTraceSetup}
     traceChecks={param($a) [pscustomobject]@{Items=@(Get-UiTraceChecks ([bool](Get-UiProp $a 'HasBank' $false)) ([int](Get-UiProp $a 'UserCount' 1)))}}
@@ -408,6 +410,7 @@ function Invoke-UiCommand {
         if(-not $script:UiCommands.ContainsKey($Name)){throw ('Unknown command: '+$Name)}
         $na=Test-UiCommandAllowed $Name;if($na){return (ConvertTo-Json -InputObject ([pscustomobject]@{ok=$false;error=$na;unavailable=$true}) -Compress)}
         $a=$null;if($ArgsJson){$a=$ArgsJson | ConvertFrom-Json}
+        $ro=Test-UiCommandWritable $Name $a;if($ro){return (ConvertTo-Json -InputObject ([pscustomobject]@{ok=$false;error=$ro;readOnly=$true}) -Compress)}
         $v=& $script:UiCommands[$Name] $a
         return (ConvertTo-Json -InputObject ([pscustomobject]@{ok=$true;value=$v}) -Depth 8 -Compress)
     }catch{
