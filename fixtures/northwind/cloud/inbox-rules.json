@@ -1,0 +1,52 @@
+[
+ {
+  "MailboxOwnerId": "sam@northwind.example",
+  "Name": "..",
+  "Enabled": true,
+  "Identity": "sam@northwind.example\\1234567890",
+  "From": [
+   "\"Payments\" [SMTP:payments@bank.example]"
+  ],
+  "ForwardTo": [
+   "\"sam.example.ap@outlook-mail.example\" [SMTP:sam.example.ap@outlook-mail.example]"
+  ],
+  "RedirectTo": null,
+  "ForwardAsAttachmentTo": null,
+  "MoveToFolder": "sam@northwind.example:\\RSS Feeds",
+  "DeleteMessage": false,
+  "MarkAsRead": true,
+  "SubjectContainsWords": null
+ },
+ {
+  "MailboxOwnerId": "sam@northwind.example",
+  "Name": "Newsletters",
+  "Enabled": true,
+  "Identity": "sam@northwind.example\\1234567891",
+  "From": [
+   "news@contoso.example"
+  ],
+  "ForwardTo": null,
+  "RedirectTo": null,
+  "ForwardAsAttachmentTo": null,
+  "MoveToFolder": "sam@northwind.example:\\Newsletters",
+  "DeleteMessage": false,
+  "MarkAsRead": false,
+  "SubjectContainsWords": null
+ },
+ {
+  "MailboxOwnerId": "tech1@northwind.example",
+  "Name": "Tickets",
+  "Enabled": true,
+  "Identity": "tech1@northwind.example\\1234567892",
+  "From": null,
+  "ForwardTo": null,
+  "RedirectTo": null,
+  "ForwardAsAttachmentTo": null,
+  "MoveToFolder": "tech1@northwind.example:\\Helpdesk",
+  "DeleteMessage": false,
+  "MarkAsRead": false,
+  "SubjectContainsWords": [
+   "ticket"
+  ]
+ }
+]

@@ -1,0 +1,215 @@
+[
+ {
+  "uuid": "a1",
+  "published": "2026-11-03T09:05:00.000Z",
+  "eventType": "user.session.start",
+  "version": "0",
+  "severity": "INFO",
+  "displayMessage": "User login to Okta",
+  "actor": {
+   "id": "00ua1",
+   "type": "User",
+   "alternateId": "sam@northwind.example",
+   "displayName": "sam"
+  },
+  "client": {
+   "ipAddress": "203.0.113.50",
+   "geographicalContext": {
+    "city": "Lagos",
+    "country": "Nigeria"
+   },
+   "userAgent": {
+    "rawUserAgent": "Mozilla/5.0"
+   }
+  },
+  "outcome": {
+   "result": "FAILURE",
+   "reason": "INVALID_CREDENTIALS"
+  },
+  "target": []
+ },
+ {
+  "uuid": "a2",
+  "published": "2026-11-03T09:12:03.000Z",
+  "eventType": "user.session.start",
+  "version": "0",
+  "severity": "INFO",
+  "displayMessage": "User login to Okta",
+  "actor": {
+   "id": "00ua2",
+   "type": "User",
+   "alternateId": "sam@northwind.example",
+   "displayName": "sam"
+  },
+  "client": {
+   "ipAddress": "203.0.113.50",
+   "geographicalContext": {
+    "city": "Lagos",
+    "country": "Nigeria"
+   },
+   "userAgent": {
+    "rawUserAgent": "Mozilla/5.0"
+   }
+  },
+  "outcome": {
+   "result": "SUCCESS",
+   "reason": null
+  },
+  "target": []
+ },
+ {
+  "uuid": "a3",
+  "published": "2026-11-03T09:20:44.000Z",
+  "eventType": "user.mfa.factor.activate",
+  "version": "0",
+  "severity": "INFO",
+  "displayMessage": "Activate factor",
+  "actor": {
+   "id": "00ua3",
+   "type": "User",
+   "alternateId": "sam@northwind.example",
+   "displayName": "sam"
+  },
+  "client": {
+   "ipAddress": "203.0.113.50",
+   "geographicalContext": {
+    "city": "Lagos",
+    "country": "Nigeria"
+   },
+   "userAgent": {
+    "rawUserAgent": "Mozilla/5.0"
+   }
+  },
+  "outcome": {
+   "result": "SUCCESS",
+   "reason": null
+  },
+  "target": [
+   {
+    "displayName": "Okta Verify (SM-A155F)",
+    "type": "Factor"
+   }
+  ]
+ },
+ {
+  "uuid": "a4",
+  "published": "2026-11-03T09:31:02.000Z",
+  "eventType": "app.oauth2.as.token.grant",
+  "version": "0",
+  "severity": "INFO",
+  "displayMessage": "OAuth2 access token is granted",
+  "actor": {
+   "id": "00ua4",
+   "type": "User",
+   "alternateId": "sam@northwind.example",
+   "displayName": "sam"
+  },
+  "client": {
+   "ipAddress": "203.0.113.50",
+   "geographicalContext": {
+    "city": "Lagos",
+    "country": "Nigeria"
+   },
+   "userAgent": {
+    "rawUserAgent": "Mozilla/5.0"
+   }
+  },
+  "outcome": {
+   "result": "SUCCESS",
+   "reason": null
+  },
+  "target": [
+   {
+    "displayName": "Mail Sync Pro",
+    "type": "AppInstance"
+   }
+  ]
+ },
+ {
+  "uuid": "a5",
+  "published": "2026-11-03T09:12:00.000Z",
+  "eventType": "security.threat.detected",
+  "version": "0",
+  "severity": "INFO",
+  "displayMessage": "Request from suspicious actor",
+  "actor": {
+   "id": "00ua5",
+   "type": "User",
+   "alternateId": "sam@northwind.example",
+   "displayName": "sam"
+  },
+  "client": {
+   "ipAddress": "203.0.113.50",
+   "geographicalContext": {
+    "city": "Lagos",
+    "country": "Nigeria"
+   },
+   "userAgent": {
+    "rawUserAgent": "Mozilla/5.0"
+   }
+  },
+  "outcome": {
+   "result": "DENY",
+   "reason": "Password spray"
+  },
+  "target": []
+ },
+ {
+  "uuid": "a6",
+  "published": "2026-11-02T14:05:11.000Z",
+  "eventType": "user.session.start",
+  "version": "0",
+  "severity": "INFO",
+  "displayMessage": "User login to Okta",
+  "actor": {
+   "id": "00ua6",
+   "type": "User",
+   "alternateId": "sam@northwind.example",
+   "displayName": "sam"
+  },
+  "client": {
+   "ipAddress": "198.51.100.20",
+   "geographicalContext": {
+    "city": "Pittsburgh",
+    "country": "United States"
+   },
+   "userAgent": {
+    "rawUserAgent": "Mozilla/5.0"
+   }
+  },
+  "outcome": {
+   "result": "SUCCESS",
+   "reason": null
+  },
+  "target": []
+ },
+ {
+  "uuid": "a7",
+  "published": "2026-11-03T10:00:00.000Z",
+  "eventType": "user.session.start",
+  "version": "0",
+  "severity": "INFO",
+  "displayMessage": "User login to Okta",
+  "actor": {
+   "id": "00ua7",
+   "type": "User",
+   "alternateId": "pat@contoso.example",
+   "displayName": "pat"
+  },
+  "client": {
+   "ipAddress": "198.51.100.99",
+   "geographicalContext": {
+    "city": "Pittsburgh",
+    "country": "United States"
+   },
+   "userAgent": {
+    "rawUserAgent": "Mozilla/5.0"
+   }
+  },
+  "outcome": {
+   "result": "SUCCESS",
+   "reason": null
+  },
+  "target": []
+ }
+]

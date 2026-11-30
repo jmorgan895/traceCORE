@@ -1935,8 +1935,13 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 
             <section style="flex: none; background: #ffffff; border-radius: 16px; padding: 16px 20px; display: flex; flex-direction: column; gap: 10px;">
               <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px;"><h2 style="flex: 1 1 auto; margin: 0; font-size: 18px; font-weight: 700;">1. Choose the files</h2><button onClick="{{imPickFile}}" style="%S%">Choose file…</button><button onClick="{{imPickFolder}}" style="%S%">Choose folder…</button></div>
-              <span style="font-size: 13px; line-height: 18px; color: #3c3c43;">Hayabusa timeline (CSV or JSONL), Chainsaw hunt (CSV or JSON), Plaso psort (l2tcsv or dynamic CSV), or a KAPE output folder (the Eric Zimmerman tool CSVs inside it). A folder is searched for every file traceCORE can read.</span>
+              <span style="font-size: 13px; line-height: 18px; color: #3c3c43;">Hayabusa timeline (CSV or JSONL), Chainsaw hunt (CSV or JSON), Plaso psort (l2tcsv or dynamic CSV), or a KAPE output folder (the Eric Zimmerman tool CSVs inside it). A folder is searched for every file traceCORE can read. Cloud audit exports (7.5): Okta System Log (JSON), Google Workspace audit (Reports API JSON or the admin console CSV), Exchange Online message trace (CSV) and inbox rules (Get-InboxRule as JSON or CSV).</span>
               <div style="display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 10px; background: #f2f2f7; font-family: ui-monospace, Consolas, monospace; font-size: 12px; overflow-wrap: anywhere;">{{imPath}}</div>
+              <sc-if value="{{imHasCloud}}" hint-placeholder-val="{{ false }}">
+                <div style="display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; border-radius: 12px; font-size: 13px; line-height: 18px; background: #e8f1fc; color: #0b3d75;"><span aria-hidden="true">i</span><span style="flex: 1; min-width: 0;"><b>{{imTenHead}}</b><span style="margin-left: 0.3em;">{{imTenText}}</span>
+                  <sc-if value="{{imTenEditing}}" hint-placeholder-val="{{ false }}"><span style="display: flex; gap: 8px; margin-top: 8px;"><input value="{{imTenDraft}}" onInput="{{imTenSet}}" aria-label="Tenant domains" placeholder="northwind.example" style="%INPUT% flex: 1; min-height: 36px; font-weight: 400;"><button onClick="{{imTenApply}}" style="%S% min-height: 36px;">Read again</button></span></sc-if>
+                  <sc-if value="{{imTenShowChange}}" hint-placeholder-val="{{ true }}"> <button onClick="{{imTenEdit}}" style="%LINK% min-height: 20px; display: inline;">Change…</button></sc-if></span></div>
+              </sc-if>
             </section>
 
             <section style="flex: none; background: #ffffff; border-radius: 16px; display: flex; flex-direction: column;">
@@ -1959,6 +1964,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
                 <label style="flex: 1 1 240px; display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 600; color: #636366;">Who ran the tool<input value="{{imWho}}" onInput="{{imOnWho}}" placeholder="name and organisation" style="height: 36px; border: 1px solid #c6c6c8; border-radius: 9px; padding: 0 10px; font-size: 14px; color: #1c1c1e;"></label>
                 <label style="flex: 1 1 240px; display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 600; color: #636366;">On what<input value="{{imOn}}" onInput="{{imOnOn}}" placeholder="e.g. copy of WORKSTATION-01's event logs, 25 Nov" style="height: 36px; border: 1px solid #c6c6c8; border-radius: 9px; padding: 0 10px; font-size: 14px; color: #1c1c1e;"></label>
               </div>
+              <sc-for list="{{imExpRows}}" as="xr" hint-placeholder-count="0"><label style="display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 600; color: #636366;">When {{xr.name}} was exported (rules have no times; {{xr.zone}} time)<input value="{{xr.value}}" onInput="{{xr.set}}" placeholder="2026-11-25 15:40" style="%INPUT% font-weight: 400; max-width: 260px;"></label></sc-for>
               <div style="{{imSummary.style}}"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="flex: none;"><path d="{{imSummary.icon}}"/></svg><span>{{imSummary.text}}</span></div>
               <div style="display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px;"><button onClick="{{imCancel}}" style="%S%">Cancel</button><button onClick="{{imGo}}" style="%P%">{{imGoLabel}}</button></div>
             </section>
@@ -5118,7 +5124,15 @@ class Component extends DCLogic {
       imPrevHasLevels: !!(imCur && imCur.levels.length), imPrevLevels: imCur ? imCur.levels.map(function (l) { return { label: imFmtN(l[1]) + ' ' + l[0], chip: imLvChip(l[0]) }; }) : [],
       imPrevRows: imCur ? imCur.prev.map(function (r) { return { when: r[0], kind: r[1] + (r[2] ? ' · ' + r[2] : ''), what: r[3], kindStyle: r[2] ? imLvChip(r[2]) : 'font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; color: #0858b3; background: #e8f1fc;' }; }) : [],
       imPrevMap: imCur ? imCur.map.map(function (m) { return { col: m[0], to: m[1] }; }) : [],
-      cmImport: function () { self.imOpen(cmM, cmK); }
+      cmImport: function () { self.imOpen(cmM, cmK); },
+      imHasCloud: !!IMX.cloud, imTenHead: IMX.tenants && IMX.tenants.length ? 'Tenant for cloud exports: ' + IMX.tenants.join(', ') : 'Which organisation is this case for?',
+      imTenText: IMX.tenants && IMX.tenants.length ? '(' + IMX.tenantsFrom + '). Rows for any other organisation are left out and counted, never mixed into this case.' : 'Cloud exports are read only for the case\'s own tenant. Type its domain (for example northwind.example).',
+      imTenEditing: !!IMX.cloud && (!!s.imTenEdit || !(IMX.tenants && IMX.tenants.length)), imTenShowChange: !!IMX.cloud && !s.imTenEdit && !!(IMX.tenants && IMX.tenants.length),
+      imTenDraft: s.imTenDraft === undefined ? (IMX.tenants || []).join(', ') : s.imTenDraft, imTenSet: function (e) { self.setState({ imTenDraft: e.target.value }); },
+      imTenEdit: function () { self.setState({ imTenEdit: true, imTenDraft: (IMX.tenants || []).join(', ') }); },
+      imTenApply: function () { if (self.imRescan) { self.imRescan(self.state.imTenDraft || ''); } self.setState({ imTenEdit: false }); },
+      imExpRows: IMX.files.filter(function (f) { return f.noTimes && f.kind !== 'no' && !s.imOff[f.id]; }).map(function (f) { var v = (s.imExp || {})[f.id];
+        return { name: f.name, zone: IMX.zone || 'case', value: v === undefined ? f.exported : v, set: function (e) { var m = copy(self.state.imExp || {}); m[f.id] = e.target.value; self.setState({ imExp: m }); } }; })
     };
     // ===== compromise check (prototype: CX_SAMPLE; the app supplies the real one through cxModel())
     var CXX = self.cxModel ? self.cxModel() : CX_SAMPLE;

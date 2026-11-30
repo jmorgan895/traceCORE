@@ -1780,7 +1780,15 @@ class Component extends DCLogic {
       imPrevHasLevels: !!(imCur && imCur.levels.length), imPrevLevels: imCur ? imCur.levels.map(function (l) { return { label: imFmtN(l[1]) + ' ' + l[0], chip: imLvChip(l[0]) }; }) : [],
       imPrevRows: imCur ? imCur.prev.map(function (r) { return { when: r[0], kind: r[1] + (r[2] ? ' · ' + r[2] : ''), what: r[3], kindStyle: r[2] ? imLvChip(r[2]) : 'font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; color: #0858b3; background: #e8f1fc;' }; }) : [],
       imPrevMap: imCur ? imCur.map.map(function (m) { return { col: m[0], to: m[1] }; }) : [],
-      cmImport: function () { self.imOpen(cmM, cmK); }
+      cmImport: function () { self.imOpen(cmM, cmK); },
+      imHasCloud: !!IMX.cloud, imTenHead: IMX.tenants && IMX.tenants.length ? 'Tenant for cloud exports: ' + IMX.tenants.join(', ') : 'Which organisation is this case for?',
+      imTenText: IMX.tenants && IMX.tenants.length ? '(' + IMX.tenantsFrom + '). Rows for any other organisation are left out and counted, never mixed into this case.' : 'Cloud exports are read only for the case\'s own tenant. Type its domain (for example northwind.example).',
+      imTenEditing: !!IMX.cloud && (!!s.imTenEdit || !(IMX.tenants && IMX.tenants.length)), imTenShowChange: !!IMX.cloud && !s.imTenEdit && !!(IMX.tenants && IMX.tenants.length),
+      imTenDraft: s.imTenDraft === undefined ? (IMX.tenants || []).join(', ') : s.imTenDraft, imTenSet: function (e) { self.setState({ imTenDraft: e.target.value }); },
+      imTenEdit: function () { self.setState({ imTenEdit: true, imTenDraft: (IMX.tenants || []).join(', ') }); },
+      imTenApply: function () { if (self.imRescan) { self.imRescan(self.state.imTenDraft || ''); } self.setState({ imTenEdit: false }); },
+      imExpRows: IMX.files.filter(function (f) { return f.noTimes && f.kind !== 'no' && !s.imOff[f.id]; }).map(function (f) { var v = (s.imExp || {})[f.id];
+        return { name: f.name, zone: IMX.zone || 'case', value: v === undefined ? f.exported : v, set: function (e) { var m = copy(self.state.imExp || {}); m[f.id] = e.target.value; self.setState({ imExp: m }); } }; })
     };
     // ===== compromise check (prototype: CX_SAMPLE; the app supplies the real one through cxModel())
     var CXX = self.cxModel ? self.cxModel() : CX_SAMPLE;

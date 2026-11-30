@@ -12,6 +12,7 @@ $script:TcImNames=@{'hayabusa-csv'='Hayabusa timeline';'hayabusa-jsonl'='Hayabus
 $script:TcImTool=@{'hayabusa-csv'='Hayabusa';'hayabusa-jsonl'='Hayabusa';'chainsaw-csv'='Chainsaw';'chainsaw-json'='Chainsaw';'plaso-l2tcsv'='Plaso';'plaso-dynamic'='Plaso';'evtxecmd'='EvtxECmd';'pecmd'='PECmd';'amcache'='AmcacheParser';'appcompat'='AppCompatCacheParser';'lecmd'='LECmd';'jlecmd'='JLECmd';'mftecmd'='MFTECmd'}
 $script:TcImLevel=@{crit='critical';critical='critical';high='high';med='medium';medium='medium';low='low';info='informational';informational='informational'}
 $script:TcImMaxFiles=200
+. (Join-Path $PSScriptRoot 'V75-CloudImport.ps1')
 
 function Get-TcImP {param($O,[string]$N,$D=$null) if($null -ne $O -and $O.PSObject.Properties[$N] -and $null -ne $O.$N){return $O.$N};return $D}
 function Read-TcImFirstLine {
@@ -37,6 +38,7 @@ function Get-TcImFormat {
     if(@('.csv','.json','.jsonl') -notcontains $ext){return (& $no 'Not a file type traceCORE reads (CSV, JSON or JSONL).')}
     $first='';try{$first=Read-TcImFirstLine $Path}catch{return (& $no ('Could not be read: '+$_.Exception.Message))}
     if(-not $first){return (& $no 'The file is empty.')}
+    $cf='';try{$cf=Get-TcImCloudFormat $Path $ext $first}catch{};if($cf){return [pscustomobject]@{Format=$cf;Why=''}}
     if($ext -eq '.jsonl'){try{$j=$first | ConvertFrom-Json;if((Get-TcImP $j 'Timestamp' $null) -and (Get-TcImP $j 'RuleTitle' $null)){return [pscustomobject]@{Format='hayabusa-jsonl';Why=''}}}catch{};return (& $no 'A JSONL file, but not a Hayabusa timeline.')}
     if($ext -eq '.json'){
         try{$j=@([IO.File]::ReadAllText($Path) | ConvertFrom-Json | ForEach-Object {$_});if($j.Count -and (Get-TcImP $j[0] 'name' $null) -and (Get-TcImP $j[0] 'timestamp' $null) -and ((Get-TcImP $j[0] 'document' $null) -or (Get-TcImP $j[0] 'level' $null))){return [pscustomobject]@{Format='chainsaw-json';Why=''}}
@@ -61,6 +63,7 @@ function Get-TcImFormat {
 }
 function Get-TcImMap {
     param([string]$F)
+    if($script:TcImCloudNames.ContainsKey($F)){return @(Get-TcImCloudMap $F)}
     $m=@{'hayabusa-csv'=@(@('Timestamp','Time (with its offset)'),@('RuleTitle','What happened'),@('Level','Level'),@('Computer','Computer'),@('Channel, EventID, RecordID','Where in the source'),@('Details','Detail'),@('MitreTags (when present)','ATT&CK techniques'))
         'hayabusa-jsonl'=@(@('Timestamp','Time (with its offset)'),@('RuleTitle','What happened'),@('Level','Level'),@('Computer','Computer'),@('Details','Detail'),@('MitreTags','ATT&CK techniques'))
         'chainsaw-csv'=@(@('timestamp','Time (UTC)'),@('detections','What happened (one record per rule)'),@('Computer','Computer'),@('path, Record ID','Where in the source'),@('Event Data','Detail'))
@@ -83,7 +86,8 @@ function Get-TcImTags {
 }
 function ConvertFrom-TcImFile {
     # One tool file -> rows {Utc, Kind, Action, Detail, Account, Address, Level, Tags, Ref, Host}; Bad = rows without a readable time.
-    param([string]$Path,[string]$Format)
+    param([string]$Path,[string]$Format,$ExportedUtc=$null,[string[]]$Tenants=@())
+    if($script:TcImCloudNames.ContainsKey($Format)){return (ConvertFrom-TcImCloudFile $Path $Format $ExportedUtc $Tenants)}
     $out=New-Object 'System.Collections.Generic.List[object]';$bad=0;$firstBad='';$leaf=Split-Path -Leaf $Path
     $emit={param($Utc,[string]$Kind,[string]$Action,[string]$Detail,[string]$Account,[string]$Address,[string]$Level,$Tags,[string]$Ref,[string]$Hst,[string]$Raw)
         if($null -eq $Utc){$script:TcImBad++;if(-not $script:TcImFirstBad){$script:TcImFirstBad=$Raw};return}
@@ -144,23 +148,28 @@ function Get-TcImFiles {
     throw ('Not found: '+$Path)
 }
 function Get-TcImScanOne {
-    param($M,[string]$Computer,$File,[int]$Ix)
+    param($M,[string]$Computer,$File,[int]$Ix,[string[]]$Tenants=@())
     $tz=Get-RcTz $M;$loc={param($u) return (Format-RcTime (ConvertTo-RcCaseTime $u $tz))}
     $f=Get-TcImFormat $File.FullName
     $o=[ordered]@{Id=('f'+$Ix);Path=$File.FullName;Name=$File.Name;Size=$File.Length;Format=$f.Format;FormatName=$(if($f.Format){$script:TcImNames[$f.Format]}else{'Not read'});Kind='no';Why=$f.Why;Zone='';Rows=0;Other=0;Bad=0;From='';To='';Levels=@();Prev=@();Map=@()}
+    $o.Cloud=$false;$o.NoTimes=$false;$o.Exported='';$o.OtherOrgs=@()
     if(-not $f.Format){return [pscustomobject]$o}
-    try{$x=ConvertFrom-TcImFile $File.FullName $f.Format}catch{$o.Why=('Could not be read: '+$_.Exception.Message);return [pscustomobject]$o}
+    $cloud=$script:TcImCloudNames.ContainsKey($f.Format);$o.Cloud=$cloud;$o.NoTimes=($f.Format -eq 'exo-rules')
+    $exp=$null;if($o.NoTimes){$exp=$File.LastWriteTimeUtc;$o.Exported=(ConvertTo-RcCaseTime $exp $tz).ToString('yyyy-MM-dd HH:mm')}
+    if($cloud -and -not @($Tenants).Count){$o.Why='A cloud export: say which organisation (tenant domain) this case is for first.';return [pscustomobject]$o}
+    try{$x=ConvertFrom-TcImFile $File.FullName $f.Format $exp $Tenants}catch{$o.Why=('Could not be read: '+$_.Exception.Message);return [pscustomobject]$o}
     $me=Get-TcImShortHost $Computer
-    $mine=@($x.Rows | Where-Object {-not $_.Host -or -not $me -or (Get-TcImShortHost $_.Host) -eq $me})
+    $mine=@(Select-TcImMine $x.Rows $me $Tenants)
+    if($cloud){$o.OtherOrgs=@(@($x.Rows | Where-Object {@($mine) -notcontains $_} | ForEach-Object {@($_.Org)} | Where-Object {$_ -and @($Tenants) -notcontains $_}) | Group-Object | Sort-Object Count -Descending | Select-Object -First 5 | ForEach-Object {,@($_.Name,$_.Count)})}
     $o.Other=@($x.Rows).Count-$mine.Count;$o.Bad=$x.Bad;$o.Rows=$mine.Count
-    $o.Zone=$(switch -regex ($f.Format){'^hayabusa'{'Times with their own offset'}'plaso-dynamic'{'Times with their own offset'}'plaso-l2tcsv'{'UTC (Plaso, UTC only)'}'^chainsaw'{'UTC (Chainsaw writes UTC)'}default{'UTC (Eric Zimmerman tools write UTC)'}})
-    if(-not $mine.Count){$o.Why=$(if($x.Bad){'No row has a time traceCORE can read (first: "'+$x.FirstBad+'").'}elseif($o.Other){'Every row is for another computer, not '+$Computer+'.'}else{'The file has no rows.'});return [pscustomobject]$o}
+    $o.Zone=$(switch -regex ($f.Format){'^exo-rules$'{'No times: placed at the time the file was exported'}'^(okta-json|google-reports-json|exo-trace-csv)$'{'UTC (the service writes UTC)'}'^google-console-csv$'{'Times with their own offset'}'^hayabusa'{'Times with their own offset'}'plaso-dynamic'{'Times with their own offset'}'plaso-l2tcsv'{'UTC (Plaso, UTC only)'}'^chainsaw'{'UTC (Chainsaw writes UTC)'}default{'UTC (Eric Zimmerman tools write UTC)'}})
+    if(-not $mine.Count){$o.Why=$(if($x.Bad){'No row has a time traceCORE can read (first: "'+$x.FirstBad+'").'}elseif($o.Other -and $cloud){'No row for '+(@($Tenants) -join ', ')+': every row is for '+((@($o.OtherOrgs | ForEach-Object {$_[0]})) -join ', ')+'. Not offered for this case.'}elseif($o.Other){'Every row is for another computer, not '+$Computer+'.'}else{'The file has no rows.'});return [pscustomobject]$o}
     $o.Kind=$(if(@($mine | Where-Object {$_.Kind -eq 'Detection'}).Count){'det'}else{'rec'})
     $s=@($mine | Sort-Object Utc);$o.From=& $loc $s[0].Utc;$o.To=& $loc $s[-1].Utc
     $o.Levels=@(@('critical','high','medium','low','informational') | ForEach-Object {$lv=$_;$c=@($mine | Where-Object {$_.Level -eq $lv}).Count;if($c){,@($lv,$c)}})
     $o.Prev=@($s | Select-Object -First 5 | ForEach-Object {,@((& $loc $_.Utc),[string]$_.Kind,[string]$_.Level,[string]$_.Action)})
     $o.Map=@(Get-TcImMap $f.Format)
-    $notes=@();if($o.Other){$notes+=([string]$o.Other+' row(s) for other computers left out')};if($o.Bad){$notes+=([string]$o.Bad+' row(s) without a readable time left out')};$o.Why=($notes -join '; ')
+    $notes=@();if($o.Other -and $cloud){$notes+=([string]$o.Other+' row(s) for other organisations ('+((@($o.OtherOrgs | ForEach-Object {$_[0]})) -join ', ')+') left out, not this case''s tenant')}elseif($o.Other){$notes+=([string]$o.Other+' row(s) for other computers left out')};if($o.Bad){$notes+=([string]$o.Bad+' row(s) without a readable time left out')};$o.Why=($notes -join '; ')
     return [pscustomobject]$o
 }
 function Get-UiImportScan {
@@ -168,8 +177,9 @@ function Get-UiImportScan {
     $c=Get-TcCaseObj ([string]$A.Matter) ([string]$A.Case);$m=Get-TcMatter ([string]$A.Matter)
     $p=[string]$A.Path;if(-not $p){throw 'Choose a file or folder.'}
     $files=@(Get-TcImFiles $p);$i=0
-    $list=@($files | ForEach-Object {$i++;Get-TcImScanOne $m ([string](Get-TcCaseProp $c 'Computer' $c.Name)) $_ $i})
-    return [pscustomobject]@{Json=(ConvertTo-Json -InputObject ([pscustomobject]@{Path=$p;IsFolder=(Test-Path -LiteralPath $p -PathType Container);Files=$list;Zone=(Get-RcZoneWord (Get-RcTz $m))}) -Depth 8)}
+    $ten=Get-TcImTenantsFor $c ([string](Get-TcImP $A 'Tenants' ''))
+    $list=@($files | ForEach-Object {$i++;Get-TcImScanOne $m ([string](Get-TcCaseProp $c 'Computer' $c.Name)) $_ $i $ten.Domains})
+    return [pscustomobject]@{Json=(ConvertTo-Json -InputObject ([pscustomobject]@{Path=$p;IsFolder=(Test-Path -LiteralPath $p -PathType Container);Files=$list;Zone=(Get-RcZoneWord (Get-RcTz $m));Tenants=@($ten.Domains);TenantsFrom=$ten.From}) -Depth 8)}
 }
 function Get-TcImports {
     param($C)
@@ -191,6 +201,8 @@ function Invoke-UiImportRun {
     $paths=@(@(Get-TcImP $A 'Paths' @()) | ForEach-Object {[string]$_} | Where-Object {$_})
     if(-not $paths.Count){throw 'Choose at least one file to import.'}
     $comp=[string](Get-TcCaseProp $c 'Computer' $c.Name)
+    $ten=Get-TcImTenantsFor $c ([string](Get-TcImP $A 'Tenants' ''))
+    $expMap=Get-TcImP $A 'Exported' $null;$tz=Get-RcTz $m
     $id=(Get-Date).ToString('yyyyMMdd-HHmmss');$dir=Join-Path (Join-Path $c.Path 'imports') $id;$k=1;while(Test-Path -LiteralPath $dir){$k++;$dir=Join-Path (Join-Path $c.Path 'imports') ($id+'-'+$k)};$id=Split-Path -Leaf $dir
     $fd=Join-Path $dir 'files';[void](New-Item -ItemType Directory -Force -Path $fd)
     $files=New-Object 'System.Collections.Generic.List[object]';$n=0
@@ -202,15 +214,28 @@ function Invoke-UiImportRun {
         Copy-Item -LiteralPath $p -Destination $dst
         $h1=(Get-FileHash -LiteralPath $dst -Algorithm SHA256).Hash.ToLowerInvariant();if($h0 -ne $h1){throw ('The copy of '+(Split-Path -Leaf $p)+' does not match the original; nothing was imported.')}
         (Get-Item -LiteralPath $dst).IsReadOnly=$true
-        $x=ConvertFrom-TcImFile $dst $fmt.Format;$me=Get-TcImShortHost $comp
-        $rows=@($x.Rows | Where-Object {-not $_.Host -or -not $me -or (Get-TcImShortHost $_.Host) -eq $me}).Count
-        $files.Add([pscustomobject]@{Name=(Split-Path -Leaf $p);Original=$p;Copy=('files\'+(Split-Path -Leaf $dst));Format=$fmt.Format;FormatName=$script:TcImNames[$fmt.Format];Rows=$rows;Size=(Get-Item -LiteralPath $dst).Length;Sha256=$h1})
+        $cloud=$script:TcImCloudNames.ContainsKey($fmt.Format)
+        if($cloud -and -not @($ten.Domains).Count){throw ((Split-Path -Leaf $p)+': a cloud export: say which organisation (tenant domain) this case is for first.')}
+        $exp=$null;$expText=''
+        if($fmt.Format -eq 'exo-rules'){
+            $given=$(if($null -ne $expMap){[string](Get-TcImP $expMap $p '')}else{''})
+            if($given){$dt=[datetime]::MinValue;if(-not [datetime]::TryParseExact($given,'yyyy-MM-dd HH:mm',[Globalization.CultureInfo]::InvariantCulture,'None',[ref]$dt)){throw ((Split-Path -Leaf $p)+': the export time must look like 2026-11-25 15:40.')};$exp=[TimeZoneInfo]::ConvertTimeToUtc([datetime]::SpecifyKind($dt,"Unspecified"),$tz);$expText=$given+' (entered)'}
+            else{$exp=(Get-Item -LiteralPath $p).LastWriteTimeUtc;$expText=(ConvertTo-RcCaseTime $exp $tz).ToString('yyyy-MM-dd HH:mm')+' (the file''s own time)'}}
+        $x=ConvertFrom-TcImFile $dst $fmt.Format $exp $ten.Domains;$me=Get-TcImShortHost $comp
+        $mineRows=@(Select-TcImMine $x.Rows $me $ten.Domains);$rows=$mineRows.Count
+        if($cloud -and -not $rows){throw ((Split-Path -Leaf $p)+': no row for '+(@($ten.Domains) -join ', ')+'; it is not for this case.')}
+        $fe=[pscustomobject]@{Name=(Split-Path -Leaf $p);Original=$p;Copy=('files\'+(Split-Path -Leaf $dst));Format=$fmt.Format;FormatName=$script:TcImNames[$fmt.Format];Rows=$rows;Size=(Get-Item -LiteralPath $dst).Length;Sha256=$h1}
+        if($cloud){$fe | Add-Member -NotePropertyName LeftOut -NotePropertyValue (@($x.Rows).Count-$rows) -Force}
+        if($null -ne $exp){$fe | Add-Member -NotePropertyName ExportedUtc -NotePropertyValue ($exp.ToString('yyyy-MM-dd HH:mm:ss')) -Force;$fe | Add-Member -NotePropertyName Exported -NotePropertyValue $expText -Force}
+        $files.Add($fe)
     }
     $listSha=Get-TcSha256Text ((@($files | ForEach-Object {$_.Sha256+'  '+$_.Copy}) -join "`n"))
     $rec=[pscustomobject]@{Id=$id;When=(Get-Date).ToString('yyyy-MM-dd HH:mm:ss');ImportedBy=(Get-TcCustodyWho);RanBy=$ranBy;On=$on;Computer=$comp;Files=$files.ToArray();ListSha256=$listSha}
+    if(@($files | Where-Object {$script:TcImCloudNames.ContainsKey([string]$_.Format)}).Count){$rec | Add-Member -NotePropertyName Tenants -NotePropertyValue @($ten.Domains) -Force;$rec | Add-Member -NotePropertyName TenantsFrom -NotePropertyValue $ten.From -Force}
     Write-TcJsonFile $rec (Join-Path $dir 'import.json')
     $tools=(@($files | ForEach-Object {$script:TcImTool[$_.Format]} | Select-Object -Unique) -join ', ')
-    [void](Add-TcCustody $c.Path 'Tool output imported' ($id+' '+$tools+' output run by '+$ranBy+$(if($on){' on '+$on}else{''})+': '+$files.Count+' file(s), '+(@($files | Measure-Object Rows -Sum).Sum)+' records, list SHA-256 '+$listSha.Substring(0,16)) 'Copied into the case read-only before reading')
+    $lo=0;foreach($x in $files){if($x.PSObject.Properties['LeftOut']){$lo+=[int]$x.LeftOut}}
+    [void](Add-TcCustody $c.Path 'Tool output imported' ($id+' '+$tools+' output run by '+$ranBy+$(if($on){' on '+$on}else{''})+': '+$files.Count+' file(s), '+(@($files | Measure-Object Rows -Sum).Sum)+' records, list SHA-256 '+$listSha.Substring(0,16)+$(if($rec.PSObject.Properties['Tenants']){'; tenant '+(@($ten.Domains) -join ', ')+$(if($lo){', '+$lo+' row(s) for other organisations left out'}else{''})}else{''})) 'Copied into the case read-only before reading')
     $b=$null;try{$b=Invoke-UiTimelineBuild ([pscustomobject]@{Matter=$mat;Case=[string]$A.Case})}catch{}
     return [pscustomobject]@{Id=$id;Files=$files.Count;Records=(@($files | Measure-Object Rows -Sum).Sum);ListSha256=$listSha;Built=($null -ne $b)}
 }
@@ -223,8 +248,10 @@ function Add-TcCaseImports {
         $recs=New-Object 'System.Collections.Generic.List[object]'
         foreach($f in @($im.Files)){$p=Join-Path ([string]$im.Dir) ([string]$f.Copy);if(-not (Test-Path -LiteralPath $p)){continue}
             $code=($script:TcImTool[[string]$f.Format]+' import '+[string]$im.Id)
-            $x=ConvertFrom-TcImFile $p ([string]$f.Format)
-            foreach($r in @($x.Rows | Where-Object {-not $_.Host -or -not $me -or (Get-TcImShortHost $_.Host) -eq $me})){
+            $tn=@();if($im.PSObject.Properties['Tenants']){$tn=@($im.Tenants | ForEach-Object {[string]$_})}
+            $ex=$null;if($f.PSObject.Properties['ExportedUtc'] -and [string]$f.ExportedUtc){$ex=[datetime]::SpecifyKind([datetime]::ParseExact([string]$f.ExportedUtc,'yyyy-MM-dd HH:mm:ss',[Globalization.CultureInfo]::InvariantCulture),'Utc')}
+            $x=ConvertFrom-TcImFile $p ([string]$f.Format) $ex $tn
+            foreach($r in @(Select-TcImMine $x.Rows $me $tn)){
                 $recs.Add((New-TcTlRec $M $r.Utc ([string]$r.Kind) ([string]$r.Action) ([string]$r.Detail) $code ([string]$r.Ref) 'second' ([string]$r.Account) ([string]$r.Address)))}}
         $res.Add([pscustomobject]@{Import=[string]$im.Id;Records=@(Add-RcCollected $M $comp ('import-'+[string]$im.Id) ('Imported tool output '+[string]$im.Id+' (run by '+[string]$im.RanBy+')') $recs.ToArray()).Count})
     }

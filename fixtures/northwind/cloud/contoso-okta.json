@@ -1,0 +1,89 @@
+[
+ {
+  "uuid": "c0",
+  "published": "2026-11-03T10:00:00.000Z",
+  "eventType": "user.session.start",
+  "version": "0",
+  "severity": "INFO",
+  "displayMessage": "User login to Okta",
+  "actor": {
+   "id": "00uc0",
+   "type": "User",
+   "alternateId": "pat@contoso.example",
+   "displayName": "pat"
+  },
+  "client": {
+   "ipAddress": "198.51.100.99",
+   "geographicalContext": {
+    "city": "Pittsburgh",
+    "country": "United States"
+   },
+   "userAgent": {
+    "rawUserAgent": "Mozilla/5.0"
+   }
+  },
+  "outcome": {
+   "result": "SUCCESS",
+   "reason": null
+  },
+  "target": []
+ },
+ {
+  "uuid": "c1",
+  "published": "2026-11-03T11:00:00.000Z",
+  "eventType": "user.session.start",
+  "version": "0",
+  "severity": "INFO",
+  "displayMessage": "User login to Okta",
+  "actor": {
+   "id": "00uc1",
+   "type": "User",
+   "alternateId": "pat@contoso.example",
+   "displayName": "pat"
+  },
+  "client": {
+   "ipAddress": "198.51.100.99",
+   "geographicalContext": {
+    "city": "Pittsburgh",
+    "country": "United States"
+   },
+   "userAgent": {
+    "rawUserAgent": "Mozilla/5.0"
+   }
+  },
+  "outcome": {
+   "result": "SUCCESS",
+   "reason": null
+  },
+  "target": []
+ },
+ {
+  "uuid": "c2",
+  "published": "2026-11-03T12:00:00.000Z",
+  "eventType": "user.session.start",
+  "version": "0",
+  "severity": "INFO",
+  "displayMessage": "User login to Okta",
+  "actor": {
+   "id": "00uc2",
+   "type": "User",
+   "alternateId": "pat@contoso.example",
+   "displayName": "pat"
+  },
+  "client": {
+   "ipAddress": "198.51.100.99",
+   "geographicalContext": {
+    "city": "Pittsburgh",
+    "country": "United States"
+   },
+   "userAgent": {
+    "rawUserAgent": "Mozilla/5.0"
+   }
+  },
+  "outcome": {
+   "result": "SUCCESS",
+   "reason": null
+  },
+  "target": []
+ }
+]

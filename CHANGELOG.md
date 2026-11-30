@@ -10,6 +10,19 @@ release, which will be 7.5.0. The edition files stay at 7.3.0 until the 7.5.0 re
 - The interface can now also talk to a native window on macOS and Linux (a small transport addition; Windows is
   unchanged). This is groundwork: there is no macOS or Linux release yet.
 
+### 7.5 Phase G4: cloud audit exports (Okta, Google Workspace, Exchange Online)
+
+- **The Import screen reads five more exports:** the Okta System Log (JSON), Google Workspace audit from the Reports
+  API (JSON) or the admin console (CSV), the Exchange Online message trace (CSV) and inbox rules (Get-InboxRule as JSON
+  or CSV). They become timeline records: cloud sign-ins and failures, risk detections, app consents and sign-ins,
+  account changes, mail sent and received, and mailbox rules.
+- **Tied to the case's tenant:** rows for any other organisation are left out and counted (in the import record and
+  the custody log), never mixed in; a file with no row for the tenant is not offered. A Microsoft 365 case gives its
+  domain; otherwise the examiner says which domain(s) on the Import screen.
+- **Inbox rules have no times:** they are placed at the export time (the file's own, or entered) and say so; a rule
+  that forwards outside the tenant is flagged.
+- See docs/CLOUD-EXPORTS.md for how to make each export. Tested on made-up exports only.
+
 ### 7.5 Phase G3: Microsoft 365 gaps (read only)
 
 - **Three more things to collect from a Microsoft 365 tenant:** risky users and Microsoft's risk detections for the

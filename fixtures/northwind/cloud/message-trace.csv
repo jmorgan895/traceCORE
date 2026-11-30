@@ -1,0 +1,4 @@
+Received,SenderAddress,RecipientAddress,Subject,Status,ToIP,FromIP,Size,MessageId,MessageTraceId
+11/3/2026 9:35:10 AM,payments@bank.example,sam@northwind.example,Updated wire instructions,Delivered,,192.0.2.25,48211,<m1@bank.example>,aaaa-1
+11/3/2026 9:36:02 AM,sam@northwind.example,sam.example.ap@outlook-mail.example,FW: Updated wire instructions,Delivered,192.0.2.40,198.51.100.20,49002,<m2@northwind.example>,aaaa-2
+11/3/2026 9:50:00 AM,news@contoso.example,pat@contoso.example,Newsletter,Delivered,,192.0.2.77,1200,<m3@contoso.example>,aaaa-3

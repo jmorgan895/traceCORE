@@ -1,0 +1,170 @@
+{
+ "kind": "admin#reports#activities",
+ "items": [
+  {
+   "kind": "admin#reports#activity",
+   "id": {
+    "time": "2026-11-03T09:04:00.000Z",
+    "uniqueQualifier": "101",
+    "applicationName": "login",
+    "customerId": "C03ab12cd"
+   },
+   "actor": {
+    "email": "sam@northwind.example",
+    "profileId": "1101"
+   },
+   "ipAddress": "203.0.113.50",
+   "events": [
+    {
+     "type": "login",
+     "name": "login_failure",
+     "parameters": [
+      {
+       "name": "login_type",
+       "value": "google_password"
+      },
+      {
+       "name": "login_failure_type",
+       "value": "login_failure_invalid_password"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "kind": "admin#reports#activity",
+   "id": {
+    "time": "2026-11-03T09:13:00.000Z",
+    "uniqueQualifier": "102",
+    "applicationName": "login",
+    "customerId": "C03ab12cd"
+   },
+   "actor": {
+    "email": "sam@northwind.example",
+    "profileId": "1102"
+   },
+   "ipAddress": "203.0.113.50",
+   "events": [
+    {
+     "type": "login",
+     "name": "login_success",
+     "parameters": [
+      {
+       "name": "login_type",
+       "value": "google_password"
+      },
+      {
+       "name": "is_suspicious",
+       "boolValue": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "kind": "admin#reports#activity",
+   "id": {
+    "time": "2026-11-03T09:13:05.000Z",
+    "uniqueQualifier": "103",
+    "applicationName": "login",
+    "customerId": "C03ab12cd"
+   },
+   "actor": {
+    "email": "sam@northwind.example",
+    "profileId": "1103"
+   },
+   "ipAddress": "203.0.113.50",
+   "events": [
+    {
+     "type": "account_warning",
+     "name": "suspicious_login",
+     "parameters": [
+      {
+       "name": "login_type",
+       "value": "google_password"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "kind": "admin#reports#activity",
+   "id": {
+    "time": "2026-11-03T09:40:00.000Z",
+    "uniqueQualifier": "104",
+    "applicationName": "token",
+    "customerId": "C03ab12cd"
+   },
+   "actor": {
+    "email": "sam@northwind.example",
+    "profileId": "1104"
+   },
+   "ipAddress": "203.0.113.50",
+   "events": [
+    {
+     "type": "auth",
+     "name": "authorize",
+     "parameters": [
+      {
+       "name": "app_name",
+       "value": "Mail Sync Pro"
+      },
+      {
+       "name": "scope",
+       "multiValue": [
+        "https://mail.google.com/"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "kind": "admin#reports#activity",
+   "id": {
+    "time": "2026-11-03T08:00:00.000Z",
+    "uniqueQualifier": "105",
+    "applicationName": "login",
+    "customerId": "C03ab12cd"
+   },
+   "actor": {
+    "email": "lee@fabrikam.example",
+    "profileId": "1105"
+   },
+   "ipAddress": "198.51.100.70",
+   "events": [
+    {
+     "type": "login",
+     "name": "login_success",
+     "parameters": [
+      {
+       "name": "login_type",
+       "value": "google_password"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "kind": "admin#reports#activity",
+   "id": {
+    "time": "2026-11-03T08:10:00.000Z",
+    "uniqueQualifier": "106",
+    "applicationName": "login",
+    "customerId": "C03ab12cd"
+   },
+   "actor": {
+    "email": "lee@fabrikam.example",
+    "profileId": "1106"
+   },
+   "ipAddress": "198.51.100.70",
+   "events": [
+    {
+     "type": "login",
+     "name": "logout",
+     "parameters": []
+    }
+   ]
+  }
+ ]
+}
