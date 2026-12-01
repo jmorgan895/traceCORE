@@ -42,7 +42,8 @@ function Add-ReviewPdfPage {
     $subtitleLines=@(Get-PdfLines $D $Subtitle 528 8.0)
     $subtitleTop=67
     foreach($sub in @($subtitleLines | Select-Object -First 2)){Draw-PdfText $D $sub 42 $subtitleTop 8.0 '#D8E5EE';$subtitleTop+=11}
-    Draw-PdfText $D 'CONFIDENTIAL | Local evidence. Historical and current findings are separated.' 42 765 7.5 '#536677'
+    $foot='CONFIDENTIAL | Local evidence. Historical and current findings are separated.';if($D.PSObject.Properties['Footer'] -and $D.Footer){$foot=[string]$D.Footer}
+    Draw-PdfText $D $foot 42 765 7.5 '#536677'
     Draw-PdfText $D ([string]$D.PageNumber) 558 765 8 '#536677'
     $D.Y=112.0
 }

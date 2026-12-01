@@ -2,7 +2,7 @@
 """traceCORE exchange packages: write, verify and safely unpack (Python standard library only; Windows, macOS, Linux).
 
     python3 tcx.py write  --from <folder> --meta <meta.json> --out <package folder> [--zip <file.zip>]
-    python3 tcx.py verify <package folder | package .zip | evidence pack folder> [--text]
+    python3 tcx.py verify <package folder | package .zip | evidence pack folder | report pack> [--text]
     python3 tcx.py unpack <package .zip> <new folder>        (verifies first; refuses on any problem)
 
 A package is a folder (optionally zipped as one file):
@@ -308,6 +308,20 @@ def verify(path, here=None):
     present = {rel: size for rel, size, p in ents if not p}
     if 'SHA256SUMS.txt' in present and 'manifest.json' not in present:
         return _verify_evidence_pack(src, present, r, prob)
+    # 7.5 H4: a report pack (manifest Kind "traceCORE report pack") is checked by verify_report.py, the same code
+    # that ships inside every pack as verify-report.py
+    if 'manifest.json' in present and present['manifest.json'] <= MAX_MANIFEST:
+        try:
+            mk = json.loads(src.read('manifest.json', MAX_MANIFEST).decode('utf-8-sig')).get('Kind')
+        except (ValueError, UnicodeDecodeError, AttributeError):
+            mk = None
+        if mk == 'traceCORE report pack':
+            sys.path.insert(0, here)
+            import verify_report
+            rr = verify_report.verify(path)
+            r.update({k: rr[k] for k in ('Ok', 'Kind', 'Problems', 'Files', 'Checked', 'Bytes', 'ManifestSha256', 'Signed', 'CustodyEntries')})
+            r['Report'] = rr.get('Report'); r['Redactions'] = rr.get('Redactions', [])
+            return r
     r['Kind'] = 'exchange package'
     if 'manifest.json' not in present:
         prob('missing', 'manifest.json', 'manifest.json is missing'); return _done(r)
@@ -520,7 +534,7 @@ def text_report(r):
            'Files checked: %d of %d (%d bytes)' % (r['Checked'], r['Files'], r['Bytes'])]
     if r.get('ManifestSha256'):
         out.append('Manifest SHA-256: %s' % r['ManifestSha256'])
-    if r.get('Kind') == 'exchange package':
+    if r.get('Kind') in ('exchange package', 'report pack'):
         out.append('Signature: %s' % r['Signed'])
         out.append('Custody entries: %d' % r['CustodyEntries'])
     for p in r['Problems'][:200]:

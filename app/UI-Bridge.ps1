@@ -15,6 +15,7 @@ $script:UiHere=[IO.Path]::GetDirectoryName($PSCommandPath)
 . (Join-Path $script:UiHere 'V75-CaseCrypt.ps1')
 . (Join-Path $script:UiHere 'V75-Leads.ps1')
 . (Join-Path $script:UiHere 'V75-Investigate.ps1')
+. (Join-Path $script:UiHere 'V75-Reports.ps1')
 . (Join-Path $script:UiHere 'GUI-Helpers.ps1')
 . (Join-Path $script:UiHere 'Case-Progress.ps1')
 . (Join-Path $script:UiHere 'V5-Forensic.ps1')
@@ -387,6 +388,7 @@ $script:UiCommands=@{
     caseEncryptPlan={param($a) Invoke-UiCaseEncryptPlan $a};caseEncrypt={param($a) [void](Invoke-UiCaseEncrypt $a);Get-UiCasesJson};caseExpand={param($a) [void](Invoke-UiCaseExpand $a);Get-UiCasesJson}
     cryptStatus={Get-UiCryptStatus};cryptSetup={param($a) Invoke-UiCryptSetup $a};cryptConfirm={param($a) Invoke-UiCryptConfirm $a};cryptSaveRecovery={param($a) Invoke-UiCryptSaveRecovery $a};cryptRecover={param($a) Invoke-UiCryptRecover $a};cryptProgress={Get-UiCryptProgress}
     leads={param($a) Get-UiLeads $a};lead={param($a) Get-UiLead $a};leadMark={param($a) Invoke-UiLeadMark $a};leadFinding={param($a) Invoke-UiLeadFinding $a};leadSearch={param($a) Get-UiLeadSearch $a};matterInput={param($a) Invoke-UiMatterInput $a}
+    reportPlan={param($a) Get-UiReportPlan $a};reportMake={param($a) Invoke-UiReportMake $a};caseReports={param($a) Get-UiCaseReports $a};reportVerify={param($a) Invoke-UiReportVerify $a};reportCopy={param($a) Invoke-UiReportCopy $a}
     caseHeartbeat={$o=Get-TcOpenCase;if($null -ne $o){[pscustomobject]@{Beat=(Update-TcCaseLockBeat $o.CaseObj.Path)}}else{[pscustomobject]@{Beat=$false}}};caseCheckDismiss={$p=Get-TcStoreCheckPath;if(Test-Path -LiteralPath $p){Remove-Item -LiteralPath $p -Force};Get-UiCasesJson}
     driveSetup={Get-UiDriveSetup};driveZip={param($a) Invoke-UiDriveZip $a};drivePlan={param($a) Invoke-UiDrivePlan $a};driveCopy={param($a) Invoke-UiDriveCopyStart $a};driveJob={param($a) Get-UiDriveJob $a};driveJobStop={param($a) Invoke-UiDriveJobStop $a};driveRollback={param($a) Invoke-UiDriveRollback $a};driveRollbackCancel={Invoke-UiDriveRollbackCancel};driveTidy={param($a) Invoke-UiDriveTidy $a};drivePrepare={param($a) Invoke-UiDrivePrepareStart $a};driveEject={param($a) Invoke-UiDriveEject $a}
     info={Get-UiInfo};reports={[pscustomobject]@{Items=@(Get-UiReports)}};traceSetup={Get-UiTraceSetup}

@@ -5,6 +5,33 @@
 Nothing after 7.3.0 has been released. The 7.4 work below was never published as a release; it ships in the first
 release, which will be 7.5.0. The edition files now say 7.5.0; the release candidate is still the gate for publishing it.
 
+### 7.5 Phase H4a: report packs (engine)
+
+- **Five report types**, each a set of sections and default redactions the examiner can change each time:
+  criminal referral (source index and custody log first), civil / attorney, insurance claim (documented losses
+  first), client summary (plain language) and examiner (full, unredacted, with the full timeline).
+- **Sections**: summary, documented losses, incident chronology, affected systems, findings (supported and
+  hypothesis kept apart, with their records for and against), what is still unknown (questions not answered and
+  coverage gaps), source index and exhibits (with SHA-256), custody log, how the evidence was collected (authority,
+  consent, versions, acquisitions), full timeline.
+- **Records are chosen, not invented**: the chronology holds the records pinned in the timeline, linked to findings
+  and marked in Linked leads; a contradiction marked on a record is carried with it. **Losses are the payments the
+  examiner pins**: a bank export also holds payroll and fees, and traceCORE does not decide which payments are
+  losses. The same payment in two sources (one reference) is counted once.
+- **Redactions**: home IPs (from the client profile), people not involved ("Staff member 1, 2..."), breach exposure
+  details, examiner notes, account and card numbers (last four kept). redactions.json records the kinds and counts,
+  never the values. A redacted report does not carry the original files; their SHA-256 are listed.
+- **Report packs**: report.pdf, the section CSVs, the custody log, exhibits (unredacted reports only),
+  redactions.json, manifest.json (every file with size and SHA-256), SHA256SUMS.txt and **verify-report.py**, a
+  standalone checker (Python 3, any computer). Packs are kept in the case (an encrypted case keeps them encrypted),
+  numbered v1, v2... and never overwritten. The manifest's SHA-256 goes into the case's custody log ("Report made"):
+  that entry is the anchor, since 7.5 packs are not signed. Reports never claim the evidence is admissible.
+- **Save a copy**: the pack as a folder and a ZIP in a folder you choose; both are verified before it says done, and
+  the copy is logged. Making and copying a report are refused on a case opened read-only.
+- **Verify evidence learns report packs** (tcx.py verify): a changed, missing or extra file is caught; a pack whose
+  manifest was re-made verifies by itself but is shown as not anchored in the custody log.
+- New test: reports.ps1 (22 checks). The screens follow in H4b.
+
 ### 7.5 Phase H3b-2: Linked leads and Add a matter input (screens), the synthetic wire-fraud case
 
 - **Add a matter input** (a matter's "Add a matter input…"): choose what it is (sign-in log, payments and
