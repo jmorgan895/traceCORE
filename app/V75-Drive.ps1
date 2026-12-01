@@ -488,8 +488,8 @@ function New-TcDrvSwitchScript {
     if($Os -eq 'windows'){
         $q={param($s) "'"+$s.Replace("'","''")+"'"}
         $L=New-Object 'System.Collections.Generic.List[string]'
-        $L.Add('$ErrorActionPreference=''Stop''');$L.Add('$w='+$WaitPid+';while($w -gt 0 -and (Get-Process -Id $w -ErrorAction SilentlyContinue)){Start-Sleep -Seconds 1};Start-Sleep -Seconds 2')
-        $L.Add('$ok=$true;$err=''''')
+        $L.Add('$ErrorActionPreference=''Stop''');$L.Add('if(-not (Test-Path -LiteralPath '+(& $q $Journal)+')){exit 0}');$L.Add('$w='+$WaitPid+';while($w -gt 0 -and (Get-Process -Id $w -ErrorAction SilentlyContinue)){Start-Sleep -Seconds 1};Start-Sleep -Seconds 2')
+        $L.Add('if(-not (Test-Path -LiteralPath '+(& $q $Journal)+')){exit 0}');$L.Add('$ok=$true;$err=''''')
         $L.Add('foreach($m in @(')
         foreach($m in $Plan.Moves){$L.Add('@('+(& $q $m.From)+','+(& $q $m.To)+'),')}
         $L.Add('$null)){if(-not $m){continue};$f=$m[0];$t=$m[1];if(Test-Path -LiteralPath $f){$d=Split-Path $t -Parent;if(-not (Test-Path -LiteralPath $d)){[void](New-Item -ItemType Directory -Force -Path $d)};$n=0;while($true){try{Move-Item -LiteralPath $f -Destination $t;break}catch{$n++;if($n -ge 30){$ok=$false;$err=$_.Exception.Message;break};Start-Sleep -Seconds 2}}};if(-not $ok){break}}')
@@ -499,7 +499,7 @@ function New-TcDrvSwitchScript {
         return ($L.ToArray() -join "`r`n")
     }
     $L=New-Object 'System.Collections.Generic.List[string]'
-    $L.Add('#!/bin/sh');$L.Add('while [ '+$WaitPid+' -gt 0 ] && kill -0 '+$WaitPid+' 2>/dev/null; do sleep 1; done; sleep 2');$L.Add('ok=1')
+    $L.Add('#!/bin/sh');$L.Add('[ -f '+(ConvertTo-TcDrvShQuoted $Journal)+' ] || exit 0');$L.Add('while [ '+$WaitPid+' -gt 0 ] && kill -0 '+$WaitPid+' 2>/dev/null; do sleep 1; done; sleep 2');$L.Add('[ -f '+(ConvertTo-TcDrvShQuoted $Journal)+' ] || exit 0');$L.Add('ok=1')
     foreach($m in $Plan.Moves){$f=ConvertTo-TcDrvShQuoted $m.From;$t=ConvertTo-TcDrvShQuoted $m.To;$L.Add('if [ $ok = 1 ] && [ -e '+$f+' ]; then mkdir -p "$(dirname '+$t+')" && mv '+$f+' '+$t+' || ok=0; fi')}
     $L.Add('[ $ok = 1 ] && rm -f '+(ConvertTo-TcDrvShQuoted $Journal))
     $L.Add('mkdir -p "$(dirname '+(ConvertTo-TcDrvShQuoted $Log)+')"; printf ''{"When":"%s","From":"'+$Plan.From+'","Ok":%s}\n'' "$(date ''+%Y-%m-%d %H:%M:%S'')" "$([ $ok = 1 ] && echo true || echo false)" >> '+(ConvertTo-TcDrvShQuoted $Log))

@@ -135,7 +135,17 @@ def main():
     if os.path.isdir(dist):
         shutil.rmtree(dist)
     app = os.path.join(dist, 'traceCORE')
-    shutil.copytree(os.path.join(ROOT, 'app'), app, ignore=shutil.ignore_patterns('case', '__pycache__', '._*', '.DS_Store'))
+    def ignore_runtime_state(folder, names):
+        omitted = shutil.ignore_patterns('case', '__pycache__', '._*', '.DS_Store')(folder, names)
+        if os.path.realpath(folder) == os.path.realpath(os.path.join(ROOT, 'app')):
+            omitted.add('config')
+        return omitted
+    shutil.copytree(os.path.join(ROOT, 'app'), app, ignore=ignore_runtime_state)
+    templates = json.load(open(os.path.join(ROOT, 'build', 'case-templates.json')))
+    template_root = os.path.join(ROOT, 'app', 'case')
+    actual_templates = {os.path.relpath(os.path.join(d, f), template_root).replace(os.sep, '/'): sha(os.path.join(d, f)) for d, _, fs in os.walk(template_root) for f in fs}
+    if actual_templates != templates:
+        sys.exit('Case templates differ from the reviewed blank template pins; refusing to package possible case data')
     shutil.copytree(os.path.join(ROOT, 'app', 'case'), os.path.join(dist, 'case'))
     shutil.copyfile(os.path.join(ROOT, 'app', 'READ-ME.txt'), os.path.join(dist, 'READ-ME.txt'))
     with open(os.path.join(dist, 'Start traceCORE.cmd'), 'w', newline='\r\n') as f:
@@ -154,6 +164,7 @@ def main():
         os.makedirs(ad, exist_ok=True)
         for n in ('age.exe', 'age-keygen.exe', 'LICENSE'):
             shutil.copyfile(os.path.join(ages['windows-x64'], n), os.path.join(ad, n))
+        shutil.copytree(os.path.join(ROOT, 'build', 'age-licenses'), os.path.join(ad, 'third-party'), dirs_exist_ok=True)
 
     if a.toolkit:
         tk = os.path.join(app, 'tools', 'Forensic-Bundle')
@@ -175,6 +186,25 @@ def main():
         if a.tccollect_macos: tcc['macos-arm64'] = tcc['macos-x64'] = a.tccollect_macos
         uni = universal.assemble(dist, ver, ed.get('Edition', ''), {'pins': a.pins, 'host_out': a.host_out, 'tccollect': tcc, 'mac_launcher': a.mac_launcher, 'age': ages,
                                                                'platforms': tuple(x.strip() for x in a.platforms.split(',')) if a.platforms else None})
+
+    # Inventory only the add-ons actually bundled. Own source scripts can change during sanitized export;
+    # third-party binary pins must still match before a packaged manifest is refreshed.
+    manifest_path = os.path.join(app, 'addons', 'tools.manifest.json')
+    tool_manifest = json.load(open(manifest_path, encoding='utf-8-sig'))
+    bundled = []
+    for entry in tool_manifest.get('files', []):
+        rel = entry['path'].replace('\\', '/')
+        if rel.startswith('/') or '..' in rel.split('/'):
+            sys.exit('Unsafe add-on manifest path')
+        path = os.path.join(app, 'addons', *rel.split('/'))
+        if not os.path.isfile(path):
+            continue
+        fingerprint = sha(path)
+        if rel.lower().endswith(('.exe', '.dll')) and fingerprint != entry['sha256'].lower():
+            sys.exit('Bundled add-on differs from its pinned fingerprint: ' + rel)
+        bundled.append(dict(entry, sha256=fingerprint, bytes=os.path.getsize(path)))
+    tool_manifest['files'] = bundled
+    json.dump(tool_manifest, open(manifest_path, 'w'), indent=2)
 
     # fingerprints of the app's own files; traceCORE.exe will not start if any of them changed
     # (7.5: traceCORE/platform/ has its own manifest per platform and is not part of this list)

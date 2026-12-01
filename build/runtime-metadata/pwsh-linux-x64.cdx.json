@@ -1,0 +1,2722 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.5",
+  "version": 1,
+  "metadata": {
+    "component": {
+      "type": "application",
+      "bom-ref": "runtime:pwsh",
+      "name": "PowerShell 7.6.9 (LTS)",
+      "version": "7.6.9"
+    },
+    "properties": [
+      {
+        "name": "traceCORE:sourceArchiveSha256",
+        "value": "1da6d6d6035d651f20e70ddee7c4c15ac6ab8b9fb40ee92240d91263f28a884b"
+      },
+      {
+        "name": "traceCORE:depsSha256",
+        "value": "9122653373b34e269fe34933bbcfb7e3b759c1367a103481f8ff6278d6befbdd"
+      }
+    ]
+  },
+  "components": [
+    {
+      "type": "library",
+      "bom-ref": "nuget:Microsoft.NETCore.App.Runtime.linux-x64/10.0.14",
+      "name": "Microsoft.NETCore.App.Runtime.linux-x64",
+      "version": "10.0.14",
+      "licenses": [
+        {
+          "license": {
+            "name": "MIT"
+          }
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "21f0f040a13781c2bdbbb894ec2fdb39aa8b35fa117facef5f318b1ec2406ec0bb4a1c27e73b510915a30f598a464e5752b3cef555920b5faaf288a65d10e5b2"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://api.nuget.org/v3-flatcontainer/microsoft.netcore.app.runtime.linux-x64/10.0.14/microsoft.netcore.app.runtime.linux-x64.10.0.14.nupkg"
+        },
+        {
+          "type": "distribution",
+          "url": "https://api.nuget.org/v3/catalog0/data/2026.11.10.23.23.42/microsoft.netcore.app.runtime.linux-x64.10.0.14.json"
+        }
+      ],
+      "properties": [
+        {
+          "name": "traceCORE:licenseEvidence",
+          "value": "[\"third-party/cfc21f5e8bd655ae997eec916138b707b1d290b83272c02a95c9f821b8c87310.txt\", \"third-party/66f1d4e44973185519bb4aa8a9718eb22fc7af2cc532e3ae9cfc4c127ee7fc54.txt\"]"
+        },
+        {
+          "name": "traceCORE:licenseEvidenceHashes",
+          "value": "{\"third-party/cfc21f5e8bd655ae997eec916138b707b1d290b83272c02a95c9f821b8c87310.txt\": \"cfc21f5e8bd655ae997eec916138b707b1d290b83272c02a95c9f821b8c87310\", \"third-party/66f1d4e44973185519bb4aa8a9718eb22fc7af2cc532e3ae9cfc4c127ee7fc54.txt\": \"66f1d4e44973185519bb4aa8a9718eb22fc7af2cc532e3ae9cfc4c127ee7fc54\"}"
+        },
+        {
+          "name": "traceCORE:payloadEvidence",
+          "value": "[{\"path\": \"Microsoft.CSharp.dll\", \"sha256\": \"df1d833c857008228e070e690ed13e3eb39548d79619fc305e5034edd32001c0\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"Microsoft.VisualBasic.Core.dll\", \"sha256\": \"5b6552eff6e4c15facbe474a2f61489557c519ab36b4d2f6976755c43c79fba6\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"Microsoft.VisualBasic.dll\", \"sha256\": \"1ca493add6cb738d0a555a775c0eba1619beef5bb7a1b90648944d5c4ce6db1b\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"Microsoft.Win32.Primitives.dll\", \"sha256\": \"4094c154d472d493fc9314ca88817eaa8cc4433affedc6c4183943486942f1b6\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"Microsoft.Win32.Registry.dll\", \"sha256\": \"c9e8a73eb04f6836e21d4a0d94cabf19faba5f6420255ad5f20abf28c6858775\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"System.AppContext.dll\", \"sha256\": \"5a73c677388598c111f945fb222d3a8371a5417f7af624505bfdd8cf391ad430\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"System.Buffers.dll\", \"sha256\": \"633335be887788fa67a2c9cb5407b7c14e4f4c38d19b2208d178d13e32349a11\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"System.Collections.Concurrent.dll\", \"sha256\": \"bf447847582ef31de3a8f4acfbe451720e6e2082f09a3819e60f1a65cfba237b\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"System.Collections.Immutable.dll\", \"sha256\": \"94bc31471f4e342353dae017445d640e4087fe81060b01cfc03b9a5a25ed3f90\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"System.Collections.NonGeneric.dll\", \"sha256\": \"36780e3e28a7f6deee88c550d57c752b514f40239cfd08c396aaf3180b14b7cc\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"System.Collections.Specialized.dll\", \"sha256\": \"d7e9bf3963dc30f7e3f62b7c9250cfe42c24643002d8f0b6048e28e8f7d797f4\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"System.Collections.dll\", \"sha256\": \"db3059eca80ea3e42a09d7a9ac5ab9769b1897ee671b954aca403e06f6ea1c11\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"System.ComponentModel.Annotations.dll\", \"sha256\": \"0b4d81f288a151edae1f4a324d57def3bc5c71bad394869ed104daaf4fc7c025\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"System.ComponentModel.DataAnnotations.dll\", \"sha256\": \"af7820376609b16bbc5c5ba6527d3693cfce3ef21912709fc6ccaa20fcd027f1\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"System.ComponentModel.EventBasedAsync.dll\", \"sha256\": \"455bf136fa4e1818cafd37dd3d14fa7d6f664e7cf612569752593d7bb115d650\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"System.ComponentModel.Primitives.dll\", \"sha256\": \"6e18f61344cc864286a7e7f96270a19560ffe9af71d5b4e69011c67f0cc29446\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"System.ComponentModel.TypeConverter.dll\", \"sha256\": \"dd65cca51ead8cb9280f3af48f4d473b7504aeeb3eb796b9d0e232f3674711d7\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"System.ComponentModel.dll\", \"sha256\": \"5f3001f276c9c8f9e8a7f0fc85fac66ffddfe16e1ae1f496bb4e2083527f928a\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"System.Configuration.dll\", \"sha256\": \"b036e9c647bd12d380bb55be3394338f6af84651fdd11c13c76ff7a82d834d41\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"System.Console.dll\", \"sha256\": \"d571f6095154bdb07f851642b59dae2c94b42bd3e6fc6d00074faf92c71a8cfa\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"System.Core.dll\", \"sha256\": \"b219d47e28c7d0d7fbf9373d5acac3c5c114e40e992ef3686077f8de36326ba4\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"System.Data.Common.dll\", \"sha256\": \"ee642be411a99c51382966d250627b811911d2f14b9d82706bbf429fad1110b4\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"System.Data.DataSetExtensions.dll\", \"sha256\": \"61762456c6808398dba43907bd53ac12aee922d19fa7e994337e8a8bd79e298c\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"System.Data.dll\", \"sha256\": \"43d3b246c56beb65800deff3448ba76d0bed2bc90c083d1598a77536dfac517a\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"System.Diagnostics.Contracts.dll\", \"sha256\": \"fa0189487506a93b492884162584885eaa5a5e8b33a3f86a08a49bb3b681c6c1\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"System.Diagnostics.Debug.dll\", \"sha256\": \"997b78ca6418ea9877cc846b0bd2eccbed9b9850ced29515d60a6797ab2d6271\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"System.Diagnostics.DiagnosticSource.dll\", \"sha256\": \"8ed6e3480e56950bbd3e2d38f87e2e080d5640b8501c5ca5cc5967979baaad8e\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"System.Diagnostics.FileVersionInfo.dll\", \"sha256\": \"5805c93b65c4eb2586f4043da1768289fec09d087ecea9c6405178dd8b941777\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"System.Diagnostics.Process.dll\", \"sha256\": \"da867d57969858e40239e6324ed8f5654aef6d7664df4b753ee1d7443ffb7f4a\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"System.Diagnostics.StackTrace.dll\", \"sha256\": \"b973bc54ccfd472c5963a226e379d1dd3634ad7bbf427564d716ea7c506ce50c\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"System.Diagnostics.TextWriterTraceListener.dll\", \"sha256\": \"946bcb73f6a138413198d79e44ffde330af274739fcf11f3c6c78f7c4bcd7bc7\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"System.Diagnostics.Tools.dll\", \"sha256\": \"73c3a14d4ab85e05042316f21c1a33edb25ff6047b977baf3b7cbea819c0678d\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"System.Diagnostics.TraceSource.dll\", \"sha256\": \"56cb4670dfc4772de78f4ba3f886fa91434185d07a75bdcc285d6326b76f0abf\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"System.Diagnostics.Tracing.dll\", \"sha256\": \"eca9cc25477cc2f9dd697dedd32caf03c0c2779c307f4a6311f3e5d0ec993969\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"System.Drawing.Primitives.dll\", \"sha256\": \"8239277ad8f8feb8e0d7ebb0acdb5922881a6f918d31b48d61b9e6dbfeb6b99a\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"System.Drawing.dll\", \"sha256\": \"34fce7436c4297202134736df7be5475ab2c540b9ddf9d8378667ac2b044d988\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"System.Dynamic.Runtime.dll\", \"sha256\": \"5a0676e056c334d67584eac443738eac5870225abab3f6f249736281862a0cfb\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"System.Formats.Asn1.dll\", \"sha256\": \"2c932f755e240ec337aee1f41fe5287334544914d4b17126b98e6284032c147f\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"System.Formats.Tar.dll\", \"sha256\": \"18b082ef2f24a65fc907b7975236ea0bf294bfbb534756a16bc6301bbdea4986\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"System.Globalization.Calendars.dll\", \"sha256\": \"4279749a72a53fbe1780b71d530db8f5e4cb7664c2d63de6132dc3661b9fe56a\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"System.Globalization.Extensions.dll\", \"sha256\": \"4b55b90db602d61a0f4bd540632fa8e2fd57d4358dae6ffdd77be615279720cf\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"System.Globalization.dll\", \"sha256\": \"62bb714d514049ddc5864487bc3bdbe32a2514a4eae63abf3dcef22e9ebca242\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"System.IO.Compression.Brotli.dll\", \"sha256\": \"64a596fbbf02dd51504051d8005e724e9695a44844f43e46c229f32ffd28e2ca\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"System.IO.Compression.FileSystem.dll\", \"sha256\": \"8e08abd20fdb827b65755a9383362c1e2b1bd1b10ea79272cb3129fb2334f94d\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"System.IO.Compression.ZipFile.dll\", \"sha256\": \"7e56cc7b9a30f08354dc7baed161bc9987433c2a3ca85297cedace146a9c362f\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"System.IO.Compression.dll\", \"sha256\": \"01429c550746ab2625c1a24bf295e5107ce9b3d96dc2c4e7c0fc2fb13fb4681e\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"System.IO.FileSystem.AccessControl.dll\", \"sha256\": \"31a36da4312bc3d40950a4cbd88833b1836447fea8ebfcf1f9287044cea1bfd1\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"System.IO.FileSystem.DriveInfo.dll\", \"sha256\": \"f8808192db957cfe95b693dee095a28ef1ba9897cbcf374e4dec06269db9f7e6\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"System.IO.FileSystem.Primitives.dll\", \"sha256\": \"9589ec09c7b04f4fd5c3b2e7e97c1cc8b84ec4d5d74bef509f6196b1a5e405c3\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"System.IO.FileSystem.Watcher.dll\", \"sha256\": \"fd1dc6cb6f00c280ab53e6e91cc25e69cc1c9eed84360937d139c2d2293c3bde\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"System.IO.FileSystem.dll\", \"sha256\": \"fb9de61d860122854669cd962ef1212cd491142983011840894311f4eda2f531\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"System.IO.IsolatedStorage.dll\", \"sha256\": \"96206bfd5e67fbf3e65238d67c809c867b4e8fb6dbe0a72df39e58b95af0f4c2\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"System.IO.MemoryMappedFiles.dll\", \"sha256\": \"a38f7a3fcd5b094b08e80e94189c07905242fa77350f054460a435cda6bc1274\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"System.IO.Pipelines.dll\", \"sha256\": \"e32a01a18c0226e35d842b00c35542b3d44ae505913127fefd91ce8e2af19de9\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"System.IO.Pipes.AccessControl.dll\", \"sha256\": \"110ef9c38ed835c3b343b035c74d5ff8a8bf3cdcafd013513924ecbdb894d668\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"System.IO.Pipes.dll\", \"sha256\": \"d42fae607824b355e2f7d78760427c76903679866ec4438be12aaa342db3eb2b\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"System.IO.UnmanagedMemoryStream.dll\", \"sha256\": \"cfa8ab48d53fb12947c5b92aa7be696e8d9e3fee339cebadcc54328d1b1bb660\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"System.IO.dll\", \"sha256\": \"55ab109ef79b3d012e85dadd738b83ede5e54a4d6a5d63abc5442e288fc863c1\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"System.Linq.AsyncEnumerable.dll\", \"sha256\": \"89791d570ea786fb201cc262d5be12412bd50e7c8bd5e9b6c962bf28abfeb019\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"System.Linq.Expressions.dll\", \"sha256\": \"1c528f1ee2125a539375a598bddf72078bb850749aff4bbc3cdc4e13a4ff4c3a\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"System.Linq.Parallel.dll\", \"sha256\": \"477b394b39f0d7665eb42ce9a369d32d927a7bb6c6c5ad496d7a240bbef5428b\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"System.Linq.Queryable.dll\", \"sha256\": \"3dcae2252fbed398604da5100c650bde32d65a5cb93308ff0cf6a0667bc2cd9b\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"System.Linq.dll\", \"sha256\": \"4879905671860d2038ac2b52f2e81eabd917719a186cc00f7abaca6b1dd8bd0b\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"System.Memory.dll\", \"sha256\": \"749db3af71950e1549660bfa81c1e1a8f2858b81b6aedae7789a01b2bc740899\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"System.Net.Http.Json.dll\", \"sha256\": \"8aa33e8e5c7dc6b73865e3cd8e3d3586fdd3c1f8dd56413db1d51bfbc44786bc\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"System.Net.Http.dll\", \"sha256\": \"d5e6a71649c671b1c5ef3cc0e4a459ba5bd6498725bca9a437e9d7c985f32b1a\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"System.Net.HttpListener.dll\", \"sha256\": \"e1aba0b20484784f59a341bd381494a97c41b9cd7f8324e2589d0c1707ddc032\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"System.Net.Mail.dll\", \"sha256\": \"9c74f0fe97aa31d73614e2e001727a3f6a65ee055c6e06e35c4ef06f239762de\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"System.Net.NameResolution.dll\", \"sha256\": \"171069eba752613ee109bc8c47ca57b3d79a5427abf544a718bc723fddb8071b\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"System.Net.NetworkInformation.dll\", \"sha256\": \"7a3a4a8f2cf424a1acc71665bf4a51a2cb644b66eef004dd4346548128d6cbfa\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"System.Net.Ping.dll\", \"sha256\": \"ba0bbc7f33c7101d37be9ebf5ffdc3cca873220e1a856b2849deb2b801ce799d\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"System.Net.Primitives.dll\", \"sha256\": \"f2e86accafe9de5af0f16f18c974ec669231c973d43792be72ca6e51a3aff7d9\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"System.Net.Quic.dll\", \"sha256\": \"8b8a4ef87e1b403541db1caed92dee7d8380f7e5c7d5e7a9c63a43178e869233\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"System.Net.Requests.dll\", \"sha256\": \"ec8218672d49a01319847b32c933ee966ff9e417e06dd324fdc05b9509bb5fb6\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"System.Net.Security.dll\", \"sha256\": \"df23123fd6e49878087e87287f1bf1bf22260aaf01a3683a2c62e333b35c2049\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"System.Net.ServerSentEvents.dll\", \"sha256\": \"f4471860c812cc1ebd423e7a18d8fc403986b444d09fb85eb4cff0b48d14b4d9\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"System.Net.ServicePoint.dll\", \"sha256\": \"e7fafb223d77b2dd54cfbd925fda813f0bba621e10eecc65fe5f89f1d3ef91a2\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"System.Net.Sockets.dll\", \"sha256\": \"5fe8da6f65d3000b328b13ccbd7ccaa4483354a5b0342f2325bf51a2d4ebc572\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"System.Net.WebClient.dll\", \"sha256\": \"34405a1d6a0073c1d817f94c246b57b0dec4d0feb3592196d7f8df9706c53ae7\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"System.Net.WebHeaderCollection.dll\", \"sha256\": \"7f63fdd0de62ae14f6559c282cf2ff7d89589a2332b7b38f277ff50c7191977f\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"System.Net.WebProxy.dll\", \"sha256\": \"25b4b45fad0d5905f973143a71325bc026bb0bb3da6b2849ff447ce9e3fed643\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"System.Net.WebSockets.Client.dll\", \"sha256\": \"c63914100bc3a6d89f861b69955462bd43af367f6455919a9b3de4e8b653c22b\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"System.Net.WebSockets.dll\", \"sha256\": \"6f955fc822262a2b4d79d04d099040601127d60db905b85fe7774cc19bc2ce86\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"System.Net.dll\", \"sha256\": \"77165cbfd5ef1b29d2de78b8d26debeff28e499adcb50b2e27f4df336335c249\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"System.Numerics.Vectors.dll\", \"sha256\": \"a576a927d7023594a7bd2f354a5da397717e5a308c33d2a1f955674b3d4be8f9\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"System.Numerics.dll\", \"sha256\": \"3c08786a94a9261f45c7feb84852ab81480dc2f7c4a3bc55aed0919a7f3d1fa5\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"System.ObjectModel.dll\", \"sha256\": \"0b5d4f6de23044d01bfc5e54c1ab330cd379da2a8aa5465cc308a9b795262eb9\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"System.Private.CoreLib.dll\", \"sha256\": \"dbe82a7a9a38f468d8dafb7890a3301f904c420718a8a985a302aa182c1268bc\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"System.Private.DataContractSerialization.dll\", \"sha256\": \"d541de44181e6859be5e4013af0fa52d61d88667c31dcd178c353c2eb1b2a74e\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"System.Private.Uri.dll\", \"sha256\": \"937386450b618daab122570e306e457e52a87616bc7ba4a840fdb5e851e24a10\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"System.Private.Xml.Linq.dll\", \"sha256\": \"a307edc44e2d0ccf731ee033b789c12e31637adb24f8eb9a459dd7d3c661c0bb\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"System.Private.Xml.dll\", \"sha256\": \"f9974a1d5a72542f35be15f18ae55df71572b685580434af35a10f67fae60cee\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"System.Reflection.DispatchProxy.dll\", \"sha256\": \"b85caa6b1488e24a6aef68e6b9e57ac24dbaad72734ee070a45fac0ac61d5f02\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"System.Reflection.Emit.ILGeneration.dll\", \"sha256\": \"521f634cd65832fb3ce9426c374e6be3132e9caa07429ecd7f7478af9ea7ca6e\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"System.Reflection.Emit.Lightweight.dll\", \"sha256\": \"d2d1801fefa184fbfef208c1d54f3f30b2b5784d124a4297cb1fe40c7f8f5ef8\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"System.Reflection.Emit.dll\", \"sha256\": \"02bc0410706627fd7eae582f380aefb200d8d90ac95a2c91df14f0305699e08e\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"System.Reflection.Extensions.dll\", \"sha256\": \"b78188567c3328ecff0ad8f0dde2125d48d5e15462a4dd25d24285763a70ac15\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"System.Reflection.Metadata.dll\", \"sha256\": \"fae943c73b59e382d5495d2c57a31891da73103486d5bead7cbd8bce68ad9611\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"System.Reflection.Primitives.dll\", \"sha256\": \"3043d26dacf632e5703b9f8f896eab3b56582be85b28811175638b3b3cf9cd18\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"System.Reflection.TypeExtensions.dll\", \"sha256\": \"22afcd1d5d75749ca54deac34d68a50dae24c6ebe8a9d03272139f93b7b34d21\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"System.Reflection.dll\", \"sha256\": \"7c2e252bea814c79908d690c457752e685128846dae0f8b9395604c3fd798c00\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"System.Resources.Reader.dll\", \"sha256\": \"0a22b766a1d3517416c4c8b1fb1b6e9fd0a2391383a5515e8f88c44452173ed9\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"System.Resources.ResourceManager.dll\", \"sha256\": \"989720575485ea6cc917a00b676fb8f90e0bbf1e9cf7dbb47ee35f6c9608508f\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"System.Resources.Writer.dll\", \"sha256\": \"9747fbd2332aac568fdfebac5a3815ece41ced5eeb20cb007e92b4a1c8f02b0a\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"System.Runtime.CompilerServices.Unsafe.dll\", \"sha256\": \"dda0197aa024f24bd6478acb7d087c0f676733efdc29840e3276ef1d7031a013\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"System.Runtime.CompilerServices.VisualC.dll\", \"sha256\": \"2ede146bfc2892c071a2feb7d3b3e47c5464a5c83779d0c26486c2b2621a0918\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"System.Runtime.Extensions.dll\", \"sha256\": \"cdb29bb53d4720f1a06b44b62b8eb94b090a8d89bc78d64722e77f025b1ed2eb\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"System.Runtime.Handles.dll\", \"sha256\": \"37fa23382b9fe1efa900ed745e33c2eec0f9d892dd1e51b93b490809c976a7e4\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"System.Runtime.InteropServices.JavaScript.dll\", \"sha256\": \"80696d0b42805da967bf38f7762814eb81ef0de8f47af67a22b2230f5904c74d\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"System.Runtime.InteropServices.RuntimeInformation.dll\", \"sha256\": \"8f891c8ea3a965a3fc8f16f217dd92d0623da3194af0dcaadcf67f4f16f9f76f\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"System.Runtime.InteropServices.dll\", \"sha256\": \"7498430a42ee968f55e01139c7551a6729df6e462bef6f1dc64b4a8930d66890\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"System.Runtime.Intrinsics.dll\", \"sha256\": \"527ba6339b3755295a8ba2a2e370d608e3c14a10ab3e2ca217fe64f33ec99141\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"System.Runtime.Loader.dll\", \"sha256\": \"85d7467d043ad6f5b16bd18ede2008b7c2435a651898f73ee7d42500f2cfd09d\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"System.Runtime.Numerics.dll\", \"sha256\": \"036ff16ac5b1b8c811f957d8e831aa95cd680944dad479f2dc42f344835d5a5e\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"System.Runtime.Serialization.Formatters.dll\", \"sha256\": \"83130977df76fd65e8d859c27b6247a2a5b804b3d1a47a0322012c836963d24c\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"System.Runtime.Serialization.Json.dll\", \"sha256\": \"03e1510d9b10f2d24724cb8c5078e07f215c72f71f6961e315f930bdbe57daa9\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"System.Runtime.Serialization.Primitives.dll\", \"sha256\": \"b238c221d4548acbfd2e6bcf7d332c1c41190f3ad82ccdafe76a37c1dca77f4f\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"System.Runtime.Serialization.Xml.dll\", \"sha256\": \"68c9c3cc342102629092769910e698f7ce6e3032e5ce3ffeb147908f798fcd77\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"System.Runtime.Serialization.dll\", \"sha256\": \"83f14b7606582ec8a3cacd165749440210edec4a90a4330d0aaf060549fd2a4e\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"System.Runtime.dll\", \"sha256\": \"839cdd56c557d7845ca950ebdca65d1f159643c400e6a0af9a6d25dd64565602\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"System.Security.AccessControl.dll\", \"sha256\": \"4a18f7b71960e0750f288437d10075b9c038033eee768e3ae4f7aae4be1eab6d\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"System.Security.Claims.dll\", \"sha256\": \"17007563d30265048dcc0743004f6d6402d0dc1aca6afd399a38979014cf2e86\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"System.Security.Cryptography.Algorithms.dll\", \"sha256\": \"6f20e429b9931539e78201283a960b3f63aab46a5d86e801c31477a8bdfbf95e\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"System.Security.Cryptography.Cng.dll\", \"sha256\": \"0bb0840f8ed31567f135c88199f70d3faabe274af49c24ac3695d195117b3979\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"System.Security.Cryptography.Csp.dll\", \"sha256\": \"0be83cdc7c500aec30f0e36257bbe7f4e6ed195677b3c8fe710f742bd364301a\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"System.Security.Cryptography.Encoding.dll\", \"sha256\": \"a89382ae6578da1d96ac5e12c7d2b703972b1bd5322b4f26d3a23c9ed3bea87f\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"System.Security.Cryptography.OpenSsl.dll\", \"sha256\": \"cc0f4bb2e592bb4ee7edc77f97fc3830c08f8040f89bf4e308510c2ef2fe77fd\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"System.Security.Cryptography.Primitives.dll\", \"sha256\": \"50d6d55891dce87687d201e44a47b6d3bdd0bb358e47cf9710b1d53beca11f69\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"System.Security.Cryptography.X509Certificates.dll\", \"sha256\": \"836ae89c94d996082923f3fd115b51bfb66e3f704f62757a6c93bd0a105fcaa9\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"System.Security.Cryptography.dll\", \"sha256\": \"db81d873a163907c95fc75d77f7209fa48dbe9effa30f9b7662f5f495b511ef8\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"System.Security.Principal.Windows.dll\", \"sha256\": \"bc2a4fdef15f112c0d53b7baeb736ba151f26a37633dbbd0efd3e4ff4a0ebbe0\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"System.Security.Principal.dll\", \"sha256\": \"45f9ea4d762ebed18a554c69eac0e254993d05f5e465b3f9b219e2bd533479e6\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"System.Security.SecureString.dll\", \"sha256\": \"4f69151b35126e4a973a56ad38f1c84cbe1a27bcc2542233a12551ea1884824f\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"System.Security.dll\", \"sha256\": \"2fafe6217c25ac921012eaac6d725c6ae39a9c0b805f8b26656bc98971dc1862\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"System.ServiceModel.Web.dll\", \"sha256\": \"60525d2fa5ce88fc4af0fa0c8734d52ca9c67131104ed02452c0ed1c4a150dbe\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"System.ServiceProcess.dll\", \"sha256\": \"587b6e755a29fef4632cd53db12ea3b9c21e620538e8b1be2b3388e3036efaaa\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"System.Text.Encoding.CodePages.dll\", \"sha256\": \"2fdc71a4b5f7f4618a0a2a543fb1bc8d115a434b0b627c1553cfffc5af2a5bc3\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"System.Text.Encoding.Extensions.dll\", \"sha256\": \"d35c939c5092e06c2becb94bb8fa2edaefc6c03996524951cc53ac61e3c3fef7\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"System.Text.Encoding.dll\", \"sha256\": \"366f702dc6ecd58c8337ba1064e29c8588245533c1469fb270b80f092486f103\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"System.Text.Encodings.Web.dll\", \"sha256\": \"12237c5ab0c988482e343944c88c88062f03c6a8a52604fc9571d213231eb6d8\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"System.Text.Json.dll\", \"sha256\": \"407fed3d662b4a6dbdc27e722ba61014f4be350059115fe9213af8570c884973\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"System.Text.RegularExpressions.dll\", \"sha256\": \"2cb4845d0bbfd593524d45ab254768a25d5fee68652729a3ef13586a6663de5e\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"System.Threading.AccessControl.dll\", \"sha256\": \"3f8bc70f42ca5f70714a9c96d59a7493ad19159ca51238e8e8d9a69eab111897\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"System.Threading.Channels.dll\", \"sha256\": \"0c1f2cd447d31f005287ea17078c91917d641f813aae7b31a19b2d882f5453a2\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"System.Threading.Overlapped.dll\", \"sha256\": \"4d077b08ebe49812609b17f17e0498c1c5151cf4ff7e0d0268def2bfe9d6f573\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"System.Threading.Tasks.Dataflow.dll\", \"sha256\": \"b80979b313399b03b0d6393a613f9a2d6d5ff9ec383a7f58209316ced65219cb\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"System.Threading.Tasks.Extensions.dll\", \"sha256\": \"382356d9b241bf1b231441c8f2c3940d955bf5b9e8ff616c6bd5ade8eb0d6085\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"System.Threading.Tasks.Parallel.dll\", \"sha256\": \"35fe7ef5b033436a61c5262f2ebc79fffee5a164e1e48e844fc73b584f02179d\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"System.Threading.Tasks.dll\", \"sha256\": \"c7735e1be17f09fb8d9c9b9cceacd516040c8e861359e800b778c3b1fcaf0bb3\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"System.Threading.Thread.dll\", \"sha256\": \"dcf489e1a1a0816de5e5c78dad86a1ff47e8c31ceca95707fc0cb108cbc76236\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"System.Threading.ThreadPool.dll\", \"sha256\": \"be68d332857e77b50b56ba2411fc4c8b9020ac7254834267b15164936741ea45\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"System.Threading.Timer.dll\", \"sha256\": \"3c08a4f21c0824ee9cd6f943df030e44b0d251e873f2d692f46e2803e8ce810f\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"System.Threading.dll\", \"sha256\": \"827ba6462048a629673f889efe2a0ef59982a20a176c3b353bc667f66a871e0f\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"System.Transactions.Local.dll\", \"sha256\": \"b8fefe57c2da72ff7c5553c62546ce698c9a6ac55d9b38054a101fe599031e4f\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"System.Transactions.dll\", \"sha256\": \"0743a76bf91ebdc1a3e21e9f000c3905b4345ee4c3f9539d880df5752dfee4bf\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"System.ValueTuple.dll\", \"sha256\": \"ed6a7b611f824ab5b0b6abfa9f549d16cb4754cf5c6fd6e7ff038a7f76afbd6d\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"System.Web.HttpUtility.dll\", \"sha256\": \"8f7ff90c00b5c13ba8adf48830570b82e1161a2a58011eab371ed2734cd44c70\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"System.Web.dll\", \"sha256\": \"d230cda9f6cff88ad0b1fd1185102406a776b743115b07d61e4e58aea650bb88\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"System.Windows.dll\", \"sha256\": \"78e5cce0acb5b73fa416562b0bb91c52e77721bd96f328c7e98bb072e3ce8c93\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"System.Xml.Linq.dll\", \"sha256\": \"6827af05c735ca2685300e1085a3da54089bb54174a815d06bdc9d311f2975f9\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"System.Xml.ReaderWriter.dll\", \"sha256\": \"65b5f58d6cdd5f2f61ab70ae81e2fc3857a65192e75a319468cd403e73f5331a\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"System.Xml.Serialization.dll\", \"sha256\": \"b152e26520029e3adbbd757b574a3182826b683bd8cf7d10d64281fa718cf409\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"System.Xml.XDocument.dll\", \"sha256\": \"7af9c0dfae3d7c73b0d2fd724d0c84187a2c21242879c2382f64b337aebb8be0\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"System.Xml.XPath.XDocument.dll\", \"sha256\": \"bdfe9eed32b8ff9360209e30ae7b5acc4d9eee1f6fa7ea6e1397530588a2da72\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"System.Xml.XPath.dll\", \"sha256\": \"e81f1e29016269a29bab81afc6c7193640164337fcbec8e4979833215acbebe4\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"System.Xml.XmlDocument.dll\", \"sha256\": \"134611455cb54e663e4865e937270b4a251113c7b5b641b7075b17b2e549e2ee\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"System.Xml.XmlSerializer.dll\", \"sha256\": \"255aac837d6a2f575be63b898bebb648f62c653d8577be4c48b1e65a5e19556a\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"System.Xml.dll\", \"sha256\": \"78f020d60276967e6a7923c8a670991ee777f9128da9311ada8068a2ef3429af\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"System.dll\", \"sha256\": \"754a23a4ed82763ddef01bffbc1d5cc7f0eff4cce9f848189ef39a0edeb7e8cd\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"WindowsBase.dll\", \"sha256\": \"57f08fdec670ab275e21a14e3fe09573bdc30621c7d5dfa6c230984e48b94abd\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"mscorlib.dll\", \"sha256\": \"b356f26321e76d23790d7fc58a92e29b324a11cefd2ffe79c3449ccf75df0dac\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"netstandard.dll\", \"sha256\": \"ecc773f1ee8f112d802d6aca2c3767d39f7052536bd01302694a9e279ddd6134\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"createdump\", \"sha256\": \"35867e4a24b718b39ae2cc45d4657ea426193754482d5e9fce2d4fc8e98a70c1\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"libSystem.Globalization.Native.so\", \"sha256\": \"d4eee190b34fe9ce0a83d5c6c8ed9d3ea6194ba8263baa186ac4edb0965b2ad4\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"libSystem.IO.Compression.Native.so\", \"sha256\": \"93400ac2d71aff81344287eb8133e2680c64550d663bd3d6fca564b242ca3f5c\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"libSystem.Native.so\", \"sha256\": \"b3bdf652033d370679bae4a0aa64611e3a05e0c094bcf32a9042afe51834eb5e\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"libSystem.Net.Security.Native.so\", \"sha256\": \"592d6f34ac81b05cc8944d90ab24316c58c8346c53a1bdb5502cbda50e3802c4\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"libSystem.Security.Cryptography.Native.OpenSsl.so\", \"sha256\": \"b3d2f2dacb3141cadb814f4065ecbbcb14b8677d3747c6bca429529c0a44cc28\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"libclrgc.so\", \"sha256\": \"8b9e33c196b1ee2f9290735de023a5e238f6e7823c1789047bb2a130e733414b\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"libclrgcexp.so\", \"sha256\": \"1a7f2232b99d55147ff2a518541a287df57fdb5fb681e099fc5a42d685523835\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"libclrjit.so\", \"sha256\": \"fd4e672a34b28fb38d2b5f43d7c50d8b1892aebca97d41cfaccc1c8be3ee40e9\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"libcoreclr.so\", \"sha256\": \"843b66a2b33a570537c779283b27f7c1f3ff5394e5a72436bf181c885d4cdfff\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"libcoreclrtraceptprovider.so\", \"sha256\": \"ff7660c22c692985a9fdbbbde6a586ad0003057ad0ad8c5196ad224e378c8324\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"libhostfxr.so\", \"sha256\": \"3e39d88afa3670798842aafb156893cd49fa817f604949addfabffae2925367e\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"libhostpolicy.so\", \"sha256\": \"bf7db236025e002775497199c04c31202445c24126b39b8bf3822680bda4d1b0\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"libmscordaccore.so\", \"sha256\": \"3bd386a66f65c077d1279b13ce825c8770cc64cebc3d84e589375d859d380391\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"libmscordbi.so\", \"sha256\": \"8cd42da437d93cda53dabcf448b78f1e19893fc540b7fc675371bc15ad2c9022\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}]"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "nuget:Humanizer.Core/2.14.1",
+      "name": "Humanizer.Core",
+      "version": "2.14.1",
+      "licenses": [
+        {
+          "license": {
+            "name": "MIT"
+          }
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "cb3a8653f1ca34b67d52fafa92f49cdf0615fd2e4efc8be4948516e5617b32e8af18b63cc12e486672cf92dec3d4a5bc12dd849e5d08dcbce0daf196336e17b3"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://api.nuget.org/v3-flatcontainer/humanizer.core/2.14.1/humanizer.core.2.14.1.nupkg"
+        },
+        {
+          "type": "distribution",
+          "url": "https://api.nuget.org/v3/catalog0/data/2022.01.29.15.16.06/humanizer.core.2.14.1.json"
+        }
+      ],
+      "properties": [
+        {
+          "name": "traceCORE:licenseEvidence",
+          "value": "[\"third-party/1f434192e32857d82119e859a9525cd32e0f9cf8cb094bd86b82ef35782fa9da.txt\"]"
+        },
+        {
+          "name": "traceCORE:licenseEvidenceHashes",
+          "value": "{\"third-party/1f434192e32857d82119e859a9525cd32e0f9cf8cb094bd86b82ef35782fa9da.txt\": \"1f434192e32857d82119e859a9525cd32e0f9cf8cb094bd86b82ef35782fa9da\"}"
+        },
+        {
+          "name": "traceCORE:payloadEvidence",
+          "value": "[{\"path\": \"Humanizer.dll\", \"sha256\": \"b2429545c9cdb6af0db4a7784e01b886637a5b6ee2e0d942c8904d56d5b25fae\", \"sourceByteMatch\": false, \"identification\": \"identity declared by pinned runtime dependency manifest; ReadyToRun image; not byte-identical to NuGet\"}]"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "nuget:Json.More.Net/2.1.1",
+      "name": "Json.More.Net",
+      "version": "2.1.1",
+      "licenses": [
+        {
+          "license": {
+            "name": "MIT"
+          }
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "737ecfc42e607d494622520af076aa51cd65ee524050757d8fd4708767c55ad43d5b58ad8fe821e8fef13e6de13d98443c57f9ec79d23b39ee64afca01a66af7"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://api.nuget.org/v3-flatcontainer/json.more.net/2.1.1/json.more.net.2.1.1.nupkg"
+        },
+        {
+          "type": "distribution",
+          "url": "https://api.nuget.org/v3/catalog0/data/2025.01.26.23.25.06/json.more.net.2.1.1.json"
+        }
+      ],
+      "properties": [
+        {
+          "name": "traceCORE:licenseEvidence",
+          "value": "[\"third-party/baebca0309090f4eca1b7a82c836cc91e48b2b92139c2280fb0ff69af922c2ae.txt\"]"
+        },
+        {
+          "name": "traceCORE:licenseEvidenceHashes",
+          "value": "{\"third-party/baebca0309090f4eca1b7a82c836cc91e48b2b92139c2280fb0ff69af922c2ae.txt\": \"baebca0309090f4eca1b7a82c836cc91e48b2b92139c2280fb0ff69af922c2ae\"}"
+        },
+        {
+          "name": "traceCORE:payloadEvidence",
+          "value": "[{\"path\": \"Json.More.dll\", \"sha256\": \"13510167fc712750a4c80dfad9921622fccf33a09a53243db7057ed16ea7e7be\", \"sourceByteMatch\": false, \"identification\": \"identity declared by pinned runtime dependency manifest; ReadyToRun image; not byte-identical to NuGet\"}]"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "nuget:JsonPointer.Net/5.3.1",
+      "name": "JsonPointer.Net",
+      "version": "5.3.1",
+      "licenses": [
+        {
+          "license": {
+            "name": "MIT"
+          }
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "cfe24ee6d732fc4eda7e87f11baa01f087946d2345d80801f4353f6e29e20958e7a69befb63e88ae81c3ddbfd6ab203e3a8f05b26dfc88a1a0878b3ba3785290"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://api.nuget.org/v3-flatcontainer/jsonpointer.net/5.3.1/jsonpointer.net.5.3.1.nupkg"
+        },
+        {
+          "type": "distribution",
+          "url": "https://api.nuget.org/v3/catalog0/data/2025.02.04.05.38.08/jsonpointer.net.5.3.1.json"
+        }
+      ],
+      "properties": [
+        {
+          "name": "traceCORE:licenseEvidence",
+          "value": "[\"third-party/baebca0309090f4eca1b7a82c836cc91e48b2b92139c2280fb0ff69af922c2ae.txt\"]"
+        },
+        {
+          "name": "traceCORE:licenseEvidenceHashes",
+          "value": "{\"third-party/baebca0309090f4eca1b7a82c836cc91e48b2b92139c2280fb0ff69af922c2ae.txt\": \"baebca0309090f4eca1b7a82c836cc91e48b2b92139c2280fb0ff69af922c2ae\"}"
+        },
+        {
+          "name": "traceCORE:payloadEvidence",
+          "value": "[{\"path\": \"JsonPointer.Net.dll\", \"sha256\": \"71a528de2732dc4ce87e1e804ccf1b5e437e2e25f75272d9d479ba2e75288640\", \"sourceByteMatch\": false, \"identification\": \"identity declared by pinned runtime dependency manifest; ReadyToRun image; not byte-identical to NuGet\"}]"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "nuget:JsonSchema.Net/7.4.0",
+      "name": "JsonSchema.Net",
+      "version": "7.4.0",
+      "licenses": [
+        {
+          "license": {
+            "name": "MIT"
+          }
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "7ea588fcdde95ffb642e999f82bc7f0939a68b32dec09bfa528f6519e5c3efcb50526c4f54238113423fba4368506c26d9cfc4a2e034003606b3c8f800715183"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://api.nuget.org/v3-flatcontainer/jsonschema.net/7.4.0/jsonschema.net.7.4.0.nupkg"
+        },
+        {
+          "type": "distribution",
+          "url": "https://api.nuget.org/v3/catalog0/data/2025.08.06.10.08.28/jsonschema.net.7.4.0.json"
+        }
+      ],
+      "properties": [
+        {
+          "name": "traceCORE:licenseEvidence",
+          "value": "[\"third-party/baebca0309090f4eca1b7a82c836cc91e48b2b92139c2280fb0ff69af922c2ae.txt\"]"
+        },
+        {
+          "name": "traceCORE:licenseEvidenceHashes",
+          "value": "{\"third-party/baebca0309090f4eca1b7a82c836cc91e48b2b92139c2280fb0ff69af922c2ae.txt\": \"baebca0309090f4eca1b7a82c836cc91e48b2b92139c2280fb0ff69af922c2ae\"}"
+        },
+        {
+          "name": "traceCORE:payloadEvidence",
+          "value": "[{\"path\": \"JsonSchema.Net.dll\", \"sha256\": \"e591540ad7e1668e42303dfa3b909fb6ee94b24c70ded7e1e8cc1f2ecf25a324\", \"sourceByteMatch\": false, \"identification\": \"identity declared by pinned runtime dependency manifest; ReadyToRun image; not byte-identical to NuGet\"}]"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "nuget:Markdig.Signed/0.44.0",
+      "name": "Markdig.Signed",
+      "version": "0.44.0",
+      "licenses": [
+        {
+          "license": {
+            "name": "BSD-2-Clause"
+          }
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "062fe10196c1d958d0b27cf6e0487ccdb38f4dcb4cfe2767df7669c47d35256f2ffefa9db6016cd00f17893af0d1d5cb81ce6489b867fd85ec8b6637110a920e"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://api.nuget.org/v3-flatcontainer/markdig.signed/0.44.0/markdig.signed.0.44.0.nupkg"
+        },
+        {
+          "type": "distribution",
+          "url": "https://api.nuget.org/v3/catalog0/data/2025.11.25.08.05.49/markdig.signed.0.44.0.json"
+        }
+      ],
+      "properties": [
+        {
+          "name": "traceCORE:licenseEvidence",
+          "value": "[\"third-party/d106817c87cc2d99ca4aad8493513ad6878b4be3cc43e4d34fc0b56045f28a55.txt\"]"
+        },
+        {
+          "name": "traceCORE:licenseEvidenceHashes",
+          "value": "{\"third-party/d106817c87cc2d99ca4aad8493513ad6878b4be3cc43e4d34fc0b56045f28a55.txt\": \"d106817c87cc2d99ca4aad8493513ad6878b4be3cc43e4d34fc0b56045f28a55\"}"
+        },
+        {
+          "name": "traceCORE:payloadEvidence",
+          "value": "[{\"path\": \"Markdig.Signed.dll\", \"sha256\": \"ce22ebab6d5959115dd7fb28be22fc1b3f95af533e591dfd9508acce92d35987\", \"sourceByteMatch\": false, \"identification\": \"identity declared by pinned runtime dependency manifest; ReadyToRun image; not byte-identical to NuGet\"}]"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "nuget:Microsoft.ApplicationInsights/2.23.0",
+      "name": "Microsoft.ApplicationInsights",
+      "version": "2.23.0",
+      "licenses": [
+        {
+          "license": {
+            "name": "MIT"
+          }
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "dd497bfad0c65e54a4f78d2a1644f3d0854d4cd01dd83ba506f8d5d53635e28152c7c13210dd5dd3985780aab146a7620de3ebaead8ef12c6f87088676c2157f"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://api.nuget.org/v3-flatcontainer/microsoft.applicationinsights/2.23.0/microsoft.applicationinsights.2.23.0.nupkg"
+        },
+        {
+          "type": "distribution",
+          "url": "https://api.nuget.org/v3/catalog0/data/2025.02.19.22.34.37/microsoft.applicationinsights.2.23.0.json"
+        }
+      ],
+      "properties": [
+        {
+          "name": "traceCORE:licenseEvidence",
+          "value": "[\"third-party/336098851d2d67476de3a6486e1ab6acd08385ac04d2a81e9519a3e548244e68.txt\"]"
+        },
+        {
+          "name": "traceCORE:licenseEvidenceHashes",
+          "value": "{\"third-party/336098851d2d67476de3a6486e1ab6acd08385ac04d2a81e9519a3e548244e68.txt\": \"336098851d2d67476de3a6486e1ab6acd08385ac04d2a81e9519a3e548244e68\"}"
+        },
+        {
+          "name": "traceCORE:payloadEvidence",
+          "value": "[{\"path\": \"Microsoft.ApplicationInsights.dll\", \"sha256\": \"1db371b552cc6b83da005449fec10a1579ea232f27920d31ce8aa19b10e659c6\", \"sourceByteMatch\": false, \"identification\": \"identity declared by pinned runtime dependency manifest; ReadyToRun image; not byte-identical to NuGet\"}]"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "nuget:Microsoft.Bcl.AsyncInterfaces/10.0.14",
+      "name": "Microsoft.Bcl.AsyncInterfaces",
+      "version": "10.0.14",
+      "licenses": [
+        {
+          "license": {
+            "name": "MIT"
+          }
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "a6ac3bbfff50f1de671fa2db8c3e2ef7252f4899055e3dba63d7c8278193dcd13fca899b5ae5b46212472e04a61edc3afdfc5296c226dbe628d7131337a0f54d"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://api.nuget.org/v3-flatcontainer/microsoft.bcl.asyncinterfaces/10.0.14/microsoft.bcl.asyncinterfaces.10.0.14.nupkg"
+        },
+        {
+          "type": "distribution",
+          "url": "https://api.nuget.org/v3/catalog0/data/2026.10.25.17.32.27/microsoft.bcl.asyncinterfaces.10.0.14.json"
+        }
+      ],
+      "properties": [
+        {
+          "name": "traceCORE:licenseEvidence",
+          "value": "[\"third-party/6d15e10a101c6bfff2ab4429ed061bf76c456fc4b23ad6b03e0d0f8377148a21.txt\"]"
+        },
+        {
+          "name": "traceCORE:licenseEvidenceHashes",
+          "value": "{\"third-party/6d15e10a101c6bfff2ab4429ed061bf76c456fc4b23ad6b03e0d0f8377148a21.txt\": \"6d15e10a101c6bfff2ab4429ed061bf76c456fc4b23ad6b03e0d0f8377148a21\"}"
+        },
+        {
+          "name": "traceCORE:payloadEvidence",
+          "value": "[{\"path\": \"Microsoft.Bcl.AsyncInterfaces.dll\", \"sha256\": \"98870fb4e45f9c8655f60a0bf35f2822be44a59fe12b7428ffc6bd0b4976cf7f\", \"sourceByteMatch\": false, \"identification\": \"identity declared by pinned runtime dependency manifest; ReadyToRun image; not byte-identical to NuGet\"}]"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "nuget:Microsoft.CodeAnalysis.Common/5.0.0",
+      "name": "Microsoft.CodeAnalysis.Common",
+      "version": "5.0.0",
+      "licenses": [
+        {
+          "license": {
+            "name": "MIT"
+          }
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "b8ae72b254c94365339f3625b6d16e0c26bfe8aaee3756905bf64d1451ef2becb203aabbbd9e68d0148fbcb8fe0a89b5fd1ef0189d3b7363b494f71b0eb99077"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://api.nuget.org/v3-flatcontainer/microsoft.codeanalysis.common/5.0.0/microsoft.codeanalysis.common.5.0.0.nupkg"
+        },
+        {
+          "type": "distribution",
+          "url": "https://api.nuget.org/v3/catalog0/data/2026.04.10.00.19.04/microsoft.codeanalysis.common.5.0.0.json"
+        }
+      ],
+      "properties": [
+        {
+          "name": "traceCORE:licenseEvidence",
+          "value": "[\"third-party/ef4678850e7e3aaf9297f07e5c4060d477854e545ccf8e2ef8452d65a7b2efaf.txt\"]"
+        },
+        {
+          "name": "traceCORE:licenseEvidenceHashes",
+          "value": "{\"third-party/ef4678850e7e3aaf9297f07e5c4060d477854e545ccf8e2ef8452d65a7b2efaf.txt\": \"ef4678850e7e3aaf9297f07e5c4060d477854e545ccf8e2ef8452d65a7b2efaf\"}"
+        },
+        {
+          "name": "traceCORE:payloadEvidence",
+          "value": "[{\"path\": \"Microsoft.CodeAnalysis.dll\", \"sha256\": \"c092b44ecf91e643f32e0a7127ae1cc4bb7b8b8430ee165d52f261287709deb0\", \"sourceByteMatch\": false, \"identification\": \"identity declared by pinned runtime dependency manifest; ReadyToRun image; not byte-identical to NuGet\"}]"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "nuget:Microsoft.CodeAnalysis.CSharp/5.0.0",
+      "name": "Microsoft.CodeAnalysis.CSharp",
+      "version": "5.0.0",
+      "licenses": [
+        {
+          "license": {
+            "name": "MIT"
+          }
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "c304ff089390c90ef62dda2ecbb8234bfdd58bdda16c00285376347bfea66f7f7e569eda5ebdcfc6e043ef753642b2b5cf3813cafdd086f24fad05f4122592f1"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://api.nuget.org/v3-flatcontainer/microsoft.codeanalysis.csharp/5.0.0/microsoft.codeanalysis.csharp.5.0.0.nupkg"
+        },
+        {
+          "type": "distribution",
+          "url": "https://api.nuget.org/v3/catalog0/data/2026.04.10.00.19.04/microsoft.codeanalysis.csharp.5.0.0.json"
+        }
+      ],
+      "properties": [
+        {
+          "name": "traceCORE:licenseEvidence",
+          "value": "[\"third-party/ef4678850e7e3aaf9297f07e5c4060d477854e545ccf8e2ef8452d65a7b2efaf.txt\"]"
+        },
+        {
+          "name": "traceCORE:licenseEvidenceHashes",
+          "value": "{\"third-party/ef4678850e7e3aaf9297f07e5c4060d477854e545ccf8e2ef8452d65a7b2efaf.txt\": \"ef4678850e7e3aaf9297f07e5c4060d477854e545ccf8e2ef8452d65a7b2efaf\"}"
+        },
+        {
+          "name": "traceCORE:payloadEvidence",
+          "value": "[{\"path\": \"Microsoft.CodeAnalysis.CSharp.dll\", \"sha256\": \"3afd2842e558e7b45b6ea2ba18e7658a920ec1a68eb0017831bec62238edcbf5\", \"sourceByteMatch\": false, \"identification\": \"identity declared by pinned runtime dependency manifest; ReadyToRun image; not byte-identical to NuGet\"}]"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "nuget:Microsoft.Extensions.ObjectPool/10.0.14",
+      "name": "Microsoft.Extensions.ObjectPool",
+      "version": "10.0.14",
+      "licenses": [
+        {
+          "license": {
+            "name": "MIT"
+          }
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "111287c1589d073e80c74b45e0c7b8df1f096a77625a5e2e47d0b52a0acabc9530d7c02c03a33c42ba2a4c4f6cb4d83b0977a3fdae65351de29b2a4e267ea3c8"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://api.nuget.org/v3-flatcontainer/microsoft.extensions.objectpool/10.0.14/microsoft.extensions.objectpool.10.0.14.nupkg"
+        },
+        {
+          "type": "distribution",
+          "url": "https://api.nuget.org/v3/catalog0/data/2026.10.25.17.30.18/microsoft.extensions.objectpool.10.0.14.json"
+        }
+      ],
+      "properties": [
+        {
+          "name": "traceCORE:licenseEvidence",
+          "value": "[\"third-party/307d014f65d8482314f1400ddeae7a0cbabb96c2207bcc77f6233cc10588e5d9.txt\"]"
+        },
+        {
+          "name": "traceCORE:licenseEvidenceHashes",
+          "value": "{\"third-party/307d014f65d8482314f1400ddeae7a0cbabb96c2207bcc77f6233cc10588e5d9.txt\": \"307d014f65d8482314f1400ddeae7a0cbabb96c2207bcc77f6233cc10588e5d9\"}"
+        },
+        {
+          "name": "traceCORE:payloadEvidence",
+          "value": "[{\"path\": \"Microsoft.Extensions.ObjectPool.dll\", \"sha256\": \"904a90dfa17c72ace802b45668c16c3a13aae5cab810546da12b9585eddd533f\", \"sourceByteMatch\": false, \"identification\": \"identity declared by pinned runtime dependency manifest; ReadyToRun image; not byte-identical to NuGet\"}]"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "nuget:Microsoft.Management.Infrastructure/3.0.0",
+      "name": "Microsoft.Management.Infrastructure",
+      "version": "3.0.0",
+      "licenses": [
+        {
+          "license": {
+            "name": "MIT"
+          }
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "95cfdfab16f201bca7ee0584199e18412094e7cb3ec7373dc2142cc1e76792de5ab78f8f89253fd1a36dedde7b62c0bba0c1376bdd14a5c591c143db96f7cbb5"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://api.nuget.org/v3-flatcontainer/microsoft.management.infrastructure/3.0.0/microsoft.management.infrastructure.3.0.0.nupkg"
+        },
+        {
+          "type": "distribution",
+          "url": "https://api.nuget.org/v3/catalog0/data/2023.11.03.20.45.16/microsoft.management.infrastructure.3.0.0.json"
+        }
+      ],
+      "properties": [
+        {
+          "name": "traceCORE:licenseEvidence",
+          "value": "[\"third-party/0e24efd3d10f2418df310287c35d1cfc44b516c2fc5340bd0f55c12ce0789dce.txt\"]"
+        },
+        {
+          "name": "traceCORE:licenseEvidenceHashes",
+          "value": "{\"third-party/0e24efd3d10f2418df310287c35d1cfc44b516c2fc5340bd0f55c12ce0789dce.txt\": \"0e24efd3d10f2418df310287c35d1cfc44b516c2fc5340bd0f55c12ce0789dce\"}"
+        },
+        {
+          "name": "traceCORE:payloadEvidence",
+          "value": "[]"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "nuget:Microsoft.Management.Infrastructure.Runtime.Unix/3.0.0",
+      "name": "Microsoft.Management.Infrastructure.Runtime.Unix",
+      "version": "3.0.0",
+      "licenses": [
+        {
+          "license": {
+            "name": "MIT"
+          }
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "d8ae69c763aa128703ff2a159ff804fab46e22a4088759fc7017e1deda1227703caa72003dd20d2528b97b84f975e655e68a7afbe6100d9d63ee3490272580b7"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://api.nuget.org/v3-flatcontainer/microsoft.management.infrastructure.runtime.unix/3.0.0/microsoft.management.infrastructure.runtime.unix.3.0.0.nupkg"
+        },
+        {
+          "type": "distribution",
+          "url": "https://api.nuget.org/v3/catalog0/data/2023.11.03.20.44.19/microsoft.management.infrastructure.runtime.unix.3.0.0.json"
+        }
+      ],
+      "properties": [
+        {
+          "name": "traceCORE:licenseEvidence",
+          "value": "[\"third-party/8c1c05a638b07e159965c421b54f4e4af53548afdebfaba23d189bfd3424c8a8.txt\"]"
+        },
+        {
+          "name": "traceCORE:licenseEvidenceHashes",
+          "value": "{\"third-party/8c1c05a638b07e159965c421b54f4e4af53548afdebfaba23d189bfd3424c8a8.txt\": \"8c1c05a638b07e159965c421b54f4e4af53548afdebfaba23d189bfd3424c8a8\"}"
+        },
+        {
+          "name": "traceCORE:payloadEvidence",
+          "value": "[{\"path\": \"Microsoft.Management.Infrastructure.dll\", \"sha256\": \"8f7a051276e48f990694d8e9afb3d5d46e6c89c4ca70602fd0f6195c3388b6bb\", \"sourceByteMatch\": false, \"identification\": \"identity declared by pinned runtime dependency manifest; ReadyToRun image; not byte-identical to NuGet\"}]"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "nuget:Microsoft.PowerShell.MarkdownRender/7.2.1",
+      "name": "Microsoft.PowerShell.MarkdownRender",
+      "version": "7.2.1",
+      "licenses": [
+        {
+          "license": {
+            "name": "MIT"
+          }
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "57b690134424adf02a83c0320e05b0a37809c53c4a978f8083d74262b3778b0f4661eec41a2f52c4eec2da3befe296664e710219572e884eeaccfecbbf1537b4"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://api.nuget.org/v3-flatcontainer/microsoft.powershell.markdownrender/7.2.1/microsoft.powershell.markdownrender.7.2.1.nupkg"
+        },
+        {
+          "type": "distribution",
+          "url": "https://api.nuget.org/v3/catalog0/data/2023.06.05.20.32.00/microsoft.powershell.markdownrender.7.2.1.json"
+        }
+      ],
+      "properties": [
+        {
+          "name": "traceCORE:licenseEvidence",
+          "value": "[\"third-party/7b314a4c5e5f12f1d947e2a5a76ef4f3169db524293485bfe36015f9d400294a.txt\"]"
+        },
+        {
+          "name": "traceCORE:licenseEvidenceHashes",
+          "value": "{\"third-party/7b314a4c5e5f12f1d947e2a5a76ef4f3169db524293485bfe36015f9d400294a.txt\": \"7b314a4c5e5f12f1d947e2a5a76ef4f3169db524293485bfe36015f9d400294a\"}"
+        },
+        {
+          "name": "traceCORE:payloadEvidence",
+          "value": "[{\"path\": \"Microsoft.PowerShell.MarkdownRender.dll\", \"sha256\": \"5be1e38a1357295c547bb3fb4075bcc84d59e970a66cf855c093327d42401dbd\", \"sourceByteMatch\": false, \"identification\": \"identity declared by pinned runtime dependency manifest; ReadyToRun image; not byte-identical to NuGet\"}]"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "nuget:Microsoft.PowerShell.Native/700.0.2",
+      "name": "Microsoft.PowerShell.Native",
+      "version": "700.0.2",
+      "licenses": [
+        {
+          "license": {
+            "name": "MIT"
+          }
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "cb7a38c2b45c8633b13575aa42d13f6925fbb4c701c4226b6761edbae8a5e9ecacc5cab5310d6f992d2c7213badbc04c076334f419ed897c4b8f79dcb8ccf86a"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://api.nuget.org/v3-flatcontainer/microsoft.powershell.native/700.0.2/microsoft.powershell.native.700.0.2.nupkg"
+        },
+        {
+          "type": "distribution",
+          "url": "https://api.nuget.org/v3/catalog0/data/2026.10.08.22.10.54/microsoft.powershell.native.700.0.2.json"
+        }
+      ],
+      "properties": [
+        {
+          "name": "traceCORE:licenseEvidence",
+          "value": "[\"third-party/58b769e43d78259924950d4b394e5b6aeb8aa65ec0de50d69bcf7b67061c6dfa.txt\"]"
+        },
+        {
+          "name": "traceCORE:licenseEvidenceHashes",
+          "value": "{\"third-party/58b769e43d78259924950d4b394e5b6aeb8aa65ec0de50d69bcf7b67061c6dfa.txt\": \"58b769e43d78259924950d4b394e5b6aeb8aa65ec0de50d69bcf7b67061c6dfa\"}"
+        },
+        {
+          "name": "traceCORE:payloadEvidence",
+          "value": "[{\"path\": \"build.manifest\", \"sha256\": \"49a7a8932deadf17b5f755054d46dded6f8fe9ad2c6b5495592c890c5e2e0a07\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"build.manifest.sig\", \"sha256\": \"4874847c42941e5799987fc11ec5f702479b1adbb0b4fdbb2906202c2c0fc405\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"libpsl-native.so\", \"sha256\": \"d806d57e2150b483697a824b79bbc4314212a6c3b56f614013377e7a1080b873\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}]"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "nuget:Microsoft.Win32.Registry.AccessControl/10.0.14",
+      "name": "Microsoft.Win32.Registry.AccessControl",
+      "version": "10.0.14",
+      "licenses": [
+        {
+          "license": {
+            "name": "MIT"
+          }
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "3beaa46fa7b0fb4eeafc4c265c48b3310b02c979c200c8eb9b5450503de855379ace8610a77350d47133b1ff77ce8c402fcd40aa08a82054b388ae1184f1aa0f"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://api.nuget.org/v3-flatcontainer/microsoft.win32.registry.accesscontrol/10.0.14/microsoft.win32.registry.accesscontrol.10.0.14.nupkg"
+        },
+        {
+          "type": "distribution",
+          "url": "https://api.nuget.org/v3/catalog0/data/2026.10.25.17.26.37/microsoft.win32.registry.accesscontrol.10.0.14.json"
+        }
+      ],
+      "properties": [
+        {
+          "name": "traceCORE:licenseEvidence",
+          "value": "[\"third-party/6d15e10a101c6bfff2ab4429ed061bf76c456fc4b23ad6b03e0d0f8377148a21.txt\"]"
+        },
+        {
+          "name": "traceCORE:licenseEvidenceHashes",
+          "value": "{\"third-party/6d15e10a101c6bfff2ab4429ed061bf76c456fc4b23ad6b03e0d0f8377148a21.txt\": \"6d15e10a101c6bfff2ab4429ed061bf76c456fc4b23ad6b03e0d0f8377148a21\"}"
+        },
+        {
+          "name": "traceCORE:payloadEvidence",
+          "value": "[{\"path\": \"Microsoft.Win32.Registry.AccessControl.dll\", \"sha256\": \"a80593b91e2215a6dfb06aaaaaf4ba33029ea89f07412925115f712bc85735f3\", \"sourceByteMatch\": false, \"identification\": \"identity declared by pinned runtime dependency manifest; ReadyToRun image; not byte-identical to NuGet\"}]"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "nuget:Microsoft.Win32.SystemEvents/10.0.14",
+      "name": "Microsoft.Win32.SystemEvents",
+      "version": "10.0.14",
+      "licenses": [
+        {
+          "license": {
+            "name": "MIT"
+          }
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "cf1629a54a0db9f5e6e219d30199520d43708d3a7f20ab3eb61838a19228601ec4e1afc04c636dcf629b192474019de34b3d9a12735516052af2d70b43f8e721"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://api.nuget.org/v3-flatcontainer/microsoft.win32.systemevents/10.0.14/microsoft.win32.systemevents.10.0.14.nupkg"
+        },
+        {
+          "type": "distribution",
+          "url": "https://api.nuget.org/v3/catalog0/data/2026.10.25.17.29.40/microsoft.win32.systemevents.10.0.14.json"
+        }
+      ],
+      "properties": [
+        {
+          "name": "traceCORE:licenseEvidence",
+          "value": "[\"third-party/6d15e10a101c6bfff2ab4429ed061bf76c456fc4b23ad6b03e0d0f8377148a21.txt\"]"
+        },
+        {
+          "name": "traceCORE:licenseEvidenceHashes",
+          "value": "{\"third-party/6d15e10a101c6bfff2ab4429ed061bf76c456fc4b23ad6b03e0d0f8377148a21.txt\": \"6d15e10a101c6bfff2ab4429ed061bf76c456fc4b23ad6b03e0d0f8377148a21\"}"
+        },
+        {
+          "name": "traceCORE:payloadEvidence",
+          "value": "[{\"path\": \"Microsoft.Win32.SystemEvents.dll\", \"sha256\": \"4d1c32e8d391271f0f4fdc3dc9bc5dfdbce2ad2509596c52b1a344ee0ef4e356\", \"sourceByteMatch\": false, \"identification\": \"identity declared by pinned runtime dependency manifest; ReadyToRun image; not byte-identical to NuGet\"}]"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "nuget:Microsoft.Windows.Compatibility/10.0.14",
+      "name": "Microsoft.Windows.Compatibility",
+      "version": "10.0.14",
+      "licenses": [
+        {
+          "license": {
+            "name": "MIT"
+          }
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "a727410ad079b7cf22dec4175c348daabb2cb049f4422d64025f18bcaf04a6d067dc6cf34f76f33595070b6c1eadc189ace7d80894cf8749621006009552afaa"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://api.nuget.org/v3-flatcontainer/microsoft.windows.compatibility/10.0.14/microsoft.windows.compatibility.10.0.14.nupkg"
+        },
+        {
+          "type": "distribution",
+          "url": "https://api.nuget.org/v3/catalog0/data/2026.10.25.17.29.03/microsoft.windows.compatibility.10.0.14.json"
+        }
+      ],
+      "properties": [
+        {
+          "name": "traceCORE:licenseEvidence",
+          "value": "[\"third-party/9121d97810acbf988fd31a3c2e71aa886d649ff8ee1aab2fa1f3e0f052de1970.txt\"]"
+        },
+        {
+          "name": "traceCORE:licenseEvidenceHashes",
+          "value": "{\"third-party/9121d97810acbf988fd31a3c2e71aa886d649ff8ee1aab2fa1f3e0f052de1970.txt\": \"9121d97810acbf988fd31a3c2e71aa886d649ff8ee1aab2fa1f3e0f052de1970\"}"
+        },
+        {
+          "name": "traceCORE:payloadEvidence",
+          "value": "[]"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "nuget:Newtonsoft.Json/13.0.4",
+      "name": "Newtonsoft.Json",
+      "version": "13.0.4",
+      "licenses": [
+        {
+          "license": {
+            "name": "MIT"
+          }
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "6d1faff84ff227a83b195dae5f0d8ead44a36187e32e438b0bc243e24092db79ac2daa672ad7493c1240ef97f01c7fbe12b21f7de22acd82132f102eaf82805c"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://api.nuget.org/v3-flatcontainer/newtonsoft.json/13.0.4/newtonsoft.json.13.0.4.nupkg"
+        },
+        {
+          "type": "distribution",
+          "url": "https://api.nuget.org/v3/catalog0/data/2025.09.16.08.17.17/newtonsoft.json.13.0.4.json"
+        }
+      ],
+      "properties": [
+        {
+          "name": "traceCORE:licenseEvidence",
+          "value": "[\"third-party/b98a397897ff55f76cddc380041507a95a896b2946e0188703bf0496793d6516.txt\"]"
+        },
+        {
+          "name": "traceCORE:licenseEvidenceHashes",
+          "value": "{\"third-party/b98a397897ff55f76cddc380041507a95a896b2946e0188703bf0496793d6516.txt\": \"b98a397897ff55f76cddc380041507a95a896b2946e0188703bf0496793d6516\"}"
+        },
+        {
+          "name": "traceCORE:payloadEvidence",
+          "value": "[{\"path\": \"Newtonsoft.Json.dll\", \"sha256\": \"9313f901604d2b6767ef9302f663bc8497d02589b2141a0ebd63129562d37f22\", \"sourceByteMatch\": false, \"identification\": \"identity declared by pinned runtime dependency manifest; ReadyToRun image; not byte-identical to NuGet\"}]"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "nuget:runtime.linux-x64.runtime.native.System.IO.Ports/10.0.14",
+      "name": "runtime.linux-x64.runtime.native.System.IO.Ports",
+      "version": "10.0.14",
+      "licenses": [
+        {
+          "license": {
+            "name": "MIT"
+          }
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "0f4593739436eb80d8fff08f8985b2ba9a4efe2821b224ded3e958cbb43bdbb7c4587de3c0780912fafb1a126d6902af0cb78853bd2e12ded9e0034d06e2f4ce"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://api.nuget.org/v3-flatcontainer/runtime.linux-x64.runtime.native.system.io.ports/10.0.14/runtime.linux-x64.runtime.native.system.io.ports.10.0.14.nupkg"
+        },
+        {
+          "type": "distribution",
+          "url": "https://api.nuget.org/v3/catalog0/data/2026.10.25.18.17.06/runtime.linux-x64.runtime.native.system.io.ports.10.0.14.json"
+        }
+      ],
+      "properties": [
+        {
+          "name": "traceCORE:licenseEvidence",
+          "value": "[\"third-party/66f1d4e44973185519bb4aa8a9718eb22fc7af2cc532e3ae9cfc4c127ee7fc54.txt\"]"
+        },
+        {
+          "name": "traceCORE:licenseEvidenceHashes",
+          "value": "{\"third-party/66f1d4e44973185519bb4aa8a9718eb22fc7af2cc532e3ae9cfc4c127ee7fc54.txt\": \"66f1d4e44973185519bb4aa8a9718eb22fc7af2cc532e3ae9cfc4c127ee7fc54\"}"
+        },
+        {
+          "name": "traceCORE:payloadEvidence",
+          "value": "[{\"path\": \"libSystem.IO.Ports.Native.so\", \"sha256\": \"da2543affca4e756ca9424699e9c42ddc9f3566fc9fcbef3501a09764fb4d99a\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}]"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "nuget:System.CodeDom/10.0.14",
+      "name": "System.CodeDom",
+      "version": "10.0.14",
+      "licenses": [
+        {
+          "license": {
+            "name": "MIT"
+          }
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "f49d522c6f4f39df8fa5dfb3e0f266d6a45a2b9a3d2a2bd87e9234e2f6b75a06c497283cf1d18e1704aeb4f70c51ac5f9acfc74f62bf45624d7c2c6c7c313839"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://api.nuget.org/v3-flatcontainer/system.codedom/10.0.14/system.codedom.10.0.14.nupkg"
+        },
+        {
+          "type": "distribution",
+          "url": "https://api.nuget.org/v3/catalog0/data/2026.10.25.17.26.01/system.codedom.10.0.14.json"
+        }
+      ],
+      "properties": [
+        {
+          "name": "traceCORE:licenseEvidence",
+          "value": "[\"third-party/6d15e10a101c6bfff2ab4429ed061bf76c456fc4b23ad6b03e0d0f8377148a21.txt\"]"
+        },
+        {
+          "name": "traceCORE:licenseEvidenceHashes",
+          "value": "{\"third-party/6d15e10a101c6bfff2ab4429ed061bf76c456fc4b23ad6b03e0d0f8377148a21.txt\": \"6d15e10a101c6bfff2ab4429ed061bf76c456fc4b23ad6b03e0d0f8377148a21\"}"
+        },
+        {
+          "name": "traceCORE:payloadEvidence",
+          "value": "[{\"path\": \"System.CodeDom.dll\", \"sha256\": \"1d55942a48a8272fb8cac90c87566d1c60a10d43bd0ec3712b04d0dc3ccd2d8a\", \"sourceByteMatch\": false, \"identification\": \"identity declared by pinned runtime dependency manifest; ReadyToRun image; not byte-identical to NuGet\"}]"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "nuget:System.ComponentModel.Composition/10.0.14",
+      "name": "System.ComponentModel.Composition",
+      "version": "10.0.14",
+      "licenses": [
+        {
+          "license": {
+            "name": "MIT"
+          }
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "561f3cb26f943a2028fe2c7e8463f6f6c7c76ea6262993ae3121d75cc7090602dc9dc7bdc4e76a9abf5dd467492fed52dae556f4e5c3ff386154dc2e07686857"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://api.nuget.org/v3-flatcontainer/system.componentmodel.composition/10.0.14/system.componentmodel.composition.10.0.14.nupkg"
+        },
+        {
+          "type": "distribution",
+          "url": "https://api.nuget.org/v3/catalog0/data/2026.10.25.17.28.26/system.componentmodel.composition.10.0.14.json"
+        }
+      ],
+      "properties": [
+        {
+          "name": "traceCORE:licenseEvidence",
+          "value": "[\"third-party/6d15e10a101c6bfff2ab4429ed061bf76c456fc4b23ad6b03e0d0f8377148a21.txt\"]"
+        },
+        {
+          "name": "traceCORE:licenseEvidenceHashes",
+          "value": "{\"third-party/6d15e10a101c6bfff2ab4429ed061bf76c456fc4b23ad6b03e0d0f8377148a21.txt\": \"6d15e10a101c6bfff2ab4429ed061bf76c456fc4b23ad6b03e0d0f8377148a21\"}"
+        },
+        {
+          "name": "traceCORE:payloadEvidence",
+          "value": "[{\"path\": \"System.ComponentModel.Composition.dll\", \"sha256\": \"bdc5510f6f1f67e274c68fd27d5ed184736611cdcd5f8a1dcb448e635d4c79d8\", \"sourceByteMatch\": false, \"identification\": \"identity declared by pinned runtime dependency manifest; ReadyToRun image; not byte-identical to NuGet\"}]"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "nuget:System.ComponentModel.Composition.Registration/10.0.14",
+      "name": "System.ComponentModel.Composition.Registration",
+      "version": "10.0.14",
+      "licenses": [
+        {
+          "license": {
+            "name": "MIT"
+          }
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "5efa6596fbc78b46f7aad548597beeaf1c8cb529ca6bd7a01db8618610689847fd01e6aba0fb9844e9cd5b5ec87967107f43f4d1e7cf900724c18a23b501e2e2"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://api.nuget.org/v3-flatcontainer/system.componentmodel.composition.registration/10.0.14/system.componentmodel.composition.registration.10.0.14.nupkg"
+        },
+        {
+          "type": "distribution",
+          "url": "https://api.nuget.org/v3/catalog0/data/2026.10.25.17.41.42/system.componentmodel.composition.registration.10.0.14.json"
+        }
+      ],
+      "properties": [
+        {
+          "name": "traceCORE:licenseEvidence",
+          "value": "[\"third-party/6d15e10a101c6bfff2ab4429ed061bf76c456fc4b23ad6b03e0d0f8377148a21.txt\"]"
+        },
+        {
+          "name": "traceCORE:licenseEvidenceHashes",
+          "value": "{\"third-party/6d15e10a101c6bfff2ab4429ed061bf76c456fc4b23ad6b03e0d0f8377148a21.txt\": \"6d15e10a101c6bfff2ab4429ed061bf76c456fc4b23ad6b03e0d0f8377148a21\"}"
+        },
+        {
+          "name": "traceCORE:payloadEvidence",
+          "value": "[{\"path\": \"System.ComponentModel.Composition.Registration.dll\", \"sha256\": \"23c31766b4628f85f831ccce35fb594b4cc0251ecb0d3a4ed3a6ae83c972d5bb\", \"sourceByteMatch\": false, \"identification\": \"identity declared by pinned runtime dependency manifest; ReadyToRun image; not byte-identical to NuGet\"}]"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "nuget:System.Configuration.ConfigurationManager/10.0.14",
+      "name": "System.Configuration.ConfigurationManager",
+      "version": "10.0.14",
+      "licenses": [
+        {
+          "license": {
+            "name": "MIT"
+          }
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "b59e6193c4d6002ecae6c097582c252af6ecc6a1924e3fd586a259b12db71e626f74d3d002e8846a59cccfdbfcf2913e2781e0bab9cc082738ced545347e99fc"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://api.nuget.org/v3-flatcontainer/system.configuration.configurationmanager/10.0.14/system.configuration.configurationmanager.10.0.14.nupkg"
+        },
+        {
+          "type": "distribution",
+          "url": "https://api.nuget.org/v3/catalog0/data/2026.10.25.17.28.26/system.configuration.configurationmanager.10.0.14.json"
+        }
+      ],
+      "properties": [
+        {
+          "name": "traceCORE:licenseEvidence",
+          "value": "[\"third-party/6d15e10a101c6bfff2ab4429ed061bf76c456fc4b23ad6b03e0d0f8377148a21.txt\"]"
+        },
+        {
+          "name": "traceCORE:licenseEvidenceHashes",
+          "value": "{\"third-party/6d15e10a101c6bfff2ab4429ed061bf76c456fc4b23ad6b03e0d0f8377148a21.txt\": \"6d15e10a101c6bfff2ab4429ed061bf76c456fc4b23ad6b03e0d0f8377148a21\"}"
+        },
+        {
+          "name": "traceCORE:payloadEvidence",
+          "value": "[{\"path\": \"System.Configuration.ConfigurationManager.dll\", \"sha256\": \"775c273f344a96b7de2009700baa2e821fcfbde4deae02e5d78789c09683a09a\", \"sourceByteMatch\": false, \"identification\": \"identity declared by pinned runtime dependency manifest; ReadyToRun image; not byte-identical to NuGet\"}]"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "nuget:System.Data.Odbc/10.0.14",
+      "name": "System.Data.Odbc",
+      "version": "10.0.14",
+      "licenses": [
+        {
+          "license": {
+            "name": "MIT"
+          }
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "4eefe4d9dc3ae2f2c2d631233140d4395b7041b719dd9f49868bf4f020f3fa7413a48d5fa7dca4771869755effa1a08dac7628f3d65398c7bbb27b6d30d7b199"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://api.nuget.org/v3-flatcontainer/system.data.odbc/10.0.14/system.data.odbc.10.0.14.nupkg"
+        },
+        {
+          "type": "distribution",
+          "url": "https://api.nuget.org/v3/catalog0/data/2026.10.25.17.29.03/system.data.odbc.10.0.14.json"
+        }
+      ],
+      "properties": [
+        {
+          "name": "traceCORE:licenseEvidence",
+          "value": "[\"third-party/6d15e10a101c6bfff2ab4429ed061bf76c456fc4b23ad6b03e0d0f8377148a21.txt\"]"
+        },
+        {
+          "name": "traceCORE:licenseEvidenceHashes",
+          "value": "{\"third-party/6d15e10a101c6bfff2ab4429ed061bf76c456fc4b23ad6b03e0d0f8377148a21.txt\": \"6d15e10a101c6bfff2ab4429ed061bf76c456fc4b23ad6b03e0d0f8377148a21\"}"
+        },
+        {
+          "name": "traceCORE:payloadEvidence",
+          "value": "[{\"path\": \"System.Data.Odbc.dll\", \"sha256\": \"07c197e8ee748a59c81aa9ff128497a0758b5ff56aee2aae6489322e152dda22\", \"sourceByteMatch\": false, \"identification\": \"identity declared by pinned runtime dependency manifest; ReadyToRun image; not byte-identical to NuGet\"}]"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "nuget:System.Data.OleDb/10.0.14",
+      "name": "System.Data.OleDb",
+      "version": "10.0.14",
+      "licenses": [
+        {
+          "license": {
+            "name": "MIT"
+          }
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "8ac8a563f6d13f7634609ea10eb5bf6f595733192584f14978a7d8c336d13d78d219107aa810c25eb7a6f5a0bf33af12a763035a92210fcd8c488a799ebb1050"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://api.nuget.org/v3-flatcontainer/system.data.oledb/10.0.14/system.data.oledb.10.0.14.nupkg"
+        },
+        {
+          "type": "distribution",
+          "url": "https://api.nuget.org/v3/catalog0/data/2026.10.25.17.40.59/system.data.oledb.10.0.14.json"
+        }
+      ],
+      "properties": [
+        {
+          "name": "traceCORE:licenseEvidence",
+          "value": "[\"third-party/6d15e10a101c6bfff2ab4429ed061bf76c456fc4b23ad6b03e0d0f8377148a21.txt\"]"
+        },
+        {
+          "name": "traceCORE:licenseEvidenceHashes",
+          "value": "{\"third-party/6d15e10a101c6bfff2ab4429ed061bf76c456fc4b23ad6b03e0d0f8377148a21.txt\": \"6d15e10a101c6bfff2ab4429ed061bf76c456fc4b23ad6b03e0d0f8377148a21\"}"
+        },
+        {
+          "name": "traceCORE:payloadEvidence",
+          "value": "[{\"path\": \"System.Data.OleDb.dll\", \"sha256\": \"5ffa7bd93bab4b0697e73c98d0a643881b3625cfb9d23fc6011bb4255ef84a75\", \"sourceByteMatch\": false, \"identification\": \"identity declared by pinned runtime dependency manifest; ReadyToRun image; not byte-identical to NuGet\"}]"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "nuget:System.Data.SqlClient/4.9.1",
+      "name": "System.Data.SqlClient",
+      "version": "4.9.1",
+      "licenses": [
+        {
+          "license": {
+            "name": "MIT"
+          }
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "5156aa1307fcf4e18e0116a333507a8a7697b419347e8b68072f34b32e989e889d0c325528134b3b017173decc719a476bc7642d37bb7429ea041901502b45a9"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://api.nuget.org/v3-flatcontainer/system.data.sqlclient/4.9.1/system.data.sqlclient.4.9.1.nupkg"
+        },
+        {
+          "type": "distribution",
+          "url": "https://api.nuget.org/v3/catalog0/data/2026.04.10.00.20.21/system.data.sqlclient.4.9.1.json"
+        }
+      ],
+      "properties": [
+        {
+          "name": "traceCORE:licenseEvidence",
+          "value": "[\"third-party/4dc0c526610ee59c2663fdd8d34eb8a6b59623923584649cf75b40fd2e2c6bac.txt\"]"
+        },
+        {
+          "name": "traceCORE:licenseEvidenceHashes",
+          "value": "{\"third-party/4dc0c526610ee59c2663fdd8d34eb8a6b59623923584649cf75b40fd2e2c6bac.txt\": \"4dc0c526610ee59c2663fdd8d34eb8a6b59623923584649cf75b40fd2e2c6bac\"}"
+        },
+        {
+          "name": "traceCORE:payloadEvidence",
+          "value": "[{\"path\": \"System.Data.SqlClient.dll\", \"sha256\": \"83447e6b152f3f9fa03cdfbba2112c0ca3e0ac886bbbb3849521f0eb5b2099fa\", \"sourceByteMatch\": false, \"identification\": \"identity declared by pinned runtime dependency manifest; ReadyToRun image; not byte-identical to NuGet\"}]"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "nuget:System.Diagnostics.EventLog/10.0.14",
+      "name": "System.Diagnostics.EventLog",
+      "version": "10.0.14",
+      "licenses": [
+        {
+          "license": {
+            "name": "MIT"
+          }
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "599b2f66e48efcd162488d6b6f978d8011a133d2299dac6bda955d39291684e2092d5222072618eb1a1071143e0e133e1febaefdfd77c649039282fd3a7fc0df"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://api.nuget.org/v3-flatcontainer/system.diagnostics.eventlog/10.0.14/system.diagnostics.eventlog.10.0.14.nupkg"
+        },
+        {
+          "type": "distribution",
+          "url": "https://api.nuget.org/v3/catalog0/data/2026.10.25.17.26.01/system.diagnostics.eventlog.10.0.14.json"
+        }
+      ],
+      "properties": [
+        {
+          "name": "traceCORE:licenseEvidence",
+          "value": "[\"third-party/6d15e10a101c6bfff2ab4429ed061bf76c456fc4b23ad6b03e0d0f8377148a21.txt\"]"
+        },
+        {
+          "name": "traceCORE:licenseEvidenceHashes",
+          "value": "{\"third-party/6d15e10a101c6bfff2ab4429ed061bf76c456fc4b23ad6b03e0d0f8377148a21.txt\": \"6d15e10a101c6bfff2ab4429ed061bf76c456fc4b23ad6b03e0d0f8377148a21\"}"
+        },
+        {
+          "name": "traceCORE:payloadEvidence",
+          "value": "[{\"path\": \"System.Diagnostics.EventLog.dll\", \"sha256\": \"38104336dd2a68b3a50169a93c6bd9be6f08d01055e45f0919aee8756066961f\", \"sourceByteMatch\": false, \"identification\": \"identity declared by pinned runtime dependency manifest; ReadyToRun image; not byte-identical to NuGet\"}]"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "nuget:System.Diagnostics.PerformanceCounter/10.0.14",
+      "name": "System.Diagnostics.PerformanceCounter",
+      "version": "10.0.14",
+      "licenses": [
+        {
+          "license": {
+            "name": "MIT"
+          }
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "26b568bf2a879c6e54d35f8647cf64e26c0b38d175010cffe3bcf623ccf6581e0ea0355cb054d9b543f882d5eb5c5625778caa9b3682a030fda5c6fe5d1dcdac"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://api.nuget.org/v3-flatcontainer/system.diagnostics.performancecounter/10.0.14/system.diagnostics.performancecounter.10.0.14.nupkg"
+        },
+        {
+          "type": "distribution",
+          "url": "https://api.nuget.org/v3/catalog0/data/2026.10.25.17.29.03/system.diagnostics.performancecounter.10.0.14.json"
+        }
+      ],
+      "properties": [
+        {
+          "name": "traceCORE:licenseEvidence",
+          "value": "[\"third-party/6d15e10a101c6bfff2ab4429ed061bf76c456fc4b23ad6b03e0d0f8377148a21.txt\"]"
+        },
+        {
+          "name": "traceCORE:licenseEvidenceHashes",
+          "value": "{\"third-party/6d15e10a101c6bfff2ab4429ed061bf76c456fc4b23ad6b03e0d0f8377148a21.txt\": \"6d15e10a101c6bfff2ab4429ed061bf76c456fc4b23ad6b03e0d0f8377148a21\"}"
+        },
+        {
+          "name": "traceCORE:payloadEvidence",
+          "value": "[{\"path\": \"System.Diagnostics.PerformanceCounter.dll\", \"sha256\": \"af0bc1369691dd97027ab8ddd8d61e848428f913f204755079834b289b480971\", \"sourceByteMatch\": false, \"identification\": \"identity declared by pinned runtime dependency manifest; ReadyToRun image; not byte-identical to NuGet\"}]"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "nuget:System.DirectoryServices/10.0.14",
+      "name": "System.DirectoryServices",
+      "version": "10.0.14",
+      "licenses": [
+        {
+          "license": {
+            "name": "MIT"
+          }
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "383313d7d223bc97be355484952d6f56ef5e2463f3021693012604ee7e5391cc81d9cd6a2f64fb04fb86878d58faf05c56792332f02b1bd2460d46e7dbac2971"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://api.nuget.org/v3-flatcontainer/system.directoryservices/10.0.14/system.directoryservices.10.0.14.nupkg"
+        },
+        {
+          "type": "distribution",
+          "url": "https://api.nuget.org/v3/catalog0/data/2026.10.25.17.40.59/system.directoryservices.10.0.14.json"
+        }
+      ],
+      "properties": [
+        {
+          "name": "traceCORE:licenseEvidence",
+          "value": "[\"third-party/6d15e10a101c6bfff2ab4429ed061bf76c456fc4b23ad6b03e0d0f8377148a21.txt\"]"
+        },
+        {
+          "name": "traceCORE:licenseEvidenceHashes",
+          "value": "{\"third-party/6d15e10a101c6bfff2ab4429ed061bf76c456fc4b23ad6b03e0d0f8377148a21.txt\": \"6d15e10a101c6bfff2ab4429ed061bf76c456fc4b23ad6b03e0d0f8377148a21\"}"
+        },
+        {
+          "name": "traceCORE:payloadEvidence",
+          "value": "[{\"path\": \"System.DirectoryServices.dll\", \"sha256\": \"4a0b675baea22a1f8096ce7191fc28cbda7c3b26b2ea31ace7126dcd49f5fe3c\", \"sourceByteMatch\": false, \"identification\": \"identity declared by pinned runtime dependency manifest; ReadyToRun image; not byte-identical to NuGet\"}]"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "nuget:System.DirectoryServices.AccountManagement/10.0.14",
+      "name": "System.DirectoryServices.AccountManagement",
+      "version": "10.0.14",
+      "licenses": [
+        {
+          "license": {
+            "name": "MIT"
+          }
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "50b2ec3abcf610c4e083d0babec2b0643985fe540bd42aadf7a248e66836d091d50cf67ef87d7e214a08aa0362dc3524327d64662a1890a73729af2681cd05f7"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://api.nuget.org/v3-flatcontainer/system.directoryservices.accountmanagement/10.0.14/system.directoryservices.accountmanagement.10.0.14.nupkg"
+        },
+        {
+          "type": "distribution",
+          "url": "https://api.nuget.org/v3/catalog0/data/2026.10.25.17.29.03/system.directoryservices.accountmanagement.10.0.14.json"
+        }
+      ],
+      "properties": [
+        {
+          "name": "traceCORE:licenseEvidence",
+          "value": "[\"third-party/6d15e10a101c6bfff2ab4429ed061bf76c456fc4b23ad6b03e0d0f8377148a21.txt\"]"
+        },
+        {
+          "name": "traceCORE:licenseEvidenceHashes",
+          "value": "{\"third-party/6d15e10a101c6bfff2ab4429ed061bf76c456fc4b23ad6b03e0d0f8377148a21.txt\": \"6d15e10a101c6bfff2ab4429ed061bf76c456fc4b23ad6b03e0d0f8377148a21\"}"
+        },
+        {
+          "name": "traceCORE:payloadEvidence",
+          "value": "[{\"path\": \"System.DirectoryServices.AccountManagement.dll\", \"sha256\": \"67a96ebe1d4b51399a8b62a4b2f025138ade1536a75a52cd73ec3dd7ba43ad0c\", \"sourceByteMatch\": false, \"identification\": \"identity declared by pinned runtime dependency manifest; ReadyToRun image; not byte-identical to NuGet\"}]"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "nuget:System.DirectoryServices.Protocols/10.0.14",
+      "name": "System.DirectoryServices.Protocols",
+      "version": "10.0.14",
+      "licenses": [
+        {
+          "license": {
+            "name": "MIT"
+          }
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "caeeddeb4b3ac8ff4ce8e7ca5ea76bdcaeb8874c6f303c3a8a61259262cfd5f673aef2c0aae47656421ac4354dd81d09b9c6c88b6ef00f7aa5c92bc8fd257e3d"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://api.nuget.org/v3-flatcontainer/system.directoryservices.protocols/10.0.14/system.directoryservices.protocols.10.0.14.nupkg"
+        },
+        {
+          "type": "distribution",
+          "url": "https://api.nuget.org/v3/catalog0/data/2026.10.25.17.27.49/system.directoryservices.protocols.10.0.14.json"
+        }
+      ],
+      "properties": [
+        {
+          "name": "traceCORE:licenseEvidence",
+          "value": "[\"third-party/6d15e10a101c6bfff2ab4429ed061bf76c456fc4b23ad6b03e0d0f8377148a21.txt\"]"
+        },
+        {
+          "name": "traceCORE:licenseEvidenceHashes",
+          "value": "{\"third-party/6d15e10a101c6bfff2ab4429ed061bf76c456fc4b23ad6b03e0d0f8377148a21.txt\": \"6d15e10a101c6bfff2ab4429ed061bf76c456fc4b23ad6b03e0d0f8377148a21\"}"
+        },
+        {
+          "name": "traceCORE:payloadEvidence",
+          "value": "[{\"path\": \"System.DirectoryServices.Protocols.dll\", \"sha256\": \"62129d55bc759cca3f57f334b48c3cb8827aa9630e768ee8473e2ea34f6ab59d\", \"sourceByteMatch\": false, \"identification\": \"identity declared by pinned runtime dependency manifest; ReadyToRun image; not byte-identical to NuGet\"}]"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "nuget:System.Drawing.Common/10.0.14",
+      "name": "System.Drawing.Common",
+      "version": "10.0.14",
+      "licenses": [
+        {
+          "license": {
+            "name": "MIT"
+          }
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "89261144693c97055b5967958bd1378a85dadf1d09872c1b43e59eabe79f92af2a9061832d9044535fcf4ff5cf2fae74f4250849137423236620c321d7d9c147"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://api.nuget.org/v3-flatcontainer/system.drawing.common/10.0.14/system.drawing.common.10.0.14.nupkg"
+        },
+        {
+          "type": "distribution",
+          "url": "https://api.nuget.org/v3/catalog0/data/2026.10.25.17.29.03/system.drawing.common.10.0.14.json"
+        }
+      ],
+      "properties": [
+        {
+          "name": "traceCORE:licenseEvidence",
+          "value": "[\"third-party/a89886665765362eb77e0f8e26602c924520041d1711b2eedc136434fe4d01ab.txt\", \"third-party/2ffe89f325685881e9fb3a64451632abe784db07a193a2633b241ea8d85e7a85.txt\"]"
+        },
+        {
+          "name": "traceCORE:licenseEvidenceHashes",
+          "value": "{\"third-party/a89886665765362eb77e0f8e26602c924520041d1711b2eedc136434fe4d01ab.txt\": \"a89886665765362eb77e0f8e26602c924520041d1711b2eedc136434fe4d01ab\", \"third-party/2ffe89f325685881e9fb3a64451632abe784db07a193a2633b241ea8d85e7a85.txt\": \"2ffe89f325685881e9fb3a64451632abe784db07a193a2633b241ea8d85e7a85\"}"
+        },
+        {
+          "name": "traceCORE:payloadEvidence",
+          "value": "[{\"path\": \"System.Drawing.Common.dll\", \"sha256\": \"ac5e1ff2cf3fdf8f337ddfb201ae2e82fc6577ed874c19b9e4f0c9f6ebe97081\", \"sourceByteMatch\": false, \"identification\": \"identity declared by pinned runtime dependency manifest; ReadyToRun image; not byte-identical to NuGet\"}, {\"path\": \"System.Private.Windows.Core.dll\", \"sha256\": \"b604c1aefeacd91540a2cfb1550bf8087ea67d3c2c0c52b3471dac06015e2477\", \"sourceByteMatch\": false, \"identification\": \"identity declared by pinned runtime dependency manifest; ReadyToRun image; not byte-identical to NuGet\"}, {\"path\": \"System.Private.Windows.GdiPlus.dll\", \"sha256\": \"c97951985ce41ad0c1c321fbc9be3efe00637e76cec71dc454840a164028ad56\", \"sourceByteMatch\": false, \"identification\": \"identity declared by pinned runtime dependency manifest; ReadyToRun image; not byte-identical to NuGet\"}]"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "nuget:System.IO.Packaging/10.0.14",
+      "name": "System.IO.Packaging",
+      "version": "10.0.14",
+      "licenses": [
+        {
+          "license": {
+            "name": "MIT"
+          }
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "65b3aba4fb612fa4013892bde0d200849d59e595cfeeb003ae9be01243374c65a9d1bca6939a324b0b4d16a4cae4bfc79a8d25e8261fd80c4d35328c8dbb93f2"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://api.nuget.org/v3-flatcontainer/system.io.packaging/10.0.14/system.io.packaging.10.0.14.nupkg"
+        },
+        {
+          "type": "distribution",
+          "url": "https://api.nuget.org/v3/catalog0/data/2026.10.25.17.30.18/system.io.packaging.10.0.14.json"
+        }
+      ],
+      "properties": [
+        {
+          "name": "traceCORE:licenseEvidence",
+          "value": "[\"third-party/6d15e10a101c6bfff2ab4429ed061bf76c456fc4b23ad6b03e0d0f8377148a21.txt\"]"
+        },
+        {
+          "name": "traceCORE:licenseEvidenceHashes",
+          "value": "{\"third-party/6d15e10a101c6bfff2ab4429ed061bf76c456fc4b23ad6b03e0d0f8377148a21.txt\": \"6d15e10a101c6bfff2ab4429ed061bf76c456fc4b23ad6b03e0d0f8377148a21\"}"
+        },
+        {
+          "name": "traceCORE:payloadEvidence",
+          "value": "[{\"path\": \"System.IO.Packaging.dll\", \"sha256\": \"4a10b1a3081acc7f2920dff9c37b7e76d630cebd108cb5256a2821f715b78f44\", \"sourceByteMatch\": false, \"identification\": \"identity declared by pinned runtime dependency manifest; ReadyToRun image; not byte-identical to NuGet\"}]"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "nuget:System.IO.Ports/10.0.14",
+      "name": "System.IO.Ports",
+      "version": "10.0.14",
+      "licenses": [
+        {
+          "license": {
+            "name": "MIT"
+          }
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "35c66156f488e56906f323ada224b00ae1afa5a57095925b0773fd9f0580e1c2223083838d16caa2e68c076c39a59dc42627884a6276b89511008bd6651ba414"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://api.nuget.org/v3-flatcontainer/system.io.ports/10.0.14/system.io.ports.10.0.14.nupkg"
+        },
+        {
+          "type": "distribution",
+          "url": "https://api.nuget.org/v3/catalog0/data/2026.10.25.17.25.26/system.io.ports.10.0.14.json"
+        }
+      ],
+      "properties": [
+        {
+          "name": "traceCORE:licenseEvidence",
+          "value": "[\"third-party/6d15e10a101c6bfff2ab4429ed061bf76c456fc4b23ad6b03e0d0f8377148a21.txt\"]"
+        },
+        {
+          "name": "traceCORE:licenseEvidenceHashes",
+          "value": "{\"third-party/6d15e10a101c6bfff2ab4429ed061bf76c456fc4b23ad6b03e0d0f8377148a21.txt\": \"6d15e10a101c6bfff2ab4429ed061bf76c456fc4b23ad6b03e0d0f8377148a21\"}"
+        },
+        {
+          "name": "traceCORE:payloadEvidence",
+          "value": "[{\"path\": \"System.IO.Ports.dll\", \"sha256\": \"6aef5be42b2e1b02906e35c96f7348f98e7bc6b54ad3711356e87ae66dad7cf9\", \"sourceByteMatch\": false, \"identification\": \"identity declared by pinned runtime dependency manifest; ReadyToRun image; not byte-identical to NuGet\"}]"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "nuget:System.Management/10.0.14",
+      "name": "System.Management",
+      "version": "10.0.14",
+      "licenses": [
+        {
+          "license": {
+            "name": "MIT"
+          }
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "3e1973c620866089ac4d1838a88cdc4a3da6309a01d7623cd89b24c8032f7cd853c6b05e4ed770b40a2fc61630bcb3f78f2067c30205df1435fe84bdcfb186e5"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://api.nuget.org/v3-flatcontainer/system.management/10.0.14/system.management.10.0.14.nupkg"
+        },
+        {
+          "type": "distribution",
+          "url": "https://api.nuget.org/v3/catalog0/data/2026.10.25.17.29.03/system.management.10.0.14.json"
+        }
+      ],
+      "properties": [
+        {
+          "name": "traceCORE:licenseEvidence",
+          "value": "[\"third-party/6d15e10a101c6bfff2ab4429ed061bf76c456fc4b23ad6b03e0d0f8377148a21.txt\"]"
+        },
+        {
+          "name": "traceCORE:licenseEvidenceHashes",
+          "value": "{\"third-party/6d15e10a101c6bfff2ab4429ed061bf76c456fc4b23ad6b03e0d0f8377148a21.txt\": \"6d15e10a101c6bfff2ab4429ed061bf76c456fc4b23ad6b03e0d0f8377148a21\"}"
+        },
+        {
+          "name": "traceCORE:payloadEvidence",
+          "value": "[{\"path\": \"System.Management.dll\", \"sha256\": \"0fda7ee352d86474fd31ebd9f752758220e9edffc98b1404cc2a53d8c8bb117a\", \"sourceByteMatch\": false, \"identification\": \"identity declared by pinned runtime dependency manifest; ReadyToRun image; not byte-identical to NuGet\"}]"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "nuget:System.Net.Http.WinHttpHandler/10.0.14",
+      "name": "System.Net.Http.WinHttpHandler",
+      "version": "10.0.14",
+      "licenses": [
+        {
+          "license": {
+            "name": "MIT"
+          }
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "8381091f2c003c683429c1cbf013ec8ee8b1527e597a22f4f01c9eeee8d3413e2261cc9f478d3375a6bed7afb74e568152273de207bba6ab461e178acf3224a5"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://api.nuget.org/v3-flatcontainer/system.net.http.winhttphandler/10.0.14/system.net.http.winhttphandler.10.0.14.nupkg"
+        },
+        {
+          "type": "distribution",
+          "url": "https://api.nuget.org/v3/catalog0/data/2026.10.25.17.27.49/system.net.http.winhttphandler.10.0.14.json"
+        }
+      ],
+      "properties": [
+        {
+          "name": "traceCORE:licenseEvidence",
+          "value": "[\"third-party/6d15e10a101c6bfff2ab4429ed061bf76c456fc4b23ad6b03e0d0f8377148a21.txt\"]"
+        },
+        {
+          "name": "traceCORE:licenseEvidenceHashes",
+          "value": "{\"third-party/6d15e10a101c6bfff2ab4429ed061bf76c456fc4b23ad6b03e0d0f8377148a21.txt\": \"6d15e10a101c6bfff2ab4429ed061bf76c456fc4b23ad6b03e0d0f8377148a21\"}"
+        },
+        {
+          "name": "traceCORE:payloadEvidence",
+          "value": "[{\"path\": \"System.Net.Http.WinHttpHandler.dll\", \"sha256\": \"883ff03c45cc4a34ad08676f51197561340c20041b482e3de2534572e307fca2\", \"sourceByteMatch\": false, \"identification\": \"identity declared by pinned runtime dependency manifest; ReadyToRun image; not byte-identical to NuGet\"}]"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "nuget:System.Reflection.Context/10.0.14",
+      "name": "System.Reflection.Context",
+      "version": "10.0.14",
+      "licenses": [
+        {
+          "license": {
+            "name": "MIT"
+          }
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "ed1bdffeebcc90c6081e506e56eb89d95ac2b872f818f9151d9bd042e452382cb223e4b176071f087dc6da4f65f42cfbe912f13ce37ef84663624fc0a1460df9"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://api.nuget.org/v3-flatcontainer/system.reflection.context/10.0.14/system.reflection.context.10.0.14.nupkg"
+        },
+        {
+          "type": "distribution",
+          "url": "https://api.nuget.org/v3/catalog0/data/2026.10.25.17.40.59/system.reflection.context.10.0.14.json"
+        }
+      ],
+      "properties": [
+        {
+          "name": "traceCORE:licenseEvidence",
+          "value": "[\"third-party/6d15e10a101c6bfff2ab4429ed061bf76c456fc4b23ad6b03e0d0f8377148a21.txt\"]"
+        },
+        {
+          "name": "traceCORE:licenseEvidenceHashes",
+          "value": "{\"third-party/6d15e10a101c6bfff2ab4429ed061bf76c456fc4b23ad6b03e0d0f8377148a21.txt\": \"6d15e10a101c6bfff2ab4429ed061bf76c456fc4b23ad6b03e0d0f8377148a21\"}"
+        },
+        {
+          "name": "traceCORE:payloadEvidence",
+          "value": "[{\"path\": \"System.Reflection.Context.dll\", \"sha256\": \"de6f78a34d2abc0e28c305c309febd7ac3f9a773cf88790bfb38b670a08e2cac\", \"sourceByteMatch\": false, \"identification\": \"identity declared by pinned runtime dependency manifest; ReadyToRun image; not byte-identical to NuGet\"}]"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "nuget:System.Runtime.Caching/10.0.14",
+      "name": "System.Runtime.Caching",
+      "version": "10.0.14",
+      "licenses": [
+        {
+          "license": {
+            "name": "MIT"
+          }
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "ec8feb14c1fb05ce11abb654ca191e04afbfcb9d537f82c308f868c879d75c659b6796847b0976c219c217e18aea0b3224a0fb3cc7fec740f86b0b7919b5ccd9"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://api.nuget.org/v3-flatcontainer/system.runtime.caching/10.0.14/system.runtime.caching.10.0.14.nupkg"
+        },
+        {
+          "type": "distribution",
+          "url": "https://api.nuget.org/v3/catalog0/data/2026.10.25.17.29.40/system.runtime.caching.10.0.14.json"
+        }
+      ],
+      "properties": [
+        {
+          "name": "traceCORE:licenseEvidence",
+          "value": "[\"third-party/6d15e10a101c6bfff2ab4429ed061bf76c456fc4b23ad6b03e0d0f8377148a21.txt\"]"
+        },
+        {
+          "name": "traceCORE:licenseEvidenceHashes",
+          "value": "{\"third-party/6d15e10a101c6bfff2ab4429ed061bf76c456fc4b23ad6b03e0d0f8377148a21.txt\": \"6d15e10a101c6bfff2ab4429ed061bf76c456fc4b23ad6b03e0d0f8377148a21\"}"
+        },
+        {
+          "name": "traceCORE:payloadEvidence",
+          "value": "[{\"path\": \"System.Runtime.Caching.dll\", \"sha256\": \"fd894e50be809c13e176b7b11f7fd25ac78642c3a5706e1c4ee3003dfb1cebe8\", \"sourceByteMatch\": false, \"identification\": \"identity declared by pinned runtime dependency manifest; ReadyToRun image; not byte-identical to NuGet\"}]"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "nuget:System.Security.Cryptography.Pkcs/10.0.14",
+      "name": "System.Security.Cryptography.Pkcs",
+      "version": "10.0.14",
+      "licenses": [
+        {
+          "license": {
+            "name": "MIT"
+          }
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "acd4c8d24d72fcacc0d854f33fb6c0a6308ba752a481b767aef84aadfea089192cdf41f0b3d6aa3c053c7dea7d3e201b3b31de29f1675dd4e6cab82a8e0c17b1"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://api.nuget.org/v3-flatcontainer/system.security.cryptography.pkcs/10.0.14/system.security.cryptography.pkcs.10.0.14.nupkg"
+        },
+        {
+          "type": "distribution",
+          "url": "https://api.nuget.org/v3/catalog0/data/2026.10.25.17.31.05/system.security.cryptography.pkcs.10.0.14.json"
+        }
+      ],
+      "properties": [
+        {
+          "name": "traceCORE:licenseEvidence",
+          "value": "[\"third-party/6d15e10a101c6bfff2ab4429ed061bf76c456fc4b23ad6b03e0d0f8377148a21.txt\"]"
+        },
+        {
+          "name": "traceCORE:licenseEvidenceHashes",
+          "value": "{\"third-party/6d15e10a101c6bfff2ab4429ed061bf76c456fc4b23ad6b03e0d0f8377148a21.txt\": \"6d15e10a101c6bfff2ab4429ed061bf76c456fc4b23ad6b03e0d0f8377148a21\"}"
+        },
+        {
+          "name": "traceCORE:payloadEvidence",
+          "value": "[{\"path\": \"System.Security.Cryptography.Pkcs.dll\", \"sha256\": \"1f90b3863c17268abc78185b09f4ed66d51eac5d191cdf87815cb34d9aa89960\", \"sourceByteMatch\": false, \"identification\": \"identity declared by pinned runtime dependency manifest; ReadyToRun image; not byte-identical to NuGet\"}]"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "nuget:System.Security.Cryptography.ProtectedData/10.0.14",
+      "name": "System.Security.Cryptography.ProtectedData",
+      "version": "10.0.14",
+      "licenses": [
+        {
+          "license": {
+            "name": "MIT"
+          }
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "128b593279ddb5952bf22af35f92a58613c86b89164de7a33d3100af7b3bee6864913231119226b7dbba027680f0bfcb8576478b7dcfc4ed542943b4251964e6"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://api.nuget.org/v3-flatcontainer/system.security.cryptography.protecteddata/10.0.14/system.security.cryptography.protecteddata.10.0.14.nupkg"
+        },
+        {
+          "type": "distribution",
+          "url": "https://api.nuget.org/v3/catalog0/data/2026.10.25.17.29.03/system.security.cryptography.protecteddata.10.0.14.json"
+        }
+      ],
+      "properties": [
+        {
+          "name": "traceCORE:licenseEvidence",
+          "value": "[\"third-party/6d15e10a101c6bfff2ab4429ed061bf76c456fc4b23ad6b03e0d0f8377148a21.txt\"]"
+        },
+        {
+          "name": "traceCORE:licenseEvidenceHashes",
+          "value": "{\"third-party/6d15e10a101c6bfff2ab4429ed061bf76c456fc4b23ad6b03e0d0f8377148a21.txt\": \"6d15e10a101c6bfff2ab4429ed061bf76c456fc4b23ad6b03e0d0f8377148a21\"}"
+        },
+        {
+          "name": "traceCORE:payloadEvidence",
+          "value": "[{\"path\": \"System.Security.Cryptography.ProtectedData.dll\", \"sha256\": \"1533f211d87bb2fe3d118c10b593bb2bfb8f5f36c0ecf30abff2489b85dc48e0\", \"sourceByteMatch\": false, \"identification\": \"identity declared by pinned runtime dependency manifest; ReadyToRun image; not byte-identical to NuGet\"}]"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "nuget:System.Security.Cryptography.Xml/10.0.14",
+      "name": "System.Security.Cryptography.Xml",
+      "version": "10.0.14",
+      "licenses": [
+        {
+          "license": {
+            "name": "MIT"
+          }
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "d1758b98b0e349183f1836f9b6bb858e7ccdfe477680f196122dbc920372f52b10b43b98a8c7261ff59c5dbd1c1a69dfe2a61a025a6bca7bc8d739417073b3a3"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://api.nuget.org/v3-flatcontainer/system.security.cryptography.xml/10.0.14/system.security.cryptography.xml.10.0.14.nupkg"
+        },
+        {
+          "type": "distribution",
+          "url": "https://api.nuget.org/v3/catalog0/data/2026.10.25.17.28.26/system.security.cryptography.xml.10.0.14.json"
+        }
+      ],
+      "properties": [
+        {
+          "name": "traceCORE:licenseEvidence",
+          "value": "[\"third-party/6d15e10a101c6bfff2ab4429ed061bf76c456fc4b23ad6b03e0d0f8377148a21.txt\"]"
+        },
+        {
+          "name": "traceCORE:licenseEvidenceHashes",
+          "value": "{\"third-party/6d15e10a101c6bfff2ab4429ed061bf76c456fc4b23ad6b03e0d0f8377148a21.txt\": \"6d15e10a101c6bfff2ab4429ed061bf76c456fc4b23ad6b03e0d0f8377148a21\"}"
+        },
+        {
+          "name": "traceCORE:payloadEvidence",
+          "value": "[{\"path\": \"System.Security.Cryptography.Xml.dll\", \"sha256\": \"b00be9c88e917d57e0451dcfd32326ead6b310f4e324f1d7e8cbb17145399b96\", \"sourceByteMatch\": false, \"identification\": \"identity declared by pinned runtime dependency manifest; ReadyToRun image; not byte-identical to NuGet\"}]"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "nuget:System.Security.Permissions/10.0.14",
+      "name": "System.Security.Permissions",
+      "version": "10.0.14",
+      "licenses": [
+        {
+          "license": {
+            "name": "MIT"
+          }
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "8548d34a42c9448663c0ef3b286fc584769d6db7f7956ed49270a4653863c317b9cbc1cbad82d33b2b6d7c6e7bad2b765dc38cf7c7ab3b767beccb9660a505ec"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://api.nuget.org/v3-flatcontainer/system.security.permissions/10.0.14/system.security.permissions.10.0.14.nupkg"
+        },
+        {
+          "type": "distribution",
+          "url": "https://api.nuget.org/v3/catalog0/data/2026.10.25.17.29.40/system.security.permissions.10.0.14.json"
+        }
+      ],
+      "properties": [
+        {
+          "name": "traceCORE:licenseEvidence",
+          "value": "[\"third-party/6d15e10a101c6bfff2ab4429ed061bf76c456fc4b23ad6b03e0d0f8377148a21.txt\"]"
+        },
+        {
+          "name": "traceCORE:licenseEvidenceHashes",
+          "value": "{\"third-party/6d15e10a101c6bfff2ab4429ed061bf76c456fc4b23ad6b03e0d0f8377148a21.txt\": \"6d15e10a101c6bfff2ab4429ed061bf76c456fc4b23ad6b03e0d0f8377148a21\"}"
+        },
+        {
+          "name": "traceCORE:payloadEvidence",
+          "value": "[{\"path\": \"System.Security.Permissions.dll\", \"sha256\": \"64d6e094e1ee8d07cc7a128f5f7ecd5766278765720162256021fdcdacc59b5c\", \"sourceByteMatch\": false, \"identification\": \"identity declared by pinned runtime dependency manifest; ReadyToRun image; not byte-identical to NuGet\"}]"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "nuget:System.ServiceModel.Http/10.0.652802",
+      "name": "System.ServiceModel.Http",
+      "version": "10.0.652802",
+      "licenses": [
+        {
+          "license": {
+            "name": "MIT"
+          }
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "9a15aaefd1e21ae8a3038deca0ef15200d13b45e77be87452562163cc3405054eb22554adffee0052430df97c9342bae8f734da4694ac0edccd3c5b5642a7ec2"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://api.nuget.org/v3-flatcontainer/system.servicemodel.http/10.0.652802/system.servicemodel.http.10.0.652802.nupkg"
+        },
+        {
+          "type": "distribution",
+          "url": "https://api.nuget.org/v3/catalog0/data/2026.04.10.00.26.24/system.servicemodel.http.10.0.652802.json"
+        }
+      ],
+      "properties": [
+        {
+          "name": "traceCORE:licenseEvidence",
+          "value": "[\"third-party/208d31ba373d2017a0bad0a5593f3050952abd3a1f6a29df85c33494c48d2885.txt\", \"third-party/d7a68596ab69b06f51ca278a6545148e4269a9381c26d597c13df5d88e08cf5b.txt\"]"
+        },
+        {
+          "name": "traceCORE:licenseEvidenceHashes",
+          "value": "{\"third-party/208d31ba373d2017a0bad0a5593f3050952abd3a1f6a29df85c33494c48d2885.txt\": \"208d31ba373d2017a0bad0a5593f3050952abd3a1f6a29df85c33494c48d2885\", \"third-party/d7a68596ab69b06f51ca278a6545148e4269a9381c26d597c13df5d88e08cf5b.txt\": \"d7a68596ab69b06f51ca278a6545148e4269a9381c26d597c13df5d88e08cf5b\"}"
+        },
+        {
+          "name": "traceCORE:payloadEvidence",
+          "value": "[{\"path\": \"System.ServiceModel.Http.dll\", \"sha256\": \"71eb4c6242b4b9c1817a64efa70e57bd9a8df4423fc408c181d90a6da62509f9\", \"sourceByteMatch\": false, \"identification\": \"identity declared by pinned runtime dependency manifest; ReadyToRun image; not byte-identical to NuGet\"}]"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "nuget:System.ServiceModel.NetFramingBase/10.0.652802",
+      "name": "System.ServiceModel.NetFramingBase",
+      "version": "10.0.652802",
+      "licenses": [
+        {
+          "license": {
+            "name": "MIT"
+          }
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "a2c4ee55726ac1fe30989aa413d141d1fcfd2929f5d0b08692e17cbfdacfb82c90aca2203c88270e9e7919657ff82d65d6682d62050b9cf617a674992a1a06bf"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://api.nuget.org/v3-flatcontainer/system.servicemodel.netframingbase/10.0.652802/system.servicemodel.netframingbase.10.0.652802.nupkg"
+        },
+        {
+          "type": "distribution",
+          "url": "https://api.nuget.org/v3/catalog0/data/2025.11.11.17.23.34/system.servicemodel.netframingbase.10.0.652802.json"
+        }
+      ],
+      "properties": [
+        {
+          "name": "traceCORE:licenseEvidence",
+          "value": "[\"third-party/208d31ba373d2017a0bad0a5593f3050952abd3a1f6a29df85c33494c48d2885.txt\", \"third-party/d7a68596ab69b06f51ca278a6545148e4269a9381c26d597c13df5d88e08cf5b.txt\"]"
+        },
+        {
+          "name": "traceCORE:licenseEvidenceHashes",
+          "value": "{\"third-party/208d31ba373d2017a0bad0a5593f3050952abd3a1f6a29df85c33494c48d2885.txt\": \"208d31ba373d2017a0bad0a5593f3050952abd3a1f6a29df85c33494c48d2885\", \"third-party/d7a68596ab69b06f51ca278a6545148e4269a9381c26d597c13df5d88e08cf5b.txt\": \"d7a68596ab69b06f51ca278a6545148e4269a9381c26d597c13df5d88e08cf5b\"}"
+        },
+        {
+          "name": "traceCORE:payloadEvidence",
+          "value": "[{\"path\": \"System.ServiceModel.NetFramingBase.dll\", \"sha256\": \"af464e941216af5df946e7c1a203a20ee117d9edb12f85f9f1fdab48a19c3b7c\", \"sourceByteMatch\": false, \"identification\": \"identity declared by pinned runtime dependency manifest; ReadyToRun image; not byte-identical to NuGet\"}]"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "nuget:System.ServiceModel.NetTcp/10.0.652802",
+      "name": "System.ServiceModel.NetTcp",
+      "version": "10.0.652802",
+      "licenses": [
+        {
+          "license": {
+            "name": "MIT"
+          }
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "7ab3762fc028f42d63eb3e488ba2bbb30dac2a60d5da831960bab790b256707d4de28ac4bc4ca8a58f1147637282da09637cc69344d10deb159515a8f47b0b53"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://api.nuget.org/v3-flatcontainer/system.servicemodel.nettcp/10.0.652802/system.servicemodel.nettcp.10.0.652802.nupkg"
+        },
+        {
+          "type": "distribution",
+          "url": "https://api.nuget.org/v3/catalog0/data/2026.04.10.00.28.15/system.servicemodel.nettcp.10.0.652802.json"
+        }
+      ],
+      "properties": [
+        {
+          "name": "traceCORE:licenseEvidence",
+          "value": "[\"third-party/208d31ba373d2017a0bad0a5593f3050952abd3a1f6a29df85c33494c48d2885.txt\", \"third-party/d7a68596ab69b06f51ca278a6545148e4269a9381c26d597c13df5d88e08cf5b.txt\"]"
+        },
+        {
+          "name": "traceCORE:licenseEvidenceHashes",
+          "value": "{\"third-party/208d31ba373d2017a0bad0a5593f3050952abd3a1f6a29df85c33494c48d2885.txt\": \"208d31ba373d2017a0bad0a5593f3050952abd3a1f6a29df85c33494c48d2885\", \"third-party/d7a68596ab69b06f51ca278a6545148e4269a9381c26d597c13df5d88e08cf5b.txt\": \"d7a68596ab69b06f51ca278a6545148e4269a9381c26d597c13df5d88e08cf5b\"}"
+        },
+        {
+          "name": "traceCORE:payloadEvidence",
+          "value": "[{\"path\": \"System.ServiceModel.NetTcp.dll\", \"sha256\": \"9071293c84fafde3a5db919f5725812b68daeb2f2948116c241013f0735488a5\", \"sourceByteMatch\": false, \"identification\": \"identity declared by pinned runtime dependency manifest; ReadyToRun image; not byte-identical to NuGet\"}]"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "nuget:System.ServiceModel.Primitives/10.0.652802",
+      "name": "System.ServiceModel.Primitives",
+      "version": "10.0.652802",
+      "licenses": [
+        {
+          "license": {
+            "name": "MIT"
+          }
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "6aa954a5f4b653b3ea3f48f8a5127e6454e80b3a3c4da41e9bdb84c23bcddc4d7c2208af352f6201276a4a1805a136dac5f5e5e31372a897a62224f0ece3a8fd"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://api.nuget.org/v3-flatcontainer/system.servicemodel.primitives/10.0.652802/system.servicemodel.primitives.10.0.652802.nupkg"
+        },
+        {
+          "type": "distribution",
+          "url": "https://api.nuget.org/v3/catalog0/data/2026.04.10.00.24.00/system.servicemodel.primitives.10.0.652802.json"
+        }
+      ],
+      "properties": [
+        {
+          "name": "traceCORE:licenseEvidence",
+          "value": "[\"third-party/208d31ba373d2017a0bad0a5593f3050952abd3a1f6a29df85c33494c48d2885.txt\", \"third-party/d7a68596ab69b06f51ca278a6545148e4269a9381c26d597c13df5d88e08cf5b.txt\"]"
+        },
+        {
+          "name": "traceCORE:licenseEvidenceHashes",
+          "value": "{\"third-party/208d31ba373d2017a0bad0a5593f3050952abd3a1f6a29df85c33494c48d2885.txt\": \"208d31ba373d2017a0bad0a5593f3050952abd3a1f6a29df85c33494c48d2885\", \"third-party/d7a68596ab69b06f51ca278a6545148e4269a9381c26d597c13df5d88e08cf5b.txt\": \"d7a68596ab69b06f51ca278a6545148e4269a9381c26d597c13df5d88e08cf5b\"}"
+        },
+        {
+          "name": "traceCORE:payloadEvidence",
+          "value": "[{\"path\": \"System.ServiceModel.Duplex.dll\", \"sha256\": \"5e7d8985922c7d7d673d2d204c2f6d12e3f70f70d0e9ff15507fecd2026a8815\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"System.ServiceModel.Primitives.dll\", \"sha256\": \"5e381814138b98e82625995a04071582825fa148c38154f0da23693bc68faa18\", \"sourceByteMatch\": false, \"identification\": \"identity declared by pinned runtime dependency manifest; ReadyToRun image; not byte-identical to NuGet\"}, {\"path\": \"System.ServiceModel.Security.dll\", \"sha256\": \"99ec51765cf53b36dc1064a48db4c910edb17c92e176e03b947e5e200b82f7d2\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}, {\"path\": \"System.ServiceModel.dll\", \"sha256\": \"cf390c8379f3249937da11dad3a5ba88804a7453503a246be01fc849b899653b\", \"sourceByteMatch\": true, \"identification\": \"exact NuGet bytes\"}]"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "nuget:System.ServiceModel.Syndication/10.0.14",
+      "name": "System.ServiceModel.Syndication",
+      "version": "10.0.14",
+      "licenses": [
+        {
+          "license": {
+            "name": "MIT"
+          }
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "101b3510068793994739352425bf344bf3efafb9b894b75766ee8152759b8c7220f1590a16a56afe34120b47bd8bbe4473923c42828a91fbe47d65b91be93fa2"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://api.nuget.org/v3-flatcontainer/system.servicemodel.syndication/10.0.14/system.servicemodel.syndication.10.0.14.nupkg"
+        },
+        {
+          "type": "distribution",
+          "url": "https://api.nuget.org/v3/catalog0/data/2026.10.25.17.22.39/system.servicemodel.syndication.10.0.14.json"
+        }
+      ],
+      "properties": [
+        {
+          "name": "traceCORE:licenseEvidence",
+          "value": "[\"third-party/6d15e10a101c6bfff2ab4429ed061bf76c456fc4b23ad6b03e0d0f8377148a21.txt\"]"
+        },
+        {
+          "name": "traceCORE:licenseEvidenceHashes",
+          "value": "{\"third-party/6d15e10a101c6bfff2ab4429ed061bf76c456fc4b23ad6b03e0d0f8377148a21.txt\": \"6d15e10a101c6bfff2ab4429ed061bf76c456fc4b23ad6b03e0d0f8377148a21\"}"
+        },
+        {
+          "name": "traceCORE:payloadEvidence",
+          "value": "[{\"path\": \"System.ServiceModel.Syndication.dll\", \"sha256\": \"60ee69d9e0df413d347d616f2c158b835430317b0b608919d92e70ab9e6b386e\", \"sourceByteMatch\": false, \"identification\": \"identity declared by pinned runtime dependency manifest; ReadyToRun image; not byte-identical to NuGet\"}]"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "nuget:System.ServiceProcess.ServiceController/10.0.14",
+      "name": "System.ServiceProcess.ServiceController",
+      "version": "10.0.14",
+      "licenses": [
+        {
+          "license": {
+            "name": "MIT"
+          }
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "793616e1132d7076df93027ce2076f448a475fec706f958361203dad65d10dd11527ba690514e4142b2205f127df1c5181d7299fe1c704dd3cefb558c7bb5c41"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://api.nuget.org/v3-flatcontainer/system.serviceprocess.servicecontroller/10.0.14/system.serviceprocess.servicecontroller.10.0.14.nupkg"
+        },
+        {
+          "type": "distribution",
+          "url": "https://api.nuget.org/v3/catalog0/data/2026.10.25.17.31.05/system.serviceprocess.servicecontroller.10.0.14.json"
+        }
+      ],
+      "properties": [
+        {
+          "name": "traceCORE:licenseEvidence",
+          "value": "[\"third-party/6d15e10a101c6bfff2ab4429ed061bf76c456fc4b23ad6b03e0d0f8377148a21.txt\"]"
+        },
+        {
+          "name": "traceCORE:licenseEvidenceHashes",
+          "value": "{\"third-party/6d15e10a101c6bfff2ab4429ed061bf76c456fc4b23ad6b03e0d0f8377148a21.txt\": \"6d15e10a101c6bfff2ab4429ed061bf76c456fc4b23ad6b03e0d0f8377148a21\"}"
+        },
+        {
+          "name": "traceCORE:payloadEvidence",
+          "value": "[{\"path\": \"System.ServiceProcess.ServiceController.dll\", \"sha256\": \"39e47f099f82b34bc8d1f3f79b0cdc960b22ea4becc97b08c44a8459d6528da9\", \"sourceByteMatch\": false, \"identification\": \"identity declared by pinned runtime dependency manifest; ReadyToRun image; not byte-identical to NuGet\"}]"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "nuget:System.Speech/10.0.14",
+      "name": "System.Speech",
+      "version": "10.0.14",
+      "licenses": [
+        {
+          "license": {
+            "name": "MIT"
+          }
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "1111dc3f2c2f3749802ec1d6d15bb3433f04571889a514da52b4973b00d6d71edba6d66687bc2beaa30e18c14878cdf78e406dc61e65c31298f8d54f8eab15de"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://api.nuget.org/v3-flatcontainer/system.speech/10.0.14/system.speech.10.0.14.nupkg"
+        },
+        {
+          "type": "distribution",
+          "url": "https://api.nuget.org/v3/catalog0/data/2026.10.25.17.28.26/system.speech.10.0.14.json"
+        }
+      ],
+      "properties": [
+        {
+          "name": "traceCORE:licenseEvidence",
+          "value": "[\"third-party/6d15e10a101c6bfff2ab4429ed061bf76c456fc4b23ad6b03e0d0f8377148a21.txt\"]"
+        },
+        {
+          "name": "traceCORE:licenseEvidenceHashes",
+          "value": "{\"third-party/6d15e10a101c6bfff2ab4429ed061bf76c456fc4b23ad6b03e0d0f8377148a21.txt\": \"6d15e10a101c6bfff2ab4429ed061bf76c456fc4b23ad6b03e0d0f8377148a21\"}"
+        },
+        {
+          "name": "traceCORE:payloadEvidence",
+          "value": "[{\"path\": \"System.Speech.dll\", \"sha256\": \"70c9dc2fa445c8dc49185639cfc8f2807af1a2cb9940f0c2371f32e90a4dfa2d\", \"sourceByteMatch\": false, \"identification\": \"identity declared by pinned runtime dependency manifest; ReadyToRun image; not byte-identical to NuGet\"}]"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "nuget:System.Web.Services.Description/8.1.2",
+      "name": "System.Web.Services.Description",
+      "version": "8.1.2",
+      "licenses": [
+        {
+          "license": {
+            "name": "MIT"
+          }
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "548a47ade523598922d899049c90d67006b716e8ff7784e55b4d6bef21db973b906d200aae7369dac961e718b554fc0f124b4a21cae2e540459de155c0b43e18"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://api.nuget.org/v3-flatcontainer/system.web.services.description/8.1.2/system.web.services.description.8.1.2.nupkg"
+        },
+        {
+          "type": "distribution",
+          "url": "https://api.nuget.org/v3/catalog0/data/2025.03.05.23.56.58/system.web.services.description.8.1.2.json"
+        }
+      ],
+      "properties": [
+        {
+          "name": "traceCORE:licenseEvidence",
+          "value": "[\"third-party/208d31ba373d2017a0bad0a5593f3050952abd3a1f6a29df85c33494c48d2885.txt\", \"third-party/d7a68596ab69b06f51ca278a6545148e4269a9381c26d597c13df5d88e08cf5b.txt\"]"
+        },
+        {
+          "name": "traceCORE:licenseEvidenceHashes",
+          "value": "{\"third-party/208d31ba373d2017a0bad0a5593f3050952abd3a1f6a29df85c33494c48d2885.txt\": \"208d31ba373d2017a0bad0a5593f3050952abd3a1f6a29df85c33494c48d2885\", \"third-party/d7a68596ab69b06f51ca278a6545148e4269a9381c26d597c13df5d88e08cf5b.txt\": \"d7a68596ab69b06f51ca278a6545148e4269a9381c26d597c13df5d88e08cf5b\"}"
+        },
+        {
+          "name": "traceCORE:payloadEvidence",
+          "value": "[{\"path\": \"System.Web.Services.Description.dll\", \"sha256\": \"82dc1defac93e93c92721b1f23d7ba61b753d1861244c7add943860fb15a09f2\", \"sourceByteMatch\": false, \"identification\": \"identity declared by pinned runtime dependency manifest; ReadyToRun image; not byte-identical to NuGet\"}]"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "nuget:System.Windows.Extensions/10.0.14",
+      "name": "System.Windows.Extensions",
+      "version": "10.0.14",
+      "licenses": [
+        {
+          "license": {
+            "name": "MIT"
+          }
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "b7344745e535059b4b37a72957bcfe6ad27ca696ed61ca8010a68aa1ad8b537a85b662ae3449bcf862587117bccf00ada4d5fbebd25baaf40e3d6a6f20ea539b"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://api.nuget.org/v3-flatcontainer/system.windows.extensions/10.0.14/system.windows.extensions.10.0.14.nupkg"
+        },
+        {
+          "type": "distribution",
+          "url": "https://api.nuget.org/v3/catalog0/data/2026.10.25.17.30.18/system.windows.extensions.10.0.14.json"
+        }
+      ],
+      "properties": [
+        {
+          "name": "traceCORE:licenseEvidence",
+          "value": "[\"third-party/6d15e10a101c6bfff2ab4429ed061bf76c456fc4b23ad6b03e0d0f8377148a21.txt\"]"
+        },
+        {
+          "name": "traceCORE:licenseEvidenceHashes",
+          "value": "{\"third-party/6d15e10a101c6bfff2ab4429ed061bf76c456fc4b23ad6b03e0d0f8377148a21.txt\": \"6d15e10a101c6bfff2ab4429ed061bf76c456fc4b23ad6b03e0d0f8377148a21\"}"
+        },
+        {
+          "name": "traceCORE:payloadEvidence",
+          "value": "[{\"path\": \"System.Windows.Extensions.dll\", \"sha256\": \"49e20356c9f63226101e0de54f6df07936402a0750be7a231cfefdbf286f96f9\", \"sourceByteMatch\": false, \"identification\": \"identity declared by pinned runtime dependency manifest; ReadyToRun image; not byte-identical to NuGet\"}]"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "module:Microsoft.PowerShell.ThreadJob/2.2.0",
+      "name": "Microsoft.PowerShell.ThreadJob",
+      "version": "2.2.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://github.com/PowerShell/PowerShell/releases/download/v7.6.9/powershell-7.6.9-linux-x64.tar.gz"
+        }
+      ],
+      "properties": [
+        {
+          "name": "traceCORE:licenseEvidence",
+          "value": "[\"third-party/296604f12546653ed97726dc5fc2f3945d4cca1f07abd2589f531647177b06fc.txt\"]"
+        },
+        {
+          "name": "traceCORE:licenseEvidenceHashes",
+          "value": "{\"third-party/296604f12546653ed97726dc5fc2f3945d4cca1f07abd2589f531647177b06fc.txt\": \"296604f12546653ed97726dc5fc2f3945d4cca1f07abd2589f531647177b06fc\"}"
+        },
+        {
+          "name": "traceCORE:payloadEvidence",
+          "value": "[{\"path\": \"Modules/Microsoft.PowerShell.ThreadJob/en-us/Microsoft.PowerShell.ThreadJob.dll-Help.xml\", \"sha256\": \"6e5aa422bfde0133d9fc12cab32c404557ca7cddda1ff888bf69395595928003\", \"identification\": \"pinned upstream module payload\"}, {\"path\": \"Modules/Microsoft.PowerShell.ThreadJob/Microsoft.PowerShell.ThreadJob.dll\", \"sha256\": \"f89ab468ec1329474288fb0faad81600005be3da88dc2b8a2631cfbdd64f394a\", \"identification\": \"pinned upstream module payload\"}, {\"path\": \"Modules/Microsoft.PowerShell.ThreadJob/Microsoft.PowerShell.ThreadJob.psd1\", \"sha256\": \"4e9cb7a6d8a94560f0025b807162baaa9c4a6af4254d3fa7e71b23e0dcc1fb25\", \"identification\": \"pinned upstream module payload\"}, {\"path\": \"Modules/Microsoft.PowerShell.ThreadJob/ThirdPartyNotices.txt\", \"sha256\": \"296ff3e4a93bc8c20ca5c20d0e1a70b8c4622fadf0351a37845a63ed52585279\", \"identification\": \"pinned upstream module payload\"}, {\"path\": \"Modules/Microsoft.PowerShell.ThreadJob/LICENSE\", \"sha256\": \"296604f12546653ed97726dc5fc2f3945d4cca1f07abd2589f531647177b06fc\", \"identification\": \"pinned upstream module payload\"}]"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "module:Microsoft.PowerShell.PSResourceGet/1.2.0",
+      "name": "Microsoft.PowerShell.PSResourceGet",
+      "version": "1.2.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://github.com/PowerShell/PowerShell/releases/download/v7.6.9/powershell-7.6.9-linux-x64.tar.gz"
+        }
+      ],
+      "properties": [
+        {
+          "name": "traceCORE:licenseEvidence",
+          "value": "[\"third-party/be5723395260d4f07283d596f4b375810eb695653d48d52a5062c0f7070573a3.txt\"]"
+        },
+        {
+          "name": "traceCORE:licenseEvidenceHashes",
+          "value": "{\"third-party/be5723395260d4f07283d596f4b375810eb695653d48d52a5062c0f7070573a3.txt\": \"be5723395260d4f07283d596f4b375810eb695653d48d52a5062c0f7070573a3\"}"
+        },
+        {
+          "name": "traceCORE:payloadEvidence",
+          "value": "[{\"path\": \"Modules/Microsoft.PowerShell.PSResourceGet/Microsoft.PowerShell.PSResourceGet.psm1\", \"sha256\": \"303a5b8dd3749da6a7530e2f040ddc1ecfcca280120dceda473ebb2285661ce8\", \"identification\": \"pinned upstream module payload\"}, {\"path\": \"Modules/Microsoft.PowerShell.PSResourceGet/InstallPSResourceGetPolicyDefinitions.ps1\", \"sha256\": \"7429201a7a4be49feb0456dedbd47e9e753dda4ee871a8e6b977a0917f96745d\", \"identification\": \"pinned upstream module payload\"}, {\"path\": \"Modules/Microsoft.PowerShell.PSResourceGet/PSResourceRepository.admx\", \"sha256\": \"37bcb0428c05343483e7b5aa2f76ad3f804ba87830526ec42e8f8a91736d4aa9\", \"identification\": \"pinned upstream module payload\"}, {\"path\": \"Modules/Microsoft.PowerShell.PSResourceGet/Notice.txt\", \"sha256\": \"cb3714c1f7fc609fee9264c5f7e87df89121d09242a4dccefe4815e9d784aa65\", \"identification\": \"pinned upstream module payload\"}, {\"path\": \"Modules/Microsoft.PowerShell.PSResourceGet/Microsoft.PowerShell.PSResourceGet.dll\", \"sha256\": \"c9eccb0e5313ced30e7da3903c27f1a97c6e8b0793a0a91160c4bee346f3ee02\", \"identification\": \"pinned upstream module payload\"}, {\"path\": \"Modules/Microsoft.PowerShell.PSResourceGet/PSGet.Format.ps1xml\", \"sha256\": \"097fe2bbe4c6bc7829c64114e46e51479574b5b9e4b2f84d148f29b2fae0be9a\", \"identification\": \"pinned upstream module payload\"}, {\"path\": \"Modules/Microsoft.PowerShell.PSResourceGet/Microsoft.PowerShell.PSResourceGet.pdb\", \"sha256\": \"a8890484e98d618f366a5aadcf34f9ab8d9d2c51ac08e7e4789e7c733d62b653\", \"identification\": \"pinned upstream module payload\"}, {\"path\": \"Modules/Microsoft.PowerShell.PSResourceGet/PSResourceRepository.adml\", \"sha256\": \"1c8163f8163797c4b91466a94207e356256b8f770a0c591c68cd1fadd015a79a\", \"identification\": \"pinned upstream module payload\"}, {\"path\": \"Modules/Microsoft.PowerShell.PSResourceGet/dependencies/NuGet.Credentials.dll\", \"sha256\": \"e5f44ddc086a8f40989c70460e22e25095d75ac402faf6ff436e6a08c9cec71f\", \"identification\": \"pinned upstream module payload\"}, {\"path\": \"Modules/Microsoft.PowerShell.PSResourceGet/dependencies/NuGet.Configuration.dll\", \"sha256\": \"0bb37c45575cbcccc279a4250fb7f0d87de5c0a3ddc16565542a6ed0e5682c6b\", \"identification\": \"pinned upstream module payload\"}, {\"path\": \"Modules/Microsoft.PowerShell.PSResourceGet/dependencies/NuGet.Common.dll\", \"sha256\": \"e8932ac0c5d7e306551bc4b585f582baef7651f21c88d4976445c0bfdf29f227\", \"identification\": \"pinned upstream module payload\"}, {\"path\": \"Modules/Microsoft.PowerShell.PSResourceGet/dependencies/NuGet.DependencyResolver.Core.dll\", \"sha256\": \"077951fea107ed42180aa5eaaa0be047070a0eff32a62999a8280535cb5d4f3d\", \"identification\": \"pinned upstream module payload\"}, {\"path\": \"Modules/Microsoft.PowerShell.PSResourceGet/dependencies/System.Security.Principal.Windows.dll\", \"sha256\": \"b4d8e15adc235d0e858e39b5133e5d00a4baa8c94f4f39e3b5e791b0f9c0c806\", \"identification\": \"pinned upstream module payload\"}, {\"path\": \"Modules/Microsoft.PowerShell.PSResourceGet/dependencies/Microsoft.Extensions.FileProviders.Abstractions.dll\", \"sha256\": \"fa1fecf3c081a0ef366100169cd539ad03ee10cd18bcf89de56e9cb8d3659d4f\", \"identification\": \"pinned upstream module payload\"}, {\"path\": \"Modules/Microsoft.PowerShell.PSResourceGet/dependencies/Microsoft.Identity.Client.dll\", \"sha256\": \"924340c47cbc74b1b811059860defa3b136500bb97ef8b6db95631f2391741d0\", \"identification\": \"pinned upstream module payload\"}, {\"path\": \"Modules/Microsoft.PowerShell.PSResourceGet/dependencies/NuGet.Frameworks.dll\", \"sha256\": \"c79e07959989fe7e99f31171ef712f9665474e652b4c16bc729160114697f8d4\", \"identification\": \"pinned upstream module payload\"}, {\"path\": \"Modules/Microsoft.PowerShell.PSResourceGet/dependencies/Azure.Identity.dll\", \"sha256\": \"b960ab88c55a7edf0ff7a659cbc88fda2dc8219221d46b7fcb92245b8e8eefb4\", \"identification\": \"pinned upstream module payload\"}, {\"path\": \"Modules/Microsoft.PowerShell.PSResourceGet/dependencies/Microsoft.Identity.Client.Extensions.Msal.dll\", \"sha256\": \"b084586684b03456481a6aa0ac0b149f87ebbc6fb01735d8005f987031bd0343\", \"identification\": \"pinned upstream module payload\"}, {\"path\": \"Modules/Microsoft.PowerShell.PSResourceGet/dependencies/System.Numerics.Vectors.dll\", \"sha256\": \"e5b1e3defa97a3aa29cc20be0c9d525c86bb9c716f3b85f9a82ce1f30ff6310e\", \"identification\": \"pinned upstream module payload\"}, {\"path\": \"Modules/Microsoft.PowerShell.PSResourceGet/dependencies/System.Memory.dll\", \"sha256\": \"9f91591e18dc3b0fa6f2ec6abaf0e5bc8f676ee56810f046148b51a592b1a53f\", \"identification\": \"pinned upstream module payload\"}, {\"path\": \"Modules/Microsoft.PowerShell.PSResourceGet/dependencies/NuGet.Versioning.dll\", \"sha256\": \"77b3fad9d3d369538f765035dd142d3d91785ce1308c40c5ca13bf84c9e78ecd\", \"identification\": \"pinned upstream module payload\"}, {\"path\": \"Modules/Microsoft.PowerShell.PSResourceGet/dependencies/NuGet.Commands.dll\", \"sha256\": \"762988b531247a8ac282b85e0bc81004fa9d02b9118a24c3b18b3a97f1dade48\", \"identification\": \"pinned upstream module payload\"}, {\"path\": \"Modules/Microsoft.PowerShell.PSResourceGet/dependencies/System.Security.Cryptography.ProtectedData.dll\", \"sha256\": \"a79ad1e9e7205bd790f40d6c1900baf1a9c8caa06089878d24ed3599ac3228a9\", \"identification\": \"pinned upstream module payload\"}, {\"path\": \"Modules/Microsoft.PowerShell.PSResourceGet/dependencies/System.Memory.Data.dll\", \"sha256\": \"6cf06482f4fd82af659c2eb4b7bdeae51ec171ab1ca3b3cbf0328c6a4b882242\", \"identification\": \"pinned upstream module payload\"}, {\"path\": \"Modules/Microsoft.PowerShell.PSResourceGet/dependencies/System.Text.Encodings.Web.dll\", \"sha256\": \"84806e2c5cea0a9ad272e7e647caa01daf2d7e762ce823a6fede4a27588027f1\", \"identification\": \"pinned upstream module payload\"}, {\"path\": \"Modules/Microsoft.PowerShell.PSResourceGet/dependencies/System.Text.Json.dll\", \"sha256\": \"0cf5a9763c98f09e94dfcdaa4437e9508eabe2e50b408ba421d5faf734c5556a\", \"identification\": \"pinned upstream module payload\"}, {\"path\": \"Modules/Microsoft.PowerShell.PSResourceGet/dependencies/Microsoft.Bcl.AsyncInterfaces.dll\", \"sha256\": \"fd587ef95461251b8d4b3d493d77102120622b1fd32b87bb98e032e1365480a1\", \"identification\": \"pinned upstream module payload\"}, {\"path\": \"Modules/Microsoft.PowerShell.PSResourceGet/dependencies/System.ValueTuple.dll\", \"sha256\": \"e905d102585b22c6df04f219af5cbdbfa7bc165979e9788b62df6dcc165e10f4\", \"identification\": \"pinned upstream module payload\"}, {\"path\": \"Modules/Microsoft.PowerShell.PSResourceGet/dependencies/Newtonsoft.Json.dll\", \"sha256\": \"e69c4ce2aa5c536dc1eb9a661dd9f424e966e90dfa11c3a8317db2a168efdf97\", \"identification\": \"pinned upstream module payload\"}, {\"path\": \"Modules/Microsoft.PowerShell.PSResourceGet/dependencies/System.Threading.Tasks.Extensions.dll\", \"sha256\": \"4f81ffd0dc7204db75afc35ea4291769b07c440592f28894260eea76626a23c6\", \"identification\": \"pinned upstream module payload\"}, {\"path\": \"Modules/Microsoft.PowerShell.PSResourceGet/dependencies/Microsoft.Extensions.FileSystemGlobbing.dll\", \"sha256\": \"152beba2d6f82210f17696b2be9498adc9c38d32b9e2fd03ba87810b838f811d\", \"identification\": \"pinned upstream module payload\"}, {\"path\": \"Modules/Microsoft.PowerShell.PSResourceGet/dependencies/NuGet.Protocol.dll\", \"sha256\": \"ab3fcf87aba83ac429fb040d5c36a4b7e9af334c923f8f27041c93046d2af9cb\", \"identification\": \"pinned upstream module payload\"}, {\"path\": \"Modules/Microsoft.PowerShell.PSResourceGet/dependencies/Microsoft.Extensions.Primitives.dll\", \"sha256\": \"7c6bc24a7d6a1c3c1fb4fc521174cf43e931a19f8bb88754fb738a6402848e20\", \"identification\": \"pinned upstream module payload\"}, {\"path\": \"Modules/Microsoft.PowerShell.PSResourceGet/dependencies/System.Runtime.CompilerServices.Unsafe.dll\", \"sha256\": \"e845ada32689d8d3c28772995590e4f57407a58cf9e76b6f48d87fbe5c9d452b\", \"identification\": \"pinned upstream module payload\"}, {\"path\": \"Modules/Microsoft.PowerShell.PSResourceGet/dependencies/NuGet.LibraryModel.dll\", \"sha256\": \"eaf71d1d5dd771dac1510c8779c2fdc98d539c8c07934ee114679d453fa60c21\", \"identification\": \"pinned upstream module payload\"}, {\"path\": \"Modules/Microsoft.PowerShell.PSResourceGet/dependencies/Microsoft.IdentityModel.Abstractions.dll\", \"sha256\": \"7a77f7894d7f925c2e806737b8f4f036cd0d8b7e7843f824ba1139c10a0b3e25\", \"identification\": \"pinned upstream module payload\"}, {\"path\": \"Modules/Microsoft.PowerShell.PSResourceGet/dependencies/NuGet.ProjectModel.dll\", \"sha256\": \"275a531de109d62f71d745db656d295511dd53cf0fd141cc0153ad357bfc8163\", \"identification\": \"pinned upstream module payload\"}, {\"path\": \"Modules/Microsoft.PowerShell.PSResourceGet/dependencies/Azure.Core.dll\", \"sha256\": \"0c85c8cc3856d5beb91895d1a8e00f785453f2aa538d85ee9ace030b537f0fc2\", \"identification\": \"pinned upstream module payload\"}, {\"path\": \"Modules/Microsoft.PowerShell.PSResourceGet/dependencies/NuGet.Packaging.dll\", \"sha256\": \"877e82582d7802aca0b2fd53d34175b42d01bcf713a77d6d0a9e8a73c47ee2a4\", \"identification\": \"pinned upstream module payload\"}, {\"path\": \"Modules/Microsoft.PowerShell.PSResourceGet/dependencies/System.Security.AccessControl.dll\", \"sha256\": \"1fda491eebdb19ea0a83cf6c16ab5dd004a1bfdfc845ede017ebe0945beb927f\", \"identification\": \"pinned upstream module payload\"}, {\"path\": \"Modules/Microsoft.PowerShell.PSResourceGet/dependencies/System.Diagnostics.DiagnosticSource.dll\", \"sha256\": \"1887592615fc08bbc91ad62307c8c11dfc14c45bf120d271d66be4a0d1a149a7\", \"identification\": \"pinned upstream module payload\"}, {\"path\": \"Modules/Microsoft.PowerShell.PSResourceGet/dependencies/System.IO.FileSystem.AccessControl.dll\", \"sha256\": \"e6026501ad4056ff2f1655b0afdfe8923bc6e8fbad67e1e9ef56e3002f49fbb9\", \"identification\": \"pinned upstream module payload\"}, {\"path\": \"Modules/Microsoft.PowerShell.PSResourceGet/dependencies/System.Buffers.dll\", \"sha256\": \"7d8f8be4998b528e279a80f85c009ce0d0167c74bcb28dda423814f443f61834\", \"identification\": \"pinned upstream module payload\"}, {\"path\": \"Modules/Microsoft.PowerShell.PSResourceGet/Microsoft.PowerShell.PSResourceGet.psd1\", \"sha256\": \"13a0c3ea11f35e08dd1ee06a15ee9ee793062752ef5da63b43e7c4bc64976328\", \"identification\": \"pinned upstream module payload\"}, {\"path\": \"Modules/Microsoft.PowerShell.PSResourceGet/LICENSE\", \"sha256\": \"be5723395260d4f07283d596f4b375810eb695653d48d52a5062c0f7070573a3\", \"identification\": \"pinned upstream module payload\"}]"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "module:PSReadLine/2.4.5",
+      "name": "PSReadLine",
+      "version": "2.4.5",
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-2-Clause"
+          }
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://github.com/PowerShell/PowerShell/releases/download/v7.6.9/powershell-7.6.9-linux-x64.tar.gz"
+        }
+      ],
+      "properties": [
+        {
+          "name": "traceCORE:licenseEvidence",
+          "value": "[\"third-party/25c2fdfcdc653f65629233f5ef217a83287733d3c0299c207b0bca865508c463.txt\"]"
+        },
+        {
+          "name": "traceCORE:licenseEvidenceHashes",
+          "value": "{\"third-party/25c2fdfcdc653f65629233f5ef217a83287733d3c0299c207b0bca865508c463.txt\": \"25c2fdfcdc653f65629233f5ef217a83287733d3c0299c207b0bca865508c463\"}"
+        },
+        {
+          "name": "traceCORE:payloadEvidence",
+          "value": "[{\"path\": \"Modules/PSReadLine/Microsoft.PowerShell.PSReadLine.dll\", \"sha256\": \"f8e3a5b7e3e8cad2130ce10647564a2a0ea15d98db8a0cc8d589f80154c108e2\", \"identification\": \"pinned upstream module payload\"}, {\"path\": \"Modules/PSReadLine/SamplePSReadLineProfile.ps1\", \"sha256\": \"53b518b3d72afeb6c8a3f4abf079c93cebaf7100a12c93668b83a4d4bcd45795\", \"identification\": \"pinned upstream module payload\"}, {\"path\": \"Modules/PSReadLine/PSReadLine.format.ps1xml\", \"sha256\": \"1ca887463598d38aa18236a97a4193b2228d1d8434fa73cc8c7932f42a0565cf\", \"identification\": \"pinned upstream module payload\"}, {\"path\": \"Modules/PSReadLine/net6plus/Microsoft.PowerShell.PSReadLine.Polyfiller.dll\", \"sha256\": \"6d33ea289b405c64bf5daa9c59e459596cac59ece399d0d215ee9f3d46afd675\", \"identification\": \"pinned upstream module payload\"}, {\"path\": \"Modules/PSReadLine/PSReadLine.psd1\", \"sha256\": \"dd8766bd4db0c1d17111b81d145d32448f61f48451d51c780a79be9ca98d837e\", \"identification\": \"pinned upstream module payload\"}, {\"path\": \"Modules/PSReadLine/Changes.txt\", \"sha256\": \"e18c4d35a40a544877378b36b7d86b5c79daed0c6e7a55c3027c4f0f998426c0\", \"identification\": \"pinned upstream module payload\"}, {\"path\": \"Modules/PSReadLine/netstd/Microsoft.PowerShell.PSReadLine.Polyfiller.dll\", \"sha256\": \"2e63dc86d9240243ccfb07da5d0b4fce2bc5ce5f9952658a7ce68c26bcd3e14c\", \"identification\": \"pinned upstream module payload\"}, {\"path\": \"Modules/PSReadLine/PSReadLine.psm1\", \"sha256\": \"9bc0252f616067ca5ef1d0328ec0b97c7d31c757f9fc80adee234ea6132a9c7e\", \"identification\": \"pinned upstream module payload\"}, {\"path\": \"Modules/PSReadLine/License.txt\", \"sha256\": \"25c2fdfcdc653f65629233f5ef217a83287733d3c0299c207b0bca865508c463\", \"identification\": \"pinned upstream module payload\"}, {\"path\": \"Modules/PSReadLine/Microsoft.PowerShell.Pager.dll\", \"sha256\": \"451994c3d3e38d939b4fa5f8594d0207840f45e7a210aa75f81aef85aa17c592\", \"identification\": \"pinned upstream module payload\"}]"
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "nuget:Microsoft.NETCore.App.Runtime.linux-x64/10.0.14",
+      "dependsOn": []
+    },
+    {
+      "ref": "nuget:Humanizer.Core/2.14.1",
+      "dependsOn": []
+    },
+    {
+      "ref": "nuget:Json.More.Net/2.1.1",
+      "dependsOn": []
+    },
+    {
+      "ref": "nuget:JsonPointer.Net/5.3.1",
+      "dependsOn": [
+        "nuget:Humanizer.Core/2.14.1",
+        "nuget:Json.More.Net/2.1.1"
+      ]
+    },
+    {
+      "ref": "nuget:JsonSchema.Net/7.4.0",
+      "dependsOn": [
+        "nuget:JsonPointer.Net/5.3.1"
+      ]
+    },
+    {
+      "ref": "nuget:Markdig.Signed/0.44.0",
+      "dependsOn": []
+    },
+    {
+      "ref": "nuget:Microsoft.ApplicationInsights/2.23.0",
+      "dependsOn": []
+    },
+    {
+      "ref": "nuget:Microsoft.Bcl.AsyncInterfaces/10.0.14",
+      "dependsOn": []
+    },
+    {
+      "ref": "nuget:Microsoft.CodeAnalysis.Common/5.0.0",
+      "dependsOn": []
+    },
+    {
+      "ref": "nuget:Microsoft.CodeAnalysis.CSharp/5.0.0",
+      "dependsOn": [
+        "nuget:Microsoft.CodeAnalysis.Common/5.0.0"
+      ]
+    },
+    {
+      "ref": "nuget:Microsoft.Extensions.ObjectPool/10.0.14",
+      "dependsOn": []
+    },
+    {
+      "ref": "nuget:Microsoft.Management.Infrastructure/3.0.0",
+      "dependsOn": [
+        "nuget:Microsoft.Management.Infrastructure.Runtime.Unix/3.0.0"
+      ]
+    },
+    {
+      "ref": "nuget:Microsoft.Management.Infrastructure.Runtime.Unix/3.0.0",
+      "dependsOn": []
+    },
+    {
+      "ref": "nuget:Microsoft.PowerShell.MarkdownRender/7.2.1",
+      "dependsOn": [
+        "nuget:Markdig.Signed/0.44.0"
+      ]
+    },
+    {
+      "ref": "nuget:Microsoft.PowerShell.Native/700.0.2",
+      "dependsOn": []
+    },
+    {
+      "ref": "nuget:Microsoft.Win32.Registry.AccessControl/10.0.14",
+      "dependsOn": []
+    },
+    {
+      "ref": "nuget:Microsoft.Win32.SystemEvents/10.0.14",
+      "dependsOn": []
+    },
+    {
+      "ref": "nuget:Microsoft.Windows.Compatibility/10.0.14",
+      "dependsOn": [
+        "nuget:Microsoft.Win32.Registry.AccessControl/10.0.14",
+        "nuget:Microsoft.Win32.SystemEvents/10.0.14",
+        "nuget:System.CodeDom/10.0.14",
+        "nuget:System.ComponentModel.Composition.Registration/10.0.14",
+        "nuget:System.ComponentModel.Composition/10.0.14",
+        "nuget:System.Configuration.ConfigurationManager/10.0.14",
+        "nuget:System.Data.Odbc/10.0.14",
+        "nuget:System.Data.OleDb/10.0.14",
+        "nuget:System.Data.SqlClient/4.9.1",
+        "nuget:System.Diagnostics.EventLog/10.0.14",
+        "nuget:System.Diagnostics.PerformanceCounter/10.0.14",
+        "nuget:System.DirectoryServices.AccountManagement/10.0.14",
+        "nuget:System.DirectoryServices.Protocols/10.0.14",
+        "nuget:System.DirectoryServices/10.0.14",
+        "nuget:System.Drawing.Common/10.0.14",
+        "nuget:System.IO.Packaging/10.0.14",
+        "nuget:System.IO.Ports/10.0.14",
+        "nuget:System.Management/10.0.14",
+        "nuget:System.Reflection.Context/10.0.14",
+        "nuget:System.Runtime.Caching/10.0.14",
+        "nuget:System.Security.Cryptography.Pkcs/10.0.14",
+        "nuget:System.Security.Cryptography.ProtectedData/10.0.14",
+        "nuget:System.Security.Cryptography.Xml/10.0.14",
+        "nuget:System.Security.Permissions/10.0.14",
+        "nuget:System.ServiceModel.Http/10.0.652802",
+        "nuget:System.ServiceModel.NetTcp/10.0.652802",
+        "nuget:System.ServiceModel.Primitives/10.0.652802",
+        "nuget:System.ServiceModel.Syndication/10.0.14",
+        "nuget:System.ServiceProcess.ServiceController/10.0.14",
+        "nuget:System.Speech/10.0.14",
+        "nuget:System.Web.Services.Description/8.1.2"
+      ]
+    },
+    {
+      "ref": "nuget:Newtonsoft.Json/13.0.4",
+      "dependsOn": []
+    },
+    {
+      "ref": "nuget:runtime.linux-x64.runtime.native.System.IO.Ports/10.0.14",
+      "dependsOn": []
+    },
+    {
+      "ref": "nuget:System.CodeDom/10.0.14",
+      "dependsOn": []
+    },
+    {
+      "ref": "nuget:System.ComponentModel.Composition/10.0.14",
+      "dependsOn": []
+    },
+    {
+      "ref": "nuget:System.ComponentModel.Composition.Registration/10.0.14",
+      "dependsOn": [
+        "nuget:System.ComponentModel.Composition/10.0.14",
+        "nuget:System.Reflection.Context/10.0.14"
+      ]
+    },
+    {
+      "ref": "nuget:System.Configuration.ConfigurationManager/10.0.14",
+      "dependsOn": [
+        "nuget:System.Diagnostics.EventLog/10.0.14",
+        "nuget:System.Security.Cryptography.ProtectedData/10.0.14"
+      ]
+    },
+    {
+      "ref": "nuget:System.Data.Odbc/10.0.14",
+      "dependsOn": []
+    },
+    {
+      "ref": "nuget:System.Data.OleDb/10.0.14",
+      "dependsOn": [
+        "nuget:System.Configuration.ConfigurationManager/10.0.14",
+        "nuget:System.Diagnostics.PerformanceCounter/10.0.14"
+      ]
+    },
+    {
+      "ref": "nuget:System.Data.SqlClient/4.9.1",
+      "dependsOn": []
+    },
+    {
+      "ref": "nuget:System.Diagnostics.EventLog/10.0.14",
+      "dependsOn": []
+    },
+    {
+      "ref": "nuget:System.Diagnostics.PerformanceCounter/10.0.14",
+      "dependsOn": [
+        "nuget:System.Configuration.ConfigurationManager/10.0.14"
+      ]
+    },
+    {
+      "ref": "nuget:System.DirectoryServices/10.0.14",
+      "dependsOn": []
+    },
+    {
+      "ref": "nuget:System.DirectoryServices.AccountManagement/10.0.14",
+      "dependsOn": [
+        "nuget:System.Configuration.ConfigurationManager/10.0.14",
+        "nuget:System.DirectoryServices.Protocols/10.0.14",
+        "nuget:System.DirectoryServices/10.0.14"
+      ]
+    },
+    {
+      "ref": "nuget:System.DirectoryServices.Protocols/10.0.14",
+      "dependsOn": []
+    },
+    {
+      "ref": "nuget:System.Drawing.Common/10.0.14",
+      "dependsOn": [
+        "nuget:Microsoft.Win32.SystemEvents/10.0.14"
+      ]
+    },
+    {
+      "ref": "nuget:System.IO.Packaging/10.0.14",
+      "dependsOn": []
+    },
+    {
+      "ref": "nuget:System.IO.Ports/10.0.14",
+      "dependsOn": []
+    },
+    {
+      "ref": "nuget:System.Management/10.0.14",
+      "dependsOn": [
+        "nuget:System.CodeDom/10.0.14"
+      ]
+    },
+    {
+      "ref": "nuget:System.Net.Http.WinHttpHandler/10.0.14",
+      "dependsOn": []
+    },
+    {
+      "ref": "nuget:System.Reflection.Context/10.0.14",
+      "dependsOn": []
+    },
+    {
+      "ref": "nuget:System.Runtime.Caching/10.0.14",
+      "dependsOn": [
+        "nuget:System.Configuration.ConfigurationManager/10.0.14"
+      ]
+    },
+    {
+      "ref": "nuget:System.Security.Cryptography.Pkcs/10.0.14",
+      "dependsOn": []
+    },
+    {
+      "ref": "nuget:System.Security.Cryptography.ProtectedData/10.0.14",
+      "dependsOn": []
+    },
+    {
+      "ref": "nuget:System.Security.Cryptography.Xml/10.0.14",
+      "dependsOn": [
+        "nuget:System.Security.Cryptography.Pkcs/10.0.14"
+      ]
+    },
+    {
+      "ref": "nuget:System.Security.Permissions/10.0.14",
+      "dependsOn": [
+        "nuget:System.Windows.Extensions/10.0.14"
+      ]
+    },
+    {
+      "ref": "nuget:System.ServiceModel.Http/10.0.652802",
+      "dependsOn": [
+        "nuget:System.ServiceModel.Primitives/10.0.652802"
+      ]
+    },
+    {
+      "ref": "nuget:System.ServiceModel.NetFramingBase/10.0.652802",
+      "dependsOn": [
+        "nuget:System.ServiceModel.Primitives/10.0.652802"
+      ]
+    },
+    {
+      "ref": "nuget:System.ServiceModel.NetTcp/10.0.652802",
+      "dependsOn": [
+        "nuget:System.ServiceModel.NetFramingBase/10.0.652802",
+        "nuget:System.ServiceModel.Primitives/10.0.652802"
+      ]
+    },
+    {
+      "ref": "nuget:System.ServiceModel.Primitives/10.0.652802",
+      "dependsOn": [
+        "nuget:Microsoft.Extensions.ObjectPool/10.0.14",
+        "nuget:System.Security.Cryptography.Xml/10.0.14"
+      ]
+    },
+    {
+      "ref": "nuget:System.ServiceModel.Syndication/10.0.14",
+      "dependsOn": []
+    },
+    {
+      "ref": "nuget:System.ServiceProcess.ServiceController/10.0.14",
+      "dependsOn": [
+        "nuget:System.Diagnostics.EventLog/10.0.14"
+      ]
+    },
+    {
+      "ref": "nuget:System.Speech/10.0.14",
+      "dependsOn": []
+    },
+    {
+      "ref": "nuget:System.Web.Services.Description/8.1.2",
+      "dependsOn": []
+    },
+    {
+      "ref": "nuget:System.Windows.Extensions/10.0.14",
+      "dependsOn": []
+    },
+    {
+      "ref": "module:Microsoft.PowerShell.ThreadJob/2.2.0",
+      "dependsOn": []
+    },
+    {
+      "ref": "module:Microsoft.PowerShell.PSResourceGet/1.2.0",
+      "dependsOn": []
+    },
+    {
+      "ref": "module:PSReadLine/2.4.5",
+      "dependsOn": []
+    },
+    {
+      "ref": "runtime:pwsh",
+      "dependsOn": [
+        "module:Microsoft.PowerShell.PSResourceGet/1.2.0",
+        "module:Microsoft.PowerShell.ThreadJob/2.2.0",
+        "module:PSReadLine/2.4.5",
+        "nuget:Humanizer.Core/2.14.1",
+        "nuget:Json.More.Net/2.1.1",
+        "nuget:JsonPointer.Net/5.3.1",
+        "nuget:JsonSchema.Net/7.4.0",
+        "nuget:Markdig.Signed/0.44.0",
+        "nuget:Microsoft.ApplicationInsights/2.23.0",
+        "nuget:Microsoft.Bcl.AsyncInterfaces/10.0.14",
+        "nuget:Microsoft.CodeAnalysis.CSharp/5.0.0",
+        "nuget:Microsoft.CodeAnalysis.Common/5.0.0",
+        "nuget:Microsoft.Extensions.ObjectPool/10.0.14",
+        "nuget:Microsoft.Management.Infrastructure.Runtime.Unix/3.0.0",
+        "nuget:Microsoft.Management.Infrastructure/3.0.0",
+        "nuget:Microsoft.NETCore.App.Runtime.linux-x64/10.0.14",
+        "nuget:Microsoft.PowerShell.MarkdownRender/7.2.1",
+        "nuget:Microsoft.PowerShell.Native/700.0.2",
+        "nuget:Microsoft.Win32.Registry.AccessControl/10.0.14",
+        "nuget:Microsoft.Win32.SystemEvents/10.0.14",
+        "nuget:Microsoft.Windows.Compatibility/10.0.14",
+        "nuget:Newtonsoft.Json/13.0.4",
+        "nuget:System.CodeDom/10.0.14",
+        "nuget:System.ComponentModel.Composition.Registration/10.0.14",
+        "nuget:System.ComponentModel.Composition/10.0.14",
+        "nuget:System.Configuration.ConfigurationManager/10.0.14",
+        "nuget:System.Data.Odbc/10.0.14",
+        "nuget:System.Data.OleDb/10.0.14",
+        "nuget:System.Data.SqlClient/4.9.1",
+        "nuget:System.Diagnostics.EventLog/10.0.14",
+        "nuget:System.Diagnostics.PerformanceCounter/10.0.14",
+        "nuget:System.DirectoryServices.AccountManagement/10.0.14",
+        "nuget:System.DirectoryServices.Protocols/10.0.14",
+        "nuget:System.DirectoryServices/10.0.14",
+        "nuget:System.Drawing.Common/10.0.14",
+        "nuget:System.IO.Packaging/10.0.14",
+        "nuget:System.IO.Ports/10.0.14",
+        "nuget:System.Management/10.0.14",
+        "nuget:System.Net.Http.WinHttpHandler/10.0.14",
+        "nuget:System.Reflection.Context/10.0.14",
+        "nuget:System.Runtime.Caching/10.0.14",
+        "nuget:System.Security.Cryptography.Pkcs/10.0.14",
+        "nuget:System.Security.Cryptography.ProtectedData/10.0.14",
+        "nuget:System.Security.Cryptography.Xml/10.0.14",
+        "nuget:System.Security.Permissions/10.0.14",
+        "nuget:System.ServiceModel.Http/10.0.652802",
+        "nuget:System.ServiceModel.NetFramingBase/10.0.652802",
+        "nuget:System.ServiceModel.NetTcp/10.0.652802",
+        "nuget:System.ServiceModel.Primitives/10.0.652802",
+        "nuget:System.ServiceModel.Syndication/10.0.14",
+        "nuget:System.ServiceProcess.ServiceController/10.0.14",
+        "nuget:System.Speech/10.0.14",
+        "nuget:System.Web.Services.Description/8.1.2",
+        "nuget:System.Windows.Extensions/10.0.14",
+        "nuget:runtime.linux-x64.runtime.native.System.IO.Ports/10.0.14"
+      ]
+    }
+  ]
+}

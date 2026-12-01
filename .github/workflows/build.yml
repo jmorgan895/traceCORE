@@ -26,6 +26,8 @@ jobs:
             for ($i = $start; $i -lt $bytes.Length; $i++) { if ($bytes[$i] -gt 127) { $bad++; Write-Host "::error file=$($_.FullName)::non-ASCII byte"; break } }
           }
           if ($bad) { exit 1 }
+      - name: Install pinned SBOM schema test dependency (not bundled)
+        run: python3 -m pip install --require-hashes -r dev/sbom-requirements.txt
       - name: Build age from its pinned source (7.5 H2b; every binary must match its pinned SHA-256)
         shell: bash
         run: |

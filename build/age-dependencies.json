@@ -1,0 +1,60 @@
+{
+  "toolchain": "go1.27.0",
+  "modules": {
+    "filippo.io/edwards25519": {
+      "version": "v1.2.0",
+      "goSum": "h1:crnVqOiS4jqYleHd9vaKZ+HKtHfllngJIiOpNpoJsjo=",
+      "licence": "BSD-3-Clause",
+      "licenseFile": "filippo.io-edwards25519-LICENSE",
+      "licenseSha256": "2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067",
+      "origin": "https://proxy.golang.org/filippo.io/edwards25519/@v/v1.2.0.info"
+    },
+    "filippo.io/hpke": {
+      "version": "v0.4.0",
+      "goSum": "h1:p575VVQ6ted4pL+it6M00V/f2qTZITO0zgmdKCkd5+A=",
+      "licence": "BSD-3-Clause",
+      "licenseFile": "filippo.io-hpke-LICENSE",
+      "licenseSha256": "911f8f5782931320f5b8d1160a76365b83aea6447ee6c04fa6d5591467db9dad",
+      "origin": "https://proxy.golang.org/filippo.io/hpke/@v/v0.4.0.info"
+    },
+    "filippo.io/nistec": {
+      "version": "v0.0.4",
+      "goSum": "h1:F14ZHT5htWlMnQVPndX9ro9arf56cBhQxq4LnDI491s=",
+      "licence": "BSD-3-Clause",
+      "licenseFile": "filippo.io-nistec-LICENSE",
+      "licenseSha256": "911f8f5782931320f5b8d1160a76365b83aea6447ee6c04fa6d5591467db9dad",
+      "origin": "https://proxy.golang.org/filippo.io/nistec/@v/v0.0.4.info"
+    },
+    "golang.org/x/crypto": {
+      "version": "v0.55.0",
+      "goSum": "h1:+KWHjbgOaAQ66dh/YlkZKHlz9ZUlq61AFirAR9ntP8M=",
+      "licence": "BSD-3-Clause",
+      "licenseFile": "golang.org-x-crypto-LICENSE",
+      "licenseSha256": "911f8f5782931320f5b8d1160a76365b83aea6447ee6c04fa6d5591467db9dad",
+      "origin": "https://proxy.golang.org/golang.org/x/crypto/@v/v0.55.0.info"
+    },
+    "golang.org/x/sys": {
+      "version": "v0.47.0",
+      "goSum": "h1:o7XGOvZQCADBQQ4Y7VNq2dRWQR7JmOUW8Kxx4ZsNgWs=",
+      "licence": "BSD-3-Clause",
+      "licenseFile": "golang.org-x-sys-LICENSE",
+      "licenseSha256": "911f8f5782931320f5b8d1160a76365b83aea6447ee6c04fa6d5591467db9dad",
+      "origin": "https://proxy.golang.org/golang.org/x/sys/@v/v0.47.0.info"
+    },
+    "golang.org/x/term": {
+      "version": "v0.45.0",
+      "goSum": "h1:NwWyBmoJCbfTHpxrWoZ9C6/VxOf7ic219I8xZZFdrf0=",
+      "licence": "BSD-3-Clause",
+      "licenseFile": "golang.org-x-term-LICENSE",
+      "licenseSha256": "911f8f5782931320f5b8d1160a76365b83aea6447ee6c04fa6d5591467db9dad",
+      "origin": "https://proxy.golang.org/golang.org/x/term/@v/v0.45.0.info"
+    }
+  },
+  "standardLibrary": {
+    "version": "go1.27.0",
+    "licence": "BSD-3-Clause",
+    "licenseFile": "Go-LICENSE",
+    "licenseSha256": "911f8f5782931320f5b8d1160a76365b83aea6447ee6c04fa6d5591467db9dad",
+    "origin": "https://go.googlesource.com/go/+/refs/tags/go1.27.0/LICENSE"
+  }
+}

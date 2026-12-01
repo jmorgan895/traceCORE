@@ -1,0 +1,18 @@
+{
+  "Photino.NET": {
+    "version": "4.0.16",
+    "sha512": "9203127b393a8c6fd2dff3180606261825263b80839603665aca4099e0489913df457948b293e2206da6e001cba8ad76ea8ec3f9ab643b768ef58d23c2cd633a",
+    "catalog": "https://api.nuget.org/v3/catalog0/data/2025.01.23.17.25.56/photino.net.4.0.16.json",
+    "licenseFile": "Photino.NET-LICENSE",
+    "licenseSha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+    "licenseOrigin": "https://raw.githubusercontent.com/tryphotino/photino.net/4e8b40a3732d7bacedccc4c718865990c148823a/LICENSE"
+  },
+  "Photino.Native": {
+    "version": "4.0.22",
+    "sha512": "26488bc710347f2141702ad6b1d070435f388712245a2c78be3ab5cca1a4d2beb7aef2299ccbd663c2710a3dcb5edaf62b0bb3b89ac6a6202e940ca7cab9f30a",
+    "catalog": "https://api.nuget.org/v3/catalog0/data/2025.01.23.16.55.09/photino.native.4.0.22.json",
+    "licenseFile": "Photino.Native-LICENSE",
+    "licenseSha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+    "licenseOrigin": "https://raw.githubusercontent.com/tryphotino/photino.native/3ba4b937d6337b5c58344445db08a5a9a63f07c8/LICENSE"
+  }
+}

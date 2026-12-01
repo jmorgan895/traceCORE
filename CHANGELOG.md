@@ -5,6 +5,30 @@
 Nothing after 7.3.0 has been released. The 7.4 work below was never published as a release; it ships in the first
 release, which will be 7.5.0. The edition files now say 7.5.0; the release candidate is still the gate for publishing it.
 
+### 7.5 H5 software checkpoint: archive inventories and recovery controls
+
+What's new for the technician
+- Distinct Linux/Mac packages retain distinct timeline identities even when raw line references, device names and import minutes agree. Unambiguous legacy IDs and pins survive a rebuild; ambiguous old identities are refused visibly.
+- Replaying an already completed Unix application switch no longer moves the installed program away. Cancellation is checked again after waiting for the app to close. Disposable interruption controls cover case writes, custody append, application update and rollback.
+- The approved offline SBOM command creates a new unsigned CycloneDX sidecar for one actual ZIP, with member hashes, component relationships, provenance and packaged notice checks.
+
+What changed in the code
+- Namespace Unix record IDs by immutable PackageId and normalized collection folders by its digest; retain original source locators and reject reused package identities with conflicting source manifests.
+- Add real child-process interruption tests without production test controls. Guard completed switch scripts by their journal. Exclude runtime configuration and pin reviewed blank-case templates during packaging.
+- Share archive inventory with private release tooling without executing that tooling. Add native NuGet, pinned runtime and Go dependency metadata/notices, official offline schema tests and licence corrections. Unreviewed binary toolkit bundles are refused.
+- Clarify existing case-encryption text: labels, open working files and matter-level files remain readable. No new controls or interfaces. Add real encrypted-case and explicitly simulated drive-plan captures to the existing guides; retain report visuals, site layout and the deployment policy.
+
+Tests
+- Both editions passed 44 suites. Encryption and sealing/recovery executed with pinned age; separate-drive recovery used a disposable APFS filesystem. Final logs, reruns and exact skips are retained in the owner checkpoint.
+- SBOM tests cover 27 cases, including metadata, licence/payload tampering, native dependencies, unsafe archives, credential sentinels and no overwrite. Actual unsigned validation ZIP inventories receive separate schema, exhaustive member/hash, graph and deterministic comparison checks.
+- Case-store interruption has nine checks; Unix update, rollback and cancellation each execute a real process-boundary control. The Linux zone failure is reproduced by forcing merge order, then passes with stable identities and deterministic fixture clocks, including legacy pins, ambiguous IDs and reused-package refusals. Million-row timing/memory measurements retain the original assertions.
+- ASCII/parse, sanitization/history, site/browser and unsigned archive results are recorded with the checkpoint. CI for these local changes has not run; it requires approval to push.
+
+Not verified yet
+- Whole-matter exchange remains on hold; its fresh-import/report round trip is not implemented. H6 has a researched image/disk/interface proposal, with no boot interface or image implementation.
+- Validation builds reuse the unchanged Windows host from verified earlier CI, omit full toolkit/fixed WebView2 and the Linux collector, and do not establish Mac release-archive coverage. They are not release artifacts. Runtime metadata distinguishes declared transformed payloads from exact NuGet byte matches; licence review remains required.
+- Real-device/platform collection, native Windows switch interruption, physical USB removal/round trips and H6 boot/source-protection tests remain unvalidated. Candidate metadata, signing, tags, releases and publication remain owner-controlled.
+
 ### 7.5 H5.1: evidence audit, linked report records and public guides
 
 What's new for the technician

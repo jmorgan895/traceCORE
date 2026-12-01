@@ -321,6 +321,12 @@ def assemble(dist, version, edition, opts):
                 fail('no Linux window build in ' + hsrc)
             shutil.copy2(os.path.join(hsrc, 'traceCORE'), os.path.join(pd, 'traceCORE'))
             os.chmod(os.path.join(pd, 'traceCORE'), 0o755)
+        # Resolved native dependencies and their actual notices are part of the platform payload.
+        for metadata in ('native-components.cdx.json', 'third-party'):
+            source = os.path.join(hsrc, metadata)
+            if os.path.exists(source):
+                if os.path.isdir(source): shutil.copytree(source, os.path.join(pd, metadata), dirs_exist_ok=True)
+                else: shutil.copy2(source, os.path.join(pd, metadata))
         comps.append({'Id': 'host-native', 'Name': 'traceCORE native window (.NET 10 + Photino.NET)', 'Version': version,
                       'Licence': 'Apache-2.0 (traceCORE, Photino.NET); MIT (.NET runtime)', 'Source': 'src/host-native'})
         for kind in ('pwsh', 'python'):
@@ -330,6 +336,9 @@ def assemble(dist, version, edition, opts):
             dropped = safe_extract(arc, c.get('member_root', ''), dest, PY_PRUNE if kind == 'python' else ())
             if kind == 'python':
                 prune_python(dest)
+            import runtime_metadata
+            if not opts.get('pins'):  # The existing hidden test pin override uses synthetic runtimes.
+                runtime_metadata.install(ROOT, kind, p, c, dest)
             exe = os.path.join(dest, 'pwsh' if kind == 'pwsh' else 'bin/python3')
             if not os.path.isfile(exe):
                 fail('%s for %s has no %s after extraction' % (kind, p, os.path.relpath(exe, dest)))
@@ -348,6 +357,7 @@ def assemble(dist, version, edition, opts):
                 if n != 'LICENSE':
                     os.chmod(os.path.join(ad, n), 0o755)
             import agebuild
+            shutil.copytree(os.path.join(ROOT, 'build', 'age-licenses'), os.path.join(ad, 'third-party'), dirs_exist_ok=True)
             comps.append(agebuild.component(p))
         else:
             notes.append('age not included: case encryption shows it as missing')

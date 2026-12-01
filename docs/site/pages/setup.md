@@ -27,6 +27,12 @@ Linux arm64 is not in the supported drive set. Exact tested operating-system ver
 
 Use the existing **Updates > This drive** workflow to review the source, destination identity, free space and protected folders. Copying replaces application files while preserving case data and keeps a prior application version for rollback. Verify after copying. Do not unplug a drive during a real update as an experiment; surprise-removal tests belong on authorized disposable media.
 
+Local interruption tests terminate the actual case-write and Unix application-switch processes on disposable data. Repeated recovery and completed-switch replay are checked, including update/rollback and protected case/report/configuration/key bytes. These are filesystem/process tests; physical USB surprise removal and the native Windows switch process remain unvalidated.
+
+![The existing copy-plan screen lists a synthetic destination, protected folders and the version kept for rollback](../../screenshot-h5-portable-copy.png)
+
+Simulated drives and program fixtures, existing public UI and real planning engine; 1440 by 1000. No copy, format or physical drive operation was performed for this image. Displayed capacity/platform sizes come from fixtures and are not measurements or hardware validation.
+
 **Prepare a new drive** is an experimental destructive operation with its own confirmation. Back up first. System disks, evidence sources, changed identities and ambiguous devices must be refused. Selecting a drive is not permission to format it automatically.
 
 ## Encryption and recovery
@@ -34,6 +40,10 @@ Use the existing **Updates > This drive** workflow to review the source, destina
 New cases are encrypted after drive encryption has been configured. Existing plain cases stay plain until explicitly encrypted. A sealed case retains readable labels; an open case has plain working files on the drive. **Matter inputs and the matter custody log remain plain.** Report redaction is a separate operation and does not encrypt the case or a copied report.
 
 Save and verify the recovery key somewhere other than the case drive. Do not put a key or passphrase in a report, screenshot, diagnostics attachment or repository. Flash wear levelling can retain old plain cells even after software overwriting. See the [security model](../../../docs/THREAT-MODEL.md).
+
+![An actual synthetic encrypted case remains sealed, with its readable label and recovery guidance](../../screenshot-h5-encrypted-case.png)
+
+The real public engine and pinned age sealed this two-file synthetic case; browser view at 1440 by 900. No passphrase or recovery key is shown. Case labels remain readable, and matter inputs/matter custody are outside case encryption. This image is not native-device or physical USB validation.
 
 ## Incidental footprint
 

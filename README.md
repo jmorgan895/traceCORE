@@ -19,6 +19,7 @@ traceCORE preserves the source of records, original timing, hashes, scope and li
 | Native portable hosts and exchange | Windows host retained; macOS/Linux hosts and collection-package readers implemented. A full mixed-matter round trip remains H5 validation work. |
 | Encrypted cases | Sealed case content uses age. Open cases have plain working files; matter inputs and matter custody stay plain. Recovery keys belong off the case drive. |
 | Timelines and findings | Review records with original time/zone and UTC, references, hypotheses, contradictions and coverage gaps. |
+| Unsigned archive inventories | Offline CycloneDX sidecars describe actual ZIP files, bundled components, fingerprints, notices and provenance. Unresolved packages are refused; this is not release signing or legal clearance. |
 | Existing Windows tasks | IT health, computer usage, Windows incident trace and Windows offline/WinPE workflows keep their platform-specific limits. |
 | Cloud and exposure evidence | Authorized collection/import and scoped lookups with provenance and permission/retention limits; offline examples do not establish real-tenant validation. |
 
@@ -35,7 +36,7 @@ Screens use audited synthetic Northwind inputs and the real engine in a browser 
 | Intel Mac | Host and launcher cross-build | Native execution and hardware validation pending |
 | Linux x64 | Synthetic collection/import tests and native host under a virtual display | Real distro/device, permissions and USB validation pending |
 
-Linux arm64 is outside the supported drive set. The corrected baseline passed 41 suites per repository and all eight CI jobs on first attempts. Linux/macOS CI skipped separate-drive recovery; prior disposable local APFS testing covered those paths. These results are software evidence, not blanket operating-system or hardware support.
+Linux arm64 is outside the supported drive set. The published baseline passed all eight CI jobs on first attempts. The next local checkpoint adds package-identity and interrupted-write controls plus unsigned archive inventories; see the [changelog](CHANGELOG.md) for its exact tests and limits. Separate-drive encryption recovery is exercised on a disposable APFS filesystem. These results are software evidence, not blanket operating-system or hardware support.
 
 ## Prepare, examine and report
 

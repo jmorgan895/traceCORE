@@ -1,7 +1,7 @@
 {
   "kind": "traceCORE documentation visual provenance",
   "date": "2026-12-01",
-  "scope": "Existing report UI; browser captures are not native hardware validation. Linux startup image is from successful public CI. No Windows or Mac native startup image is claimed.",
+  "scope": "Existing report, encryption and copy-plan UI. Browser views are not native hardware validation; drive-plan capacity/programs are explicit fixtures.",
   "softwareResults": {
     "fileChecks": 14,
     "exhibitChecks": 2,
@@ -109,6 +109,40 @@
       "bytes": 812,
       "source": "real-engine Northwind interaction; public-edition configuration",
       "privacyReviewed": true
+    },
+    {
+      "file": "docs/screenshot-h5-encrypted-case.png",
+      "sha256": "0618d8fa98fbc32d67d6334b839d868e356e5bf130abf6efa0f30a2663d30562",
+      "bytes": 115273,
+      "source": "public edition real-engine synthetic browser capture",
+      "viewport": "1440x900",
+      "fixture": "Actual age-sealed two-file synthetic Northwind case; no passphrase/recovery key shown",
+      "privacyReviewed": true,
+      "baselinePublicRevision": "239cf11f966f4a2c98dd9618f0cc26eb574cca4f",
+      "captureSourceHashes": {
+        "app/ui/index.html": "57d71a727a1d639d5b74595b36bc81534a52a8f0555729d7971e631ecb370b78",
+        "app/V75-Drive.ps1": "f8951736e7a0fcfb0c0dfb0bd58faaaea086c7757f5f49df8b1f05babf31a994",
+        "app/V75-CaseCrypt.ps1": "9b50e08cb12b8fa5379b666a7753680e649d297f27b14bdce34f824e7aa0cb4b",
+        "app/V72-Cases.ps1": "27c4057b0a5182256458190c6e7980606296e3ed508cf995a4c00eb46ef568da",
+        "app/edition.json": "5f21a8592ddd0274fb08ad69c3e36f675952c4b1bd934c57f666a030941f3955"
+      }
+    },
+    {
+      "file": "docs/screenshot-h5-portable-copy.png",
+      "sha256": "18123ec8f04cbb3f2f55f7964ac67436147c5cab83adccbe47fda4154d851904",
+      "bytes": 246301,
+      "source": "public edition simulated-drive plan with real engine",
+      "viewport": "1440x1000",
+      "fixture": "Repository program/disk fixtures with the production planning engine; no copy, format, or physical disk operation",
+      "privacyReviewed": true,
+      "baselinePublicRevision": "239cf11f966f4a2c98dd9618f0cc26eb574cca4f",
+      "captureSourceHashes": {
+        "app/ui/index.html": "57d71a727a1d639d5b74595b36bc81534a52a8f0555729d7971e631ecb370b78",
+        "app/V75-Drive.ps1": "f8951736e7a0fcfb0c0dfb0bd58faaaea086c7757f5f49df8b1f05babf31a994",
+        "app/V75-CaseCrypt.ps1": "9b50e08cb12b8fa5379b666a7753680e649d297f27b14bdce34f824e7aa0cb4b",
+        "app/V72-Cases.ps1": "27c4057b0a5182256458190c6e7980606296e3ed508cf995a4c00eb46ef568da",
+        "app/edition.json": "5f21a8592ddd0274fb08ad69c3e36f675952c4b1bd934c57f666a030941f3955"
+      }
     }
   ],
   "pending": [
@@ -118,7 +152,7 @@
   ],
   "environment": "Chromium browser and real PowerShell engine; synthetic data only",
   "baselinePublicRevision": "2b02e5461a4b2832794dee906671f6cf90a4a4b8",
-  "captureState": "Local review build with the linked-record chronology correction; not deployed.",
+  "captureState": "Report images/video retain their H5.1 captured source hashes. The current checkpoint changes encryption explanatory text, without changing report controls. New images carry their own source hashes; all current changes are local and not deployed.",
   "captureSourceHashes": {
     "app/V75-Reports.ps1": "8f3f62e34fdff2cbfcfc83c160e85148ebdc50e1e605632ebdbe456c24e6b6df",
     "app/Host-Loop.ps1": "36ee3d5813c9c6bcd14e45db4e5d8f758ddc3d1de2284bd03b79d824dcdd2b38",

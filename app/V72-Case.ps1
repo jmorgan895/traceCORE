@@ -551,6 +551,10 @@ function Import-RcCaseReviewRun {
     try{
     $meta=Join-Path $Run 'metadata.json';if(-not $Computer){$Computer=if(Test-Path -LiteralPath $meta){[string](Get-RcProp (Read-RcJson $meta) 'ComputerName' '')}else{''}};if(-not $Computer){$Computer=(Split-Path $Run -Leaf) -replace '^(?:IncidentTrace|RemoteAccess)_([^_]+)_.*$','$1'}
     $runName=(Split-Path $Run -Leaf) -replace '^(IncidentTrace|RemoteAccess)_[^_]+_',''
+    # Imported packages can have the same device/minute leaf in different cases. Namespace their
+    # normalized collection folder by immutable PackageId, retaining the original source path.
+    $packageManifest=Join-Path $Run 'manifest.json'
+    if(Test-Path -LiteralPath $packageManifest){$pm=Read-RcJson $packageManifest;if([string](Get-RcProp $pm 'Format' '') -eq 'traceCORE exchange package' -and @('macos','linux') -contains [string](Get-RcProp (Get-RcProp $pm 'Source' $null) 'Os' '')){$pidText=[string](Get-RcProp $pm 'PackageId' '');if(-not $pidText){throw 'The package has no identity.'};$runName='package-'+(Get-RcHash $pidText).ToLowerInvariant()}}
     $bc=Join-Path $Run 'bank-correlation-v4';$rsa=Join-Path $Run 'rsa-authenticator-v4.5'
     $parts=New-Object 'System.Collections.Generic.List[object]';$recs=New-Object 'System.Collections.Generic.List[object]'
     $add={param([string]$What,[scriptblock]$Do) try{$x=@(& $Do);foreach($y in $x){$recs.Add($y)};$parts.Add([pscustomobject]@{Part=$What;Records=$x.Count})}catch{$parts.Add([pscustomobject]@{Part=$What;Records=('failed: '+$_.Exception.Message)})}}
@@ -567,6 +571,26 @@ function Import-RcCaseReviewRun {
     $dd=Join-Path $Run 'deleted-files-v7.2';if(Test-Path -LiteralPath (Join-Path $dd 'deleted-files.csv')){& $add 'Files deleted in the period; update activity' {ConvertFrom-RcDeletedFiles $Case $dd 'Laptop deleted files'}}
     $sh=Join-Path $Run 'security-software-v7.2\security-history.csv';if(Test-Path -LiteralPath $sh){& $add 'Security software switched on, off or changed' {ConvertFrom-RcSecurityHistory $Case $sh 'Laptop security software log'}}
     if(Get-Command Add-TcTimelineRunParts -ErrorAction SilentlyContinue){Add-TcTimelineRunParts $Case $Run $recs $parts}
+    if($runName -like 'package-*'){
+        $collections=Join-Path $Case.Path 'collected';$target=Join-Path $collections ((Get-RcSlug $Computer)+'_'+(Get-RcSlug $runName))
+        $tail=($origin -replace '\\','/');if($tail -match '(/cases/[^/]+/runs/[^/]+)$'){$tail=$Matches[1]}
+        if(Test-Path -LiteralPath $target){
+            $previous=Read-RcJson (Join-Path $target 'collection.json');$previousOrigin=[string](Get-RcProp $previous 'Origin' '')
+            $relative=($previousOrigin -replace '\\','/');if($relative -match '(/cases/[^/]+/runs/[^/]+)$'){$previousOrigin=Join-Path $Case.Path ($Matches[1].TrimStart('/'))}
+            $previousManifest=Join-Path $previousOrigin 'manifest.json'
+            if(-not (Test-Path -LiteralPath $previousManifest) -or (Get-FileHash -LiteralPath $previousManifest -Algorithm SHA256).Hash -ne (Get-FileHash -LiteralPath $packageManifest -Algorithm SHA256).Hash){throw 'TCIDENTITY: A package identity was reused for different or unavailable source bytes. The prior normalized collection was retained.'}
+        }
+
+        foreach($oldDir in @(Get-ChildItem -LiteralPath $collections -Directory -ErrorAction SilentlyContinue)){
+            if($oldDir.FullName -eq $target){continue}
+            $info=Read-RcJson (Join-Path $oldDir.FullName 'collection.json');if($null -eq $info){continue}
+            $oldOrigin=([string](Get-RcProp $info 'Origin' '') -replace '\\','/');if($oldOrigin -match '(/cases/[^/]+/runs/[^/]+)$'){$oldOrigin=$Matches[1]}
+            if([string]::Equals($oldOrigin,$tail,[StringComparison]::Ordinal)){
+                if(Test-Path -LiteralPath $target){throw 'Both legacy and current normalized package collections exist. Review them before rebuilding.'}
+                Move-Item -LiteralPath $oldDir.FullName -Destination $target
+            }
+        }
+    }
     $kept=@(Add-RcCollected $Case $Computer $runName ('Incident trace run '+(Split-Path $Run -Leaf)) $recs.ToArray() $origin)
     return [pscustomobject]@{Computer=$Computer;Run=$runName;Parts=$parts.ToArray();Records=$kept.Count;Key=@($kept | Where-Object {Test-RcKeyRecord $_}).Count}
     }finally{Close-TcRunForReading $opened}

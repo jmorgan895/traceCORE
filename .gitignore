@@ -3,6 +3,8 @@ dist/
 build/.cache/
 __pycache__/
 *.pyc
+# local runtime state can contain saved identities and keys
+app/config/
 # never commit case data or results
 Reports/
 Cases/

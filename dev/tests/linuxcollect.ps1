@@ -24,6 +24,7 @@ function Tc([string[]]$a,[hashtable]$envs=@{}){
     foreach($k in @('TCCOLLECT_TEST','TCCOLLECT_FAKE_BIN','TCCOLLECT_TEST_DENY')){Remove-Item "env:$k" -ErrorAction SilentlyContinue}
     foreach($k in $envs.Keys){Set-Item "env:$k" $envs[$k]}
     $o=& $tc @a 2>$null;$c=$LASTEXITCODE
+    if($c -eq 0 -and $a[0] -eq 'collect'){$ix=[Array]::IndexOf($a,'--out');if($ix -ge 0){& $env:TC_PYTHON (Join-Path $PSScriptRoot 'freeze_unix_fixture.py') $app $a[$ix+1] $work | Out-Null;if($LASTEXITCODE -ne 0){throw 'Synthetic package clock setup failed'}}}
     foreach($k in $envs.Keys){Remove-Item "env:$k" -ErrorAction SilentlyContinue}
     return [pscustomobject]@{Code=$c;R=(Last $o)}
 }
@@ -100,6 +101,10 @@ $x=RL 'Typed: scp*';Check ($x.Count -eq 1 -and $x[0].Start -eq '2026-11-02 16:21
 $x=RL 'Failed sign-in admin*';Check ($x.Count -eq 1 -and $x[0].Address -eq '198.51.100.77') 'a failed sign-in from btmp with its source address'
 $x=RL 'SSH authorised keys*';Check ($x.Count -eq 1 -and $x[0].Start -eq '2026-11-02 16:24:00' -and $x[0].Detail -like '*1 key(s): drop@northwind.example*' -and $x[0].Detail -like '*not proof it ran*') 'authorised keys listed by comment, with the limit'
 Check (@($recs | Where-Object {($_.Detail+$_.Action) -match 'MUST.NEVER'}).Count -eq 0) 'no secret text in any record'
+# Keep the known-zone normalized collection first in a stable sort. The unknown-zone check
+# must pass without depending on two imports overwriting the same device/minute folder.
+$knownDir=@(Get-ChildItem -LiteralPath (Join-Path (Get-TcMatter $ms).Path 'collected') -Directory)[0]
+Rename-Item -LiteralPath $knownDir.FullName -NewName '000-known-collection'
 # a computer whose time zone was not recorded: local times use the case zone, and say so
 Remove-Item -LiteralPath (Join-Path $root 'etc/localtime') -Force
 $pk4=Join-Path $work 'pkg4';$r=Tc @('collect','--defs',$pack,'--root',$root,'--platform','linux','--out',$pk4,'--examiner','tech1') $T
@@ -108,8 +113,46 @@ $oc2=Get-TcOpenCase;[void](Import-TcPackage $oc2.CaseObj.Path $pk4);[void](Invok
 $recs=@(Import-Csv -LiteralPath (Join-Path (Get-TcMatter $ms).Path 'records.csv'))
 $x=@($recs | Where-Object {$_.Action -eq 'New user created: support2' -and $_.Detail -like '*computer time zone unknown: case zone assumed*'})
 Check ($x.Count -eq 1) 'without the computer''s zone, local times use the case zone and the record says so'
+# An old normalized collection keeps its IDs through the package namespace migration.
+$m=Get-TcMatter $ms;$known=@(Get-ChildItem -LiteralPath (Join-Path $m.Path 'collected') -Directory | Where-Object {$_.Name -eq '000-known-collection'})[0]
+$kr=Join-Path $known.FullName 'records.csv';$legacyRows=@(Import-Csv -LiteralPath $kr)
+foreach($row in $legacyRows){$row.RecordId=Get-RcRecordId ([string]$row.SourceCode) ([string]$row.SourceRef)}
+Save-RcCsv $legacyRows $kr $script:RcRecordColumns
+$ci=Read-RcJson (Join-Path $known.FullName 'collection.json');$ci.Run='legacy-known';Write-RcJson $ci (Join-Path $known.FullName 'collection.json')
+$legacyId=[string]$legacyRows[0].RecordId
+[void](Update-RcRecords $m);[void](Update-TcTimelineIndex $m)
+[void](Invoke-UiTimelineMark ([pscustomobject]@{Matter=$ms;Case=$oc.Case;RecordId=$legacyId;Pinned=$true}))
+[void](Invoke-UiTimelineBuild ([pscustomobject]@{Matter=$ms;Case=$oc.Case}))
+$after=@(Import-Csv -LiteralPath (Join-Path $m.Path 'records.csv'))
+Check (@($after | Where-Object {$_.RecordId -eq $legacyId}).Count -eq 1 -and -not (Test-Path -LiteralPath $known.FullName)) 'legacy package IDs are preserved while the normalized cache moves to its package namespace'
+$again=Invoke-UiTimelineBuild ([pscustomobject]@{Matter=$ms;Case=$oc.Case})
+$after2=@(Import-Csv -LiteralPath (Join-Path $m.Path 'records.csv'))
+Check ((@($after | ForEach-Object {$_.RecordId}) -join ',') -eq (@($after2 | ForEach-Object {$_.RecordId}) -join ',')) 'rebuilding a migrated package retains all record identities'
+$marks=Read-TcTlMarks $oc.CaseObj
+Check ($marks.Contains($legacyId) -and [bool]$marks[$legacyId].Pinned) 'a pin on a legacy package record stays attached after namespace migration and rebuild'
+# Duplicate legacy identities from different source origins must stop normalization, without rewriting a cache.
+$collision=Join-Path $m.Path 'collected/legacy-collision';[void](New-Item -ItemType Directory -Path $collision)
+$current=@(Get-ChildItem -LiteralPath (Join-Path $m.Path 'collected') -Directory | Where-Object {Test-Path -LiteralPath (Join-Path $_.FullName 'records.csv')} | Where-Object {@(Import-Csv -LiteralPath (Join-Path $_.FullName 'records.csv') | Where-Object {$_.RecordId -eq $legacyId}).Count})[0]
+$duplicate=Read-RcJson (Join-Path $current.FullName 'collection.json');$duplicate.Origin=Join-Path $work 'other-source';$duplicate.Run='legacy-other';Write-RcJson $duplicate (Join-Path $collision 'collection.json')
+Copy-Item -LiteralPath (Join-Path $current.FullName 'records.csv') -Destination (Join-Path $collision 'records.csv')
+# Make this a legacy cache too, so both ambiguous origins are explicitly considered.
+$savedInfo=Read-RcJson (Join-Path $current.FullName 'collection.json');$legacyInfo=Read-RcJson (Join-Path $current.FullName 'collection.json');$legacyInfo.Run='legacy-current';Write-RcJson $legacyInfo (Join-Path $current.FullName 'collection.json')
+$beforeCache=(Get-FileHash -LiteralPath (Join-Path $current.FullName 'records.csv')).Hash;$refused=$false
+try{[void](ConvertFrom-TcUnixPackage $m ([string]$savedInfo.Origin) 'Linux package' 'tclinux.py' 'Linux')}catch{$refused=$_.Exception.Message -like 'TCIDENTITY:*'}
+Check ($refused -and (Get-FileHash -LiteralPath (Join-Path $current.FullName 'records.csv')).Hash -eq $beforeCache) 'ambiguous legacy identities are refused before the retained cache is rewritten'
+Write-RcJson $savedInfo (Join-Path $current.FullName 'collection.json');Remove-Item -LiteralPath $collision -Recurse -Force
+# A different source manifest cannot reuse an existing PackageId and replace its normalized records.
+$fork=Join-Path $work 'conflicting-package';Copy-Item -LiteralPath ([string]$savedInfo.Origin) -Destination $fork -Recurse
+$forkPath=Join-Path $fork 'manifest.json';(Get-Item -LiteralPath $forkPath).IsReadOnly=$false
+$forkManifest=Read-RcJson $forkPath;$forkManifest.Source.Device='conflicting synthetic device';Write-RcJson $forkManifest $forkPath
+$retainedHash=(Get-FileHash -LiteralPath (Join-Path $current.FullName 'records.csv')).Hash;$refused=$false
+try{[void](Import-RcCaseReviewRun $m $fork ([string]$savedInfo.Computer))}catch{$refused=$_.Exception.Message -like 'TCIDENTITY:*'}
+Check ($refused -and (Get-FileHash -LiteralPath (Join-Path $current.FullName 'records.csv')).Hash -eq $retainedHash) 'a reused PackageId with different source metadata is refused without replacing retained records'
 [void](Invoke-UiCaseClose)
 }finally{if($null -ne $keep){[IO.File]::WriteAllText($cfgp,$keep)}else{Remove-Item -LiteralPath $cfgp -Force -ErrorAction SilentlyContinue}}
+
+& $env:TC_PYTHON (Join-Path $PSScriptRoot 'linux_clock.py') $app | Out-Null
+Check ($LASTEXITCODE -eq 0) 'yearless logs use the acquisition year, December rollover and explicit UTC offsets are deterministic'
 
 # static single-file builds (Swift static Linux SDK), when installed here
 $sdk=@(& $swift sdk list 2>$null | Where-Object {$_ -like '*static-linux*'})

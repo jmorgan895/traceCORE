@@ -85,9 +85,20 @@ Shipped with traceCORE under their own licences
   Licence text: tools\Forensic-Bundle\licenses\dotnet-LICENSE.txt
   https://dotnet.microsoft.com/
 
-* Standard PDF font metrics - Adobe (Core 14 AFM metrics)
-  Licence: See LICENSE-FONT-METRICS.txt
+* Standard PDF font metrics - width facts extracted from ReportLab
+  Licence: BSD-3-Clause (ReportLab notice retained in LICENSE-FONT-METRICS.txt)
   Licence text: LICENSE-FONT-METRICS.txt
+
+* Native window (Linux/macOS): .NET runtime, Photino.NET and Photino.Native
+  Versions and NuGet archive hashes: platform/<platform>/native-components.cdx.json
+  Licence: MIT (.NET, with third-party notices); Apache-2.0 (Photino)
+  Licence texts and package attribution: platform/<platform>/third-party/
+  Embedded upstream runtime notices are retained; this inventory is not legal redistribution clearance.
+
+* Portable PowerShell and CPython runtimes
+  Exact bundled versions, download origins and hashes: platform/<platform>/MANIFEST.json
+  Licence: MIT (PowerShell); PSF-2.0 and included library notices (CPython distribution)
+  Licence texts remain with each bundled runtime; absence from an archive means it is not bundled.
 
 Not shipped: download from the maker and link in Settings > Components
 ----------------------------------------------------------------------
@@ -126,9 +137,20 @@ Shipped on the 7.5 universal drive for macOS and Linux (traceCORE/platform/<os>-
   Licence: MIT
   https://github.com/dotnet/runtime
 
-* Photino.NET 4.0.16 and Photino.Native - TryPhotino
+* Photino.NET 4.0.16 and Photino.Native 4.0.22 - TryPhotino
   Licence: Apache-2.0
   https://github.com/tryphotino/photino.NET
+
+Unsigned archive inventories
+---------------------------
+build/sbom.py inventories the actual ZIP. The exact platform runtime dependencies,
+module versions and additional licence texts are recorded in runtime-components.cdx.json
+and third-party/ inside each runtime directory. Native-window NuGet dependencies and
+notices are in native-components.cdx.json and third-party/ at the platform root.
+age includes the pinned Go standard-library and embedded-module notices in third-party/.
+Some PowerShell payloads are ReadyToRun or signed Mach-O images rather than byte-identical
+NuGet files; the inventory states that distinction and retains their actual fingerprints.
+The inventory does not grant redistribution rights or establish release/signature trust.
 
 Provided by Windows
 -------------------

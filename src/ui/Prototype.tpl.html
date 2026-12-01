@@ -3692,7 +3692,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
             <section aria-label="Case encryption" style="background: #ffffff; border-radius: 18px; padding: 24px; display: flex; flex-direction: column; gap: 16px; max-width: 820px;">
               <div style="display: flex; align-items: center; gap: 10px;"><h2 style="%H2%">Case encryption</h2><span style="{{crChipStyle}}">{{crChip}}</span></div>
               <sc-if value="{{crOff}}" hint-placeholder-val="{{ true }}">
-                <p style="margin: 0; font-size: 14px; line-height: 20px; color: #3c3c43;">Encrypts every file of a case on this drive (age, a reviewed open format). A lost or stolen drive shows nothing but encrypted files. New cases are encrypted from now on; existing cases stay as they are until you choose <b>Encrypt this case</b>.</p>
+                <p style="margin: 0; font-size: 14px; line-height: 20px; color: #3c3c43;">Protects sealed case content with age. Case labels, open working files, matter inputs and matter custody remain readable; this does not encrypt the whole drive. New cases are encrypted from now on; existing cases stay as they are until you choose <b>Encrypt this case</b>.</p>
                 <div style="display: flex; flex-direction: column; border: 1px solid #e5e5ea; border-radius: 12px; overflow: hidden;">
                   <div style="display: grid; grid-template-columns: 170px 1fr; gap: 12px; padding: 8px 12px; border-bottom: 1px solid #f0f0f3; font-size: 13px;"><span style="color: #636366;">Unlocked with</span><span>{{crPassFact}}</span></div>
                   <div style="display: grid; grid-template-columns: 170px 1fr; gap: 12px; padding: 8px 12px; border-bottom: 1px solid #f0f0f3; font-size: 13px;"><span style="color: #636366;">Recovery key</span><span>Made now and shown once. With it and the free age tool, any case can be decrypted without traceCORE or the passphrase.</span></div>
@@ -3716,7 +3716,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
                 <div><button onClick="{{crFinish}}" disabled="{{crFinishOff}}" style="{{crFinishStyle}}">Finish</button></div>
               </sc-if>
               <sc-if value="{{crOnOn}}" hint-placeholder-val="{{ false }}">
-                <p style="margin: 0; font-size: 14px; line-height: 20px; color: #3c3c43;">New cases on this drive are encrypted. Opening one asks for the drive passphrase; closing it encrypts what changed and removes the plain copies.</p>
+                <p style="margin: 0; font-size: 14px; line-height: 20px; color: #3c3c43;">New cases on this drive are encrypted. Opening one asks for the drive passphrase; closing it encrypts what changed and removes the plain copies. Case labels, matter inputs and matter custody remain readable; open cases have plain working files.</p>
                 <div style="display: flex; flex-direction: column; border: 1px solid #e5e5ea; border-radius: 12px; overflow: hidden;">
                   <sc-for list="{{crFacts}}" as="cf" hint-placeholder-count="3"><div style="display: grid; grid-template-columns: 170px 1fr; gap: 12px; padding: 8px 12px; border-bottom: 1px solid #f0f0f3; font-size: 13px;"><span style="color: #636366;">{{cf.k}}</span><span>{{cf.v}}</span></div></sc-for>
                 </div>

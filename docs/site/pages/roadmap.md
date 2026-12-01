@@ -8,7 +8,9 @@ H4 report screens and exhibit verification are implemented. The corrected baseli
 
 ## H5 in progress
 
-The current work is evidence audit, concrete exchange/SBOM interface proposals and public documentation. Remaining engineering includes per-ZIP component/licence inventories, an approved whole-matter round trip, missing interruption tests, a measured validation matrix and a candidate-metadata proposal. New interfaces need owner approval before implementation.
+The unsigned per-archive SBOM command and process-interruption controls are implemented for local validation. The Linux unknown-zone regression now has a deterministic failing control and a package-identity repair. The checkpoint includes measured timeline performance and an updated owner matrix. Read the current changelog for the exact results; these local changes have not run through CI until an approved push.
+
+Whole-matter export/import remains unavailable pending format approval; its mixed-platform round trip is not complete. Complete release-archive coverage, licence review, candidate metadata and owner hardware evidence remain release gates. New interfaces need approval before implementation.
 
 ## Platform validation targets
 

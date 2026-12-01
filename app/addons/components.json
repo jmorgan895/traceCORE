@@ -636,9 +636,9 @@
   {
    "id": "font-metrics",
    "name": "Standard PDF font metrics",
-   "maker": "Adobe (Core 14 AFM metrics)",
+   "maker": "ReportLab Inc.",
    "policy": "Included",
-   "licence": "See LICENSE-FONT-METRICS.txt",
+   "licence": "BSD-3-Clause (ReportLab-derived width facts; see LICENSE-FONT-METRICS.txt)",
    "usedBy": [
     "Every PDF report"
    ],

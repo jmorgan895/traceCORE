@@ -28,6 +28,26 @@ function ConvertFrom-TcUnixPackage {
     # -> one entry per part: Part, Records (timeline records); NotUnderstood. Tool: tcmac.py or tclinux.py.
     param($Case,[string]$Run,[string]$Code,[string]$Tool,[string]$Label)
     $tmp=Join-Path ([IO.Path]::GetTempPath()) ('tcunix-'+[guid]::NewGuid().ToString('N')+'.jsonl')
+    # A raw line in two different packages is not the same source record. Preserve legacy IDs only
+    # when the old collection's origin identifies this exact run; ambiguous prior collisions fail visibly.
+    $manifest=Read-RcJson (Join-Path $Run 'manifest.json');$packageId=[string]$manifest.PackageId
+    if(-not $packageId){throw 'The package has no identity.'}
+    $legacy=@{};$legacyIds=@{}
+    $tail=([string]$Run -replace '\\','/');if($tail -match '(/cases/[^/]+/runs/[^/]+)$'){$tail=$Matches[1]}
+    foreach($folder in @(Get-ChildItem -LiteralPath (Join-Path $Case.Path 'collected') -Directory -ErrorAction SilentlyContinue)){
+        $info=Read-RcJson (Join-Path $folder.FullName 'collection.json');$rp=Join-Path $folder.FullName 'records.csv'
+        if($null -eq $info -or -not (Test-Path -LiteralPath $rp)){continue}
+        $origin=([string](Get-RcProp $info 'Origin' '') -replace '\\','/');if($origin -match '(/cases/[^/]+/runs/[^/]+)$'){$origin=$Matches[1]}
+        $isThis=[string]::Equals($origin,$tail,[StringComparison]::Ordinal)
+        if(-not $isThis -and [string](Get-RcProp $info 'Run' '') -like 'package-*'){continue}
+        foreach($old in @(Import-Csv -LiteralPath $rp)){
+            if(@('Mac package','Linux package') -notcontains [string]$old.SourceCode){continue}
+            $id=[string]$old.RecordId
+            if($legacyIds.ContainsKey($id) -and $legacyIds[$id] -ne $origin){throw 'TCIDENTITY: Existing package record identities overlap. Review the original package references before rebuilding this matter.'}
+            $legacyIds[$id]=$origin
+            if($isThis){$legacy[([string]$old.SourceCode+'|'+[string]$old.SourceRef)]=$id}
+        }
+    }
     $zones=@{}
     try{
         $s=Invoke-TcxTool -Tool $Tool -Arguments @('read',$Run,$tmp) -TimeoutSec 1800
@@ -42,6 +62,9 @@ function ConvertFrom-TcUnixPackage {
                 if($null -eq $c.Utc){continue};$u=$c.Utc;if($c.Note){$d+=$c.Note}
             }
             $r=New-TcTlRec $Case $u ([string]$x.Kind) ([string]$x.Action) $d $Code ([string]$x.Ref+' | '+[string]$x.Utc+' | '+[string]$x.Action) ([string]$x.Precision) ([string]$x.Account) ([string]$x.Address)
+            $key=$Code+'|'+[string]$r.SourceRef
+            if($legacy.ContainsKey($key)){$r.RecordId=$legacy[$key]}
+            else{$r.RecordId=Get-RcRecordId $Code ('package '+$packageId+' | '+[string]$r.SourceRef)}
             $r.RecordLabel=$Label
             $p=[string]$x.Part;if(-not $by.Contains($p)){$by[$p]=New-Object 'System.Collections.Generic.List[object]'};$by[$p].Add($r)
         }
@@ -56,7 +79,7 @@ function Add-TcMacParts {
     param($Case,[string]$Run,$Add)
     if((Get-TcPackageOs $Run) -ne 'macos'){return}
     $res=$null;$err=''
-    try{$res=ConvertFrom-TcUnixPackage $Case $Run 'Mac package' 'tcmac.py' 'Mac'}catch{$err=$_.Exception.Message}
+    try{$res=ConvertFrom-TcUnixPackage $Case $Run 'Mac package' 'tcmac.py' 'Mac'}catch{if($_.Exception.Message -like 'TCIDENTITY:*'){throw};$err=$_.Exception.Message}
     if($null -eq $res){$e=$err;& $Add 'macOS package' ({throw $e}.GetNewClosure());return}
     foreach($p in $res.Parts){
         $partRecs=@($p.Records);   # not $recs: it would hide the caller's $Recs list (PowerShell names ignore case)
@@ -70,7 +93,7 @@ function Add-TcLinuxParts {
     param($Case,[string]$Run,$Add)
     if((Get-TcPackageOs $Run) -ne 'linux'){return}
     $res=$null;$err=''
-    try{$res=ConvertFrom-TcUnixPackage $Case $Run 'Linux package' 'tclinux.py' 'Linux'}catch{$err=$_.Exception.Message}
+    try{$res=ConvertFrom-TcUnixPackage $Case $Run 'Linux package' 'tclinux.py' 'Linux'}catch{if($_.Exception.Message -like 'TCIDENTITY:*'){throw};$err=$_.Exception.Message}
     if($null -eq $res){$e=$err;& $Add 'Linux package' ({throw $e}.GetNewClosure());return}
     foreach($p in $res.Parts){
         $partRecs=@($p.Records)   # not $recs: it would hide the caller's $Recs list (PowerShell names ignore case)
