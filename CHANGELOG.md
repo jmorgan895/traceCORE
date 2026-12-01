@@ -5,6 +5,24 @@
 Nothing after 7.3.0 has been released. The 7.4 work below was never published as a release; it ships in the first
 release, which will be 7.5.0. The edition files now say 7.5.0; the release candidate is still the gate for publishing it.
 
+### 7.5 H4b build correction: omit discarded Python files before archive checks
+
+What's new for the technician
+- Universal-drive assembly no longer rejects case aliases in Python's unused terminal definitions. Checks still reject collisions in files that will be kept on the drive.
+
+What changed in the code
+- Omit Python's already-pruned folders before archive collision validation and extraction. Unsafe paths are rejected before omission; download fingerprint checks and the final exFAT audit remain enabled.
+- Add terminfo case aliases to the successful build fixture and negative controls for retained Python filename collisions and traversal inside a pruned prefix.
+
+Tests
+- The real pinned Linux Python archive reproduces the prior CI failure and passes corrected extraction and the exFAT audit. Both local universal-drive suites pass all 56 checks each.
+- Public synchronization, ASCII/PowerShell parse and whitespace checks are required before this commit. The complete CI results for this correction are recorded in the owner checkpoint after publication.
+
+Not verified yet
+- The complete native-window CI job for this correction has not run at commit time. Real-device collection and a physical USB round trip remain owner lab items.
+- This correction introduces no new application interface and does not authorize signing, tagging or a release.
+
+
 ### 7.5 H4b validation repairs: cross-platform imports, USB checks and encryption
 
 What's new for the technician

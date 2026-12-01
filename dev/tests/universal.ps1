@@ -48,7 +48,8 @@ for p in ('macos-arm64', 'macos-x64', 'linux-x64'):
     h = tgz(a, [('python/bin/python3.13', '#!/bin/sh\nexec %s "$@"\n' % real_py, 0o755), ('python/bin/python3', None, 0, 'python3.13'),
                 ('python/bin/pip3', '#!/bin/sh\n', 0o755), ('python/lib/python3.13/os.py', '# os'), ('python/lib/python3.13/__pycache__/os.cpython-313.pyc', 'pyc'),
                 ('python/lib/python3.13/tkinter/__init__.py', '#'), ('python/lib/python3.13/site-packages/pip/__init__.py', '#'),
-                ('python/share/terminfo/x', 'x'), ('python/include/python3.13/Python.h', '#'), ('python/lib/python3.13/LICENSE.txt', 'PSF')])
+                ('python/share/terminfo/2/2621A', 'a'), ('python/share/terminfo/2/2621a', 'b'),
+                ('python/include/python3.13/Python.h', '#'), ('python/lib/python3.13/LICENSE.txt', 'PSF')])
     pins['components']['python'][p] = {'name': 'Python test', 'version': '3.13.18', 'licence': 'PSF-2.0', 'url': 'file://' + a, 'sha256': h, 'member_root': 'python'}
 json.dump(pins, open(os.path.join(out, 'pins.json'), 'w'), indent=1)
 bad = json.loads(json.dumps(pins)); bad['components']['pwsh']['linux-x64']['sha256'] = '0' * 64
@@ -56,6 +57,11 @@ json.dump(bad, open(os.path.join(out, 'pins-badhash.json'), 'w'))
 for kind, entries in (('evil', [('../evil.txt', 'x')]), ('clash', [('pwsh', '#!/bin/sh\n', 0o755), ('Notes.txt', 'a'), ('notes.txt', 'b')]), ('dirclash', [('Lib/a.txt', 'a'), ('lib/b.txt', 'b')]), ('unicodeclash', [('caf\u00e9.txt', 'a'), ('cafe\u0301.txt', 'b')])):
     a = os.path.join(out, 'pwsh-%s.tar.gz' % kind); h = tgz(a, entries)
     b = json.loads(json.dumps(pins)); b['components']['pwsh']['linux-x64'].update(url='file://' + a, sha256=h)
+    json.dump(b, open(os.path.join(out, 'pins-%s.json' % kind), 'w'))
+for kind, entries in (('pythonclash', [('python/lib/Notes.txt', 'a'), ('python/lib/notes.txt', 'b')]),
+                      ('pythonevil', [('python/share/../evil.txt', 'x')])):
+    a = os.path.join(out, '%s.tar.gz' % kind); h = tgz(a, entries)
+    b = json.loads(json.dumps(pins)); b['components']['python']['linux-x64'].update(url='file://' + a, sha256=h)
     json.dump(b, open(os.path.join(out, 'pins-%s.json' % kind), 'w'))
 # the window: on Linux a stand-in that writes the environment it was given next to the drive; on macOS a bundle folder
 host = os.path.join(out, 'host')
@@ -74,7 +80,7 @@ $build=Join-Path $repo 'build/build.py'
 $common=@('--universal','--no-exe','--no-age','--host-out',(Join-Path $fx 'host'),'--tccollect-linux-x64',(Join-Path $fx 'tccollect'),'--mac-launcher',(Join-Path $fx 'mac-launcher'))
 
 # what the builder refuses
-foreach($t in @(@('badhash','does not match its pinned SHA-256'),@('evil','unsafe path'),@('clash','clash on exFAT'),@('dirclash','clash on exFAT'),@('unicodeclash','clash on exFAT'))){
+foreach($t in @(@('badhash','does not match its pinned SHA-256'),@('evil','unsafe path'),@('clash','clash on exFAT'),@('dirclash','clash on exFAT'),@('unicodeclash','clash on exFAT'),@('pythonclash','clash on exFAT'),@('pythonevil','unsafe path'))){
     $r=Run $py (@($build)+$common+@('--pins',(Join-Path $fx ('pins-'+$t[0]+'.json')),'--dist',(Join-Path $work ('d-'+$t[0])),'--no-zip'))
     Check ($r.Code -ne 0 -and $r.All -match [regex]::Escape($t[1])) ('the build stops on '+$t[0]+' ('+$t[1]+')')
 }
