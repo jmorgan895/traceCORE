@@ -101,9 +101,10 @@ foreach($s in @(Get-TcSources $m.Path | Where-Object {$_.Type -in @('SignIn','St
 $recs=@(Import-Csv -LiteralPath (Join-Path $m.Path 'records.csv'))
 
 # ---------------------------------------------------------------- one chronology across the platforms
-# each case's runs land under their own source codes; the made-up Mac and Linux roots both call themselves "vm"
-$byCase=@{};foreach($c in @('AP-LAPTOP-02','NORTHWIND.EXAMPLE','vm')){$byCase[$c]=@($recs | Where-Object {[string]$_.Computer -eq $c}).Count}
-$pkgKinds=@($recs | Where-Object {[string]$_.Computer -eq 'vm'} | ForEach-Object {[string]$_.Kind} | Sort-Object -Unique)
+# the packages name the device the collector ran on (in a test, the machine running it), so they are counted as the rest
+$byCase=@{};foreach($c in @('AP-LAPTOP-02','NORTHWIND.EXAMPLE')){$byCase[$c]=@($recs | Where-Object {[string]$_.Computer -eq $c}).Count}
+$pk=@($recs | Where-Object {[string]$_.Computer -and @('AP-LAPTOP-02','NORTHWIND.EXAMPLE') -notcontains [string]$_.Computer});$byCase['vm']=$pk.Count
+$pkgKinds=@($pk | ForEach-Object {[string]$_.Kind} | Sort-Object -Unique)
 Check ($byCase['AP-LAPTOP-02'] -gt 0 -and $byCase['NORTHWIND.EXAMPLE'] -gt 0 -and (-not $unix -or ($byCase['vm'] -gt 0 -and $pkgKinds -contains 'Program installed' -and $pkgKinds -contains 'Sign-in'))) ('the matter timeline holds records from every platform: Windows '+$byCase['AP-LAPTOP-02']+', Microsoft 365 '+$byCase['NORTHWIND.EXAMPLE']+$(if($unix){', Mac and Linux '+$byCase['vm']}else{''})+', matter inputs '+@($recs | Where-Object {-not [string]$_.Computer}).Count)
 function At([scriptblock]$f){$x=@($recs | Where-Object $f | Sort-Object Utc);if($x.Count){return $x[0]};return $null}
 $su=At {$_.Address -eq '102.89.40.17' -and [string]$_.Kind -match 'sign' -and $_.SourceCode -notlike 'B*'}
