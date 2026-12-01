@@ -73,3 +73,15 @@ function Get-TcInFacts {
     $p=Join-Path (Join-Path $CasePath 'sources') ((Get-RcSlug $Code)+'.facts.json');if(-not (Test-Path -LiteralPath $p)){return $null}
     try{return ([IO.File]::ReadAllText($p) | ConvertFrom-Json)}catch{return $null}
 }
+function Format-TcInFound {
+    # one line for the window: what the reader found in a matter input
+    param([string]$Type,$Fx,[int]$Records)
+    if($null -eq $Fx){return ([string]$Records+' records')}
+    $f=$Fx.Facts
+    switch($Type){
+        'EmailOriginal' {$a=@($f.Attachments);return ('Message-ID '+[string]$f.MessageId+' from '+[string]$f.From+$(if([string]$f.ReplyTo -and [string]$f.ReplyTo -ne [string]$f.From){', reply to '+[string]$f.ReplyTo}else{''})+'; '+[string]$f.Hops+' servers; SPF '+$(if($f.Spf){[string]$f.Spf}else{'none'})+', DKIM '+$(if($f.Dkim){[string]$f.Dkim}else{'none'})+', DMARC '+$(if($f.Dmarc){[string]$f.Dmarc}else{'none'})+'; '+$a.Count+' attachment'+$(if($a.Count -ne 1){'s'}else{''})+$(if($a.Count){' ('+(@($a | ForEach-Object {[string]$_.Name}) -join ', ')+')'}else{''}))}
+        'DocVersion' {return ([string]$f.Kind+$(if([string]$f.Author){' by '+[string]$f.Author}else{''})+$(if([string]$f.LastSavedBy){', last saved by '+[string]$f.LastSavedBy}else{''})+$(if([string]$f.Modified){' at '+[string]$f.Modified+' UTC'}else{''})+$(if([string]$f.Program){'; '+[string]$f.Program}else{''})+'; SHA-256 '+([string]$Fx.Sha256).Substring(0,12)+'...')}
+        'Payment' {$r=@($f.References);return ([string]$Records+' rows'+$(if($r.Count){' with references '+((@($r) | Select-Object -First 6) -join ', ')+$(if($r.Count -gt 6){' and '+($r.Count-6)+' more'}else{''})}else{', no references found'})+' ('+[string]$Fx.Format+')')}
+    }
+    return ([string]$Records+' records')
+}

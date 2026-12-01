@@ -394,6 +394,18 @@ def lead_keys(r):
     return k
 
 
+def search_records(path, text, limit=60):
+    words = [w for w in text.lower().split() if w]
+    out = []
+    with open(path, newline='', encoding='utf-8-sig') as f:
+        for r in csv.DictReader(f):
+            hay = ' '.join((r.get(c) or '') for c in ('Start', 'SourceCode', 'Kind', 'RecordLabel', 'Account', 'Address', 'Action', 'Detail', 'Person', 'Computer')).lower()
+            if all(w in hay for w in words):
+                out.append({c: (r.get(c) or '') for c in ('RecordId', 'Start', 'Utc', 'Precision', 'SourceCode', 'Side', 'Kind', 'RecordLabel', 'Account', 'Address', 'Action', 'Detail', 'Computer', 'Person')})
+                if len(out) >= limit: break
+    return {'Records': out}
+
+
 def read_leads(path, key=None, ids=None, show=200, max_per_key=5000):
     by, rows, full, want = {}, [], {}, set(ids or [])
     with open(path, newline='', encoding='utf-8-sig') as f:
@@ -437,10 +449,12 @@ def read_leads(path, key=None, ids=None, show=200, max_per_key=5000):
 def main(argv):
     ap = argparse.ArgumentParser()
     ap.add_argument('action', choices=['email', 'doc', 'pay', 'leads', 'version'])
-    ap.add_argument('--in', dest='inp'); ap.add_argument('--name'); ap.add_argument('--key'); ap.add_argument('--ids')
+    ap.add_argument('--in', dest='inp'); ap.add_argument('--name'); ap.add_argument('--key'); ap.add_argument('--ids'); ap.add_argument('--search')
     a = ap.parse_args(argv)
     if a.action == 'version':
         print(json.dumps({'Version': VERSION})); return
+    if a.action == 'leads' and a.search is not None:
+        print(json.dumps(search_records(a.inp, a.search), ensure_ascii=True)); return
     if a.action == 'leads':
         print(json.dumps(read_leads(a.inp, a.key, [x for x in (a.ids or '').split(',') if x]), ensure_ascii=True)); return
     size = os.path.getsize(a.inp)

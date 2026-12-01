@@ -2651,6 +2651,41 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
               <span style="font-size: 13px; color: #a11b12;">{{cmErr}}</span>
               <div style="display: flex; gap: 10px;"><button onClick="{{cmSaveConsent}}" style="%P%">Save</button><button onClick="{{cmNewCancel}}" style="%S%">Cancel</button></div>
             </sc-if>
+            <sc-if value="{{ldOn}}" hint-placeholder-val="{{ false }}">
+              <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px;">
+                <div style="flex: 1 1 360px; min-width: 0; display: flex; flex-direction: column; gap: 2px;">
+                  <span style="font-size: 12px; font-weight: 600; letter-spacing: 0.04em; color: #636366;">{{ldCrumb}}</span>
+                  <h2 style="margin: 0; font-size: 24px; line-height: 30px; font-weight: 700;">Linked leads</h2>
+                  <span style="font-size: 13px; line-height: 18px; color: #3c3c43; max-width: 820px;">Records from different sources that share an account, IP address, document, message or payment reference. Leads, not conclusions.</span>
+                </div>
+                <button onClick="{{ldRefresh}}" style="%S%">Find again</button><button onClick="{{ldClose}}" style="%S%">Back to the {{ldBackWord}}</button>
+              </div>
+              <span style="font-size: 13px; color: #a11b12;">{{ldErr}}</span>
+              <sc-if value="{{ldNotBuilt}}" hint-placeholder-val="{{ false }}"><div style="flex: none; padding: 12px 16px; border-radius: 14px; background: #fff4e0; color: #6b4200; font-size: 13px;">The matter timeline has not been built yet. Build it (Timeline on a case, or Matter timeline) so records from every case and matter input can be compared.</div></sc-if>
+              <div style="flex: 1; min-height: 0; display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-start;">
+                <section aria-label="Leads" style="flex: 1 1 260px; max-width: 360px; background: #ffffff; border-radius: 16px; padding: 6px 0; max-height: 72vh; overflow-y: auto;">
+                  <h3 style="margin: 0; padding: 12px 16px 8px; font-size: 13px; font-weight: 600; color: #3c3c43;">{{ldCountText}}</h3>
+                  <sc-for list="{{ldItems}}" as="li" hint-placeholder-count="4">
+                    <button onClick="{{li.go}}" style="{{li.style}}"><span style="display: block; font-weight: 600; font-size: 14px; overflow-wrap: anywhere;">{{li.title}}</span><span style="display: block; font-size: 12px; color: #636366; margin-top: 2px;">{{li.sub}}</span></button>
+                  </sc-for>
+                  <sc-if value="{{ldNone}}" hint-placeholder-val="{{ false }}"><div style="padding: 12px 16px; border-top: 1px solid #f0f0f3; font-size: 13px; color: #636366;">{{ldNoneText}}</div></sc-if>
+                </section>
+                <section aria-label="Lead" style="flex: 999 1 420px; background: #ffffff; border-radius: 16px; padding: 6px 0; display: flex; flex-direction: column; min-width: 0;">
+                  <sc-if value="{{ldHasLead}}" hint-placeholder-val="{{ false }}">
+                    <h3 style="margin: 0; padding: 12px 16px 8px; font-size: 13px; font-weight: 600; color: #3c3c43;">{{ldHead}}</h3>
+                                        <div style="max-height: 44vh; overflow-y: auto;">
+                      <sc-for list="{{ldRecs}}" as="lr" hint-placeholder-count="4">
+                        <div style="{{lr.style}}"><span style="font-variant-numeric: tabular-nums; font-weight: 600;">{{lr.when}}<span style="display: block; font-size: 11px; font-weight: 400; color: #636366;">{{lr.prec}} · {{lr.kind}}</span></span><span style="min-width: 0; overflow-wrap: anywhere;">{{lr.what}}<span style="display: block; margin-top: 2px; font-size: 12px; color: #636366;">{{lr.src}}</span><sc-if value="{{lr.conOn}}" hint-placeholder-val="{{ false }}"><span style="display: block; margin-top: 4px; font-size: 11px; font-weight: 600; color: #7a4b00;">{{lr.con}}</span></sc-if></span></div>
+                      </sc-for>
+                    </div>
+                    <div style="margin: 8px 16px; padding: 10px 12px; border-radius: 12px; background: #fff4e0; color: #6b4200; font-size: 13px; line-height: 18px;"><b>Limits.</b> {{ldLimits}}</div>
+                    <div style="display: flex; flex-wrap: wrap; gap: 10px; padding: 4px 16px 10px;"><button onClick="{{ldFindingAsk}}" style="%P%">Make a finding from this lead…</button><button onClick="{{ldMarkAsk}}" style="%S%">Mark a record as contradicting…</button><button onClick="{{ldTimeline}}" style="%S%">Open in timeline</button></div>
+                    <span style="padding: 0 16px 10px; font-size: 12px; line-height: 17px; color: #636366;">A finding starts as a hypothesis with these records for it; you add the records against and the other explanations.</span>
+                  </sc-if>
+                  <sc-if value="{{ldNoLead}}" hint-placeholder-val="{{ true }}"><div style="padding: 20px 16px; font-size: 13px; color: #636366;">Choose a lead to see its records.</div></sc-if>
+                </section>
+              </div>
+            </sc-if>
             <sc-if value="{{cmShowDetail}}" hint-placeholder-val="{{ true }}">
             <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px;">
               <div style="flex: 1 1 360px; min-width: 0; display: flex; flex-direction: column; gap: 2px;">
@@ -2658,8 +2693,8 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
                 <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;"><h2 style="margin: 0; font-size: 24px; line-height: 30px; font-weight: 700;">{{cmTitle}}</h2><sc-if value="{{cmCryptChipOn}}" hint-placeholder-val="{{ false }}"><span style="{{cmCryptChipStyle}}">{{cmCryptChip}}</span></sc-if><sc-if value="{{cmProfChipOn}}" hint-placeholder-val="{{ false }}"><span style="font-size: 11px; font-weight: 600; padding: 2px 9px; border-radius: 999px; background: #e8f1fc; color: #0a6cdb;">{{cmProfChip}}</span></sc-if></div>
                 <span style="font-size: 13px; color: #3c3c43;">{{cmSub}}</span>
               </div>
-              <sc-if value="{{cmSealedOn}}" hint-placeholder-val="{{ false }}"><button onClick="{{cmOpenCase}}" style="%P%">Open this case</button></sc-if><sc-if value="{{cmCaseBody}}" hint-placeholder-val="{{ false }}"><button onClick="{{cmCompromise}}" style="%S%">Compromise check</button><button onClick="{{cmTimeline}}" style="%S%">Timeline</button><button onClick="{{cmImport}}" style="{{cmWriteS}}">Import…</button><sc-if value="{{cmIsM365}}" hint-placeholder-val="{{ false }}"><button onClick="{{cmM365}}" style="{{cmWriteP}}">Microsoft 365…</button></sc-if><button onClick="{{cmCoverage}}" style="%S%">Coverage</button><button onClick="{{cmExposure}}" style="%S%">Exposure</button><button onClick="{{cmPersist}}" style="%S%">Startup items</button><button onClick="{{cmRemote}}" style="%S%">Remote access</button><button onClick="{{cmFindings}}" style="%S%">{{cmFindingsLabel}}</button><button onClick="{{cmOpenCase}}" style="{{cmOpenStyle}}">{{cmOpenLabel}}</button></sc-if>
-              <sc-if value="{{cmIsMatter}}" hint-placeholder-val="{{ true }}"><button onClick="{{cmMatterTimeline}}" style="%P%">{{cmMatterTlLabel}}</button></sc-if>
+              <sc-if value="{{cmSealedOn}}" hint-placeholder-val="{{ false }}"><button onClick="{{cmOpenCase}}" style="%P%">Open this case</button></sc-if><sc-if value="{{cmCaseBody}}" hint-placeholder-val="{{ false }}"><button onClick="{{ldOpenBtn}}" style="%S%">Linked leads</button><button onClick="{{cmCompromise}}" style="%S%">Compromise check</button><button onClick="{{cmTimeline}}" style="%S%">Timeline</button><button onClick="{{cmImport}}" style="{{cmWriteS}}">Import…</button><sc-if value="{{cmIsM365}}" hint-placeholder-val="{{ false }}"><button onClick="{{cmM365}}" style="{{cmWriteP}}">Microsoft 365…</button></sc-if><button onClick="{{cmCoverage}}" style="%S%">Coverage</button><button onClick="{{cmExposure}}" style="%S%">Exposure</button><button onClick="{{cmPersist}}" style="%S%">Startup items</button><button onClick="{{cmRemote}}" style="%S%">Remote access</button><button onClick="{{cmFindings}}" style="%S%">{{cmFindingsLabel}}</button><button onClick="{{cmOpenCase}}" style="{{cmOpenStyle}}">{{cmOpenLabel}}</button></sc-if>
+              <sc-if value="{{cmIsMatter}}" hint-placeholder-val="{{ true }}"><button onClick="{{ldOpenBtn}}" style="%S%">Linked leads</button><button onClick="{{cmMatterTimeline}}" style="%P%">{{cmMatterTlLabel}}</button></sc-if>
             </div>
             <sc-if value="{{cmRoOn}}" hint-placeholder-val="{{ false }}"><div style="flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 12px 16px; border-radius: 14px; background: #fff4e0; color: #6b4200; font-size: 13px; line-height: 18px;"><span style="flex: 1 1 320px;"><b style="margin-right: 4px;">Read-only.</b>{{cmRoText}}</span><sc-if value="{{cmRoCanTake}}" hint-placeholder-val="{{ true }}"><button onClick="{{cmRoTake}}" style="%S% min-height: 34px;">Take over…</button></sc-if></div></sc-if>
             <sc-if value="{{crBusyOn}}" hint-placeholder-val="{{ false }}"><div style="flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 12px 16px; border-radius: 14px; font-size: 13px; line-height: 18px; background: #e8f1fc; color: #0b3d75;"><span style="flex: 1 1 320px;"><b style="margin-right: 4px;">{{crBusyHead}}</b>{{crBusyText}}</span><div style="flex: 1 1 200px; height: 6px; border-radius: 999px; background: #c9dcf5;"><div style="{{crBusyBar}}"></div></div></div></sc-if>
@@ -2741,7 +2776,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
                   </div>
                 </sc-for>
                 <sc-if value="{{cmNoInputs}}" hint-placeholder-val="{{ false }}"><div style="padding: 12px 20px; border-top: 1px solid #f0f0f3; font-size: 13px; color: #636366;">No matter inputs yet.</div></sc-if>
-                <button onClick="{{cmImport}}" style="%LINK% margin: 6px 20px 8px;">Import bank log, phone records or statements…</button>
+                <button onClick="{{cmImport}}" style="%LINK% margin: 6px 20px 8px;">Add a matter input (sign-in logs, payments, email originals, document versions, phone records, statements)…</button>
               </section>
               <section style="flex: none; background: #ffffff; border-radius: 16px; padding: 6px 0;">
                 <h3 style="margin: 0; padding: 12px 20px 8px; font-size: 13px; font-weight: 600; color: #3c3c43;">CASES IN THIS MATTER · TICK TO INCLUDE IN THE MATTER TIMELINE</h3>
@@ -3167,6 +3202,59 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
             <sc-if value="{{pfNeedReason}}" hint-placeholder-val="{{ true }}"><label style="%LBL% grid-column: 1 / -1;">Reason for the change (goes in the custody log)<input value="{{pfReason}}" onInput="{{pfSetReason}}" placeholder="Client confirmed the laptop was accessed remotely" style="%INPUT% font-weight: 400;"></label></sc-if>
             <span style="grid-column: 1 / -1; font-size: 13px; color: #a11b12;">{{pfErr}}</span>
             <div style="grid-column: 1 / -1; display: flex; gap: 10px; justify-content: flex-end;"><button onClick="{{pfCancel}}" style="%S%">Cancel</button><button onClick="{{pfSave}}" style="%P%">Save</button></div>
+          </div>
+        </div>
+      </sc-if>
+      <sc-if value="{{miOn}}" hint-placeholder-val="{{ false }}">
+        <div role="dialog" aria-modal="true" style="position: fixed; inset: 0; z-index: 50; background: rgba(0, 0, 0, 0.28); display: flex; align-items: center; justify-content: center; padding: 20px;" aria-label="Add a matter input">
+          <div style="width: 640px; max-width: 100%; max-height: 90vh; overflow-y: auto; background: #ffffff; border-radius: 18px; padding: 22px 24px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 18px 50px rgba(0, 0, 0, 0.25);">
+            <span style="font-size: 12px; font-weight: 600; letter-spacing: 0.04em; color: #636366;">{{miCrumb}}</span>
+            <span style="font-size: 19px; line-height: 25px; font-weight: 700;">Add a matter input</span>
+            <span style="font-size: 14px; line-height: 20px; color: #3c3c43;">Originals are copied into the matter read-only and hashed first; the timeline reads the copies. Statements stay separate from records.</span>
+            <div role="radiogroup" aria-label="What it is" style="display: flex; flex-direction: column; border: 1px solid #e5e5ea; border-radius: 12px; overflow: hidden;">
+              <sc-for list="{{miKinds}}" as="mk" hint-placeholder-count="7">
+                <button role="radio" aria-checked="{{mk.on}}" onClick="{{mk.go}}" style="{{mk.style}}"><span style="{{mk.dot}}"></span><span style="flex: 1; min-width: 0;"><b>{{mk.name}}</b> – {{mk.help}}</span></button>
+              </sc-for>
+            </div>
+            <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center;"><button onClick="{{miPick}}" style="%S%">Choose the file…</button><span style="font-family: Consolas, monospace; font-size: 13px; overflow-wrap: anywhere;">{{miFile}}</span></div>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px;">
+              <label style="%LBL%"><span style="font-size: 12px; font-weight: 600; letter-spacing: 0.04em; color: #636366;">PROVIDED BY</span><input value="{{miBy}}" onInput="{{miSetBy}}" placeholder="Client's controller, by email" style="%INPUT% font-weight: 400;"></label>
+              <label style="%LBL%"><span style="font-size: 12px; font-weight: 600; letter-spacing: 0.04em; color: #636366;">PROVIDED ON</span><input type="date" value="{{miWhen}}" onInput="{{miSetWhen}}" style="%INPUT% font-weight: 400;"></label>
+              <sc-if value="{{miZoneOn}}" hint-placeholder-val="{{ true }}"><label style="%LBL%"><span style="font-size: 12px; font-weight: 600; letter-spacing: 0.04em; color: #636366;">TIMES IN THE FILE ARE</span><select value="{{miZone}}" onChange="{{miSetZone}}" style="%INPUT% font-weight: 400;"><option value="Case">The matter's zone</option><option value="Not known yet">Not known yet</option><option value="Eastern">Eastern</option><option value="Central">Central</option><option value="Mountain">Mountain</option><option value="Pacific">Pacific</option><option value="UTC">UTC</option></select></label></sc-if>
+            </div>
+            <sc-if value="{{miFoundOn}}" hint-placeholder-val="{{ false }}"><div style="padding: 10px 12px; border-radius: 12px; background: #e5f4e4; color: #14501c; font-size: 13px; line-height: 18px;"><b>{{miFoundHead}}</b> {{miFound}}</div></sc-if>
+            <sc-for list="{{miNotes}}" as="mn" hint-placeholder-count="0"><div style="padding: 10px 12px; border-radius: 12px; background: #fff4e0; color: #6b4200; font-size: 13px; line-height: 18px;">{{mn.t}}</div></sc-for>
+            <span style="font-size: 13px; color: #a11b12;">{{miErr}}</span>
+            <div style="display: flex; flex-wrap: wrap; gap: 10px; justify-content: flex-end;"><button onClick="{{miCancel}}" style="%S%">{{miCancelLabel}}</button><sc-if value="{{miAddOn}}" hint-placeholder-val="{{ true }}"><button onClick="{{miAdd}}" disabled="{{miAddOff}}" style="{{miAddStyle}}">{{miAddLabel}}</button></sc-if></div>
+          </div>
+        </div>
+      </sc-if>
+      <sc-if value="{{mkOn}}" hint-placeholder-val="{{ false }}">
+        <div role="dialog" aria-modal="true" style="position: fixed; inset: 0; z-index: 50; background: rgba(0, 0, 0, 0.28); display: flex; align-items: center; justify-content: center; padding: 20px;" aria-label="Mark a record as contradicting">
+          <div style="width: 640px; max-width: 100%; max-height: 90vh; overflow-y: auto; background: #ffffff; border-radius: 18px; padding: 22px 24px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 18px 50px rgba(0, 0, 0, 0.25);">
+            <span style="font-size: 19px; line-height: 25px; font-weight: 700;">Mark a record as contradicting</span>
+            <span style="font-size: 14px; line-height: 20px; color: #3c3c43;">Say which record in this lead is contradicted, and by which record (often a statement against a log line). The mark is logged; it can be taken back.</span>
+            <label style="%LBL%"><span style="font-size: 12px; font-weight: 600; letter-spacing: 0.04em; color: #636366;">RECORD IN THIS LEAD</span><select value="{{mkRec}}" onChange="{{mkSetRec}}" style="%INPUT% font-weight: 400;"><option value="">Choose…</option><sc-for list="{{mkRecOpts}}" as="mo" hint-placeholder-count="3"><option value="{{mo.id}}">{{mo.t}}</option></sc-for></select></label>
+            <label style="%LBL%"><span style="font-size: 12px; font-weight: 600; letter-spacing: 0.04em; color: #636366;">CONTRADICTED BY · FIND A RECORD IN THE MATTER</span><input value="{{mkSearch}}" onInput="{{mkSetSearch}}" placeholder="Words in the record, for example: statement bank" style="%INPUT% font-weight: 400;"></label>
+            <div style="display: flex; flex-direction: column; border: 1px solid #e5e5ea; border-radius: 12px; overflow: hidden; max-height: 220px; overflow-y: auto;">
+              <sc-for list="{{mkFound}}" as="mf" hint-placeholder-count="3"><button onClick="{{mf.go}}" style="{{mf.style}}">{{mf.t}}</button></sc-for>
+              <sc-if value="{{mkNone}}" hint-placeholder-val="{{ true }}"><div style="padding: 10px 12px; font-size: 13px; color: #636366;">Type two or more letters to find records.</div></sc-if>
+            </div>
+            <label style="%LBL%"><span style="font-size: 12px; font-weight: 600; letter-spacing: 0.04em; color: #636366;">NOTE (OPTIONAL)</span><input value="{{mkNote}}" onInput="{{mkSetNote}}" placeholder="What the contradiction is" style="%INPUT% font-weight: 400;"></label>
+            <span style="font-size: 13px; color: #a11b12;">{{mkErr}}</span>
+            <div style="display: flex; flex-wrap: wrap; gap: 10px; justify-content: flex-end;"><button onClick="{{mkCancel}}" style="%S%">Cancel</button><button onClick="{{mkGo}}" disabled="{{mkOff}}" style="{{mkStyle}}">Mark</button></div>
+          </div>
+        </div>
+      </sc-if>
+      <sc-if value="{{lfOn}}" hint-placeholder-val="{{ false }}">
+        <div role="dialog" aria-modal="true" style="position: fixed; inset: 0; z-index: 50; background: rgba(0, 0, 0, 0.28); display: flex; align-items: center; justify-content: center; padding: 20px;" aria-label="Make a finding from this lead">
+          <div style="width: 640px; max-width: 100%; max-height: 90vh; overflow-y: auto; background: #ffffff; border-radius: 18px; padding: 22px 24px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 18px 50px rgba(0, 0, 0, 0.25);">
+            <span style="font-size: 19px; line-height: 25px; font-weight: 700;">Make a finding from this lead</span>
+            <span style="font-size: 14px; line-height: 20px; color: #3c3c43;">It starts as a hypothesis, with this lead's records for it and any contradicting records against it. Its limits go in as the other explanations to consider; change them as you learn more.</span>
+            <label style="%LBL%"><span style="font-size: 12px; font-weight: 600; letter-spacing: 0.04em; color: #636366;">IN CASE</span><select value="{{lfCase}}" onChange="{{lfSetCase}}" style="%INPUT% font-weight: 400;"><option value="">Choose a case of this matter…</option><sc-for list="{{lfCases}}" as="lc" hint-placeholder-count="2"><option value="{{lc.id}}">{{lc.name}}</option></sc-for></select></label>
+            <label style="%LBL%"><span style="font-size: 12px; font-weight: 600; letter-spacing: 0.04em; color: #636366;">THE FINDING (ONE STATEMENT ABOUT THE EVIDENCE)</span><textarea value="{{lfText}}" onInput="{{lfSetText}}" rows="3" style="border-radius: 10px; border: 1px solid #c6c6c8; padding: 10px 12px; font: inherit; font-weight: 400; resize: vertical;"></textarea></label>
+            <span style="font-size: 13px; color: #a11b12;">{{lfErr}}</span>
+            <div style="display: flex; flex-wrap: wrap; gap: 10px; justify-content: flex-end;"><button onClick="{{lfCancel}}" style="%S%">Cancel</button><button onClick="{{lfGo}}" disabled="{{lfOff}}" style="{{lfStyle}}">Make the finding</button></div>
           </div>
         </div>
       </sc-if>
@@ -4566,7 +4654,7 @@ class Component extends DCLogic {
   cmToggleUse(m, k, code) { var u = this.cmUsesOf(k).slice(); var at = u.indexOf(code); if (at >= 0) { u.splice(at, 1); } else { u.push(code); } var o = copy(this.state.cmUses); o[k.id] = u; this.setState({ cmUses: o }); }
   cmOpenCase(m, k) { this.setState({ cmOpen: k.id, toast: 'Case open: ' + k.name + '. New runs and email checks go into this case only.' }); }
   cmCloseCase() { this.setState({ cmOpen: '', toast: 'Case closed. New runs and email checks are not linked to any case until you open one.' }); }
-  cmImport(m) { this.say(OTHER_NOTE + 'a file picker. The file is copied into the matter with its fingerprint, original name, who imported it and when.'); }
+  cmImport(m) { this.setState({ miOn: true, miMatter: m, miKind: 'Payment', miFile: '', miBy: '', miWhen: '', miZone: 'Case', miErr: '', miResult: null }); }
   cmMatterTimeline(m) { this.go('case', { caseTab: 'review' }); }
   cmCreate(kind) { this.setState({ cmNew: '', toast: (kind === 'client' ? 'Client' : kind === 'matter' ? 'Matter' : 'Case') + ' created (prototype).' }); }
   cmEditAuth(m, k) {
@@ -4580,6 +4668,16 @@ class Component extends DCLogic {
   pfOpenFor(m, k, p) { var inv = k && k.raw && k.raw.Investigation; this.setState({ pfOpen: { m: m ? m.id : '', k: k ? k.caseId : '', name: k ? k.name : 'this case', had: !!inv }, pfReason: '', pfErr: '', ivProfile: inv ? inv.Profile : (p && p.Suggested) || '', ivQs: inv ? [].concat(inv.Questions) : [], ivTarget: inv ? inv.Target : (p && p.DefaultTarget) || 'windows', ivFrom: inv ? inv.From : '', ivTo: inv ? inv.To : '', ivBrowser: !!(inv && inv.Sensitive && inv.Sensitive.Browser), ivMsgs: !!(inv && inv.Sensitive && inv.Sensitive.Messages) }); }
   pfSave() { this.setState({ pfOpen: null }); this.say('Profile saved (prototype).'); }
   cpCollect(p) { this.say('Prototype: Collect from this computer would open with the case\'s profile.'); }
+  ldOpen(m, back) { this.setState({ ldOn: true, ldBack: back, ldMatter: m ? m.id : '', ldData: { Built: true, Leads: [] }, ldLead: null, ldSel: '' }); }
+  ldLoad() {}
+  ldPick(id) { this.setState({ ldSel: id }); }
+  ldTimeline() { this.say('Prototype: the timeline would open filtered to these records.'); }
+  lfAsk() { this.setState({ lfOn: true, lfCase: '', lfText: '', lfErr: '' }); }
+  lfRun() { this.setState({ lfOn: false }); this.say('Prototype: the finding would be made.'); }
+  mkFind(q) { this.setState({ mkSearch: q }); }
+  mkRun() { this.setState({ mkOn: false }); }
+  miPick() { this.setState({ miFile: 'wire-confirmation-1103.pdf' }); }
+  miRun() { this.setState({ miResult: { Input: { Code: 'P01', Found: 'Prototype: found 2 payments with references.', Notes: [] } } }); }
   crUnlock(mode) { this.setState({ lkPrompt: null, ulPass: '' }); this.say('Prototype: the case would be decrypted and opened' + (mode === 'readonly' ? ' read-only.' : '.')); }
   crExpand(rel) { this.say('Prototype: ' + rel + ' would be decrypted now.'); }
   ecAsk(m, k) { this.setState({ ecPlan: { Name: k ? k.name : 'this case', Files: 1046, Bytes: 9.8e9, Largest: 8e9, NeedBytes: 16.1e9, FreeBytes: 142e9, Enough: true }, ecErr: '' }); }
@@ -5310,6 +5408,54 @@ class Component extends DCLogic {
       }) : [],
       cpFoot: cpP && cpP.Set ? 'Target: ' + cpP.TargetName + '. IN CASE / IN MATTER = records already here · CAN COLLECT HERE = on this computer · NEEDS ADMIN · OTHER COMPUTER = collect it on that computer · M365 CASE = in a Microsoft 365 case · NOT ADDED = an input to add · OPT-IN = sensitive, not allowed for this case. "In case" means the source was collected, not that it covers the whole period (see Coverage). Click a source for what it shows and its limits. Definitions ' + cpP.Definitions + (cpP.Pinned ? ' (case pinned to ' + cpP.Pinned + ')' : '') + '.' : ''
     };
+    // 7.5 H3b-2: Linked leads, Add a matter input, marks and findings from a lead
+    var ldD = s.ldData || null, ldL = s.ldLead || null, ldMx = null, ldTypeShort = { ip: 'IP', account: 'Account', msgid: 'Message-ID', ref: 'Payment ref', sha: 'File' };
+    CMX.forEach(function (c) { c.matters.forEach(function (m) { if (m.id === s.ldMatter) { ldMx = m; } }); });
+    function ldSpan(n) { n = Number(n); if (!(n >= 0)) { return ''; } return n < 1 ? 'within a minute' : n < 120 ? Math.round(n) + ' min' : n < 2880 ? Math.round(n / 60) + ' h' : Math.round(n / 1440) + ' days'; }
+    function ldPrec(p) { return p === 'date only' ? 'day only' : p === 'about' ? 'about' : p === 'minute' ? '±1 min' : p === 'hour' ? '±1 h' : '±0 s'; }
+    var ldItems = [].concat((ldD && ldD.Leads) || []).map(function (l) { var on = s.ldSel === l.Id;
+      return { title: (ldTypeShort[l.Type] || l.TypeName) + ' ' + (l.Type === 'sha' ? String(l.Value).slice(0, 12) + '…' : l.Value), sub: [].concat(l.SourceList || []).map(function (x) { return x.Code; }).join(' · ') + ' · ' + l.Sources + ' sources' + (ldSpan(l.SpanMinutes) ? ', ' + ldSpan(l.SpanMinutes) : ''),
+        go: function () { self.ldPick(l.Id); }, style: 'display: block; width: 100%; text-align: left; border: 0; border-top: 1px solid #f0f0f3; background: ' + (on ? '#e8f1fc; box-shadow: inset 3px 0 0 #0a6cdb' : '#ffffff') + '; padding: 10px 16px; font: inherit; color: inherit; cursor: pointer;' }; });
+    var ldRecs = ldL ? [].concat(ldL.List || []).map(function (r) { var cb = [].concat(r.ContradictedBy || []), ct = [].concat(r.Contradicts || []), stmt = r.Side === 'Statement';
+      return { when: String(r.When || '').slice(5, 19).replace('-', '-'), prec: ldPrec(r.Precision), kind: r.Kind || r.Label, what: [r.Action, r.Account, r.Address].filter(function (x) { return x; }).join(' · ') + (r.Detail ? ' – ' + String(r.Detail).slice(0, 220) : ''), src: r.Source,
+        conOn: cb.length > 0 || ct.length > 0, con: cb.length ? 'CONTRADICTED BY ' + cb.map(function (x) { return String(x.When || '').slice(5, 16) + (x.Note ? ' (' + x.Note + ')' : ''); }).join('; ') : (ct.length ? 'CONTRADICTS a record in this lead' : ''),
+        style: 'display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 12px; padding: 9px 16px; border-top: 1px solid #f0f0f3; font-size: 13px; align-items: start; background: ' + (cb.length || ct.length ? '#fdf3e8' : (stmt ? '#eef5ff' : '#ffffff')) + ';' }; }) : [];
+    var mkOk = !!s.mkRec && !!s.mkBy && !s.mkBusy, lfOk = !!s.lfCase && !s.lfBusy, miOk = !!s.miFile && !!s.miKind && !s.miBusy && !s.miResult;
+    var MI_KINDS = [['SignIn', 'Sign-in log', 'bank, vendor or Microsoft 365 export'], ['Payment', 'Payments and transactions', 'bank confirmations, statements, wire/ACH recall requests, QuickBooks audit log export. Keeps each reference (wire, trace, check number) so leads can link them.'],
+      ['EmailOriginal', 'Email originals (.eml, .msg)', 'headers, Message-ID, the servers it passed, attachments\' names, sizes and SHA-256. Attachments are never opened.'], ['DocVersion', 'Document versions', 'Word, Excel and PDF files: author, last saved by, created and modified, revision, the program that made it, SHA-256.'],
+      ['Call', 'Phone records', 'carrier call and text logs'], ['Statement', 'Statement', 'what a person wrote or said (checked against the records, never treated as one)'], ['Known', 'Known values', 'IPs, phone numbers, accounts you already know'], ['Document', 'Dated letter or notice', 'facts from an organization\'s email, letter or notice'], ['Event', 'Other dated records', '']];
+    var mir = s.miResult && s.miResult.Input;
+    var ldVals = {
+      ldOn: !!s.ldOn && s.screen === 'cases', ldCrumb: ldMx ? 'MATTER · ' + String(ldMx.name || '').toUpperCase() : 'MATTER', ldBackWord: s.ldBack === 'case' ? 'case' : 'matter',
+      ldClose: function () { self.setState({ ldOn: false, ldLead: null, ldSel: '' }); }, ldRefresh: function () { self.ldLoad(); }, ldErr: s.ldErr || '',
+      ldNotBuilt: !!ldD && !ldD.Built, ldItems: ldItems, ldNone: !!ldD && !ldItems.length, ldNoneText: s.ldBusy ? 'Finding leads…' : (ldD && !ldD.Built ? 'Build the timeline first.' : 'No value is shared by two or more sources yet.'),
+      ldCountText: s.ldBusy && !ldD ? 'FINDING LEADS…' : ldItems.length + ' LEAD' + (ldItems.length === 1 ? '' : 'S') + ' · BY STRENGTH OF LINK',
+      ldHasLead: !!ldL, ldNoLead: !ldL, ldHead: ldL ? (ldL.TypeName + ' ' + ldL.Value + ' · ' + String(ldL.First || '').slice(0, 16) + ' – ' + String(ldL.Last || '').slice(0, 16) + ' · matter time zone' + (ldL.Records > ldL.Shown ? ' · first ' + ldL.Shown + ' of ' + ldL.Records + ' records' : '')).toUpperCase() : '',
+      ldRecs: ldRecs, ldLimits: ldL ? [].concat(ldL.Limits || []).join(' ') : '',
+      ldOpenBtn: function () { self.ldOpen(cmM, cmK ? 'case' : 'matter'); }, ldFindingAsk: function () { self.lfAsk(); }, ldMarkAsk: function () { self.setState({ mkOn: true, mkRec: '', mkBy: '', mkSearch: '', mkFoundList: [], mkNote: '', mkErr: '' }); },
+      ldTimeline: function () { self.ldTimeline(); },
+      cmShowDetail: !cmEmpty && !cmNewKind && !(s.ldOn && s.screen === 'cases'),
+      mkOn: !!s.mkOn, mkRec: s.mkRec || '', mkSetRec: function (e) { self.setState({ mkRec: e.target.value, mkErr: '' }); },
+      mkRecOpts: ldL ? [].concat(ldL.List || []).map(function (r) { return { id: r.Id, t: String(r.When || '').slice(0, 16) + ' · ' + (r.Kind || '') + ' · ' + String(r.Action || '').slice(0, 70) }; }) : [],
+      mkSearch: s.mkSearch || '', mkSetSearch: function (e) { self.mkFind(e.target.value); },
+      mkFound: [].concat(s.mkFoundList || []).map(function (r) { var on = s.mkBy === r.Id; return { t: String(r.When || '').slice(0, 16) + ' · ' + r.Code + ' · ' + (r.Kind || '') + ' · ' + String(r.Action || '').slice(0, 60) + (r.Detail ? ' – ' + String(r.Detail).slice(0, 60) : ''), go: function () { self.setState({ mkBy: r.Id, mkErr: '' }); },
+        style: 'display: block; width: 100%; text-align: left; border: 0; border-top: 1px solid #f0f0f3; padding: 8px 12px; font: inherit; font-size: 13px; cursor: pointer; background: ' + (on ? '#e8f1fc; box-shadow: inset 3px 0 0 #0a6cdb' : '#ffffff') + ';' }; }),
+      mkNone: ![].concat(s.mkFoundList || []).length, mkNote: s.mkNote || '', mkSetNote: function (e) { self.setState({ mkNote: e.target.value }); }, mkErr: s.mkErr || '',
+      mkOff: !mkOk, mkStyle: mkOk ? '%P%' : '%P% opacity: 0.4;', mkGo: function () { if (mkOk) { self.mkRun(); } }, mkCancel: function () { self.setState({ mkOn: false }); },
+      lfOn: !!s.lfOn, lfCase: s.lfCase || '', lfSetCase: function (e) { self.setState({ lfCase: e.target.value, lfErr: '' }); }, lfCases: ldMx ? ldMx.cases.filter(function (k) { return !k.sealed; }).map(function (k) { return { id: k.caseId, name: k.name }; }) : [],
+      lfText: s.lfText || '', lfSetText: function (e) { self.setState({ lfText: e.target.value }); }, lfErr: s.lfErr || '', lfOff: !lfOk, lfStyle: lfOk ? '%P%' : '%P% opacity: 0.4;',
+      lfGo: function () { if (lfOk) { self.lfRun(); } }, lfCancel: function () { self.setState({ lfOn: false }); },
+      miOn: !!s.miOn, miCrumb: s.miMatter ? 'MATTER · ' + String(s.miMatter.name || '').toUpperCase() : '',
+      miKinds: MI_KINDS.map(function (k) { var on = s.miKind === k[0]; return { on: on ? 'true' : 'false', name: k[1], help: k[2] || 'any other file with dates', go: function () { if (!s.miResult) { self.setState({ miKind: k[0], miErr: '' }); } },
+        style: 'display: flex; gap: 10px; align-items: flex-start; width: 100%; text-align: left; border: 0; border-top: 1px solid #f0f0f3; padding: 10px 12px; font: inherit; font-size: 13px; line-height: 18px; cursor: pointer; background: ' + (on ? '#e8f1fc' : '#ffffff') + ';',
+        dot: 'flex: none; width: 16px; height: 16px; margin-top: 1px; border-radius: 50%; box-sizing: border-box; border: ' + (on ? '5px solid #0a6cdb' : '1.5px solid #8e8e93') + ';' }; }),
+      miFile: s.miFile || 'No file chosen', miPick: function () { self.miPick(); }, miBy: s.miBy || '', miSetBy: function (e) { self.setState({ miBy: e.target.value }); }, miWhen: s.miWhen || '', miSetWhen: function (e) { self.setState({ miWhen: e.target.value }); },
+      miZoneOn: s.miKind !== 'EmailOriginal' && s.miKind !== 'DocVersion' && s.miKind !== 'Known', miZone: s.miZone || 'Case', miSetZone: function (e) { self.setState({ miZone: e.target.value }); },
+      miFoundOn: !!mir, miFoundHead: mir ? 'Added ' + mir.Code + '.' : '', miFound: mir ? (mir.Found || 'Copied and fingerprinted; read it in Case timeline (its columns and time zone).') : '',
+      miNotes: mir ? [].concat(mir.Notes || []).map(function (t) { return { t: t }; }) : [], miErr: s.miErr || '',
+      miAddOn: !mir, miAddOff: !miOk, miAddStyle: miOk ? '%P%' : '%P% opacity: 0.4;', miAddLabel: s.miBusy ? 'Copying and reading…' : 'Add to the matter', miAdd: function () { if (miOk) { self.miRun(); } },
+      miCancelLabel: mir ? 'Done' : 'Cancel', miCancel: function () { if (!s.miBusy) { self.setState({ miOn: false, miResult: null }); } }
+    };
     var lkVals = {
       lkOn: !!lkP && lkP.Kind !== 'unlock', lkIsOther: lkOther, lkComputer: lkP ? lkP.Computer : '',
       lkTitle: lkOther ? 'This case is open on another computer' : 'Open in another traceCORE window',
@@ -5550,7 +5696,7 @@ class Component extends DCLogic {
       imPrevHasLevels: !!(imCur && imCur.levels.length), imPrevLevels: imCur ? imCur.levels.map(function (l) { return { label: imFmtN(l[1]) + ' ' + l[0], chip: imLvChip(l[0]) }; }) : [],
       imPrevRows: imCur ? imCur.prev.map(function (r) { return { when: r[0], kind: r[1] + (r[2] ? ' · ' + r[2] : ''), what: r[3], kindStyle: r[2] ? imLvChip(r[2]) : 'font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; color: #0858b3; background: #e8f1fc;' }; }) : [],
       imPrevMap: imCur ? imCur.map.map(function (m) { return { col: m[0], to: m[1] }; }) : [],
-      cmImport: function () { self.imOpen(cmM, cmK); },
+      cmImport: function () { if (cmK) { self.imOpen(cmM, cmK); } else if (cmM) { self.cmImport(cmM); } },
       imHasCloud: !!IMX.cloud, imTenHead: IMX.tenants && IMX.tenants.length ? 'Tenant for cloud exports: ' + IMX.tenants.join(', ') : 'Which organisation is this case for?',
       imTenText: IMX.tenants && IMX.tenants.length ? '(' + IMX.tenantsFrom + '). Rows for any other organisation are left out and counted, never mixed into this case.' : 'Cloud exports are read only for the case\'s own tenant. Type its domain (for example northwind.example).',
       imTenEditing: !!IMX.cloud && (!!s.imTenEdit || !(IMX.tenants && IMX.tenants.length)), imTenShowChange: !!IMX.cloud && !s.imTenEdit && !!(IMX.tenants && IMX.tenants.length),
@@ -6165,7 +6311,7 @@ class Component extends DCLogic {
     var ws = s.screen === 'library' || s.screen === 'email' || s.screen === 'upd' || s.screen === 'cases' || s.screen === 'findings' || s.screen === 'remote' || s.screen === 'persist' || s.screen === 'timeline' || s.screen === 'coverage' || s.screen === 'compromise' || s.screen === 'import' || s.screen === 'm365' || (s.screen === 'settings' && (s.setTab === 'online' || s.setTab === 'itp')) || s.screen === 'itwiz';
     var shellVals = { mainWs: ws ? 'yes' : 'no', mainStyle: 'flex: 1; min-width: 0; min-height: 0; box-sizing: border-box; display: flex; flex-direction: column; ' + (ws ? 'overflow: hidden; padding: 0; gap: 0;' : 'overflow-y: auto; padding: 28px 32px; gap: 24px;'),
       setRootStyle: (s.setTab === 'online' || s.setTab === 'itp') ? 'flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 16px; padding: 24px 28px; box-sizing: border-box;' : 'display: flex; flex-direction: column; gap: 20px;' };
-    return Object.assign(exVals, clVals, xpVals, alVals, eVals, fVals, olVals, shellVals, uVals, drvVals, lkVals, cmVals, crVals, ivVals, fdVals, itVals, raVals, peVals, tlVals, cvVals, cxVals, imVals, m3Vals, {
+    return Object.assign(exVals, clVals, xpVals, alVals, eVals, fVals, olVals, shellVals, uVals, drvVals, lkVals, cmVals, crVals, ivVals, ldVals, fdVals, itVals, raVals, peVals, tlVals, cvVals, cxVals, imVals, m3Vals, {
       internal: internal, windowTitle: titles[s.screen] + (internal ? ' - Internal edition' : ''),
       toast: s.toast, closeToast: function () { self.setState({ toast: '' }); },
       navMain: navMain, navMore: navMore,

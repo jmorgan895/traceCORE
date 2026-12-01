@@ -110,12 +110,32 @@ function Invoke-UiCaseImport {
     $file=[string]$A.Path;if(-not $file){throw 'Choose a file.'}
     $type=[string](Get-TcCaseProp $A 'Type' 'Event')
     $existing=@(Get-TcSources $m.Path)
-    $prefix=@{SignIn='B';Call='C';Document='D';Statement='S';Known='K';Event='E'}[$type];if(-not $prefix){$prefix='E'}
+    $prefix=@{SignIn='B';Call='C';Document='D';Statement='S';Known='K';Event='E';Payment='P';EmailOriginal='M';DocVersion='V'}[$type];if(-not $prefix){$prefix='E'}
     $n=1;while(@($existing | Where-Object {[string]$_.Code -eq ($prefix+('{0:00}' -f $n))}).Count){$n++}
     $code=[string](Get-TcCaseProp $A 'Code' '');if(-not $code){$code=$prefix+('{0:00}' -f $n)}
     $desc=[string](Get-TcCaseProp $A 'Description' '');if(-not $desc){$desc=[IO.Path]::GetFileName($file)}
-    [void](Add-RcSource -Case $m -File $file -Code $code -Type $type -Description $desc -ProvidedBy (Get-TcWho))
+    $by=([string](Get-TcCaseProp $A 'ProvidedBy' '')).Trim();$on=([string](Get-TcCaseProp $A 'ProvidedOn' '')).Trim()
+    $zone=[string](Get-TcCaseProp $A 'Zone' 'Case')
+    $src=Add-RcSource -Case $m -File $file -Code $code -Type $type -Description $desc -Zone $zone -ProvidedBy $(if($by){$by}else{Get-TcWho}) -ProvidedOn $on
+    $script:TcLastInput=[pscustomobject]@{Code=$code;Type=$type;Records=0;Found='';Notes=@()}
+    # 7.5 H3b: email originals, document versions and payment CSVs are read at once (Python, a few seconds)
+    if((Get-Command Test-TcInReadable -ErrorAction SilentlyContinue) -and (Test-TcInReadable $type $file)){
+        $recs=@(Import-RcSource $m $code);$fx=Get-TcInFacts $m.Path $code
+        $script:TcLastInput=[pscustomobject]@{Code=$code;Type=$type;Records=$recs.Count;Found=(Format-TcInFound $type $fx $recs.Count);Notes=@($(if($null -ne $fx){@($fx.Notes)}else{@()}))}
+    }elseif([IO.Path]::GetExtension($file).ToLowerInvariant() -in @('.csv','.tsv','.txt','.xlsx') -and $type -ne 'Known'){
+        # sign-in logs, phone records, statements as spreadsheets are read at once too (pictures and PDFs wait for Case timeline, where OCR is checked)
+        try{$recs=@(Import-RcSource $m $code);$nc=@($recs | Where-Object {[string]$_.Checked -ne 'yes'}).Count
+            $script:TcLastInput=[pscustomobject]@{Code=$code;Type=$type;Records=$recs.Count;Found=([string]$recs.Count+' records read'+$(if($nc){', '+$nc+' to check in Case timeline'}else{''}));Notes=@()}}
+        catch{$script:TcLastInput=[pscustomobject]@{Code=$code;Type=$type;Records=0;Found='';Notes=@('Copied and fingerprinted, but not read yet: '+$_.Exception.Message+' Set its columns in Case timeline.')}}
+    }
     return (Get-UiCasesTree)
+}
+function Invoke-UiMatterInput {
+    # Import... > a matter input, with what was found in it (the new kinds are read straight away)
+    param($A)
+    [void](Invoke-UiCaseImport $A)
+    $r=$script:TcLastInput
+    return [pscustomobject]@{Json=(ConvertTo-Json -InputObject ([pscustomobject]@{Input=$r;Tree=(Get-UiCasesTree)}) -Depth 12)}
 }
 
 # ---------------------------------------------------------------- cases inside a matter

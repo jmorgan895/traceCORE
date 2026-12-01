@@ -5,6 +5,22 @@
 Nothing after 7.3.0 has been released. The 7.4 work below was never published as a release; it ships in the first
 release, which will be 7.5.0. The edition files now say 7.5.0; the release candidate is still the gate for publishing it.
 
+### 7.5 Phase H3b-2: Linked leads and Add a matter input (screens), the synthetic wire-fraud case
+
+- **Add a matter input** (a matter's "Add a matter input…"): choose what it is (sign-in log, payments and
+  transactions, email originals, document versions, phone records, statement, known values, dated letter, other),
+  the file, who provided it and when, and the time zone where it matters. Email originals, document versions,
+  payments and spreadsheet logs are read at once and the dialog says what was found (Message-ID and sender checks,
+  author and last saved by, references), with any notes (a forward, a PDF saved twice, QuickBooks time zone).
+- **Linked leads** (on a matter and on each case): the leads strongest first; a lead's records in time order with
+  their precision, source and any contradiction; its limits; **Make a finding from this lead…** (choose the case),
+  **Mark a record as contradicting…** (find the record in the matter, add a note), **Open in timeline**.
+- **The synthetic cross-platform wire-fraud case** (test): a Windows laptop, a Mac and a Linux server (packages
+  from the collector), the Microsoft 365 tenant (mock service) and the matter inputs. It checks one chronology in
+  UTC across them, the leads (the attacker's IP from the tenant to the bank's log, the wire reference, the invoice
+  attached to the email), a statement kept as a contradiction and carried into a finding, and the gaps the plan
+  reports.
+
 ### 7.5 Phase H3b-1: fraud inputs and linked leads (engine)
 
 - **Three new matter inputs** (copied into the matter and hashed first, like a sign-in log):

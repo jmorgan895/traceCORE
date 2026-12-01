@@ -954,7 +954,7 @@ class Component extends DCLogic {
   cmToggleUse(m, k, code) { var u = this.cmUsesOf(k).slice(); var at = u.indexOf(code); if (at >= 0) { u.splice(at, 1); } else { u.push(code); } var o = copy(this.state.cmUses); o[k.id] = u; this.setState({ cmUses: o }); }
   cmOpenCase(m, k) { this.setState({ cmOpen: k.id, toast: 'Case open: ' + k.name + '. New runs and email checks go into this case only.' }); }
   cmCloseCase() { this.setState({ cmOpen: '', toast: 'Case closed. New runs and email checks are not linked to any case until you open one.' }); }
-  cmImport(m) { this.say(OTHER_NOTE + 'a file picker. The file is copied into the matter with its fingerprint, original name, who imported it and when.'); }
+  cmImport(m) { this.setState({ miOn: true, miMatter: m, miKind: 'Payment', miFile: '', miBy: '', miWhen: '', miZone: 'Case', miErr: '', miResult: null }); }
   cmMatterTimeline(m) { this.go('case', { caseTab: 'review' }); }
   cmCreate(kind) { this.setState({ cmNew: '', toast: (kind === 'client' ? 'Client' : kind === 'matter' ? 'Matter' : 'Case') + ' created (prototype).' }); }
   cmEditAuth(m, k) {
@@ -968,6 +968,16 @@ class Component extends DCLogic {
   pfOpenFor(m, k, p) { var inv = k && k.raw && k.raw.Investigation; this.setState({ pfOpen: { m: m ? m.id : '', k: k ? k.caseId : '', name: k ? k.name : 'this case', had: !!inv }, pfReason: '', pfErr: '', ivProfile: inv ? inv.Profile : (p && p.Suggested) || '', ivQs: inv ? [].concat(inv.Questions) : [], ivTarget: inv ? inv.Target : (p && p.DefaultTarget) || 'windows', ivFrom: inv ? inv.From : '', ivTo: inv ? inv.To : '', ivBrowser: !!(inv && inv.Sensitive && inv.Sensitive.Browser), ivMsgs: !!(inv && inv.Sensitive && inv.Sensitive.Messages) }); }
   pfSave() { this.setState({ pfOpen: null }); this.say('Profile saved (prototype).'); }
   cpCollect(p) { this.say('Prototype: Collect from this computer would open with the case\'s profile.'); }
+  ldOpen(m, back) { this.setState({ ldOn: true, ldBack: back, ldMatter: m ? m.id : '', ldData: { Built: true, Leads: [] }, ldLead: null, ldSel: '' }); }
+  ldLoad() {}
+  ldPick(id) { this.setState({ ldSel: id }); }
+  ldTimeline() { this.say('Prototype: the timeline would open filtered to these records.'); }
+  lfAsk() { this.setState({ lfOn: true, lfCase: '', lfText: '', lfErr: '' }); }
+  lfRun() { this.setState({ lfOn: false }); this.say('Prototype: the finding would be made.'); }
+  mkFind(q) { this.setState({ mkSearch: q }); }
+  mkRun() { this.setState({ mkOn: false }); }
+  miPick() { this.setState({ miFile: 'wire-confirmation-1103.pdf' }); }
+  miRun() { this.setState({ miResult: { Input: { Code: 'P01', Found: 'Prototype: found 2 payments with references.', Notes: [] } } }); }
   crUnlock(mode) { this.setState({ lkPrompt: null, ulPass: '' }); this.say('Prototype: the case would be decrypted and opened' + (mode === 'readonly' ? ' read-only.' : '.')); }
   crExpand(rel) { this.say('Prototype: ' + rel + ' would be decrypted now.'); }
   ecAsk(m, k) { this.setState({ ecPlan: { Name: k ? k.name : 'this case', Files: 1046, Bytes: 9.8e9, Largest: 8e9, NeedBytes: 16.1e9, FreeBytes: 142e9, Enough: true }, ecErr: '' }); }
@@ -1698,6 +1708,54 @@ class Component extends DCLogic {
       }) : [],
       cpFoot: cpP && cpP.Set ? 'Target: ' + cpP.TargetName + '. IN CASE / IN MATTER = records already here · CAN COLLECT HERE = on this computer · NEEDS ADMIN · OTHER COMPUTER = collect it on that computer · M365 CASE = in a Microsoft 365 case · NOT ADDED = an input to add · OPT-IN = sensitive, not allowed for this case. "In case" means the source was collected, not that it covers the whole period (see Coverage). Click a source for what it shows and its limits. Definitions ' + cpP.Definitions + (cpP.Pinned ? ' (case pinned to ' + cpP.Pinned + ')' : '') + '.' : ''
     };
+    // 7.5 H3b-2: Linked leads, Add a matter input, marks and findings from a lead
+    var ldD = s.ldData || null, ldL = s.ldLead || null, ldMx = null, ldTypeShort = { ip: 'IP', account: 'Account', msgid: 'Message-ID', ref: 'Payment ref', sha: 'File' };
+    CMX.forEach(function (c) { c.matters.forEach(function (m) { if (m.id === s.ldMatter) { ldMx = m; } }); });
+    function ldSpan(n) { n = Number(n); if (!(n >= 0)) { return ''; } return n < 1 ? 'within a minute' : n < 120 ? Math.round(n) + ' min' : n < 2880 ? Math.round(n / 60) + ' h' : Math.round(n / 1440) + ' days'; }
+    function ldPrec(p) { return p === 'date only' ? 'day only' : p === 'about' ? 'about' : p === 'minute' ? '±1 min' : p === 'hour' ? '±1 h' : '±0 s'; }
+    var ldItems = [].concat((ldD && ldD.Leads) || []).map(function (l) { var on = s.ldSel === l.Id;
+      return { title: (ldTypeShort[l.Type] || l.TypeName) + ' ' + (l.Type === 'sha' ? String(l.Value).slice(0, 12) + '…' : l.Value), sub: [].concat(l.SourceList || []).map(function (x) { return x.Code; }).join(' · ') + ' · ' + l.Sources + ' sources' + (ldSpan(l.SpanMinutes) ? ', ' + ldSpan(l.SpanMinutes) : ''),
+        go: function () { self.ldPick(l.Id); }, style: 'display: block; width: 100%; text-align: left; border: 0; border-top: 1px solid #f0f0f3; background: ' + (on ? '#e8f1fc; box-shadow: inset 3px 0 0 #0a6cdb' : '#ffffff') + '; padding: 10px 16px; font: inherit; color: inherit; cursor: pointer;' }; });
+    var ldRecs = ldL ? [].concat(ldL.List || []).map(function (r) { var cb = [].concat(r.ContradictedBy || []), ct = [].concat(r.Contradicts || []), stmt = r.Side === 'Statement';
+      return { when: String(r.When || '').slice(5, 19).replace('-', '-'), prec: ldPrec(r.Precision), kind: r.Kind || r.Label, what: [r.Action, r.Account, r.Address].filter(function (x) { return x; }).join(' · ') + (r.Detail ? ' – ' + String(r.Detail).slice(0, 220) : ''), src: r.Source,
+        conOn: cb.length > 0 || ct.length > 0, con: cb.length ? 'CONTRADICTED BY ' + cb.map(function (x) { return String(x.When || '').slice(5, 16) + (x.Note ? ' (' + x.Note + ')' : ''); }).join('; ') : (ct.length ? 'CONTRADICTS a record in this lead' : ''),
+        style: 'display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 12px; padding: 9px 16px; border-top: 1px solid #f0f0f3; font-size: 13px; align-items: start; background: ' + (cb.length || ct.length ? '#fdf3e8' : (stmt ? '#eef5ff' : '#ffffff')) + ';' }; }) : [];
+    var mkOk = !!s.mkRec && !!s.mkBy && !s.mkBusy, lfOk = !!s.lfCase && !s.lfBusy, miOk = !!s.miFile && !!s.miKind && !s.miBusy && !s.miResult;
+    var MI_KINDS = [['SignIn', 'Sign-in log', 'bank, vendor or Microsoft 365 export'], ['Payment', 'Payments and transactions', 'bank confirmations, statements, wire/ACH recall requests, QuickBooks audit log export. Keeps each reference (wire, trace, check number) so leads can link them.'],
+      ['EmailOriginal', 'Email originals (.eml, .msg)', 'headers, Message-ID, the servers it passed, attachments\' names, sizes and SHA-256. Attachments are never opened.'], ['DocVersion', 'Document versions', 'Word, Excel and PDF files: author, last saved by, created and modified, revision, the program that made it, SHA-256.'],
+      ['Call', 'Phone records', 'carrier call and text logs'], ['Statement', 'Statement', 'what a person wrote or said (checked against the records, never treated as one)'], ['Known', 'Known values', 'IPs, phone numbers, accounts you already know'], ['Document', 'Dated letter or notice', 'facts from an organization\'s email, letter or notice'], ['Event', 'Other dated records', '']];
+    var mir = s.miResult && s.miResult.Input;
+    var ldVals = {
+      ldOn: !!s.ldOn && s.screen === 'cases', ldCrumb: ldMx ? 'MATTER · ' + String(ldMx.name || '').toUpperCase() : 'MATTER', ldBackWord: s.ldBack === 'case' ? 'case' : 'matter',
+      ldClose: function () { self.setState({ ldOn: false, ldLead: null, ldSel: '' }); }, ldRefresh: function () { self.ldLoad(); }, ldErr: s.ldErr || '',
+      ldNotBuilt: !!ldD && !ldD.Built, ldItems: ldItems, ldNone: !!ldD && !ldItems.length, ldNoneText: s.ldBusy ? 'Finding leads…' : (ldD && !ldD.Built ? 'Build the timeline first.' : 'No value is shared by two or more sources yet.'),
+      ldCountText: s.ldBusy && !ldD ? 'FINDING LEADS…' : ldItems.length + ' LEAD' + (ldItems.length === 1 ? '' : 'S') + ' · BY STRENGTH OF LINK',
+      ldHasLead: !!ldL, ldNoLead: !ldL, ldHead: ldL ? (ldL.TypeName + ' ' + ldL.Value + ' · ' + String(ldL.First || '').slice(0, 16) + ' – ' + String(ldL.Last || '').slice(0, 16) + ' · matter time zone' + (ldL.Records > ldL.Shown ? ' · first ' + ldL.Shown + ' of ' + ldL.Records + ' records' : '')).toUpperCase() : '',
+      ldRecs: ldRecs, ldLimits: ldL ? [].concat(ldL.Limits || []).join(' ') : '',
+      ldOpenBtn: function () { self.ldOpen(cmM, cmK ? 'case' : 'matter'); }, ldFindingAsk: function () { self.lfAsk(); }, ldMarkAsk: function () { self.setState({ mkOn: true, mkRec: '', mkBy: '', mkSearch: '', mkFoundList: [], mkNote: '', mkErr: '' }); },
+      ldTimeline: function () { self.ldTimeline(); },
+      cmShowDetail: !cmEmpty && !cmNewKind && !(s.ldOn && s.screen === 'cases'),
+      mkOn: !!s.mkOn, mkRec: s.mkRec || '', mkSetRec: function (e) { self.setState({ mkRec: e.target.value, mkErr: '' }); },
+      mkRecOpts: ldL ? [].concat(ldL.List || []).map(function (r) { return { id: r.Id, t: String(r.When || '').slice(0, 16) + ' · ' + (r.Kind || '') + ' · ' + String(r.Action || '').slice(0, 70) }; }) : [],
+      mkSearch: s.mkSearch || '', mkSetSearch: function (e) { self.mkFind(e.target.value); },
+      mkFound: [].concat(s.mkFoundList || []).map(function (r) { var on = s.mkBy === r.Id; return { t: String(r.When || '').slice(0, 16) + ' · ' + r.Code + ' · ' + (r.Kind || '') + ' · ' + String(r.Action || '').slice(0, 60) + (r.Detail ? ' – ' + String(r.Detail).slice(0, 60) : ''), go: function () { self.setState({ mkBy: r.Id, mkErr: '' }); },
+        style: 'display: block; width: 100%; text-align: left; border: 0; border-top: 1px solid #f0f0f3; padding: 8px 12px; font: inherit; font-size: 13px; cursor: pointer; background: ' + (on ? '#e8f1fc; box-shadow: inset 3px 0 0 #0a6cdb' : '#ffffff') + ';' }; }),
+      mkNone: ![].concat(s.mkFoundList || []).length, mkNote: s.mkNote || '', mkSetNote: function (e) { self.setState({ mkNote: e.target.value }); }, mkErr: s.mkErr || '',
+      mkOff: !mkOk, mkStyle: mkOk ? 'min-height: 44px; padding: 0 22px; border-radius: 999px; border: 0; background: #0a6cdb; color: #ffffff; font-weight: 600;' : 'min-height: 44px; padding: 0 22px; border-radius: 999px; border: 0; background: #0a6cdb; color: #ffffff; font-weight: 600; opacity: 0.4;', mkGo: function () { if (mkOk) { self.mkRun(); } }, mkCancel: function () { self.setState({ mkOn: false }); },
+      lfOn: !!s.lfOn, lfCase: s.lfCase || '', lfSetCase: function (e) { self.setState({ lfCase: e.target.value, lfErr: '' }); }, lfCases: ldMx ? ldMx.cases.filter(function (k) { return !k.sealed; }).map(function (k) { return { id: k.caseId, name: k.name }; }) : [],
+      lfText: s.lfText || '', lfSetText: function (e) { self.setState({ lfText: e.target.value }); }, lfErr: s.lfErr || '', lfOff: !lfOk, lfStyle: lfOk ? 'min-height: 44px; padding: 0 22px; border-radius: 999px; border: 0; background: #0a6cdb; color: #ffffff; font-weight: 600;' : 'min-height: 44px; padding: 0 22px; border-radius: 999px; border: 0; background: #0a6cdb; color: #ffffff; font-weight: 600; opacity: 0.4;',
+      lfGo: function () { if (lfOk) { self.lfRun(); } }, lfCancel: function () { self.setState({ lfOn: false }); },
+      miOn: !!s.miOn, miCrumb: s.miMatter ? 'MATTER · ' + String(s.miMatter.name || '').toUpperCase() : '',
+      miKinds: MI_KINDS.map(function (k) { var on = s.miKind === k[0]; return { on: on ? 'true' : 'false', name: k[1], help: k[2] || 'any other file with dates', go: function () { if (!s.miResult) { self.setState({ miKind: k[0], miErr: '' }); } },
+        style: 'display: flex; gap: 10px; align-items: flex-start; width: 100%; text-align: left; border: 0; border-top: 1px solid #f0f0f3; padding: 10px 12px; font: inherit; font-size: 13px; line-height: 18px; cursor: pointer; background: ' + (on ? '#e8f1fc' : '#ffffff') + ';',
+        dot: 'flex: none; width: 16px; height: 16px; margin-top: 1px; border-radius: 50%; box-sizing: border-box; border: ' + (on ? '5px solid #0a6cdb' : '1.5px solid #8e8e93') + ';' }; }),
+      miFile: s.miFile || 'No file chosen', miPick: function () { self.miPick(); }, miBy: s.miBy || '', miSetBy: function (e) { self.setState({ miBy: e.target.value }); }, miWhen: s.miWhen || '', miSetWhen: function (e) { self.setState({ miWhen: e.target.value }); },
+      miZoneOn: s.miKind !== 'EmailOriginal' && s.miKind !== 'DocVersion' && s.miKind !== 'Known', miZone: s.miZone || 'Case', miSetZone: function (e) { self.setState({ miZone: e.target.value }); },
+      miFoundOn: !!mir, miFoundHead: mir ? 'Added ' + mir.Code + '.' : '', miFound: mir ? (mir.Found || 'Copied and fingerprinted; read it in Case timeline (its columns and time zone).') : '',
+      miNotes: mir ? [].concat(mir.Notes || []).map(function (t) { return { t: t }; }) : [], miErr: s.miErr || '',
+      miAddOn: !mir, miAddOff: !miOk, miAddStyle: miOk ? 'min-height: 44px; padding: 0 22px; border-radius: 999px; border: 0; background: #0a6cdb; color: #ffffff; font-weight: 600;' : 'min-height: 44px; padding: 0 22px; border-radius: 999px; border: 0; background: #0a6cdb; color: #ffffff; font-weight: 600; opacity: 0.4;', miAddLabel: s.miBusy ? 'Copying and reading…' : 'Add to the matter', miAdd: function () { if (miOk) { self.miRun(); } },
+      miCancelLabel: mir ? 'Done' : 'Cancel', miCancel: function () { if (!s.miBusy) { self.setState({ miOn: false, miResult: null }); } }
+    };
     var lkVals = {
       lkOn: !!lkP && lkP.Kind !== 'unlock', lkIsOther: lkOther, lkComputer: lkP ? lkP.Computer : '',
       lkTitle: lkOther ? 'This case is open on another computer' : 'Open in another traceCORE window',
@@ -1938,7 +1996,7 @@ class Component extends DCLogic {
       imPrevHasLevels: !!(imCur && imCur.levels.length), imPrevLevels: imCur ? imCur.levels.map(function (l) { return { label: imFmtN(l[1]) + ' ' + l[0], chip: imLvChip(l[0]) }; }) : [],
       imPrevRows: imCur ? imCur.prev.map(function (r) { return { when: r[0], kind: r[1] + (r[2] ? ' · ' + r[2] : ''), what: r[3], kindStyle: r[2] ? imLvChip(r[2]) : 'font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; color: #0858b3; background: #e8f1fc;' }; }) : [],
       imPrevMap: imCur ? imCur.map.map(function (m) { return { col: m[0], to: m[1] }; }) : [],
-      cmImport: function () { self.imOpen(cmM, cmK); },
+      cmImport: function () { if (cmK) { self.imOpen(cmM, cmK); } else if (cmM) { self.cmImport(cmM); } },
       imHasCloud: !!IMX.cloud, imTenHead: IMX.tenants && IMX.tenants.length ? 'Tenant for cloud exports: ' + IMX.tenants.join(', ') : 'Which organisation is this case for?',
       imTenText: IMX.tenants && IMX.tenants.length ? '(' + IMX.tenantsFrom + '). Rows for any other organisation are left out and counted, never mixed into this case.' : 'Cloud exports are read only for the case\'s own tenant. Type its domain (for example northwind.example).',
       imTenEditing: !!IMX.cloud && (!!s.imTenEdit || !(IMX.tenants && IMX.tenants.length)), imTenShowChange: !!IMX.cloud && !s.imTenEdit && !!(IMX.tenants && IMX.tenants.length),
@@ -2553,7 +2611,7 @@ class Component extends DCLogic {
     var ws = s.screen === 'library' || s.screen === 'email' || s.screen === 'upd' || s.screen === 'cases' || s.screen === 'findings' || s.screen === 'remote' || s.screen === 'persist' || s.screen === 'timeline' || s.screen === 'coverage' || s.screen === 'compromise' || s.screen === 'import' || s.screen === 'm365' || (s.screen === 'settings' && (s.setTab === 'online' || s.setTab === 'itp')) || s.screen === 'itwiz';
     var shellVals = { mainWs: ws ? 'yes' : 'no', mainStyle: 'flex: 1; min-width: 0; min-height: 0; box-sizing: border-box; display: flex; flex-direction: column; ' + (ws ? 'overflow: hidden; padding: 0; gap: 0;' : 'overflow-y: auto; padding: 28px 32px; gap: 24px;'),
       setRootStyle: (s.setTab === 'online' || s.setTab === 'itp') ? 'flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 16px; padding: 24px 28px; box-sizing: border-box;' : 'display: flex; flex-direction: column; gap: 20px;' };
-    return Object.assign(exVals, clVals, xpVals, alVals, eVals, fVals, olVals, shellVals, uVals, drvVals, lkVals, cmVals, crVals, ivVals, fdVals, itVals, raVals, peVals, tlVals, cvVals, cxVals, imVals, m3Vals, {
+    return Object.assign(exVals, clVals, xpVals, alVals, eVals, fVals, olVals, shellVals, uVals, drvVals, lkVals, cmVals, crVals, ivVals, ldVals, fdVals, itVals, raVals, peVals, tlVals, cvVals, cxVals, imVals, m3Vals, {
       internal: internal, windowTitle: titles[s.screen] + (internal ? ' - Internal edition' : ''),
       toast: s.toast, closeToast: function () { self.setState({ toast: '' }); },
       navMain: navMain, navMore: navMore,

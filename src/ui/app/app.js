@@ -880,13 +880,52 @@
     crRecoverRun() { var self = this, id = String(this.state.rcCase || ''), at = id.indexOf('/'), key = String(this.state.rcKey || '').trim();
       call('pickFolder', {}).then(function (d) { if (!d) { return; } self.setState({ rcBusy: true, rcErr: '' });
         call('cryptRecover', { Matter: id.slice(0, at), Case: id.slice(at + 1), Key: key, Folder: d }).then(function (r) { self.setState({ rcBusy: false, rcKey: '' }); self.say(r.Files + ' files decrypted to ' + r.Folder + '.'); }, function (e) { self.setState({ rcBusy: false, rcErr: e.message }); }); }, function (e) { self.say(e.message); }); }
-    cmImport(m) {
-      var self = this;
-      call('pickFile', { Filter: 'Records (*.csv;*.xlsx;*.pdf;*.png;*.jpg;*.txt)|*.csv;*.xlsx;*.pdf;*.png;*.jpg;*.txt|All files (*.*)|*.*', Start: 'last' }).then(function (p) {
-        if (!p) { return; }
-        var low = p.toLowerCase(); var type = /statement/.test(low) ? 'Statement' : (/call|phone|att|verizon|tmobile/.test(low) ? 'Call' : (/session|sign|login/.test(low) ? 'SignIn' : 'Event'));
-        self.cmCall('caseImport', { Matter: m.id, Path: p, Type: type }, 'Imported into ' + m.name + ' with its fingerprint (' + type + '). Set its type and columns in Case timeline.');
-      }).catch(function (e) { self.say(e.message); });
+    // ----- 7.5 H3b-2: Add a matter input, Linked leads
+    cmImport(m) { this.setState({ miOn: true, miMatter: m, miKind: 'Payment', miFile: '', miBy: '', miWhen: '', miZone: 'Case', miErr: '', miResult: null, miBusy: false }); }
+    miPick() {
+      var self = this, k = this.state.miKind, f = { EmailOriginal: 'Email originals (*.eml;*.msg)|*.eml;*.msg', DocVersion: 'Documents (*.docx;*.xlsx;*.pptx;*.doc;*.xls;*.ppt;*.pdf)|*.docx;*.xlsx;*.pptx;*.docm;*.xlsm;*.doc;*.xls;*.ppt;*.pdf', Payment: 'Payments (*.csv;*.pdf;*.xlsx;*.png;*.jpg)|*.csv;*.pdf;*.xlsx;*.png;*.jpg' }[k] || 'Records (*.csv;*.xlsx;*.pdf;*.png;*.jpg;*.txt)|*.csv;*.xlsx;*.pdf;*.png;*.jpg;*.txt';
+      call('pickFile', { Filter: f + '|All files (*.*)|*.*', Start: 'last' }).then(function (p) { if (p) { self.setState({ miFile: p, miErr: '' }); } }).catch(function (e) { self.setState({ miErr: e.message }); });
+    }
+    miRun() {
+      var self = this, s = this.state, m = s.miMatter; this.setState({ miBusy: true, miErr: '' });
+      call('matterInput', { Matter: m.id, Path: s.miFile, Type: s.miKind, ProvidedBy: s.miBy || '', ProvidedOn: s.miWhen || '', Zone: s.miZone || 'Case', Description: String(s.miFile).split(/[\\/]/).pop() }).then(function (r) {
+        var o = JSON.parse(r.Json); self.applyCases({ Json: JSON.stringify(o.Tree) }); self.setState({ miBusy: false, miResult: o }); self.ldData = null;
+      }, function (e) { self.setState({ miBusy: false, miErr: e.message }); });
+    }
+    ldOpen(m, back) { if (!m) { return; } this.setState({ ldOn: true, ldBack: back, ldMatter: m.id, ldData: null, ldLead: null, ldSel: '', ldErr: '' }); this.ldLoad(m.id); }
+    ldLoad(id) {
+      var self = this, mid = id || this.state.ldMatter; this.setState({ ldBusy: true, ldErr: '' });
+      call('leads', { Matter: mid }).then(function (r) { var d = JSON.parse(r.Json); d.Leads = list(d.Leads); self.setState({ ldBusy: false, ldData: d }); if (d.Leads.length && !self.state.ldSel) { self.ldPick(d.Leads[0].Id); } }, function (e) { self.setState({ ldBusy: false, ldErr: e.message }); });
+    }
+    ldPick(id) {
+      var self = this; this.setState({ ldSel: id, ldLead: null, ldErr: '' });
+      call('lead', { Matter: this.state.ldMatter, Lead: id }).then(function (r) { if (self.state.ldSel !== id) { return; } var l = JSON.parse(r.Json); l.List = list(l.List); l.Limits = list(l.Limits); self.setState({ ldLead: l }); }, function (e) { self.setState({ ldErr: e.message }); });
+    }
+    ldCaseFor() {
+      var mid = this.state.ldMatter, open = this.state.cmOpen || '', ks = [];
+      this.cmModel().forEach(function (c) { c.matters.forEach(function (m) { if (m.id === mid) { ks = m.cases.filter(function (k) { return !k.sealed; }); } }); });
+      var pick = ks.filter(function (k) { return k.id === open; })[0] || ks[0];
+      return pick || null;
+    }
+    ldTimeline() {
+      var l = this.state.ldLead, k = this.ldCaseFor(), m = null, mid = this.state.ldMatter; if (!l || !k) { this.say('Open the timeline from a case of this matter.'); return; }
+      this.cmModel().forEach(function (c) { c.matters.forEach(function (x) { if (x.id === mid) { m = x; } }); });
+      this.tlOpen(m, k); this.setState({ tlText: l.Value });
+    }
+    lfAsk() { var k = this.ldCaseFor(); this.setState({ lfOn: true, lfCase: k ? k.caseId : '', lfText: '', lfErr: '' }); }
+    lfRun() {
+      var self = this, s = this.state, l = s.ldLead;
+      call('leadFinding', { Matter: s.ldMatter, Case: s.lfCase, Lead: l.Id, Statement: s.lfText || '' }).then(function (r) { self.setState({ lfOn: false }); var n = r.Skipped ? ' (' + r.Skipped + ' records are not used by this case and were left out)' : ''; self.say('Finding made as a hypothesis in the case, with this lead\'s records' + n + '. Add the records against and the other explanations in Findings.'); },
+        function (e) { self.setState({ lfErr: e.message }); });
+    }
+    mkFind(q) {
+      var self = this; this.setState({ mkSearch: q }); clearTimeout(this.mkT); if (String(q).trim().length < 2) { this.setState({ mkFoundList: [] }); return; }
+      this.mkT = setTimeout(function () { call('leadSearch', { Matter: self.state.ldMatter, Search: q }).then(function (r) { if (self.state.mkSearch !== q) { return; } self.setState({ mkFoundList: list(JSON.parse(r.Json).Records) }); }, function (e) { self.setState({ mkErr: e.message }); }); }, 300);
+    }
+    mkRun() {
+      var self = this, s = this.state; this.setState({ mkBusy: true });
+      call('leadMark', { Matter: s.ldMatter, Lead: s.ldLead.Id, Record: s.mkRec, By: s.mkBy, Note: s.mkNote || '' }).then(function (r) { var l = JSON.parse(r.Json); l.List = list(l.List); l.Limits = list(l.Limits); self.setState({ mkBusy: false, mkOn: false, ldLead: l }); self.say('Marked and logged in the matter.'); },
+        function (e) { self.setState({ mkBusy: false, mkErr: e.message }); });
     }
     cmMatterTimeline(m) { call('classic', { Script: 'Case-Timeline.ps1' }).then(function () {}, function () {}); this.say('The matter timeline opens in the Case timeline window for ' + m.name + '.'); }
     cmCreate(kind) {

@@ -41,10 +41,10 @@ function Get-TcLeadSourceNames {
     $h=@{};foreach($s in @(Get-TcSources $M.Path)){$h[[string]$s.Code]=([string]$s.Code+' - '+[string]$s.Description)};return $h
 }
 function Invoke-TcLeadScan {
-    param($M,[string]$Key='',[string[]]$Ids=@())
+    param($M,[string]$Key='',[string[]]$Ids=@(),[string]$Search=$null)
     $rp=Join-Path $M.Path 'records.csv';if(-not (Test-Path -LiteralPath $rp)){return $null}
     $py=Get-TcInPython;$script=Join-Path $script:TcInHere ('mail'+[IO.Path]::DirectorySeparatorChar+'tcinputs.py')
-    $all=@('-I','-B',$script,'leads','--in',$rp);if($Key){$all+=@('--key',$Key)};if(@($Ids).Count){$all+=@('--ids',(@($Ids) -join ','))}
+    $all=@('-I','-B',$script,'leads','--in',$rp);if($Search){$all+=@("--search",$Search)};if($Key){$all+=@('--key',$Key)};if(@($Ids).Count){$all+=@('--ids',(@($Ids) -join ','))}
     $info=New-Object Diagnostics.ProcessStartInfo;$info.FileName=$py;$info.Arguments=(($all | ForEach-Object {'"'+([string]$_).Replace('"','\"')+'"'}) -join ' ')
     $info.UseShellExecute=$false;$info.CreateNoWindow=$true;$info.RedirectStandardOutput=$true;$info.RedirectStandardError=$true
     $info.StandardOutputEncoding=[Text.Encoding]::UTF8;$info.EnvironmentVariables['PYTHONIOENCODING']='utf-8'
@@ -108,6 +108,14 @@ function Get-UiLead {
     param($A)
     $m=Get-TcMatter ([string]$A.Matter)
     return [pscustomobject]@{Json=(ConvertTo-Json -InputObject (Get-TcLead $m ([string]$A.Lead)) -Depth 7)}
+}
+function Get-UiLeadSearch {
+    # records of the matter to choose from (Mark a record as contradicting): every word must appear
+    param($A)
+    $m=Get-TcMatter ([string]$A.Matter);$q=([string](Get-TcLeadP $A 'Search' '')).Trim()
+    if($q.Length -lt 2){return [pscustomobject]@{Json='{"Records":[]}'}}
+    $o=Invoke-TcLeadScan $m '' @() $q;$names=Get-TcLeadSourceNames $m
+    return [pscustomobject]@{Json=(ConvertTo-Json -InputObject ([pscustomobject]@{Records=@(@($o.Records) | ForEach-Object {ConvertTo-TcLeadRec $_ $names})}) -Depth 5)}
 }
 function Invoke-UiLeadMark {
     # A: Matter, Lead, Record (the record that is contradicted), By (the record that contradicts it), Note; Remove=true to take a mark back
