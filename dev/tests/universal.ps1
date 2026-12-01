@@ -14,6 +14,8 @@ if(-not (Test-Path -LiteralPath (Join-Path $repo 'build/universal.py')) -or -not
     "skip: build/universal.py and src/host-native are not next to this app folder";"0 failure(s)";exit 0
 }
 $work=Join-Path ([IO.Path]::GetTempPath()) ('tcuni-'+[guid]::NewGuid());[void](New-Item -ItemType Directory -Path $work)
+# Match launch.sh's physical path resolution (macOS /var aliases /private/var).
+$work=(& $py -c 'import os,sys;print(os.path.realpath(sys.argv[1]))' $work).Trim()
 function Run([string]$exe,[string[]]$a,[hashtable]$envs=@{},[string]$stdin=''){
     $psi=New-Object Diagnostics.ProcessStartInfo $exe
     foreach($x in $a){$psi.ArgumentList.Add($x)}
@@ -51,7 +53,7 @@ for p in ('macos-arm64', 'macos-x64', 'linux-x64'):
 json.dump(pins, open(os.path.join(out, 'pins.json'), 'w'), indent=1)
 bad = json.loads(json.dumps(pins)); bad['components']['pwsh']['linux-x64']['sha256'] = '0' * 64
 json.dump(bad, open(os.path.join(out, 'pins-badhash.json'), 'w'))
-for kind, entries in (('evil', [('../evil.txt', 'x')]), ('clash', [('pwsh', '#!/bin/sh\n', 0o755), ('Notes.txt', 'a'), ('notes.txt', 'b')])):
+for kind, entries in (('evil', [('../evil.txt', 'x')]), ('clash', [('pwsh', '#!/bin/sh\n', 0o755), ('Notes.txt', 'a'), ('notes.txt', 'b')]), ('dirclash', [('Lib/a.txt', 'a'), ('lib/b.txt', 'b')]), ('unicodeclash', [('caf\u00e9.txt', 'a'), ('cafe\u0301.txt', 'b')])):
     a = os.path.join(out, 'pwsh-%s.tar.gz' % kind); h = tgz(a, entries)
     b = json.loads(json.dumps(pins)); b['components']['pwsh']['linux-x64'].update(url='file://' + a, sha256=h)
     json.dump(b, open(os.path.join(out, 'pins-%s.json' % kind), 'w'))
@@ -72,7 +74,7 @@ $build=Join-Path $repo 'build/build.py'
 $common=@('--universal','--no-exe','--no-age','--host-out',(Join-Path $fx 'host'),'--tccollect-linux-x64',(Join-Path $fx 'tccollect'),'--mac-launcher',(Join-Path $fx 'mac-launcher'))
 
 # what the builder refuses
-foreach($t in @(@('badhash','does not match its pinned SHA-256'),@('evil','unsafe path'),@('clash','clash on exFAT'))){
+foreach($t in @(@('badhash','does not match its pinned SHA-256'),@('evil','unsafe path'),@('clash','clash on exFAT'),@('dirclash','clash on exFAT'),@('unicodeclash','clash on exFAT'))){
     $r=Run $py (@($build)+$common+@('--pins',(Join-Path $fx ('pins-'+$t[0]+'.json')),'--dist',(Join-Path $work ('d-'+$t[0])),'--no-zip'))
     Check ($r.Code -ne 0 -and $r.All -match [regex]::Escape($t[1])) ('the build stops on '+$t[0]+' ('+$t[1]+')')
 }
@@ -147,7 +149,13 @@ Check ([string]$cx -eq (Join-Path $tdir 'tccollect')) 'Collect from this compute
 if($unix){
     $L=Join-Path $drive 'Start-traceCORE-linux.sh'
     $xdg=Join-Path $work 'xdg';$stg=Join-Path $xdg 'traceCORE-staging'
-    $base=@{XDG_DATA_HOME=$xdg;TC_TEST_UID='1000';DISPLAY=':99';WAYLAND_DISPLAY=$null;TC_TEST_WEBKIT='yes';TC_TEST_NOEXEC=$null}
+    # Exercise the Linux x64 launcher path on either Unix test host. Only this
+    # fixture's child processes see the stand-in; production host detection stays real.
+    $fakeBin=Join-Path $work 'launcher-bin';[void](New-Item -ItemType Directory -Path $fakeBin)
+    $unameText=@('#!/bin/sh','case "$1" in -s) echo Linux;; -m) echo x86_64;; *) exit 1;; esac') -join "`n"
+    [IO.File]::WriteAllText((Join-Path $fakeBin 'uname'), ($unameText+"`n"),(New-Object Text.UTF8Encoding $false))
+    & chmod +x (Join-Path $fakeBin 'uname')
+    $base=@{PATH=($fakeBin+':'+$env:PATH);XDG_DATA_HOME=$xdg;TC_TEST_UID='1000';DISPLAY=':99';WAYLAND_DISPLAY=$null;TC_TEST_WEBKIT='yes';TC_TEST_NOEXEC=$null}
     function E([hashtable]$over){$h=@{};foreach($k in $base.Keys){$h[$k]=$base[$k]};foreach($k in $over.Keys){$h[$k]=$over[$k]};$h}
     $hostenv=Join-Path $drive 'hostenv.txt'
     $r=Run 'bash' @($L,'--verify') (E @{})
@@ -157,6 +165,15 @@ if($unix){
     $r=Run 'bash' @($L) (E @{})
     $he=$(if(Test-Path -LiteralPath $hostenv){[IO.File]::ReadAllText($hostenv)}else{''})
     Check ($r.Code -eq 0 -and $he -match ('TC_APP='+[regex]::Escape((Join-Path $drive 'traceCORE'))) -and $he -match ('TC_PLATFORM_DIR='+[regex]::Escape((Join-Path $pl 'linux-x64'))) -and $he -match ('DOTNET_BUNDLE_EXTRACT_BASE_DIR='+[regex]::Escape((Join-Path $drive 'Reports/_temp/dotnet'))) -and $he -match 'POWERSHELL_TELEMETRY_OPTOUT=1') 'the window opens with the drive''s app and platform folders, and .NET unpacks onto the drive, not the home folder'
+    # A checksum for a similarly named executable must not authorize the window.
+    $sumPath=Join-Path $pl 'linux-x64/SHA256SUMS';$sumText=[IO.File]::ReadAllText($sumPath)
+    $shadow=Join-Path $pl 'linux-x64/traceCORE-shadow'
+    try{
+        Copy-Item -LiteralPath (Join-Path $pl 'linux-x64/traceCORE') -Destination $shadow
+        [IO.File]::WriteAllText($sumPath,($sumText.Replace("  ./traceCORE`n","  ./traceCORE-shadow`n")))
+        $r=Run 'bash' @($L) (E @{})
+        Check ($r.Code -eq 1 -and $r.Err -match 'traceCORE is not in SHA256SUMS') 'a similarly named file cannot stand in for the window checksum'
+    }finally{[IO.File]::WriteAllText($sumPath,$sumText);Remove-Item -LiteralPath $shadow -Force}
     $r=Run 'bash' @($L) (E @{TC_TEST_UID='0'})
     Check ($r.Code -eq 5 -and $r.Err -match 'do not open the traceCORE window as root') 'the window never opens as root'
     $r=Run 'bash' @($L) (E @{DISPLAY=$null})

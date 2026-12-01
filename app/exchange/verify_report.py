@@ -9,7 +9,7 @@
 # names are safe. Prints what was redacted (kinds and counts, never the values). It reads bytes only: nothing in the
 # pack is run or opened. Packs are not signed in 7.5: a verified pack shows the files are unchanged since it was made,
 # not who made it. The anchor is the "Report made" entry in the case's custody log, which names the manifest's SHA-256.
-import sys, os, json, hashlib, zipfile
+import sys, os, json, hashlib, zipfile, csv, io, re
 
 KIND = 'traceCORE report pack'
 MAX_SMALL = 64 * 1024 * 1024
@@ -83,7 +83,8 @@ def _bad_name(rel):
 
 def verify(path):
     r = {'Ok': False, 'Kind': '', 'Path': path, 'Problems': [], 'Files': 0, 'Checked': 0, 'Bytes': 0, 'ManifestSha256': '',
-         'Signed': 'not signed', 'Report': None, 'Redactions': [], 'CustodyEntries': 0}
+         'Signed': 'not signed', 'Report': None, 'Redactions': [], 'CustodyEntries': 0,
+         'CustodyPresent': False, 'ExhibitSources': [], 'ExhibitsChecked': 0, 'ExhibitsPresent': False}
     prob = lambda code, item, text: r['Problems'].append({'Code': code, 'Item': item, 'Text': text})
     try:
         src = _Folder(path) if os.path.isdir(path) else (_Zip(path) if zipfile.is_zipfile(path) else None)
@@ -105,7 +106,7 @@ def verify(path):
     if not isinstance(m, dict) or m.get('Kind') != KIND:
         prob('bad-manifest', 'manifest.json', 'not a traceCORE report pack manifest'); return r
     r['Kind'] = 'report pack'
-    r['Report'] = {k: m.get(k) for k in ('Type', 'TypeName', 'Version', 'Matter', 'Case', 'Made', 'MadeBy', 'App', 'Definitions')}
+    r['Report'] = {k: m.get(k) for k in ('Name', 'CaseId', 'Type', 'TypeName', 'Version', 'Matter', 'Case', 'Made', 'MadeBy', 'App', 'Definitions')}
     files = m.get('Files') or []
     listed = {}
     for f in files:
@@ -138,6 +139,7 @@ def verify(path):
     else:
         prob('missing', 'SHA256SUMS.txt', 'SHA256SUMS.txt is missing')
     if 'custody.jsonl' in listed and 'custody.jsonl' in present:
+        r['CustodyPresent'] = True
         ent, cp = custody_check(src.read('custody.jsonl').decode('utf-8', 'replace'))
         r['CustodyEntries'] = len(ent)
         if cp: prob('custody', 'custody.jsonl', cp)
@@ -146,6 +148,39 @@ def verify(path):
             r['Redactions'] = json.loads(src.read('redactions.json').decode('utf-8-sig')).get('Applied', [])
         except (ValueError, AttributeError):
             prob('bad-redactions', 'redactions.json', 'redactions.json is not readable')
+    # The source index records the import fingerprint, independently of the pack manifest.
+    # A re-made manifest must not conceal a changed exhibit. Never execute a pack's verifier.
+    exhibits = [n for n in present if n.startswith('exhibits/')]
+    r['ExhibitsPresent'] = bool(exhibits)
+    if 'sources.csv' in listed and 'sources.csv' in present:
+        try:
+            raw = src.read('sources.csv')
+            if len(raw) > MAX_SMALL: raise ValueError('source index too large')
+            rows = csv.DictReader(io.StringIO(raw.decode('utf-8-sig')))
+            expected = set()
+            for row in rows:
+                if str(row.get('Kind', '')).startswith('Acquisition'): continue
+                entry = {k: row.get(k, '') for k in ('Exhibit', 'Code', 'File', 'SHA256')}
+                r['ExhibitSources'].append(entry)
+                digest = entry['SHA256'].lower()
+                rel = 'exhibits/' + entry['Exhibit'] + '_' + re.sub(r'[^A-Za-z0-9._-]', '_', entry['File'])
+                expected.add(rel)
+                if not re.fullmatch(r'[0-9a-f]{64}', digest):
+                    prob('exhibit-source', entry['Exhibit'], 'source fingerprint is missing or invalid')
+                elif exhibits:
+                    if rel not in present:
+                        prob('exhibit-missing', rel, 'source index exhibit is missing')
+                    elif src.sha(rel) != digest:
+                        prob('exhibit-changed', rel, 'exhibit differs from its recorded import fingerprint')
+                    else: r['ExhibitsChecked'] += 1
+            for rel in exhibits:
+                if rel not in expected: prob('exhibit-extra', rel, 'exhibit has no source index entry')
+            if not exhibits and r['ExhibitSources'] and not m.get('Redactions'):
+                prob('exhibit-missing', 'exhibits/', 'unredacted source index has no exhibits')
+        except (ValueError, UnicodeDecodeError, csv.Error):
+            prob('exhibit-source', 'sources.csv', 'source index is not readable')
+    elif exhibits:
+        prob('exhibit-source', 'sources.csv', 'exhibits have no source index')
     r['Ok'] = not r['Problems']
     return r
 
@@ -158,6 +193,7 @@ def text_report(r):
     out.append('Result: %s' % ('VERIFIED - every file matches the manifest, nothing missing or extra' if r['Ok'] else 'NOT VERIFIED - %d problem(s)' % len(r['Problems'])))
     out.append('Files checked: %d of %d (%d bytes)' % (r['Checked'], r['Files'], r['Bytes']))
     out.append('Manifest SHA-256: %s (compare with the "Report made" entry in the case\'s custody log)' % r['ManifestSha256'])
+    out.append('Exhibits checked against source index: %d. Original import fingerprints and custody anchor require the source case.' % r['ExhibitsChecked'])
     out.append('Custody log in the pack: %d entries%s' % (r['CustodyEntries'], ', chain intact' if not any(p['Code'] == 'custody' for p in r['Problems']) else ''))
     for x in r['Redactions']:
         out.append('Redacted: %s (%s)' % (x.get('Name'), x.get('Count')))

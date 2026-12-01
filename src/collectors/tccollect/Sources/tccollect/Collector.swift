@@ -151,6 +151,7 @@ final class Collector {
                 r["AppArmor"] = ((try? String(contentsOfFile: target("/sys/module/apparmor/parameters/enabled"), encoding: .utf8)).map { $0.hasPrefix("Y") ? "enabled" : "disabled" }) ?? "not present"
             }
         }
+        if macOS {
         #if os(macOS)
         r["OsVersion"] = ProcessInfo.processInfo.operatingSystemVersionString
         r["Chip"] = machine == "arm64" ? "Apple silicon" : "Intel"
@@ -162,6 +163,9 @@ final class Collector {
         #else
         r["OsVersion"] = ProcessInfo.processInfo.operatingSystemVersionString
         #endif
+        } else {
+            r["OsVersion"] = r["Version"]
+        }
         if macOS {
             // Full Disk Access: can the system TCC database be opened for reading? (opened read-only and closed at once)
             let tcc = target("/Library/Application Support/com.apple.TCC/TCC.db")

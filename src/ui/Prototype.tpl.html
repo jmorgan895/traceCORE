@@ -2686,6 +2686,32 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
                 </section>
               </div>
             </sc-if>
+            <sc-if value="{{rpOn}}" hint-placeholder-val="{{ false }}">
+              <span style="font-size:11px;font-weight:600;color:#636366;">{{rpCrumb}}</span>
+              <h2 style="margin:0;font-size:26px;line-height:32px;">Make a report</h2>
+              <span style="font-size:11px;font-weight:600;color:#636366;">WHO IS IT FOR</span>
+              <div role="radiogroup" aria-label="Who is it for" style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;">
+                <sc-for list="{{rpTypes}}" as="rt"><button role="radio" aria-checked="{{rt.selected}}" disabled="{{rt.off}}" onClick="{{rt.pick}}" style="{{rt.style}}"><b style="font-size:14px;color:#1c1c1e;">{{rt.name}}</b><span>{{rt.desc}}</span></button></sc-for>
+              </div>
+              <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start;">
+                <section style="background:#fff;border-radius:12px!important;overflow:hidden;">
+                  <h3 style="margin:0;padding:12px 16px;font-size:12px;color:#3c3c43;">WHAT GOES IN · {{rpTypeName}}</h3>
+                  <sc-for list="{{rpSections}}" as="rs"><label style="display:flex;gap:10px;padding:8px 16px;border-top:1px solid #f0f0f3;font-size:13px;line-height:18px;"><input type="checkbox" checked="{{rs.on}}" disabled="{{rpBusy}}" onChange="{{rs.toggle}}"><span><b>{{rs.name}}</b> – {{rs.what}}</span></label></sc-for>
+                </section>
+                <section style="background:#fff;border-radius:12px!important;overflow:hidden;">
+                  <h3 style="margin:0;padding:12px 16px;font-size:12px;color:#3c3c43;">REDACT IN THIS REPORT · THE CASE KEEPS EVERYTHING</h3>
+                  <sc-for list="{{rpRedactions}}" as="rr"><label style="display:flex;gap:10px;padding:8px 16px;border-top:1px solid #f0f0f3;font-size:13px;line-height:18px;"><input type="checkbox" checked="{{rr.on}}" disabled="{{rpBusy}}" onChange="{{rr.toggle}}"><span>{{rr.name}}</span></label></sc-for>
+                  <sc-if value="{{rpWarningsOn}}"><div style="margin:10px 16px 14px;padding:12px 14px;border-radius:12px;background:#fff4e0;color:#6b4200;font-size:13px;line-height:18px;"><b>Before you send it.</b> {{rpWarnings}}</div></sc-if>
+                </section>
+              </div>
+              <button onClick="{{rpSummaryAsk}}" disabled="{{rpBusy}}" style="align-self:flex-start;border:0;background:transparent;color:#0a6cdb;text-decoration:underline;">Add a summary in your own words</button>
+              <sc-if value="{{rpSummaryOn}}"><label style="display:flex;flex-direction:column;gap:6px;font-size:13px;">Summary in your own words<textarea value="{{rpSummary}}" onChange="{{rpSetSummary}}" disabled="{{rpBusy}}" rows="3" style="%INPUT% padding:10px 12px;resize:vertical;"></textarea></label></sc-if>
+              <sc-if value="{{rpPreviewOn}}"><section aria-label="Report preview" style="background:#fff;border-radius:12px;padding:14px 16px;font-size:13px;line-height:18px;"><b>PREVIEW · NO FILES MADE</b><sc-for list="{{rpPreviewRows}}" as="pv"><div style="padding-top:8px;"><b>{{pv.name}}</b> – {{pv.what}}</div></sc-for><p>{{rpPreviewRedact}}</p></section></sc-if>
+              <div role="alert" style="color:#a11b12;font-size:13px;">{{rpErr}}</div>
+              <div style="display:flex;gap:10px;justify-content:flex-end;"><button disabled="{{rpBusy}}" onClick="{{rpCancel}}" style="%S%">Cancel</button><button disabled="{{rpBusy}}" onClick="{{rpPreview}}" style="%S%">Preview</button><button disabled="{{rpMakeOff}}" onClick="{{rpMake}}" style="%P%">{{rpMakeLabel}}</button></div>
+              <span style="font-size:12px;line-height:17px;color:#636366;">Reports never claim to be admissible. Each says what traceCORE did, with which versions, and what it could not see. Packages are unsigned in 7.5; the case's custody log is the anchor.</span>
+            </sc-if>
+
             <sc-if value="{{cmShowDetail}}" hint-placeholder-val="{{ true }}">
             <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px;">
               <div style="flex: 1 1 360px; min-width: 0; display: flex; flex-direction: column; gap: 2px;">
@@ -2693,9 +2719,21 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
                 <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;"><h2 style="margin: 0; font-size: 24px; line-height: 30px; font-weight: 700;">{{cmTitle}}</h2><sc-if value="{{cmCryptChipOn}}" hint-placeholder-val="{{ false }}"><span style="{{cmCryptChipStyle}}">{{cmCryptChip}}</span></sc-if><sc-if value="{{cmProfChipOn}}" hint-placeholder-val="{{ false }}"><span style="font-size: 11px; font-weight: 600; padding: 2px 9px; border-radius: 999px; background: #e8f1fc; color: #0a6cdb;">{{cmProfChip}}</span></sc-if></div>
                 <span style="font-size: 13px; color: #3c3c43;">{{cmSub}}</span>
               </div>
-              <sc-if value="{{cmSealedOn}}" hint-placeholder-val="{{ false }}"><button onClick="{{cmOpenCase}}" style="%P%">Open this case</button></sc-if><sc-if value="{{cmCaseBody}}" hint-placeholder-val="{{ false }}"><button onClick="{{ldOpenBtn}}" style="%S%">Linked leads</button><button onClick="{{cmCompromise}}" style="%S%">Compromise check</button><button onClick="{{cmTimeline}}" style="%S%">Timeline</button><button onClick="{{cmImport}}" style="{{cmWriteS}}">Import…</button><sc-if value="{{cmIsM365}}" hint-placeholder-val="{{ false }}"><button onClick="{{cmM365}}" style="{{cmWriteP}}">Microsoft 365…</button></sc-if><button onClick="{{cmCoverage}}" style="%S%">Coverage</button><button onClick="{{cmExposure}}" style="%S%">Exposure</button><button onClick="{{cmPersist}}" style="%S%">Startup items</button><button onClick="{{cmRemote}}" style="%S%">Remote access</button><button onClick="{{cmFindings}}" style="%S%">{{cmFindingsLabel}}</button><button onClick="{{cmOpenCase}}" style="{{cmOpenStyle}}">{{cmOpenLabel}}</button></sc-if>
+              <sc-if value="{{cmSealedOn}}" hint-placeholder-val="{{ false }}"><button onClick="{{cmOpenCase}}" style="%P%">Open this case</button></sc-if><sc-if value="{{cmCaseBody}}" hint-placeholder-val="{{ false }}"><button onClick="{{ldOpenBtn}}" style="%S%">Linked leads</button><button onClick="{{cmCompromise}}" style="%S%">Compromise check</button><button onClick="{{cmTimeline}}" style="%S%">Timeline</button><button onClick="{{rpStart}}" style="%P%">Make a report…</button><button onClick="{{cmImport}}" style="{{cmWriteS}}">Import…</button><sc-if value="{{cmIsM365}}" hint-placeholder-val="{{ false }}"><button onClick="{{cmM365}}" style="{{cmWriteP}}">Microsoft 365…</button></sc-if><button onClick="{{cmCoverage}}" style="%S%">Coverage</button><button onClick="{{cmExposure}}" style="%S%">Exposure</button><button onClick="{{cmPersist}}" style="%S%">Startup items</button><button onClick="{{cmRemote}}" style="%S%">Remote access</button><button onClick="{{cmFindings}}" style="%S%">{{cmFindingsLabel}}</button><button onClick="{{cmOpenCase}}" style="{{cmOpenStyle}}">{{cmOpenLabel}}</button></sc-if>
               <sc-if value="{{cmIsMatter}}" hint-placeholder-val="{{ true }}"><button onClick="{{ldOpenBtn}}" style="%S%">Linked leads</button><button onClick="{{cmMatterTimeline}}" style="%P%">{{cmMatterTlLabel}}</button></sc-if>
             </div>
+            <sc-if value="{{rpPanelOn}}"><section style="flex:none;background:#fff;border-radius:12px!important;overflow:hidden;">
+              <h3 style="margin:0;padding:12px 16px;font-size:12px;letter-spacing:.04em;color:#3c3c43;">REPORTS · EACH VERSION KEPT, NEVER OVERWRITTEN</h3>
+              <div style="overflow-x:auto;"><div style="min-width:650px;">
+                <div style="display:grid;grid-template-columns:140px 125px minmax(120px,1fr) 150px 60px;gap:10px;padding:10px 16px;border-top:1px solid #f0f0f3;font-size:11px;font-weight:600;color:#636366;"><span>MADE</span><span>FOR</span><span>WHAT'S IN IT</span><span>CHECK</span><span></span></div>
+                <sc-for list="{{rpRows}}" as="rv"><div style="display:grid;grid-template-columns:140px 125px minmax(120px,1fr) 150px 60px;gap:10px;padding:10px 16px;border-top:1px solid #f0f0f3;font-size:13px;line-height:18px;align-items:center;"><span>{{rv.made}}</span><span><span style="{{rv.typeStyle}}">{{rv.type}}</span></span><span>{{rv.contents}}</span><span><span style="{{rv.checkStyle}}">{{rv.check}}</span></span><button onClick="{{rv.open}}" style="border:0;background:transparent;color:#0a6cdb;text-decoration:underline;">Open</button></div></sc-for>
+              </div></div>
+              <sc-if value="{{rpLoading}}"><p role="status" style="padding:0 16px;color:#636366;font-size:13px;">Checking report versions and every file…</p></sc-if>
+              <sc-if value="{{rpEmpty}}"><p style="padding:0 16px;color:#636366;font-size:13px;">No reports yet. Make one for the person who needs it.</p></sc-if>
+              <div role="alert" style="padding:0 16px;color:#a11b12;font-size:13px;">{{rpListErr}}</div>
+            </section>
+            <div style="padding:12px 14px;border-radius:12px;background:#e8f1fc;color:#0b3d75;font-size:13px;line-height:18px;">A report pack is a folder (and a ZIP of it when you save a copy) with a PDF, exhibits when unredacted, a manifest and <b>verify-report.py</b>: anyone with Python can check it on Windows, Mac or Linux, without traceCORE. The pack's fingerprint goes into this case's custody log.</div></sc-if>
+
             <sc-if value="{{cmRoOn}}" hint-placeholder-val="{{ false }}"><div style="flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 12px 16px; border-radius: 14px; background: #fff4e0; color: #6b4200; font-size: 13px; line-height: 18px;"><span style="flex: 1 1 320px;"><b style="margin-right: 4px;">Read-only.</b>{{cmRoText}}</span><sc-if value="{{cmRoCanTake}}" hint-placeholder-val="{{ true }}"><button onClick="{{cmRoTake}}" style="%S% min-height: 34px;">Take over…</button></sc-if></div></sc-if>
             <sc-if value="{{crBusyOn}}" hint-placeholder-val="{{ false }}"><div style="flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 12px 16px; border-radius: 14px; font-size: 13px; line-height: 18px; background: #e8f1fc; color: #0b3d75;"><span style="flex: 1 1 320px;"><b style="margin-right: 4px;">{{crBusyHead}}</b>{{crBusyText}}</span><div style="flex: 1 1 200px; height: 6px; border-radius: 999px; background: #c9dcf5;"><div style="{{crBusyBar}}"></div></div></div></sc-if>
             <sc-if value="{{cmEncOpenOn}}" hint-placeholder-val="{{ false }}"><div style="flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 12px 16px; border-radius: 14px; font-size: 13px; line-height: 18px; background: #e8f1fc; color: #0b3d75;"><span style="flex: 1 1 320px;"><b style="margin-right: 4px;">Encrypted, open.</b>{{cmEncOpenText}}</span><sc-if value="{{cmEncCanSeal}}" hint-placeholder-val="{{ true }}"><button onClick="{{cmSealNow}}" style="%P% min-height: 34px;">Close and seal</button></sc-if></div></sc-if>
@@ -3138,7 +3176,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
         <div style="display: flex; flex-direction: column; gap: 16px; max-width: 1100px;">
           <div style="display: flex; flex-direction: column; gap: 4px;">
             <h1 style="%H1%">Verify evidence</h1>
-            <p style="margin: 0; color: #3c3c43;">Check an exchange package (folder or zip) or an evidence pack. Nothing in it is opened or run, and nothing is changed.</p>
+            <p style="margin: 0; color: #3c3c43;">Check an exchange package, report pack (folder or ZIP), or evidence pack. Nothing in it is opened or run, and nothing is changed.</p>
           </div>
           <section style="%CARD% padding: 16px 20px;">
             <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center;">
@@ -3149,6 +3187,18 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
           </section>
           <sc-if value="{{exBusy}}" hint-placeholder-val="{{ false }}"><div style="padding: 12px 16px; border-radius: 14px; background: #e8f1fc; color: #0b3d75;">Checking every file…</div></sc-if>
           <sc-if value="{{exHasErr}}" hint-placeholder-val="{{ false }}"><div style="padding: 12px 16px; border-radius: 14px; background: #fbebeb; color: #7a1d15;">{{exErr}}</div></sc-if>
+          <sc-if value="{{rpVerifyOn}}">
+            <h2 style="margin:0;font-size:26px;line-height:32px;overflow-wrap:anywhere;">Report pack: {{rpVerifyName}}</h2>
+            <div role="status" style="{{rpVerifyBanner}}">{{rpVerifyTitle}}</div>
+            <sc-for list="{{rpVerifyProblems}}" as="prob"><div style="color:#a11b12;font-size:13px;overflow-wrap:anywhere;">{{prob.text}}</div></sc-for>
+            <section style="background:#fff;border-radius:12px!important;overflow:hidden;">
+              <h3 style="margin:0;padding:12px 16px;font-size:12px;letter-spacing:.04em;color:#3c3c43;">WHAT WAS CHECKED</h3>
+              <sc-for list="{{rpVerifyChecks}}" as="vc"><div style="display:flex;gap:10px;padding:10px 16px;border-top:1px solid #f0f0f3;font-size:13px;line-height:18px;"><i aria-hidden="true" style="{{vc.style}}">{{vc.icon}}</i><span>{{vc.text}}</span></div></sc-for>
+            </section>
+            <section style="background:#fff;border-radius:12px!important;overflow:hidden;"><h3 style="margin:0;padding:12px 16px;font-size:12px;letter-spacing:.04em;color:#3c3c43;">THE SAME FILE CHECK WITHOUT TRACECORE</h3><code style="display:block;margin:0 16px 12px;padding:14px 16px;background:#f2f2f7;border-radius:12px;overflow-wrap:anywhere;font-size:13px;">{{rpCommand}}</code><p style="padding:0 16px 12px;margin:0;font-size:12px;line-height:17px;color:#636366;">Shipped inside every pack; standard-library Python 3.8+ on Windows, Mac or Linux. Checks files and exhibits against the source index. Original import fingerprints and the custody anchor need the source case.</p></section>
+            <div style="display:flex;gap:10px;"><sc-if value="{{rpCanCopy}}"><button disabled="{{rpCopyOff}}" onClick="{{rpCopy}}" style="%P%">Save a copy…</button></sc-if><button onClick="{{rpShowFolder}}" style="%S%">Show in folder</button></div>
+          </sc-if>
+
           <sc-if value="{{exHas}}" hint-placeholder-val="{{ true }}">
             <div style="{{exV.bannerStyle}}"><span style="font-size: 20px; line-height: 24px;">{{exV.icon}}</span><span style="display: flex; flex-direction: column; gap: 2px;"><span style="font-size: 18px; line-height: 24px; font-weight: 700;">{{exV.title}}</span><span>{{exV.sub}}</span></span></div>
             <section style="%CARD% padding: 8px 20px 16px; gap: 0;">
@@ -6311,6 +6361,48 @@ class Component extends DCLogic {
     var ws = s.screen === 'library' || s.screen === 'email' || s.screen === 'upd' || s.screen === 'cases' || s.screen === 'findings' || s.screen === 'remote' || s.screen === 'persist' || s.screen === 'timeline' || s.screen === 'coverage' || s.screen === 'compromise' || s.screen === 'import' || s.screen === 'm365' || (s.screen === 'settings' && (s.setTab === 'online' || s.setTab === 'itp')) || s.screen === 'itwiz';
     var shellVals = { mainWs: ws ? 'yes' : 'no', mainStyle: 'flex: 1; min-width: 0; min-height: 0; box-sizing: border-box; display: flex; flex-direction: column; ' + (ws ? 'overflow: hidden; padding: 0; gap: 0;' : 'overflow-y: auto; padding: 28px 32px; gap: 24px;'),
       setRootStyle: (s.setTab === 'online' || s.setTab === 'itp') ? 'flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 16px; padding: 24px 28px; box-sizing: border-box;' : 'display: flex; flex-direction: column; gap: 20px;' };
+    // H4b value names are unique; this map is merged last to preserve screen visibility.
+    var rpP = s.rpPlan || {}, rpSecs = [].concat(s.rpSections || []), rpRed = [].concat(s.rpRedact || []);
+    var rpDesc = { criminal: 'Police, FBI/IC3. Source index and custody first; findings with their records; no opinions on guilt.', civil: 'Issue chronology and numbered exhibits; statements kept apart from records.', insurance: 'Incident chronology, affected systems, documented losses, what is still unknown.', client: 'Plain language: what happened, what was done, what to do now.', examiner: 'Everything, unredacted, for the file.' };
+    var rpNames = { summary: 'Summary', losses: 'Documented losses', chronology: 'Incident chronology', affected: 'Affected systems', findings: 'Findings', unknowns: 'Unknowns', sources: 'Source index and exhibits', custody: 'Custody log', collection: 'Collection', timeline: 'Full timeline' };
+    function rpChip(bg, fg) { return 'font-size:11px;font-weight:600;padding:3px 9px;border-radius:999px;background:' + bg + ';color:' + fg + ';display:inline-block;'; }
+    var rpCurrent = cmK && s.rpListFor === cmK.id, rpX = s.exRes, rpV = rpX && rpX.Result, rpVerify = !!(rpV && rpV.Kind === 'report pack'), rpProblems = rpVerify ? [].concat(rpV.Problems || []) : [];
+    var rpChecks = [];
+    function rpCheck(ok, text) { rpChecks.push({ icon: ok ? '✓' : '!', style: 'flex:none;width:18px;height:18px;border-radius:50%;text-align:center;font-style:normal;color:white;background:' + (ok ? '#1d8a2e' : '#c98a00') + ';', text: text }); }
+    if (rpVerify) {
+      rpCheck(rpV.Checked === rpV.Files && !rpProblems.some(function (p) { return ['changed','missing','extra','sums','unsafe-name'].indexOf(p.Code) >= 0; }), rpV.Checked + '/' + rpV.Files + ' files checked, each SHA-256 against manifest.json; missing and extra files checked.');
+      var rpHash = rpV.ManifestSha256 || '';
+      rpCheck(rpV.Anchored, rpV.Anchored ? 'manifest.json fingerprint ' + rpHash.slice(0, 4) + '…' + rpHash.slice(-4) + ' matches the custody entry “Report made” in the case (' + (rpV.Report || {}).Case + ', ' + String((rpV.AnchorEntry || {}).TimeUtc || '').replace(/ UTC$/, '') + ' UTC).' : (rpX.OpenCase ? 'No matching custody entry in the open case, or its custody chain did not verify.' : 'Open the case it came from to check the custody anchor.'));
+      if (rpV.CustodyPresent) { rpCheck(!rpProblems.some(function (p) { return p.Code === 'custody'; }), 'Custody log in the pack: ' + rpV.CustodyEntries + ' entries; ' + (rpProblems.some(function (p) { return p.Code === 'custody'; }) ? 'chain did not verify.' : 'hash chain intact.')); }
+      var rpNS = [].concat(rpV.ExhibitSources || []).length;
+      if (rpNS || rpV.ExhibitsPresent) { rpCheck(rpV.OriginalSourcesOk === true && !rpProblems.some(function (p) { return p.Code.indexOf('exhibit-') === 0; }), rpNS + ' sources in the exhibit index: ' + (rpV.OriginalSourcesOk === true ? rpV.OriginalSourcesChecked + ' fingerprints match the matter’s original import records. ' : 'Original import fingerprints need the source case. ') + (rpV.ExhibitsPresent ? rpV.ExhibitsChecked + ' exhibit files checked against that index.' : 'No exhibit files in this redacted pack.')); }
+      rpCheck(false, 'Not signed: 7.5 packs carry no signature. The custody entry outside the pack is the anchor.');
+      if ([].concat(rpV.Redactions || []).length) { rpCheck(false, 'Redacted view: ' + [].concat(rpV.Redactions || []).length + ' kinds of redaction listed in redactions.json; the full data is in the case, not in this pack.'); }
+    }
+    var rpVals = {
+      rpOn: !!s.rpOn && s.screen === 'cases', rpCrumb: s.rpCrumb || '', rpErr: s.rpErr || '', rpBusy: !!s.rpBusy,
+      rpStart: function () { if (cmM && cmK) { self.rpStart(cmM, cmK); } }, rpCancel: function () { if (!s.rpBusy) { self.rpPlanSeq = (self.rpPlanSeq || 0) + 1; self.setState({ rpOn: false }); } },
+      rpTypes: [].concat(rpP.Types || []).map(function (t) { return { name: t.Name, desc: rpDesc[t.Id] || t.For, selected: t.Id === rpP.Type, off: !!s.rpBusy, style: 'display:flex;flex-direction:column;gap:5px;text-align:left;padding:12px 14px;border-radius:14px;border:2px solid ' + (t.Id === rpP.Type ? '#0a6cdb;background:#f5f9ff;' : 'transparent;background:#fff;') + 'font-size:12px;line-height:17px;color:#3c3c43;', pick: function () { if (!s.rpBusy) { self.rpType(t.Id); } } }; }),
+      rpTypeName: String(rpP.TypeName || '').toUpperCase(),
+      rpSections: [].concat(rpP.Sections || []).map(function (x) { return { name: x.Name, what: x.What, on: rpSecs.indexOf(x.Id) >= 0, toggle: function () { self.rpToggle('rpSections', x.Id); } }; }),
+      rpRedactions: [].concat(rpP.Redactions || []).map(function (x) { return { name: x.Name, on: rpRed.indexOf(x.Id) >= 0, toggle: function () { self.rpToggle('rpRedact', x.Id); } }; }),
+      rpWarningsOn: [].concat(rpP.Warnings || []).length > 0, rpWarnings: [].concat(rpP.Warnings || []).join(' '),
+      rpSummaryOn: !!s.rpSummaryOn, rpSummary: s.rpSummary || '', rpSummaryAsk: function () { self.setState({ rpSummaryOn: !s.rpSummaryOn }); }, rpSetSummary: function (e) { self.setState({ rpSummary: e.target.value }); },
+      rpPreviewOn: !!s.rpPreview, rpPreview: function () { if (!s.rpBusy) { self.setState({ rpPreview: !s.rpPreview }); } },
+      rpPreviewRows: [].concat(rpP.Sections || []).filter(function (x) { return rpSecs.indexOf(x.Id) >= 0; }).map(function (x) { return { name: x.Name, what: x.What }; }),
+      rpPreviewRedact: rpRed.length ? 'Redactions: ' + [].concat(rpP.Redactions || []).filter(function (x) { return rpRed.indexOf(x.Id) >= 0; }).map(function (x) { return x.Name; }).join('; ') + '. Exhibit files will be left out.' : 'Unredacted. Exhibit files are included when the source index is selected.',
+      rpMakeOff: !!s.rpBusy || !rpP.Type || !rpSecs.length, rpMakeLabel: s.rpBusy ? 'Working…' : 'Make report v' + (rpP.NextVersion || ''), rpMake: function () { self.rpMake(); },
+      rpPanelOn: !!cmK && !cmK.sealed, rpLoading: !rpCurrent || !!s.rpLoading, rpListErr: rpCurrent ? s.rpListErr || '' : '', rpEmpty: rpCurrent && !s.rpLoading && !s.rpListErr && ![].concat(s.rpList || []).length,
+      rpRows: rpCurrent ? [].concat(s.rpList || []).map(function (r) { var n = Number(r.Problems), good = !!r.Verified, anchorOnly = !good && n === 0 && !r.Anchored, color = { insurance: ['#e8f1fc','#0a6cdb'], criminal: ['#fff4e0','#7a4b00'], examiner: ['#ececf0','#636366'], civil: ['#efedff','#4b3aa8'], client: ['#e5f4e4','#14501c'] }[r.Type] || ['#ececf0','#636366']; return { made: r.Made + ' · v' + r.Version, type: r.TypeName, typeStyle: rpChip(color[0], color[1]), contents: [].concat(r.Sections || []).map(function (id) { return rpNames[id] || id; }).join(', ') + '. ' + r.Files + ' files. ' + ([].concat(r.Redactions || []).length ? 'Redacted: ' + [].concat(r.Redactions || []).join(', ') + '.' : 'Unredacted.'), check: good ? 'Verified · ' + r.Checked + '/' + r.Files + ' files' : anchorOnly ? 'Not anchored' : 'Not verified' + (n >= 0 ? ' · ' + n + ' problems' : ' · check failed'), checkStyle: rpChip(good ? '#e5f4e4' : anchorOnly ? '#fff4e0' : '#fbebeb', good ? '#14501c' : anchorOnly ? '#7a4b00' : '#a11b12'), open: function () { self.rpOpen(cmM, cmK, r); } }; }) : [],
+      rpVerifyOn: rpVerify && !s.exBusy, rpVerifyName: rpX ? rpX.Name : '', rpVerifyChecks: rpChecks,
+      rpVerifyTitle: rpVerify ? (!rpV.Ok ? 'Not verified – ' + rpProblems.length + ' problems' : rpV.Anchored ? 'Verified.' : 'Files verified, not anchored') : '',
+      rpVerifyBanner: 'padding:14px 16px;border-radius:12px;font-weight:600;background:' + (rpV && !rpV.Ok ? '#fbebeb;color:#a11b12;' : rpV && rpV.Anchored ? '#e5f4e4;color:#14501c;' : '#fff4e0;color:#6b4200;'),
+      rpVerifyProblems: rpProblems.map(function (p) { return { text: p.Item + ': ' + p.Text }; }), rpCommand: 'python3 verify-report.py "' + (rpX ? rpX.Name : '') + '"',
+      rpCanCopy: !!(rpX && rpX.ReportName), rpCopyOff: !!s.rpCopyBusy, rpCopy: function () { self.rpCopy(); }, rpShowFolder: function () { if (rpX) { self.open(/\.zip$/i.test(rpX.Path) ? rpX.Path.replace(/[\\/][^\\/]+$/, '') : rpX.Path, true); } },
+      cmShowDetail: !cmEmpty && !cmNewKind && !(s.ldOn && s.screen === 'cases') && !s.rpOn,
+      exHas: !!s.exRes && !s.exBusy && !rpVerify
+    };
+
     return Object.assign(exVals, clVals, xpVals, alVals, eVals, fVals, olVals, shellVals, uVals, drvVals, lkVals, cmVals, crVals, ivVals, ldVals, fdVals, itVals, raVals, peVals, tlVals, cvVals, cxVals, imVals, m3Vals, {
       internal: internal, windowTitle: titles[s.screen] + (internal ? ' - Internal edition' : ''),
       toast: s.toast, closeToast: function () { self.setState({ toast: '' }); },
@@ -6565,7 +6657,7 @@ class Component extends DCLogic {
         self.setState({ healthDays: (d === '7' || d === '30' || d === '90') ? d : s.healthDays, toast: 'Settings saved to settings.json on this drive. New cases use ' + s.org + ' and ' + s.tz + ' time.' });
       },
       tz: s.tz, notices: notices
-    }, fRun);
+    }, fRun, rpVals);
   }
 }
 </script>

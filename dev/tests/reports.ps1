@@ -86,6 +86,32 @@ $ch=@(Import-Csv -LiteralPath (Join-Path $exd 'chronology.csv'))
 Check (@($ch | Where-Object {$_.ContradictedBy}).Count -eq 1 -and @($ch | Where-Object {$_.Kind -like 'Statement*'}).Count -ge 1 -and @($ch | Where-Object {$_.Why -eq 'pinned'}).Count -eq 3 -and @($ch | Where-Object {$_.What -like 'ACH DEBIT PAYROLL*'}).Count -eq 0) ('the chronology: '+$ch.Count+' chosen records (pinned, from the finding, the marked statement); payroll in the bank export is not in it; the contradiction is carried')
 Check ((Grep $exd '198.51.100.20') -ne '') 'the examiner pack is not redacted (the clerk''s office IP is in it)'
 
+Check ($t.OriginalSourcesOk -and $t.OriginalSourcesChecked -ge 4 -and $t.ExhibitsChecked -ge 4) ('fresh exhibits match both the source index and original import fingerprints: '+$t.OriginalSourcesOk+', '+$t.OriginalSourcesChecked+', '+$t.ExhibitsChecked)
+# Rewrite the manifest after changing an exhibit: the independent source fingerprint must still fail.
+$et=Join-Path $env:RAR_DATA 'exhibit-tamper';Copy-Item -LiteralPath $exd -Destination $et -Recurse
+$ef=@(Get-ChildItem -LiteralPath (Join-Path $et 'exhibits') -File)[0];Add-Content -LiteralPath $ef.FullName -Value 'changed exhibit'
+$em=Get-Content -LiteralPath (Join-Path $et 'manifest.json') -Raw | ConvertFrom-Json
+foreach($f in @($em.Files)){$fp=Join-Path $et $f.Path;$f.Bytes=(Get-Item -LiteralPath $fp).Length;$f.Sha256=(Get-FileHash -LiteralPath $fp -Algorithm SHA256).Hash.ToLowerInvariant()}
+[IO.File]::WriteAllText((Join-Path $et 'manifest.json'),(ConvertTo-Json -Depth 5 $em),(New-Object Text.UTF8Encoding $false))
+$eh=(Get-FileHash -LiteralPath (Join-Path $et 'manifest.json') -Algorithm SHA256).Hash.ToLowerInvariant()
+[IO.File]::WriteAllText((Join-Path $et 'SHA256SUMS.txt'),((@($em.Files | ForEach-Object {$_.Sha256+'  '+$_.Path})+@($eh+'  manifest.json')) -join "`n")+"`n")
+$ev=Test-TcReport $c $et
+Check (-not $ev.Ok -and @($ev.Problems | ForEach-Object {$_.Code}) -contains 'exhibit-changed') 'changed exhibit is rejected even after the manifest and SHA256SUMS are re-made'
+$ep=VerifyPy $et
+Check (-not $ep.Ok -and @($ep.Problems | ForEach-Object {$_.Code}) -contains 'exhibit-changed') 'standalone verifier also rejects the re-manifested exhibit'
+
+# Changing the source index too must still disagree with the original import record in the matter.
+$ei=@(Import-Csv -LiteralPath (Join-Path $et 'sources.csv'))
+$exhibitId=($ef.Name -split '_')[0]
+foreach($row in $ei){if($row.Exhibit -eq $exhibitId){$row.SHA256=(Get-FileHash -LiteralPath $ef.FullName -Algorithm SHA256).Hash.ToLowerInvariant()}}
+$ei | Export-Csv -LiteralPath (Join-Path $et 'sources.csv') -NoTypeInformation
+foreach($f in @($em.Files)){$fp=Join-Path $et $f.Path;$f.Bytes=(Get-Item -LiteralPath $fp).Length;$f.Sha256=(Get-FileHash -LiteralPath $fp -Algorithm SHA256).Hash.ToLowerInvariant()}
+[IO.File]::WriteAllText((Join-Path $et 'manifest.json'),(ConvertTo-Json -Depth 5 $em),(New-Object Text.UTF8Encoding $false))
+$eh=(Get-FileHash -LiteralPath (Join-Path $et 'manifest.json') -Algorithm SHA256).Hash.ToLowerInvariant()
+[IO.File]::WriteAllText((Join-Path $et 'SHA256SUMS.txt'),((@($em.Files | ForEach-Object {$_.Sha256+'  '+$_.Path})+@($eh+'  manifest.json')) -join "`n")+"`n")
+$orig=Test-TcReport $c $et
+Check (-not $orig.Ok -and -not $orig.OriginalSourcesOk -and @($orig.Problems | ForEach-Object {$_.Code}) -contains 'exhibit-original') 'rewriting both the exhibit index and manifest cannot replace the original import fingerprint'
+
 # ---------------------------------------------------------------- insurance: redacted, no exhibits, losses
 $ins=(Invoke-UiReportMake ([pscustomobject]@{Matter=$ms;Case=$mc;Type='insurance'})).Json | ConvertFrom-Json;$insd=[string]$ins.Folder
 $rj=[IO.File]::ReadAllText((Join-Path $insd 'redactions.json')) | ConvertFrom-Json;$hc=@($rj.Applied | Where-Object {$_.Kind -eq 'homeips'})[0]

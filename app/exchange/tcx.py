@@ -320,7 +320,7 @@ def verify(path, here=None):
             import verify_report
             rr = verify_report.verify(path)
             r.update({k: rr[k] for k in ('Ok', 'Kind', 'Problems', 'Files', 'Checked', 'Bytes', 'ManifestSha256', 'Signed', 'CustodyEntries')})
-            r['Report'] = rr.get('Report'); r['Redactions'] = rr.get('Redactions', [])
+            r.update(rr)
             return r
     r['Kind'] = 'exchange package'
     if 'manifest.json' not in present:

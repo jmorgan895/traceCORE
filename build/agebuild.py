@@ -30,6 +30,9 @@ def pins(path=None):
 
 def build(platforms, cache, pin_path=None):
     """-> {platform: folder with age(.exe), age-keygen(.exe), LICENSE}"""
+    # go build runs inside the source checkout; output paths must not depend on
+    # that subprocess working directory when --out was given as a relative path.
+    cache = os.path.abspath(cache)
     p = pins(pin_path)
     if not shutil.which('go'):
         fail('Go is needed to build age (case encryption). Install Go, or build with --no-age (encryption then shows age as missing).')

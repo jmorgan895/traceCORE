@@ -152,6 +152,28 @@ already carries the ad-hoc signature Apple silicon needs.
 
     python3 build/agebuild.py --out /tmp/age --platforms linux-x64     # just the binaries (tests: TC_AGE=/tmp/age/age-v1.3.2/linux-x64)
 
+For local encryption tests, build the binaries for the examiner's platform (for
+example `macos-arm64` on Apple silicon), then set `TC_AGE` to the output directory
+holding both `age` and `age-keygen`. The builder accepts relative `--out` paths
+and checks the tag's commit and both binary fingerprints; do not change pins to
+make a failed build pass. Binaries and downloaded toolchains stay outside git.
+Run `dev/tests/casecrypt.ps1` and `dev/tests/caseseal.ps1` with the app and Northwind
+fixture directories, as with the other suites. A run that says age is missing is
+skipped, not an encryption pass.
+
+The recovery-export checks in `caseseal.ps1` also need `TC_OTHER_DRIVE` to name a
+folder on a different filesystem. A disposable mounted disk image can exercise
+this software path; use only synthetic data and detach it after testing. That is
+not evidence of a physical USB round trip. Never use an actual case or evidence
+drive for development tests. Without another filesystem, the suite states which
+recovery-export checks it skipped.
+
+The universal-drive suite uses a child-process-only `uname` stand-in to exercise
+the Linux x64 launcher on either Unix test host. Production platform detection is
+unchanged. Package reader tests cover canonical host path aliases as well as
+refusal of traversal and escaping links. Archive collision tests run before any
+member is extracted, including case, directory-spelling and Unicode collisions.
+
 ## Changing the screens
 
 Edit `src/ui/Prototype.tpl.html` (all screens and their sample data) and `src/ui/app/app.js` (connects the screens to

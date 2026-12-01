@@ -2611,6 +2611,48 @@ class Component extends DCLogic {
     var ws = s.screen === 'library' || s.screen === 'email' || s.screen === 'upd' || s.screen === 'cases' || s.screen === 'findings' || s.screen === 'remote' || s.screen === 'persist' || s.screen === 'timeline' || s.screen === 'coverage' || s.screen === 'compromise' || s.screen === 'import' || s.screen === 'm365' || (s.screen === 'settings' && (s.setTab === 'online' || s.setTab === 'itp')) || s.screen === 'itwiz';
     var shellVals = { mainWs: ws ? 'yes' : 'no', mainStyle: 'flex: 1; min-width: 0; min-height: 0; box-sizing: border-box; display: flex; flex-direction: column; ' + (ws ? 'overflow: hidden; padding: 0; gap: 0;' : 'overflow-y: auto; padding: 28px 32px; gap: 24px;'),
       setRootStyle: (s.setTab === 'online' || s.setTab === 'itp') ? 'flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 16px; padding: 24px 28px; box-sizing: border-box;' : 'display: flex; flex-direction: column; gap: 20px;' };
+    // H4b value names are unique; this map is merged last to preserve screen visibility.
+    var rpP = s.rpPlan || {}, rpSecs = [].concat(s.rpSections || []), rpRed = [].concat(s.rpRedact || []);
+    var rpDesc = { criminal: 'Police, FBI/IC3. Source index and custody first; findings with their records; no opinions on guilt.', civil: 'Issue chronology and numbered exhibits; statements kept apart from records.', insurance: 'Incident chronology, affected systems, documented losses, what is still unknown.', client: 'Plain language: what happened, what was done, what to do now.', examiner: 'Everything, unredacted, for the file.' };
+    var rpNames = { summary: 'Summary', losses: 'Documented losses', chronology: 'Incident chronology', affected: 'Affected systems', findings: 'Findings', unknowns: 'Unknowns', sources: 'Source index and exhibits', custody: 'Custody log', collection: 'Collection', timeline: 'Full timeline' };
+    function rpChip(bg, fg) { return 'font-size:11px;font-weight:600;padding:3px 9px;border-radius:999px;background:' + bg + ';color:' + fg + ';display:inline-block;'; }
+    var rpCurrent = cmK && s.rpListFor === cmK.id, rpX = s.exRes, rpV = rpX && rpX.Result, rpVerify = !!(rpV && rpV.Kind === 'report pack'), rpProblems = rpVerify ? [].concat(rpV.Problems || []) : [];
+    var rpChecks = [];
+    function rpCheck(ok, text) { rpChecks.push({ icon: ok ? '✓' : '!', style: 'flex:none;width:18px;height:18px;border-radius:50%;text-align:center;font-style:normal;color:white;background:' + (ok ? '#1d8a2e' : '#c98a00') + ';', text: text }); }
+    if (rpVerify) {
+      rpCheck(rpV.Checked === rpV.Files && !rpProblems.some(function (p) { return ['changed','missing','extra','sums','unsafe-name'].indexOf(p.Code) >= 0; }), rpV.Checked + '/' + rpV.Files + ' files checked, each SHA-256 against manifest.json; missing and extra files checked.');
+      var rpHash = rpV.ManifestSha256 || '';
+      rpCheck(rpV.Anchored, rpV.Anchored ? 'manifest.json fingerprint ' + rpHash.slice(0, 4) + '…' + rpHash.slice(-4) + ' matches the custody entry “Report made” in the case (' + (rpV.Report || {}).Case + ', ' + String((rpV.AnchorEntry || {}).TimeUtc || '').replace(/ UTC$/, '') + ' UTC).' : (rpX.OpenCase ? 'No matching custody entry in the open case, or its custody chain did not verify.' : 'Open the case it came from to check the custody anchor.'));
+      if (rpV.CustodyPresent) { rpCheck(!rpProblems.some(function (p) { return p.Code === 'custody'; }), 'Custody log in the pack: ' + rpV.CustodyEntries + ' entries; ' + (rpProblems.some(function (p) { return p.Code === 'custody'; }) ? 'chain did not verify.' : 'hash chain intact.')); }
+      var rpNS = [].concat(rpV.ExhibitSources || []).length;
+      if (rpNS || rpV.ExhibitsPresent) { rpCheck(rpV.OriginalSourcesOk === true && !rpProblems.some(function (p) { return p.Code.indexOf('exhibit-') === 0; }), rpNS + ' sources in the exhibit index: ' + (rpV.OriginalSourcesOk === true ? rpV.OriginalSourcesChecked + ' fingerprints match the matter’s original import records. ' : 'Original import fingerprints need the source case. ') + (rpV.ExhibitsPresent ? rpV.ExhibitsChecked + ' exhibit files checked against that index.' : 'No exhibit files in this redacted pack.')); }
+      rpCheck(false, 'Not signed: 7.5 packs carry no signature. The custody entry outside the pack is the anchor.');
+      if ([].concat(rpV.Redactions || []).length) { rpCheck(false, 'Redacted view: ' + [].concat(rpV.Redactions || []).length + ' kinds of redaction listed in redactions.json; the full data is in the case, not in this pack.'); }
+    }
+    var rpVals = {
+      rpOn: !!s.rpOn && s.screen === 'cases', rpCrumb: s.rpCrumb || '', rpErr: s.rpErr || '', rpBusy: !!s.rpBusy,
+      rpStart: function () { if (cmM && cmK) { self.rpStart(cmM, cmK); } }, rpCancel: function () { if (!s.rpBusy) { self.rpPlanSeq = (self.rpPlanSeq || 0) + 1; self.setState({ rpOn: false }); } },
+      rpTypes: [].concat(rpP.Types || []).map(function (t) { return { name: t.Name, desc: rpDesc[t.Id] || t.For, selected: t.Id === rpP.Type, off: !!s.rpBusy, style: 'display:flex;flex-direction:column;gap:5px;text-align:left;padding:12px 14px;border-radius:14px;border:2px solid ' + (t.Id === rpP.Type ? '#0a6cdb;background:#f5f9ff;' : 'transparent;background:#fff;') + 'font-size:12px;line-height:17px;color:#3c3c43;', pick: function () { if (!s.rpBusy) { self.rpType(t.Id); } } }; }),
+      rpTypeName: String(rpP.TypeName || '').toUpperCase(),
+      rpSections: [].concat(rpP.Sections || []).map(function (x) { return { name: x.Name, what: x.What, on: rpSecs.indexOf(x.Id) >= 0, toggle: function () { self.rpToggle('rpSections', x.Id); } }; }),
+      rpRedactions: [].concat(rpP.Redactions || []).map(function (x) { return { name: x.Name, on: rpRed.indexOf(x.Id) >= 0, toggle: function () { self.rpToggle('rpRedact', x.Id); } }; }),
+      rpWarningsOn: [].concat(rpP.Warnings || []).length > 0, rpWarnings: [].concat(rpP.Warnings || []).join(' '),
+      rpSummaryOn: !!s.rpSummaryOn, rpSummary: s.rpSummary || '', rpSummaryAsk: function () { self.setState({ rpSummaryOn: !s.rpSummaryOn }); }, rpSetSummary: function (e) { self.setState({ rpSummary: e.target.value }); },
+      rpPreviewOn: !!s.rpPreview, rpPreview: function () { if (!s.rpBusy) { self.setState({ rpPreview: !s.rpPreview }); } },
+      rpPreviewRows: [].concat(rpP.Sections || []).filter(function (x) { return rpSecs.indexOf(x.Id) >= 0; }).map(function (x) { return { name: x.Name, what: x.What }; }),
+      rpPreviewRedact: rpRed.length ? 'Redactions: ' + [].concat(rpP.Redactions || []).filter(function (x) { return rpRed.indexOf(x.Id) >= 0; }).map(function (x) { return x.Name; }).join('; ') + '. Exhibit files will be left out.' : 'Unredacted. Exhibit files are included when the source index is selected.',
+      rpMakeOff: !!s.rpBusy || !rpP.Type || !rpSecs.length, rpMakeLabel: s.rpBusy ? 'Working…' : 'Make report v' + (rpP.NextVersion || ''), rpMake: function () { self.rpMake(); },
+      rpPanelOn: !!cmK && !cmK.sealed, rpLoading: !rpCurrent || !!s.rpLoading, rpListErr: rpCurrent ? s.rpListErr || '' : '', rpEmpty: rpCurrent && !s.rpLoading && !s.rpListErr && ![].concat(s.rpList || []).length,
+      rpRows: rpCurrent ? [].concat(s.rpList || []).map(function (r) { var n = Number(r.Problems), good = !!r.Verified, anchorOnly = !good && n === 0 && !r.Anchored, color = { insurance: ['#e8f1fc','#0a6cdb'], criminal: ['#fff4e0','#7a4b00'], examiner: ['#ececf0','#636366'], civil: ['#efedff','#4b3aa8'], client: ['#e5f4e4','#14501c'] }[r.Type] || ['#ececf0','#636366']; return { made: r.Made + ' · v' + r.Version, type: r.TypeName, typeStyle: rpChip(color[0], color[1]), contents: [].concat(r.Sections || []).map(function (id) { return rpNames[id] || id; }).join(', ') + '. ' + r.Files + ' files. ' + ([].concat(r.Redactions || []).length ? 'Redacted: ' + [].concat(r.Redactions || []).join(', ') + '.' : 'Unredacted.'), check: good ? 'Verified · ' + r.Checked + '/' + r.Files + ' files' : anchorOnly ? 'Not anchored' : 'Not verified' + (n >= 0 ? ' · ' + n + ' problems' : ' · check failed'), checkStyle: rpChip(good ? '#e5f4e4' : anchorOnly ? '#fff4e0' : '#fbebeb', good ? '#14501c' : anchorOnly ? '#7a4b00' : '#a11b12'), open: function () { self.rpOpen(cmM, cmK, r); } }; }) : [],
+      rpVerifyOn: rpVerify && !s.exBusy, rpVerifyName: rpX ? rpX.Name : '', rpVerifyChecks: rpChecks,
+      rpVerifyTitle: rpVerify ? (!rpV.Ok ? 'Not verified – ' + rpProblems.length + ' problems' : rpV.Anchored ? 'Verified.' : 'Files verified, not anchored') : '',
+      rpVerifyBanner: 'padding:14px 16px;border-radius:12px;font-weight:600;background:' + (rpV && !rpV.Ok ? '#fbebeb;color:#a11b12;' : rpV && rpV.Anchored ? '#e5f4e4;color:#14501c;' : '#fff4e0;color:#6b4200;'),
+      rpVerifyProblems: rpProblems.map(function (p) { return { text: p.Item + ': ' + p.Text }; }), rpCommand: 'python3 verify-report.py "' + (rpX ? rpX.Name : '') + '"',
+      rpCanCopy: !!(rpX && rpX.ReportName), rpCopyOff: !!s.rpCopyBusy, rpCopy: function () { self.rpCopy(); }, rpShowFolder: function () { if (rpX) { self.open(/\.zip$/i.test(rpX.Path) ? rpX.Path.replace(/[\\/][^\\/]+$/, '') : rpX.Path, true); } },
+      cmShowDetail: !cmEmpty && !cmNewKind && !(s.ldOn && s.screen === 'cases') && !s.rpOn,
+      exHas: !!s.exRes && !s.exBusy && !rpVerify
+    };
+
     return Object.assign(exVals, clVals, xpVals, alVals, eVals, fVals, olVals, shellVals, uVals, drvVals, lkVals, cmVals, crVals, ivVals, ldVals, fdVals, itVals, raVals, peVals, tlVals, cvVals, cxVals, imVals, m3Vals, {
       internal: internal, windowTitle: titles[s.screen] + (internal ? ' - Internal edition' : ''),
       toast: s.toast, closeToast: function () { self.setState({ toast: '' }); },
@@ -2865,6 +2907,6 @@ class Component extends DCLogic {
         self.setState({ healthDays: (d === '7' || d === '30' || d === '90') ? d : s.healthDays, toast: 'Settings saved to settings.json on this drive. New cases use ' + s.org + ' and ' + s.tz + ' time.' });
       },
       tz: s.tz, notices: notices
-    }, fRun);
+    }, fRun, rpVals);
   }
 }

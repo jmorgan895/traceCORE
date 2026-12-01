@@ -287,7 +287,23 @@ function Test-TcReport {
     param($C,[string]$Folder)
     $v=Invoke-TcxTool @('verify',$Folder)
     $anchor=$null
-    if($null -ne $C){$cu=Read-TcCustody $C.Path;foreach($e in @($cu.Entries)){if([string]$e.Action -eq 'Report made' -and [string]$e.Item -match [regex]::Escape([string]$v.ManifestSha256)){$anchor=$e}}}
+    if($null -ne $C){$cu=Read-TcCustody $C.Path;if($cu.Ok -and [string]$v.ManifestSha256 -match '^[0-9a-f]{64}$'){foreach($e in @($cu.Entries)){if([string]$e.Action -eq 'Report made' -and [string]$e.Item -match [regex]::Escape([string]$v.ManifestSha256)){$anchor=$e}}}}
+    $sourceCount=0;$sourceOk=$null
+    if($null -ne $C -and [string]$v.Kind -eq 'report pack'){
+        $matterObj=Get-TcMatter (Split-Path (Split-Path (Split-Path $C.Path -Parent) -Parent) -Leaf)
+        $originals=@(Get-TcSources $matterObj.Path)
+        $sourceOk=$true
+        foreach($entry in @(Get-TcRptList (Get-TcRptP $v 'ExhibitSources' @()))){
+            $sourceMatches=@($originals | Where-Object {[string]$_.Code -eq [string]$entry.Code -and [string]$_.File -eq [string]$entry.File})
+            if($sourceMatches.Count -ne 1 -or [string]$entry.SHA256 -notmatch '^[0-9a-fA-F]{64}$' -or ([string]$sourceMatches[0].SHA256).ToLowerInvariant() -ne ([string]$entry.SHA256).ToLowerInvariant()){
+                $sourceOk=$false
+                $v.Problems=@($v.Problems)+[pscustomobject]@{Code='exhibit-original';Item=[string]$entry.Exhibit;Text='The source index does not match the fingerprint recorded when this source was imported.'}
+            }else{$sourceCount++}
+        }
+        if(-not $sourceOk){$v.Ok=$false}
+    }
+    $v | Add-Member -NotePropertyName OriginalSourcesOk -NotePropertyValue $sourceOk -Force
+    $v | Add-Member -NotePropertyName OriginalSourcesChecked -NotePropertyValue $sourceCount -Force
     $v | Add-Member -NotePropertyName Anchored -NotePropertyValue ($null -ne $anchor) -Force
     $v | Add-Member -NotePropertyName AnchorEntry -NotePropertyValue $(if($null -ne $anchor){[pscustomobject]@{Seq=$anchor.Seq;TimeUtc=[string]$anchor.TimeUtc;Who=[string]$anchor.Who}}else{$null}) -Force
     return $v
@@ -295,6 +311,7 @@ function Test-TcReport {
 function Save-TcReportCopy {
     # the pack copied to a folder to send, as a folder and a ZIP of it; the copy is checked before it is reported done
     param($C,[string]$Name,[string]$Folder)
+    if($Name -notmatch '^v[0-9]+_(criminal|civil|insurance|client|examiner)_[0-9]{8}-[0-9]{6}$'){throw 'No such report.'}
     $src=Join-Path (Get-TcRptDir $C) $Name;if(-not (Test-Path -LiteralPath $src)){throw 'No such report.'}
     if(-not $Folder -or -not (Test-Path -LiteralPath $Folder -PathType Container)){throw 'Choose a folder.'}
     $dst=Join-Path $Folder $Name;if(Test-Path -LiteralPath $dst){throw ('Already there: '+$dst)}
@@ -316,9 +333,10 @@ function Get-UiCaseReports {
     $c=Get-TcCaseObj ([string]$A.Matter) ([string]$A.Case)
     $list=@(Get-TcReports $c | ForEach-Object {$r=$_;$v=$null;try{$v=Test-TcReport $c $r.Folder}catch{}
         $r | Add-Member -NotePropertyName Verified -NotePropertyValue $(if($null -ne $v){[bool]$v.Ok -and [bool]$v.Anchored}else{$false}) -Force
+        $r | Add-Member -NotePropertyName Anchored -NotePropertyValue $(if($null -ne $v){[bool]$v.Anchored}else{$false}) -Force
         $r | Add-Member -NotePropertyName Checked -NotePropertyValue $(if($null -ne $v){[int]$v.Checked}else{0}) -Force
         $r | Add-Member -NotePropertyName Problems -NotePropertyValue $(if($null -ne $v){@($v.Problems).Count}else{-1}) -Force;$r})
     return [pscustomobject]@{Json=(ConvertTo-Json -Depth 5 ([pscustomobject]@{Reports=$list}))}
 }
-function Invoke-UiReportVerify {param($A) $c=Get-TcCaseObj ([string]$A.Matter) ([string]$A.Case);return [pscustomobject]@{Json=(ConvertTo-Json -Depth 6 (Test-TcReport $c (Join-Path (Get-TcRptDir $c) ([string]$A.Name))))}}
+function Invoke-UiReportVerify {param($A) if([string]$A.Name -notmatch '^v[0-9]+_(criminal|civil|insurance|client|examiner)_[0-9]{8}-[0-9]{6}$'){throw 'No such report.'};$c=Get-TcCaseObj ([string]$A.Matter) ([string]$A.Case);return [pscustomobject]@{Json=(ConvertTo-Json -Depth 6 (Test-TcReport $c (Join-Path (Get-TcRptDir $c) ([string]$A.Name))))}}
 function Invoke-UiReportCopy {param($A) $c=Get-TcCaseObj ([string]$A.Matter) ([string]$A.Case);return (Save-TcReportCopy $c ([string]$A.Name) ([string]$A.Folder))}

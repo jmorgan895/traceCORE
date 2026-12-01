@@ -29,7 +29,12 @@ sha_check() {   # sha_check <dir> [file]: the dir's SHA256SUMS (all files, or on
   local d=$1 f=${2:-}
   [ -f "$d/SHA256SUMS" ] || { say "traceCORE: $d/SHA256SUMS is missing."; return 1; }
   if [ -n "$f" ]; then
-    (cd "$d" && grep -F "  ./$f" SHA256SUMS | { if command -v sha256sum >/dev/null; then sha256sum -c --quiet --status; else shasum -a 256 -c -s; fi; })
+    (cd "$d" && {
+      entry=$(awk -v path="./$f" 'substr($0,67)==path {print}' SHA256SUMS)
+      [ -n "$entry" ] || { say "traceCORE: $f is not in SHA256SUMS."; exit 1; }
+      # Explicit stdin works with both GNU and BSD sha256sum.
+      printf '%s\n' "$entry" | { if command -v sha256sum >/dev/null; then sha256sum -c --quiet -; else shasum -a 256 -c -s -; fi; }
+    })
   else
     (cd "$d" && if command -v sha256sum >/dev/null; then sha256sum -c --quiet SHA256SUMS; else shasum -a 256 -c -q SHA256SUMS; fi)
   fi

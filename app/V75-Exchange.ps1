@@ -156,7 +156,16 @@ function Invoke-UiExVerify {
     $p=[string](Get-TcCaseProp $A 'Path' '');if((Split-Path $p -Leaf) -ieq 'manifest.json'){$p=Split-Path $p -Parent}   # a folder package chosen by its manifest
     $v=Test-TcPackage $p
     $oc=$null;try{$oc=Get-TcOpenCase}catch{}
-    return [pscustomobject]@{Result=$v;Name=(Split-Path $p -Leaf);Path=$p;OpenCase=$(if($null -ne $oc){[string]$oc.Case}else{''});OpenMatter=$(if($null -ne $oc){[string]$oc.Matter}else{''})}
+    if([string]$v.Kind -eq 'report pack'){$v=Test-TcReport $(if($null -ne $oc){$oc.CaseObj}else{$null}) $p}
+    $reportName=''
+    if([string]$v.Kind -eq 'report pack' -and $v.Ok -and $v.Anchored -and $null -ne $oc){
+        $candidate=[string](Get-TcRptP $v.Report 'Name' '')
+        if($candidate -match '^v[0-9]+_(criminal|civil|insurance|client|examiner)_[0-9]{8}-[0-9]{6}$'){
+            $local=Join-Path (Join-Path (Get-TcRptDir $oc.CaseObj) $candidate) 'manifest.json'
+            if((Test-Path -LiteralPath $local) -and (Get-FileHash -LiteralPath $local -Algorithm SHA256).Hash.ToLowerInvariant() -eq [string]$v.ManifestSha256){$reportName=$candidate}
+        }
+    }
+    return [pscustomobject]@{Result=$v;ReportName=$reportName;Name=(Split-Path $p -Leaf);Path=$p;OpenCase=$(if($null -ne $oc){[string]$oc.Case}else{''});OpenMatter=$(if($null -ne $oc){[string]$oc.Matter}else{''})}
 }
 function Invoke-UiExAdd {
     param($A)

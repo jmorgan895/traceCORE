@@ -15,6 +15,8 @@ $work=Join-Path ([IO.Path]::GetTempPath()) ('tcmac-'+[guid]::NewGuid());[void](N
 $fail=0; function Check([bool]$ok,[string]$what){ if($ok){"ok   $what"}else{"FAIL $what";$script:fail++} }
 function Last($o){$l=@($o | Where-Object {"$_".Trim().StartsWith('{')} | Select-Object -Last 1);if(-not $l.Count){return $null};return ("$($l[0])" | ConvertFrom-Json)}
 try{
+$pathCheck=& $env:TC_PYTHON -I -B (Join-Path $repo 'dev/tests/unixpaths.py') $app 2>&1
+Check ($LASTEXITCODE -eq 0) ('canonical package aliases stay inside the package; traversal and escaping links are refused: '+(($pathCheck | Select-Object -Last 1) -join ''))
 $scratch=$(if($env:TC_SWIFT_CACHE){$env:TC_SWIFT_CACHE}else{Join-Path $work 'build'})
 $b=& $swift build -c release --package-path $src --scratch-path $scratch 2>&1;Check ($LASTEXITCODE -eq 0) ('the collector builds with Swift (Foundation only)'+$(if($LASTEXITCODE){': '+((@($b) | Select-Object -Last 3) -join ' ')}else{''}))
 $tc=Join-Path $scratch 'release/tccollect';$pack=Join-Path $app 'artifacts/artifacts-pack.json'

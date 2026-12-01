@@ -57,7 +57,9 @@ class Out:
 
 class Pkg:
     def __init__(self, root, platform='macos'):
-        self.root = os.path.abspath(root)
+        # macOS /var and /tmp may alias /private/var and /private/tmp. Compare
+        # canonical roots and files, retaining the containment check for links.
+        self.root = os.path.realpath(root)
         with open(os.path.join(self.root, 'manifest.json'), encoding='utf-8') as f:
             self.m = json.load(f)
         if self.m.get('Format') != 'traceCORE exchange package' or (self.m.get('Source') or {}).get('Os') != platform:

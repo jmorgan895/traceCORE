@@ -59,6 +59,7 @@ def safe_extract(archive, member_root, dest):
     """Extracts member_root/ of a .tar.gz into dest: no absolute paths, no .., no devices; links handled after."""
     links = []
     with tarfile.open(archive, 'r:gz') as t:
+        members, spellings, files = [], {}, set()
         for m in t.getmembers():
             name = m.name[2:] if m.name.startswith('./') else m.name
             if member_root:
@@ -67,6 +68,21 @@ def safe_extract(archive, member_root, dest):
                 name = name[len(member_root) + 1:]
             if not name or name.startswith('/') or '..' in name.split('/'):
                 fail('%s has an unsafe path: %s' % (os.path.basename(archive), m.name))
+            # Validate archive spellings before writing. A case-insensitive host
+            # can otherwise overwrite Notes.txt with notes.txt and hide a clash.
+            parts = name.rstrip('/').split('/')
+            for i in range(1, len(parts) + 1):
+                rel = '/'.join(parts[:i])
+                key = unicodedata.normalize('NFC', rel).casefold()
+                if key in spellings and spellings[key] != rel:
+                    fail('clash on exFAT: %s and %s in %s' % (spellings[key], rel, archive))
+                spellings[key] = rel
+            if not m.isdir():
+                if name in files:
+                    fail('duplicate archive file: %s in %s' % (name, archive))
+                files.add(name)
+            members.append((m, name))
+        for m, name in members:
             out = os.path.join(dest, name)
             if m.isdir():
                 os.makedirs(out, exist_ok=True)

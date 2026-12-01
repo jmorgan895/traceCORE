@@ -5,6 +5,48 @@
 Nothing after 7.3.0 has been released. The 7.4 work below was never published as a release; it ships in the first
 release, which will be 7.5.0. The edition files now say 7.5.0; the release candidate is still the gate for publishing it.
 
+### 7.5 H4b validation repairs: cross-platform imports, USB checks and encryption
+
+What's new for the technician
+- Imported Mac and Linux packages are read correctly when the computer uses temporary-folder aliases. Links outside a package and path traversal remain refused.
+- Linux evidence keeps its own distribution metadata when examined on a Mac. The portable launcher checks the exact program's fingerprint with GNU or BSD checksum tools.
+- Universal builds reject case, directory-name and Unicode collisions before extracting files; a similarly named program cannot satisfy the window's checksum check.
+
+What changed in the code
+- Canonicalize the package root in tcmac.py (also used by the Linux reader), isolate Mac-specific preflight metadata, and make archive validation precede extraction.
+- Use explicit standard input and an exact checksum entry in launch.sh. Correct Linux fixture platform selection and scope the launcher's uname stand-in to test child processes.
+- Resolve relative age build output paths before running Go in its source checkout. Pinned age version, commit, Go toolchain and binary fingerprints are unchanged. Added package-path escape controls and build/test instructions.
+
+Tests
+- All 41 PowerShell suites pass in each repository: 82 runs, zero failed suites. Both encryption suites execute, including all 22 casecrypt and 43 caseseal checks per repository; recovery uses a disposable separate APFS filesystem, not physical USB hardware.
+- Previously failing collectui, linuxcollect, maccollect, universal and wirefraudcase suites pass. Existing assertions remain, with additional alias/escape, archive-collision and exact-checksum negative controls.
+- Final sanitized export, generated UI reproducibility, report browser, documentation-site, ASCII/parse and JavaScript syntax results are in the approval checkpoint.
+
+Not verified yet
+- Static Linux SDK builds were not run on this Mac. Native Windows PowerShell 5.1 execution, real-device collection, actual USB round trips, CI after push and release signing remain unverified.
+- This resolves the earlier local regression blocker; it does not publish or approve a release. No release metadata, new application interface, signing workflow or public visual redesign was introduced.
+
+### 7.5 Phase H4b: report screens and exhibit verification (local checkpoint)
+
+What's new for the technician
+- Make audience-specific reports from a case, review sections and redactions, preview without making files, and optionally add your own summary. Audience changes reset defaults.
+- The case keeps every report version and shows loading, verified, not anchored and failed-check states. Open a report for its file checks, custody anchor and exhibit checks; save a folder/ZIP copy or show its location.
+- Verify evidence recognizes report folders and ZIPs. Without the source case it clearly says the custody anchor and original import fingerprints are not established. Packs remain unsigned; admissibility is not claimed.
+
+What changed in the code
+- Connected the approved H4 report screens to the existing bridge commands; generated app/ui from src/ui.
+- Compare exhibit bytes with sources.csv, and its fingerprints with the matter's original source records. Rewriting the manifest cannot hide changed exhibits. Source-case anchors require an intact custody chain.
+- Extended reports.ps1; added real-bridge reportsui.ps1 and an optional real-engine Playwright test. Added docs/REPORT-PACKS.md.
+
+Tests
+- Targeted report, source-fingerprint tampering and real-engine UI checks pass locally. The optional browser test exercises all five audiences, preview, make, list and verification states at 1440 x 900.
+- Full regression results and exact skips are recorded in the owner checkpoint. The full regression gate is NOT green on this Mac.
+
+Not verified yet
+- Collection and universal-launcher regression failures remain; do not treat this checkpoint as a completed all-green phase or release approval.
+- age encryption tests need their pinned binaries. Windows PowerShell 5.1 execution, native windows across platforms, real devices and a physical USB round trip are not validated here.
+- Nothing has been pushed, published, signed, tagged or released.
+
 ### 7.5 Phase H4a: report packs (engine)
 
 - **Five report types**, each a set of sections and default redactions the examiner can change each time:

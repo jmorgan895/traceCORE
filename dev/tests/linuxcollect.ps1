@@ -61,14 +61,15 @@ Check ([string]$m.Source.Journal -like 'kept on disk*' -and [string]$m.Source.Os
 Check ((& $snap) -eq $before) 'nothing on the (made-up) computer changed'
 
 # offline mode
-$e=Tc @('collect','--defs',$pack,'--offline',$root,'--out',(Join-Path $work 'off0'),'--examiner','tech1');Check ($e.Code -eq 2 -and [string]$e.R.Refused -like '*mounted writable*') 'offline: a writable mount is refused unless the examiner confirms it'
-$e=Tc @('collect','--defs',$pack,'--offline','/','--out',(Join-Path $work 'off1'),'--examiner','tech1');Check ($e.Code -eq 2 -and [string]$e.R.Refused -like '*not /*') 'offline: the running system root is refused'
+$e=Tc @('collect','--defs',$pack,'--offline',$root,'--platform','linux','--out',(Join-Path $work 'off0'),'--examiner','tech1');Check ($e.Code -eq 2 -and [string]$e.R.Refused -like '*mounted writable*') 'offline: a writable mount is refused unless the examiner confirms it'
+$e=Tc @('collect','--defs',$pack,'--offline','/','--platform','linux','--out',(Join-Path $work 'off1'),'--examiner','tech1');Check ($e.Code -eq 2 -and [string]$e.R.Refused -like '*not /*') 'offline: the running system root is refused'
 $off=Join-Path $work 'offline-pkg';Remove-Item env:TCCOLLECT_FAKE_BIN -ErrorAction SilentlyContinue
-$r=Tc @('collect','--defs',$pack,'--offline',$root,'--allow-writable-mount','--allow-target-volume','--out',$off,'--examiner','tech1','--live')   # here the made-up disk and the output share one disk
+$r=Tc @('collect','--defs',$pack,'--offline',$root,'--platform','linux','--allow-writable-mount','--allow-target-volume','--out',$off,'--examiner','tech1','--live')   # here the made-up disk and the output share one disk
 $mo=[IO.File]::ReadAllText((Join-Path $off 'manifest.json')) | ConvertFrom-Json;$co=@{};foreach($c in @($mo.Coverage)){if([string]$c.Definition){$co[[string]$c.Definition]=$c}}
 Check ($r.Code -eq 0 -and [string]$mo.Source.Device -eq 'nw-files' -and [string]$mo.Acquisition.Computer -ne 'nw-files' -and [string]$mo.Acquisition.Method -like 'offline: a disk mounted at*WRITABLE, confirmed*' -and [string]$co['TC-LNX-LIVE-0001'].Why -like 'offline disk: nothing is run*' -and [string]$co['TC-LNX-LOG-0003'].Status -eq 'skipped by scope') 'offline: the examined computer is named from its disk; nothing is run (running state and journal export skipped)'
 Check ((Last (& $env:TC_PYTHON -B -s -I (Join-Path $app 'exchange/tcx.py') verify $off)).Ok -and @($mo.Files | Where-Object {[string]$_.Path -like 'files/var/log/journal/*'}).Count -eq 1) 'offline package verifies and holds the raw journal'
-$e=Tc @('collect','--defs',$pack,'--platform','macos','--out',(Join-Path $work 'pm'),'--examiner','x');Check ($e.Code -eq 2 -and [string]$e.R.Refused -like '*only applies to an offline disk*') 'another platform can only be read from an offline disk'
+$foreignPlatform=$(if($IsMacOS){'linux'}else{'macos'})
+$e=Tc @('collect','--defs',$pack,'--platform',$foreignPlatform,'--out',(Join-Path $work 'pm'),'--examiner','x');Check ($e.Code -eq 2 -and [string]$e.R.Refused -like '*only applies to an offline disk*') 'another platform can only be read from an offline disk'
 
 # E2: the Linux package in the case timeline (case zone Eastern; the computer's own zone America/New_York)
 $pk3=Join-Path $work 'pkg3';$r=Tc @('collect','--defs',$pack,'--root',$root,'--platform','linux','--out',$pk3,'--examiner','tech1 (made up)','--include','TC-LNX-USR-0001','--include','TC-LNX-USR-0002','--include','TC-LNX-LOG-0004') $T
