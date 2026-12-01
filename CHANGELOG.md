@@ -5,6 +5,28 @@
 Nothing after 7.3.0 has been released. The 7.4 work below was never published as a release; it ships in the first
 release, which will be 7.5.0. The edition files now say 7.5.0; the release candidate is still the gate for publishing it.
 
+### 7.5 H5.1: evidence audit, linked report records and public guides
+
+What's new for the technician
+- A report now includes a finding's single supporting and single opposing record without requiring either record to be pinned.
+- Updated the existing guides for unreleased 7.5, platform validation limits, portable setup, reports, custody, encryption recovery and live-system footprint. Added real synthetic report screenshots and a captioned walkthrough with a transcript.
+
+What changed in the code
+- Keep supporting/opposing record lists as arrays before combining them for report chronology. Add a regression covering one unpinned record on each side.
+- Replace a shared synthetic external address with a documentation-range address across the related fixtures and tests. Preserve Unicode test data through character codes so the PowerShell source remains ASCII.
+- Refresh the existing static site and README; build the overview's latest change from this changelog and show the CI source revision. Schedule the existing gated Pages deployment on every main update, including changes outside docs.
+
+Tests
+- Final local results pass all 41 suites per repository. The private run required corrected encryption setup and four targeted reruns; original logs are retained. Each repository executed 22 casecrypt and 43 caseseal checks, including recovery on a disposable separate APFS filesystem.
+- The new unpinned supporting/opposing chronology regression passes (26 report checks). The Linux zone suite passes 33 retained checks in each of three controlled host zones; the historical flake is not claimed resolved.
+- Both repositories pass ASCII/parse checks across 148 PowerShell files. The site passes 96 desktop/mobile/light/dark page cases, four media checks and five build controls. The supplied sync is deny-list clean; scoped main history covers 111 versions of 24 touched text/code paths with no supplied private-term matches.
+- Real-engine browser and standalone checks pass; exhibit tampering is rejected despite rebuilt manifest hashes. CI for this pending local patch has not run.
+
+Not verified yet
+- H5 is in progress. Whole-matter exchange and the new unsigned per-archive SBOM interface are proposals, not implemented features.
+- Owner hardware collection, Windows/Mac native captures, physical USB round trips, static Linux SDK builds and H6 boot media remain unvalidated. Packs are unsigned; no tag or release is authorized.
+
+
 ### 7.5 H4b build correction: omit discarded Python files before archive checks
 
 What's new for the technician

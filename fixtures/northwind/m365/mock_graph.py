@@ -26,31 +26,31 @@ SIGNINS1 = [
     {'id': 's1', 'createdDateTime': '2026-11-02T14:05:11Z', 'userPrincipalName': 'sam@northwind.example', 'appDisplayName': 'Office 365 Exchange Online', 'ipAddress': '198.51.100.20',
      'clientAppUsed': 'Browser', 'location': {'city': 'Pittsburgh', 'state': 'Pennsylvania', 'countryOrRegion': 'US'}, 'status': {'errorCode': 0, 'failureReason': 'Other.'},
      'authenticationRequirement': 'multiFactorAuthentication', 'conditionalAccessStatus': 'success', 'riskLevelDuringSignIn': 'none', 'deviceDetail': {'operatingSystem': 'Windows 10', 'browser': 'Edge 130'}},
-    {'id': 's2', 'createdDateTime': '2026-11-03T08:58:40Z', 'userPrincipalName': 'sam@northwind.example', 'appDisplayName': 'OfficeHome', 'ipAddress': '102.89.40.17',
+    {'id': 's2', 'createdDateTime': '2026-11-03T08:58:40Z', 'userPrincipalName': 'sam@northwind.example', 'appDisplayName': 'OfficeHome', 'ipAddress': '203.0.113.117',
      'clientAppUsed': 'Browser', 'location': {'city': 'Lagos', 'state': 'Lagos', 'countryOrRegion': 'NG'}, 'status': {'errorCode': 50126, 'failureReason': 'Invalid username or password.'},
      'authenticationRequirement': 'singleFactorAuthentication', 'conditionalAccessStatus': 'notApplied', 'riskLevelDuringSignIn': 'medium', 'deviceDetail': {'operatingSystem': 'Linux', 'browser': 'Chrome 129'}}]
 SIGNINS2 = [
-    {'id': 's2b', 'createdDateTime': '2026-11-03T09:01:00Z', 'userPrincipalName': 'sam@northwind.example', 'appDisplayName': 'OfficeHome', 'ipAddress': '102.89.40.17',
+    {'id': 's2b', 'createdDateTime': '2026-11-03T09:01:00Z', 'userPrincipalName': 'sam@northwind.example', 'appDisplayName': 'OfficeHome', 'ipAddress': '203.0.113.117',
      'clientAppUsed': 'Browser', 'location': {'city': 'Lagos', 'state': 'Lagos', 'countryOrRegion': 'NG'}, 'status': {'errorCode': 50126, 'failureReason': 'Invalid username or password.'},
      'authenticationRequirement': 'singleFactorAuthentication', 'conditionalAccessStatus': 'notApplied', 'riskLevelDuringSignIn': 'medium', 'deviceDetail': {'operatingSystem': 'Linux', 'browser': 'Chrome 129'}},
-    {'id': 's2c', 'createdDateTime': '2026-11-03T09:04:00Z', 'userPrincipalName': 'sam@northwind.example', 'appDisplayName': 'OfficeHome', 'ipAddress': '102.89.40.17',
+    {'id': 's2c', 'createdDateTime': '2026-11-03T09:04:00Z', 'userPrincipalName': 'sam@northwind.example', 'appDisplayName': 'OfficeHome', 'ipAddress': '203.0.113.117',
      'clientAppUsed': 'Browser', 'location': {'city': 'Lagos', 'state': 'Lagos', 'countryOrRegion': 'NG'}, 'status': {'errorCode': 50126, 'failureReason': 'Invalid username or password.'},
      'authenticationRequirement': 'singleFactorAuthentication', 'conditionalAccessStatus': 'notApplied', 'riskLevelDuringSignIn': 'medium', 'deviceDetail': {'operatingSystem': 'Linux', 'browser': 'Chrome 129'}},
-    {'id': 's2d', 'createdDateTime': '2026-11-03T09:07:00Z', 'userPrincipalName': 'sam@northwind.example', 'appDisplayName': 'OfficeHome', 'ipAddress': '102.89.40.17',
+    {'id': 's2d', 'createdDateTime': '2026-11-03T09:07:00Z', 'userPrincipalName': 'sam@northwind.example', 'appDisplayName': 'OfficeHome', 'ipAddress': '203.0.113.117',
      'clientAppUsed': 'Browser', 'location': {'city': 'Lagos', 'state': 'Lagos', 'countryOrRegion': 'NG'}, 'status': {'errorCode': 50126, 'failureReason': 'Invalid username or password.'},
      'authenticationRequirement': 'singleFactorAuthentication', 'conditionalAccessStatus': 'notApplied', 'riskLevelDuringSignIn': 'medium', 'deviceDetail': {'operatingSystem': 'Linux', 'browser': 'Chrome 129'}},
-    {'id': 's2e', 'createdDateTime': '2026-11-03T09:10:00Z', 'userPrincipalName': 'sam@northwind.example', 'appDisplayName': 'OfficeHome', 'ipAddress': '102.89.40.17',
+    {'id': 's2e', 'createdDateTime': '2026-11-03T09:10:00Z', 'userPrincipalName': 'sam@northwind.example', 'appDisplayName': 'OfficeHome', 'ipAddress': '203.0.113.117',
      'clientAppUsed': 'Browser', 'location': {'city': 'Lagos', 'state': 'Lagos', 'countryOrRegion': 'NG'}, 'status': {'errorCode': 50126, 'failureReason': 'Invalid username or password.'},
      'authenticationRequirement': 'singleFactorAuthentication', 'conditionalAccessStatus': 'notApplied', 'riskLevelDuringSignIn': 'medium', 'deviceDetail': {'operatingSystem': 'Linux', 'browser': 'Chrome 129'}},
-    {'id': 's3', 'createdDateTime': '2026-11-03T09:12:03Z', 'userPrincipalName': 'sam@northwind.example', 'appDisplayName': 'OfficeHome', 'ipAddress': '102.89.40.17',
+    {'id': 's3', 'createdDateTime': '2026-11-03T09:12:03Z', 'userPrincipalName': 'sam@northwind.example', 'appDisplayName': 'OfficeHome', 'ipAddress': '203.0.113.117',
      'clientAppUsed': 'Browser', 'location': {'city': 'Lagos', 'state': 'Lagos', 'countryOrRegion': 'NG'}, 'status': {'errorCode': 0, 'failureReason': 'Other.'},
      'authenticationRequirement': 'multiFactorAuthentication', 'conditionalAccessStatus': 'success', 'riskLevelDuringSignIn': 'high', 'deviceDetail': {'operatingSystem': 'Linux', 'browser': 'Chrome 129'}}]
 DIRAUD = [
     {'id': 'd1', 'activityDateTime': '2026-11-03T09:20:44Z', 'activityDisplayName': 'User registered security info', 'category': 'UserManagement', 'result': 'success',
-     'initiatedBy': {'user': {'userPrincipalName': 'sam@northwind.example', 'ipAddress': '102.89.40.17'}}, 'targetResources': [{'userPrincipalName': 'sam@northwind.example', 'displayName': 'Sam Example', 'modifiedProperties': []}],
+     'initiatedBy': {'user': {'userPrincipalName': 'sam@northwind.example', 'ipAddress': '203.0.113.117'}}, 'targetResources': [{'userPrincipalName': 'sam@northwind.example', 'displayName': 'Sam Example', 'modifiedProperties': []}],
      'additionalDetails': [{'key': 'Method', 'value': 'Microsoft Authenticator app'}]},
     {'id': 'd2', 'activityDateTime': '2026-11-03T09:31:02Z', 'activityDisplayName': 'Consent to application', 'category': 'ApplicationManagement', 'result': 'success',
-     'initiatedBy': {'user': {'userPrincipalName': 'sam@northwind.example', 'ipAddress': '102.89.40.17'}}, 'targetResources': [{'displayName': 'Mail Sync Pro', 'id': 'sp-mailsync', 'modifiedProperties': [{'displayName': 'ConsentAction.Permissions', 'newValue': 'Scope: Mail.ReadWrite Mail.Send offline_access'}]}]}]
+     'initiatedBy': {'user': {'userPrincipalName': 'sam@northwind.example', 'ipAddress': '203.0.113.117'}}, 'targetResources': [{'displayName': 'Mail Sync Pro', 'id': 'sp-mailsync', 'modifiedProperties': [{'displayName': 'ConsentAction.Permissions', 'newValue': 'Scope: Mail.ReadWrite Mail.Send offline_access'}]}]}]
 USERS = [{'id': 'u1', 'userPrincipalName': 'sam@northwind.example', 'displayName': 'Sam Example', 'accountEnabled': True},
          {'id': 'u2', 'userPrincipalName': 'it-admin@northwind.example', 'displayName': 'IT Admin', 'accountEnabled': True}]
 METHODS = {'u1': [{'@odata.type': '#microsoft.graph.passwordAuthenticationMethod', 'id': 'pw'},
@@ -60,22 +60,22 @@ METHODS = {'u1': [{'@odata.type': '#microsoft.graph.passwordAuthenticationMethod
 GRANTS = [{'id': 'g1', 'clientId': 'sp-mailsync', 'consentType': 'Principal', 'principalId': 'u1', 'resourceId': 'sp-graph', 'scope': ' Mail.ReadWrite Mail.Send offline_access'}]
 SP = {'sp-mailsync': {'id': 'sp-mailsync', 'appId': 'a1b2', 'displayName': 'Mail Sync Pro', 'publisherName': 'Mail Sync Ltd', 'verifiedPublisher': {}, 'appOwnerOrganizationId': '9e9e9e9e-0000-4000-8000-000000000009', 'createdDateTime': '2026-11-03T09:31:02Z'}}
 UAL = [
-    {'id': 'r1', 'createdDateTime': '2026-11-03T09:35:10Z', 'auditLogRecordType': 'exchangeAdmin', 'operation': 'New-InboxRule', 'userPrincipalName': 'sam@northwind.example', 'clientIp': '102.89.40.17', 'objectId': 'sam@northwind.example\\..',
+    {'id': 'r1', 'createdDateTime': '2026-11-03T09:35:10Z', 'auditLogRecordType': 'exchangeAdmin', 'operation': 'New-InboxRule', 'userPrincipalName': 'sam@northwind.example', 'clientIp': '203.0.113.117', 'objectId': 'sam@northwind.example\\..',
      'auditData': {'Parameters': [{'Name': 'Name', 'Value': '..'}, {'Name': 'From', 'Value': 'payments@bank.example'}, {'Name': 'ForwardTo', 'Value': 'sam.example.ap@outlook-mail.example'}, {'Name': 'MoveToFolder', 'Value': 'RSS Feeds'}, {'Name': 'MarkAsRead', 'Value': 'True'}]}},
-    {'id': 'r2', 'createdDateTime': '2026-11-03T09:40:00Z', 'auditLogRecordType': 'exchangeAdmin', 'operation': 'Set-Mailbox', 'userPrincipalName': 'sam@northwind.example', 'clientIp': '102.89.40.17', 'objectId': 'sam@northwind.example',
+    {'id': 'r2', 'createdDateTime': '2026-11-03T09:40:00Z', 'auditLogRecordType': 'exchangeAdmin', 'operation': 'Set-Mailbox', 'userPrincipalName': 'sam@northwind.example', 'clientIp': '203.0.113.117', 'objectId': 'sam@northwind.example',
      'auditData': {'Parameters': [{'Name': 'Identity', 'Value': 'sam@northwind.example'}, {'Name': 'ForwardingSmtpAddress', 'Value': 'smtp:sam.example.ap@outlook-mail.example'}, {'Name': 'DeliverToMailboxAndForward', 'Value': 'True'}]}},
     {'id': 'r3', 'createdDateTime': '2026-11-01T15:00:00Z', 'auditLogRecordType': 'exchangeAdmin', 'operation': 'Add-MailboxPermission', 'userPrincipalName': 'it-admin@northwind.example', 'clientIp': '198.51.100.20', 'objectId': 'shared@northwind.example',
      'auditData': {'Parameters': [{'Name': 'Identity', 'Value': 'shared@northwind.example'}, {'Name': 'User', 'Value': 'sam@northwind.example'}, {'Name': 'AccessRights', 'Value': 'FullAccess'}]}}]
 
 RISKYUSERS = [{'id': 'u1', 'userPrincipalName': 'sam@northwind.example', 'riskLevel': 'high', 'riskState': 'atRisk', 'riskDetail': 'none', 'riskLastUpdatedDateTime': '2026-11-03T09:15:00Z'}]
 RISKDET = [{'id': 'rd1', 'userPrincipalName': 'sam@northwind.example', 'riskEventType': 'unfamiliarFeatures', 'riskLevel': 'high', 'riskState': 'atRisk', 'detectedDateTime': '2026-11-03T09:12:03Z',
-            'ipAddress': '102.89.40.17', 'location': {'city': 'Lagos', 'countryOrRegion': 'NG'}, 'detectionTimingType': 'realtime', 'source': 'IdentityProtection'},
+            'ipAddress': '203.0.113.117', 'location': {'city': 'Lagos', 'countryOrRegion': 'NG'}, 'detectionTimingType': 'realtime', 'source': 'IdentityProtection'},
            {'id': 'rd0', 'userPrincipalName': 'sam@northwind.example', 'riskEventType': 'anonymizedIPAddress', 'riskLevel': 'low', 'riskState': 'dismissed', 'detectedDateTime': '2026-09-01T10:00:00Z',
             'ipAddress': '203.0.113.9', 'location': {'city': '', 'countryOrRegion': ''}, 'detectionTimingType': 'offline', 'source': 'IdentityProtection'}]
 CAPOL = [{'id': 'ca1', 'displayName': 'Require MFA for all users', 'state': 'enabled', 'createdDateTime': '2025-01-10T12:00:00Z', 'modifiedDateTime': '2026-11-03T09:25:00Z',
           'conditions': {'users': {'includeUsers': ['All'], 'excludeUsers': ['u1']}}, 'grantControls': {'operator': 'OR', 'builtInControls': ['mfa']}}]
 CALOC = [{'id': 'nl1', 'displayName': 'Office', '@odata.type': '#microsoft.graph.ipNamedLocation', 'isTrusted': True, 'ipRanges': [{'cidrAddress': '198.51.100.0/24'}], 'modifiedDateTime': '2025-01-10T12:00:00Z'}]
-NISI = {'nonInteractiveUser': [{'id': 'n1', 'createdDateTime': '2026-11-03T10:02:00Z', 'userPrincipalName': 'sam@northwind.example', 'appDisplayName': 'Mail Sync Pro', 'ipAddress': '102.89.40.17',
+NISI = {'nonInteractiveUser': [{'id': 'n1', 'createdDateTime': '2026-11-03T10:02:00Z', 'userPrincipalName': 'sam@northwind.example', 'appDisplayName': 'Mail Sync Pro', 'ipAddress': '203.0.113.117',
                                 'isInteractive': False, 'signInEventTypes': ['nonInteractiveUser'], 'status': {'errorCode': 0}, 'location': {'city': 'Lagos', 'countryOrRegion': 'NG'}}],
         'servicePrincipal': [{'id': 'p1', 'createdDateTime': '2026-11-03T10:05:00Z', 'servicePrincipalName': 'Mail Sync Pro', 'servicePrincipalId': 'sp-mailsync', 'appId': 'a1b2', 'ipAddress': '203.0.113.77',
                               'signInEventTypes': ['servicePrincipal'], 'status': {'errorCode': 0}, 'resourceDisplayName': 'Microsoft Graph'}],

@@ -1,22 +1,24 @@
-# Evidence pack for police and insurers
+# Evidence packs and report packs
 
-From the [unified timeline](timeline.md), **Export evidence pack** writes one folder with everything someone outside your organisation needs to rely on the case.
+traceCORE has several outputs. Choose the one the recipient needs and explain its limits; exporting is not signing or automatic approval to disclose evidence.
 
-## What is in the pack
+| Output | Purpose | Verification boundary |
+| --- | --- | --- |
+| Published case timeline | Reviewed, versioned chronology and evidence index | Review and source/hash records; not the same operation as an H4 report |
+| Timeline evidence pack | Timeline CSV, selected records, source hashes, custody copy and checksum list | Legacy pack file checks; retain its exact format and stated limitations |
+| H4 audience report pack | Criminal, civil, insurance, client or examiner report with selected sections/redactions | Manifest, exhibits/index, and source-case comparisons where the source case is available |
+| Exchange package | Original collection run with source metadata, file hashes and provenance | Verified before import into a case; not a whole mixed-matter migration format |
 
-| File | What it is |
-| --- | --- |
-| `README.txt` | What the pack is, the case, the period, the time zone and how to check it. |
-| `timeline.csv` | Every record in the case timeline, with its source, its original time and zone, and UTC. |
-| `key-records.pdf` | The records you pinned or flagged, with your notes, and the custody log summary. |
-| `sources-sha256.csv` | Every source file with its SHA-256. |
-| `custody.jsonl` | The case custody log, with the result of checking its hash chain. |
-| `SHA256SUMS.txt` | The SHA-256 of every file in the pack. |
+## H4 report contents
 
-## Before you send it
+The selected sections determine the CSVs and report content. A pack includes `report.pdf`, `manifest.json`, `SHA256SUMS.txt`, `redactions.json` and `verify-report.py`; unredacted source sections can carry exhibits, and custody/timeline content depends on selected sections. Each version is retained. **Save a copy** produces a folder and ZIP at the selected destination.
 
-- Review the pinned records and your notes: they are what the reader sees first.
-- Check that the period and time zone in `README.txt` are the ones the reader expects.
-- Send the published case timeline PDF with it if you made one.
+![A verified, versioned examiner report in its synthetic source case](../../screenshot-h5-report-list.png)
 
-The reader can check every file with `sha256sum -c SHA256SUMS.txt` or PowerShell's `Get-FileHash`; see [Chain of custody and hashes](custody-and-hashes.md).
+See [Make and read a report](reading-a-report.md) for the full illustrated checks and [custody and hashes](custody-and-hashes.md) for independent trust requirements.
+
+## Before sharing
+
+Review the audience, source scope, time zone, hypotheses, contradictory records, unknowns and redactions. Confirm which original files are included. Share through an authorized channel and keep the source case/custody anchor separately protected. A copied report is not encrypted merely because its source case uses encryption.
+
+A complete mixed-platform matter export/import round trip is being specified and tested during H5. Do not use the current Windows-run exporter as if it preserves an entire matter, Unix provenance, every finding and all review history.

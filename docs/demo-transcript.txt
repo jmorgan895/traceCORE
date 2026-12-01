@@ -1,0 +1,11 @@
+traceCORE report walkthrough
+Synthetic Northwind example; public edition. No audio.
+
+00:00:00.000 Synthetic Northwind example. Real report UI and engine; not a hardware collection test.
+00:00:02.878 Preview the selected sections. No files have been made.
+00:00:09.449 Choose an audience. Changing it resets the default sections and redactions.
+00:00:16.015 Review the selected sections and redactions before making a report.
+00:00:23.446 The new examiner report is versioned and verified in the source case.
+00:00:30.192 File checks, exhibits and the source-case custody anchor are separate checks.
+00:00:37.935 A changed exhibit is rejected even after the manifest is rebuilt. This is a disposable synthetic copy.
+00:00:45.043 Without the source case, intact files do not establish the external custody anchor.

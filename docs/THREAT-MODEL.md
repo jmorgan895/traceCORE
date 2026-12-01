@@ -63,3 +63,12 @@ on the drive. This page lists what we protect, who could attack it, and how each
 - Proving who sat at the keyboard. Artifacts show what an account or program did, not which person did it.
 - Defeating antivirus or EDR. traceCORE never hides from, disables or bypasses security software.
 - Court admissibility. traceCORE keeps a checkable record; admissibility needs documented procedure and legal review.
+
+
+## Portable operation and encryption limits in 7.5
+
+Portable does not mean zero footprint. The operating system can write logs and caches, live collection changes volatile state, and optional memory capture has additional effects. Controlled working files are kept on the drive or approved staging where practical; denied access and endpoint policy are recorded rather than bypassed. Do not disable Gatekeeper, quarantine, noexec or other protection to obtain a demonstration.
+
+Sealed case content is encrypted with age; case labels remain readable and open cases use a plain working copy. Matter inputs and the matter custody log remain plain. Copied report packs are not automatically encrypted. Keep recovery material off the case drive and out of logs, screenshots, diagnostics and repositories. Flash wear levelling limits claims about erasing old plaintext.
+
+Hashes and included chains do not prevent wholesale replacement. A report's original import comparisons and external custody anchor depend on the source case, separately protected. Reports are unsigned; no trusted timestamp or admissibility guarantee is implied. Establish trust in a verifier before running code obtained from an untrusted pack.

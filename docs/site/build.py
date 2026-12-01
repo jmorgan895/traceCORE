@@ -12,6 +12,22 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
 OUT = os.path.abspath(sys.argv[1]) if len(sys.argv) > 1 else os.path.join(REPO, '_site')
 GITHUB = 'https://github.com/jmorgan895/traceCORE'
+REVISION = os.environ.get('GITHUB_SHA', '')
+if REVISION and not re.fullmatch(r'[0-9a-fA-F]{40}', REVISION):
+    sys.exit('docs site: invalid GITHUB_SHA')
+REVISION_NOTE = ('Source revision <a href="%s/commit/%s">%s</a>.' % (GITHUB, REVISION, REVISION[:12])) if REVISION else 'Local review build; not deployed.'
+
+
+def latest_technician_change():
+    text = open(os.path.join(REPO, 'CHANGELOG.md'), encoding='utf-8').read()
+    match = re.search(r'^### ([^\n]+)\n(.*?)(?=^### |\Z)', text, re.M | re.S)
+    if not match:
+        sys.exit('docs site: latest changelog entry missing')
+    section = re.search(r"What's new for the technician\s*\n(.*?)(?=\nWhat changed in the code|\Z)", match.group(2), re.S)
+    if not section or not section.group(1).strip():
+        sys.exit('docs site: technician changelog summary missing')
+    return '**' + match.group(1).strip() + '**\n\n' + section.group(1).strip()
+
 
 # (section, [(slug, source relative to the repository, title in the menu)])
 NAV = [
@@ -34,8 +50,10 @@ NAV = [
 ASSETS = {'img/traceCORE-icon.png': 'docs/traceCORE-icon.png', 'WHAT-IT-CHECKS.html': 'app/WHAT-IT-CHECKS.html'}
 for f in os.listdir(os.path.join(REPO, 'docs')):
     if f.startswith('screenshot-') and f.endswith('.png'): ASSETS['img/' + f] = 'docs/' + f
-for f in ('traceCORE-demo.mp4', 'traceCORE-demo.gif', 'demo-poster.png'):
+for f in ('traceCORE-demo.mp4', 'traceCORE-demo.gif', 'demo-poster.png', 'demo-captions.vtt', 'demo-transcript.txt'):
     if os.path.exists(os.path.join(REPO, 'docs', f)): ASSETS['media/' + f] = 'docs/' + f
+
+ASSETS['visual-provenance.json'] = 'docs/visual-provenance.json'
 
 SLUG_OF = {}   # repository path of a page -> slug
 for _, pages in NAV:
@@ -144,7 +162,7 @@ main h1{font-size:36px;line-height:1.15;margin:0 0 12px;color:var(--ink);letter-
 main h2{font-size:23px;margin:34px 0 8px;color:var(--ink)}main h3{font-size:18px;margin:24px 0 6px;color:var(--ink)}
 main img{max-width:100%;border:1px solid var(--line);border-radius:10px}
 main video{width:100%;border-radius:10px;border:1px solid var(--line);background:#000}
-code{font-family:Consolas,"Cascadia Mono",ui-monospace,monospace;font-size:.88em;background:var(--soft);padding:1px 5px;border-radius:4px}
+code{font-family:Consolas,"Cascadia Mono",ui-monospace,monospace;font-size:.88em;background:var(--soft);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
 pre{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:12px 14px;overflow:auto}pre code{background:none;padding:0}
 .tw{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14.5px;margin:10px 0}
 th,td{text-align:left;vertical-align:top;padding:8px 10px;border-bottom:1px solid var(--line)}th{color:var(--mut);font-size:12.5px;text-transform:uppercase;letter-spacing:.04em}
@@ -169,18 +187,18 @@ def page(slug, title, body, prev, nxt):
         '<a href="%s.html">%s &rarr;</a>' % (nxt[0], html.escape(nxt[1])) if nxt else '')
     head_title = 'traceCORE' if slug == 'index' else html.escape(title) + ' - traceCORE'
     return '''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>%s</title><meta name="description" content="traceCORE: the first tool after an incident. A free, portable Windows investigation toolkit that runs from a USB drive.">
+<title>%s</title><meta name="description" content="Portable investigation, audience-specific reports and independent evidence checks. Unreleased 7.5 validation status and known limitations.">
 <link rel="icon" href="img/traceCORE-icon.png"><style>%s</style></head><body>
 <header><a class="brand" href="index.html"><img src="img/traceCORE-icon.png" alt="">traceCORE</a><span class="by">by Elemental Enterprise &middot; free and open source</span>
-<nav><a href="index.html">Docs</a><a href="demo.html">Demo video</a><a href="%s">GitHub</a><a class="dl" href="%s/releases">Download</a></nav>
+<nav><a href="index.html">Docs</a><a href="demo.html">Demo video</a><a href="%s">GitHub</a><a class="dl" href="%s/releases">Releases</a></nav>
 <button id="menu" aria-expanded="false" aria-controls="side">Menu</button></header>
 <div class="wrap"><aside id="side" aria-label="Documentation">%s</aside><main><h1>%s</h1>
 %s
 %s
-<footer>traceCORE is provided as is, without warranty. It helps you collect and organise facts; it does not replace a qualified examiner.
+<footer>%s<br>traceCORE is provided as is, without warranty. It helps you collect and organise facts; it does not replace a qualified examiner.
 &ldquo;traceCORE&rdquo; and &ldquo;Elemental Enterprise&rdquo; are trademarks of Elemental Enterprise. <a href="%s/edit/main/%s">Suggest an edit</a></footer></main></div>
 <script>document.getElementById('menu').onclick=function(){var a=document.getElementById('side');var o=a.classList.toggle('open');this.setAttribute('aria-expanded',o)};</script>
-</body></html>''' % (head_title, CSS, GITHUB, GITHUB, '\n'.join(menu), html.escape(title), body, pager, GITHUB, SRC_OF[slug])
+</body></html>''' % (head_title, CSS, GITHUB, GITHUB, '\n'.join(menu), html.escape(title), body, pager, REVISION_NOTE, GITHUB, SRC_OF[slug])
 
 SRC_OF = {slug: src for _, ps in NAV for slug, src, _t in ps}
 
@@ -190,7 +208,10 @@ def main():
     flat = [(s, t) for _, ps in NAV for s, _src, t in ps]
     for n, (slug, menu_title) in enumerate(flat):
         src = SRC_OF[slug]
-        title, body = md(open(os.path.join(REPO, src), encoding='utf-8').read(), src)
+        text = open(os.path.join(REPO, src), encoding='utf-8').read()
+        if slug == 'index':
+            text = text.replace('<!-- latest-change -->', latest_technician_change())
+        title, body = md(text, src)
         open(os.path.join(OUT, slug + '.html'), 'w', encoding='utf-8').write(
             page(slug, title or menu_title, body, flat[n - 1] if n else None, flat[n + 1] if n + 1 < len(flat) else None))
     for pub, src in ASSETS.items():

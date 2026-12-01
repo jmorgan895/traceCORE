@@ -86,7 +86,7 @@ if(-not $unix){'SKIP the Mac and Linux packages: Swift or the collector source i
 
 # ---------------------------------------------------------------- matter inputs
 $in=Join-Path $env:RAR_DATA 'inputs';& $py -I -B (Join-Path $fx 'fraud/make_fraud.py') $in | Out-Null
-[IO.File]::WriteAllText((Join-Path $in 'bank-login.csv'),"Date,Time,User,IP Address,Activity`r`n11/03/2026,04:20 AM,APCLERK,102.89.40.17,Online banking login`r`n11/03/2026,04:24 AM,APCLERK,102.89.40.17,Payee bank details changed`r`n11/03/2026,09:38 AM,APCLERK,198.51.100.20,Online banking login`r`n")
+[IO.File]::WriteAllText((Join-Path $in 'bank-login.csv'),"Date,Time,User,IP Address,Activity`r`n11/03/2026,04:20 AM,APCLERK,203.0.113.117,Online banking login`r`n11/03/2026,04:24 AM,APCLERK,203.0.113.117,Payee bank details changed`r`n11/03/2026,09:38 AM,APCLERK,198.51.100.20,Online banking login`r`n")
 [IO.File]::WriteAllText((Join-Path $in 'statement-ap.csv'),"Date,Time,Person,Statement,Approximate`r`n11/03/2026,08:00 AM,AP clerk,I did not use the bank site before I got to the office that morning,yes`r`n")
 function Add([string]$File,[string]$Type,[string]$By=''){$r=(Invoke-UiMatterInput ([pscustomobject]@{Matter=$ms;Path=(Join-Path $in $File);Type=$Type;ProvidedBy=$By})).Json | ConvertFrom-Json;return $r.Input}
 $e1=Add 'payment-instruction.eml' 'EmailOriginal' 'AP mailbox, saved by IT'
@@ -107,8 +107,8 @@ $pk=@($recs | Where-Object {[string]$_.Computer -and @('AP-LAPTOP-02','NORTHWIND
 $pkgKinds=@($pk | ForEach-Object {[string]$_.Kind} | Sort-Object -Unique)
 Check ($byCase['AP-LAPTOP-02'] -gt 0 -and $byCase['NORTHWIND.EXAMPLE'] -gt 0 -and (-not $unix -or ($byCase['vm'] -gt 0 -and $pkgKinds -contains 'Program installed' -and $pkgKinds -contains 'Sign-in'))) ('the matter timeline holds records from every platform: Windows '+$byCase['AP-LAPTOP-02']+', Microsoft 365 '+$byCase['NORTHWIND.EXAMPLE']+$(if($unix){', Mac and Linux '+$byCase['vm']}else{''})+', matter inputs '+@($recs | Where-Object {-not [string]$_.Computer}).Count)
 function At([scriptblock]$f){$x=@($recs | Where-Object $f | Sort-Object Utc);if($x.Count){return $x[0]};return $null}
-$su=At {$_.Address -eq '102.89.40.17' -and [string]$_.Kind -match 'sign' -and $_.SourceCode -notlike 'B*'}
-$bk=At {$_.Address -eq '102.89.40.17' -and $_.SourceCode -like 'B*'}
+$su=At {$_.Address -eq '203.0.113.117' -and [string]$_.Kind -match 'sign' -and $_.SourceCode -notlike 'B*'}
+$bk=At {$_.Address -eq '203.0.113.117' -and $_.SourceCode -like 'B*'}
 $em=At {$_.SourceCode -eq 'M01' -and $_.Action -like 'Email sent*'}
 $qv=At {$_.Action -eq 'Edited Vendor'}
 $wr=At {$_.Action -eq 'Added Bill Payment (Wire)'}
@@ -120,8 +120,8 @@ if($null -ne $su -and $null -ne $bk -and $null -ne $em -and $null -ne $wr){
 
 # ---------------------------------------------------------------- leads
 $L=@(Get-TcLeads $m)
-$ipL=@($L | Where-Object {$_.Type -eq 'ip' -and $_.Value -eq '102.89.40.17'})[0]
-Check ($null -ne $ipL -and @($ipL.SourceList | Where-Object {$_.Code -like 'B*'}).Count -eq 1 -and $ipL.Sources -ge 2) 'lead: the attacker''s IP 102.89.40.17 links the tenant''s sign-ins and audit log to the bank''s sign-in log'
+$ipL=@($L | Where-Object {$_.Type -eq 'ip' -and $_.Value -eq '203.0.113.117'})[0]
+Check ($null -ne $ipL -and @($ipL.SourceList | Where-Object {$_.Code -like 'B*'}).Count -eq 1 -and $ipL.Sources -ge 2) 'lead: the attacker''s IP 203.0.113.117 links the tenant''s sign-ins and audit log to the bank''s sign-in log'
 $refL=@($L | Where-Object {$_.Type -eq 'ref' -and $_.Value -eq '20261103-0091'})[0];Check ($null -ne $refL -and $refL.Sources -eq 2) 'lead: the wire reference links the bank export and the QuickBooks audit log'
 $shaL=@($L | Where-Object {$_.Type -eq 'sha'})[0];Check ($null -ne $shaL -and (@($shaL.SourceList | ForEach-Object {$_.Code}) -join ',') -match 'M01' -and (@($shaL.SourceList | ForEach-Object {$_.Code}) -join ',') -match 'V01') 'lead: the invoice attached to the email is the document version on file (same SHA-256)'
 $one=Get-TcLead $m $ipL.Id

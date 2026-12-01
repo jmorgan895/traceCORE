@@ -35,7 +35,7 @@ $x0=Cx $A
 Check ($x0.NoRun -and $x0.Headline -eq 'No Microsoft 365 collection in this case yet.' -and @($x0.Todo)[0][0] -eq 'collect' -and $x0.Overall -eq 'unknown') 'before any collection it says so and the first step is to collect'
 Collect $A 'bec' $all '2026-10-19' '2026-11-28'
 $x=Cx $A -Rebuild;$q1=P $x 'q1';$q2=P $x 'q2';$q3=P $x 'q3'
-Check ($q1.Q -eq 'Was this account used by someone else?' -and $q1.V -eq 'confirmed' -and $q1.Answer -like 'Yes. sam@northwind.example was signed into from Lagos, NG (102.89.40.17), a country it had not signed in from before, rated high risk by Microsoft*') ('used by someone else: confirmed, Lagos ('+$q1.V+': '+$q1.Answer+')')
+Check ($q1.Q -eq 'Was this account used by someone else?' -and $q1.V -eq 'confirmed' -and $q1.Answer -like 'Yes. sam@northwind.example was signed into from Lagos, NG (203.0.113.117), a country it had not signed in from before, rated high risk by Microsoft*') ('used by someone else: confirmed, Lagos ('+$q1.V+': '+$q1.Answer+')')
 $e1=Ev $x $q1
 Check (@($e1).Count -eq 1 -and $e1[0].When -eq '2026-11-03 04:12:03' -and $e1[0].Ref -like 'timeline:*' -and $e1[0].Why -like '*2 earlier sign-ins collected*' -and @($q1.Tech)[0][0] -eq 'T1078.004') 'the Lagos sign-in is the evidence, in Eastern time, linked to its timeline record, against 2 earlier sign-ins'
 Check (-not @(@($x.Evidence) | Where-Object {$_.What -like '*Pittsburgh*'}).Count) 'sign-ins from the usual place are not evidence'
@@ -49,7 +49,7 @@ Check (-not @($w3 | Where-Object {$_ -like '*Pixel 6a*' -or $_ -like '*shared@no
 Check (@($t3 | Where-Object {@('T1098.005','T1528','T1114.003') -contains $_}).Count -eq 3 -and @($e3 | Where-Object {$_.What -like 'Authenticator*'})[0].Detail -like '*8 min after the sign-in from Lagos, NG; still registered when collected') 'techniques and "still registered" with the minutes after the sign-in'
 Check ($x.Overall -eq 'confirmed' -and $x.Headline -eq 'Someone else signed into sam@northwind.example from Lagos, set up forwarding of mail, and can still get back in.' -and $x.Basis -like 'Worked out from the Microsoft 365 collection: sign-ins, directory changes, audit log: mailboxes, sign-in methods, app permissions.') ('headline ('+$x.Headline+')')
 $td=@(@($x.Todo) | ForEach-Object {$_[0]})
-Check (($td -join ',') -eq 'revoke,mfa,app,rules,block,bank,pack,pc' -and @($x.Todo)[0][1] -eq 'Sign sam@northwind.example out everywhere and reset the password' -and @($x.Todo)[1][1] -eq 'Remove the sign-in method they added (SM-A155F)' -and @($x.Todo)[4][1] -like 'Block 102.89.40.17*') ('what to do now, in order: '+($td -join ','))
+Check (($td -join ',') -eq 'revoke,mfa,app,rules,block,bank,pack,pc' -and @($x.Todo)[0][1] -eq 'Sign sam@northwind.example out everywhere and reset the password' -and @($x.Todo)[1][1] -eq 'Remove the sign-in method they added (SM-A155F)' -and @($x.Todo)[4][1] -like 'Block 203.0.113.117*') ('what to do now, in order: '+($td -join ','))
 [void](Invoke-UiCompromiseTodo ([pscustomobject]@{Matter=$ms;Case=$oc.Case;Id='revoke';Title='Sign out';Done=$true}));$x=Cx $A
 Check ($x.Done.PSObject.Properties['revoke'] -and (Read-TcCustody $oc.CaseObj.Path).Ok) 'ticking a step is kept and the custody chain holds'
 $fa=Invoke-UiCompromiseFindings $A;$fs=@(Read-TcFindings (Get-TcCaseObj $ms $oc.Case))

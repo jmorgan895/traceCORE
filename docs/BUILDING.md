@@ -39,7 +39,7 @@ drive (about 180 MB), download the **Fixed Version** x64 `.cab` from
 <https://developer.microsoft.com/microsoft-edge/webview2/> and, on Windows, run:
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File dist\traceCORE-<version>\traceCORE\build\Add-WebView2Runtime.ps1 -Cab <path to .cab>
+powershell -File dist\traceCORE-<version>\traceCORE\build\Add-WebView2Runtime.ps1 -Cab <path to .cab>
 ```
 
 traceCORE.exe uses `traceCORE\runtime\webview2` automatically when it is there.
@@ -119,7 +119,7 @@ If the drive is mounted `noexec` or policy blocks programs on it, `launch.sh` sa
 agrees (or runs `--stage [DIR]`), copies this computer's program files to `~/.local/share/traceCORE-staging/<v>-<os>-<arch>`
 (or DIR), checks every file against the manifest, restores the program modes and runs from there; cases and reports
 stay on the drive. `--clean-staging` removes only folders with its `.tracecore-staging` marker. Not tested on a real
-removable drive or a Mac yet: docs/7.5/LAB-RESULTS.md.
+removable drive or a Mac yet: the public roadmap validation matrix.
 
 ## Copying to a drive, going back, preparing a drive (7.5)
 
@@ -179,3 +179,14 @@ member is extracted, including case, directory-spelling and Unicode collisions.
 Edit `src/ui/Prototype.tpl.html` (all screens and their sample data) and `src/ui/app/app.js` (connects the screens to
 the engine through `UI-Bridge.ps1`), then run `python3 src/ui/build_ui.py`. `app/ui/proto.js` and `app/ui/index.html`
 are generated.
+
+
+## Documentation required for every update
+
+Every approved main update runs the existing docs workflow, including code-only updates. The overview uses the latest technician-facing changelog entry and the footer records GITHUB_SHA; a local build is labelled local and not deployed. Update review must include documentation impact, current limitations, and relevant real screenshots/video. Review the built site before approval to push; docs publication remains part of the explicit owner decision.
+
+Keep the existing site layout and approved app screens. New app or documentation interfaces, exposed commands and exchange formats need approval before implementation. No H5.1 export or SBOM interface is implemented by the documentation update.
+
+7.5 remains unreleased. Stable-versus-candidate version handling and Windows archive names in packaging tools need reconciliation before a candidate is proposed. Per-ZIP SBOM/notices validation and owner hardware/physical USB checks remain open. Linux arm64 stays outside the supported drive set. Public validation status is described in the documentation roadmap rather than private lab paths.
+
+Case encryption protects sealed case content, not the entire drive: open cases have plain working files, and matter inputs/matter custody remain plain. Do not run private release tooling as an unsigned dry run: its existing entry point can load a signing key if present. An explicitly unsigned inventory path is proposed separately and awaits approval.

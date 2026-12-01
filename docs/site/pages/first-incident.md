@@ -1,33 +1,35 @@
 # Your first incident
 
-A walk-through of a typical case: an employee took a call from "the bank", read back a code, and money left the account. The steps are the same for any suspected account takeover or remote-access fraud.
+This walkthrough uses made-up Northwind evidence. Obtain authority and define the devices, accounts, period and sensitive sources before collecting anything.
 
-## Before you touch the computer
+## 1. Open the matter and define the question
 
-- Do not shut it down, sign out, run antivirus or "clean it up" first. Live evidence (running programs, connections, signed-in users) is gone after a restart.
-- Write down who you are, when you arrived and who asked you to look: traceCORE records the same in its custody log, but your own note matters too.
-- If the computer is still connected to a remote-control session, note it. The compromise check will tell you whether to disconnect it from the network (leave it on).
+Create the client, matter and case. Record authority, custodian consent, scope, date range and time zone. Choose the existing investigation profile and review which questions have records, are partial or remain unanswered. A missing log is not proof that nothing happened.
 
-## 1. Open a case
+## 2. Collect or import authorized evidence
 
-Plug in the drive and run `traceCORE.exe`. On the home screen choose **New case**: the client, the matter (for example "Wire fraud") and the computer. Everything you do from now on is filed under that case and recorded in its custody log.
+Use the collector appropriate to the source operating system, or import an existing verified exchange package. Windows-specific tasks retain their platform limits. Prefer scoped acquisition; preserve originals, hashes, source paths, original clock representation and collection limitations. Do not install missing tools or bypass access controls on the target.
 
-## 2. Run the incident trace
+Microsoft 365 and exposure examples use offline exports or mock services in tests. Real tenant access, permission and retention limits must be reviewed separately. Provider lookups require the stated case consent and outbound-data review; no report should turn breach exposure or an IP address into an automatic accusation.
 
-Open **Incident trace**, choose the Windows users to examine and the period, and keep the **Bank fraud** preset. Live response runs first, before anything else touches the computer. Then traceCORE collects sign-ins, remote sessions, browser history, email and Teams traces, deleted files and security software history. Closing the window does not stop the run. See [Incident trace](incident-trace.md).
+## 3. Review the chronology and competing explanations
 
-## 3. Read the compromise check
+Build the timeline, check time-zone assumptions and link records to findings. Keep a person's statement separate from machine observations. Mark the records that contradict a finding and retain unknowns. Pin the records relevant to the report rather than exporting an unexplained all-clear.
 
-When the run finishes, open the case and choose **Compromise check**. It answers three questions, each with its confidence and the records behind it, and gives an ordered list of what to do now. See [Compromise check](compromise-check.md).
+## 4. Make the audience's report
 
-## 4. Bring in what others give you
+Choose **Make a report** in the case. Select the audience, review sections and redactions, and use Preview before making files. An examiner report is full and unredacted; redacted copies can omit exhibits and full timeline data. Review before sharing.
 
-The bank's sign-in log, the phone carrier's call records and what the employee says happened go into a **Case timeline**: add each file as a source with the time zone it uses, label the known numbers and IP addresses, and let traceCORE draft the rows. See [Case timeline](case-timeline.md).
+![The existing report screen shows audiences, selected sections and redaction controls for synthetic Northwind data](../../screenshot-h5-report-make.png)
 
-## 5. Review and publish
+See [Make and read a report](reading-a-report.md) for the complete illustrated sequence.
 
-Review every row against the records behind it, then publish a version. Each version is a PDF and HTML with an evidence index; nothing is overwritten. For the unified timeline of everything in the case, **Export evidence pack** writes a pack for police or an insurer. See [Evidence pack](evidence-pack.md).
+## 5. Verify and hand over a reviewed copy
 
-## 6. Hand it over
+Open the report's file checks, custody anchor and exhibit/source comparisons in the source case. Save a folder/ZIP copy to the chosen destination and verify that copy. Outside the source case, the independent checker can establish file integrity but cannot establish the external custody anchor or original import fingerprints.
 
-Give the published PDF and the evidence pack to the people who need them, with the drive's `Cases\` folder if they ask for the originals. They can check every hash themselves: see [Chain of custody and hashes](custody-and-hashes.md).
+Give the recipient the necessary report, verification instructions and limitations through an authorized channel. Do not send a whole case, encryption keys or unredacted evidence by default. [Custody and hashes](custody-and-hashes.md) explains what each check establishes.
+
+## Current validation limits
+
+The current software tests and native Linux virtual-display check are positive evidence. Real-device collection, a physical USB round trip and the full mixed-matter export/import contract remain H5 work. The report tour is a real-engine synthetic example, not a completed field investigation or a release approval.

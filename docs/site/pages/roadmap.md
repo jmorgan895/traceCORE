@@ -1,13 +1,34 @@
-# Roadmap
+# Roadmap and validation status
 
-What is planned next. Dates are not promised; the [changelog](../../../CHANGELOG.md) lists what has shipped.
+7.5 is unreleased development work. The earlier 7.4 work was not a separate release; this page does not promise release dates or an artifact that has not been published.
 
-## Next
+## Implemented and software tested
 
-- **Signed releases.** Code-signed `traceCORE.exe` and signed update packages, so Windows does not block the app on a USB drive.
-- **Package managers.** winget and Scoop manifests for preparing drives from a technician's workstation (the manifests are ready; they are submitted with the first signed release).
-- **First public release** of 7.4 with the main window for every task.
+H4 report screens and exhibit verification are implemented. The corrected baseline passed 41 suites in each repository, both app builds, both native Linux virtual-display checks and Windows/macOS encryption CI. Linux/macOS CI skipped separate-drive recovery; an earlier disposable local APFS test exercised those paths. Those results establish the stated software checks, not all hardware support.
 
-## Ideas
+## H5 in progress
 
-Ideas and requests are welcome as [GitHub issues](https://github.com/jmorgan895/traceCORE/issues).
+The current work is evidence audit, concrete exchange/SBOM interface proposals and public documentation. Remaining engineering includes per-ZIP component/licence inventories, an approved whole-matter round trip, missing interruption tests, a measured validation matrix and a candidate-metadata proposal. New interfaces need owner approval before implementation.
+
+## Platform validation targets
+
+| Target | Current positive software evidence | Owner hardware status |
+| --- | --- | --- |
+| Windows x64 | Existing app build; encryption suites in Windows PowerShell 5.1 | Collection, native workflows and physical USB validation pending |
+| Apple silicon Mac | macOS encryption CI and local synthetic engine checks | Owner native host, collection and USB validation pending |
+| Intel Mac | Cross-built host/launcher | Native execution and owner hardware validation pending |
+| Linux x64 | Synthetic collection/import tests and native host under a virtual display | Real distro/device, permissions, source protection and USB validation pending |
+
+Linux arm64 is outside the supported drive set. Exact OS builds and feature results will be listed when validated. Core native collection/analysis or universal USB failures prevent a full-release claim; the release decision remains owner controlled.
+
+## H6 follows H5 review
+
+The optional x86-64 UEFI Linux boot add-on is experimental, off by default and not implemented. It needs an approved image/licence/hash, an approved partition/confirmation interface, read-only source protection, Secure Boot compatibility evidence and owner boot tests. It is separate from native portable operation and the existing Windows PE path. Generic PC multiboot is not promised for Apple silicon or T2 Macs.
+
+## Owner release decisions
+
+Hardware lab results, physical USB round trips, signing/notarization, candidate metadata, tags, release publication and package-manager submission are separate approval steps. No signing, release or support claim follows automatically from a green CI run. See [Releases](https://github.com/jmorgan895/traceCORE/releases) for what is actually available and the [changelog](../../../CHANGELOG.md) for changes.
+
+## Documentation after every update
+
+Each approved main-branch update rebuilds these Pages from that revision, includes the latest technician-facing changelog entry, and displays its source revision. Every update review includes documentation impact, relevant screenshots and known limitations. This policy does not grant permission to push or deploy; owner approval remains required for each publication.

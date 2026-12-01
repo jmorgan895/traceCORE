@@ -1,0 +1,25 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:02.878
+Synthetic Northwind example. Real report UI and engine; not a hardware collection test.
+
+00:00:02.878 --> 00:00:09.449
+Preview the selected sections. No files have been made.
+
+00:00:09.449 --> 00:00:16.015
+Choose an audience. Changing it resets the default sections and redactions.
+
+00:00:16.015 --> 00:00:23.446
+Review the selected sections and redactions before making a report.
+
+00:00:23.446 --> 00:00:30.192
+The new examiner report is versioned and verified in the source case.
+
+00:00:30.192 --> 00:00:37.935
+File checks, exhibits and the source-case custody anchor are separate checks.
+
+00:00:37.935 --> 00:00:45.043
+A changed exhibit is rejected even after the manifest is rebuilt. This is a disposable synthetic copy.
+
+00:00:45.043 --> 00:00:51.600
+Without the source case, intact files do not establish the external custody anchor.

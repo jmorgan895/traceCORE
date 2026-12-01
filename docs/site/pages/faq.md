@@ -1,33 +1,37 @@
 # FAQ
 
-## Does traceCORE install anything on the computer?
+## Is 7.5 released?
 
-No. It runs from the drive, and its results, temporary files and logs are written to the drive. The one exception is optional memory capture, which loads a signed driver for the capture and removes it after; it is off unless you choose it, and every record says so.
+No release approval is implied by the 7.5 version in source. Check [Releases](https://github.com/jmorgan895/traceCORE/releases) for actual artifacts and the [roadmap](roadmap.md) for current validation limits.
 
-## Does it change the evidence?
+## Which platforms are supported?
 
-It reads. Locked system files are read straight from NTFS with traceCORE's own reader, and tools run on copies. Files you give it are copied into the case and fingerprinted; the originals are not touched. Your notes and wording are kept apart from the records.
+Windows x64, Apple silicon Mac, Intel Mac and Linux x64 are the validation targets. Test evidence and owner hardware results are recorded separately. Linux arm64 is outside the supported drive set. [Setup](setup.md) explains launchers and prerequisites; a cross-build does not establish native hardware support.
 
-## Does it decrypt passwords or tokens?
+## Does portable mean no footprint?
 
-No. Password stores and authenticator token files are hashed and listed, never opened. BitLocker keys typed for an offline examination go to Windows and are dropped; they are never saved or logged.
+No. The application is not installed on the examined computer, but running it can change OS logs, caches and volatile state. Controlled working files are kept on the drive or approved staging where practical; operating-system side effects remain. Optional memory acquisition has additional effects. Do not disable security policy to make the app run.
 
-## Does it send data anywhere?
+## Does case encryption encrypt the whole drive?
 
-Not by itself. Online checks (for example in Email check) are offered when there is internet and run only when you choose them. Microsoft 365 collection signs in only when you start it, with a code the client's admin approves; tokens are kept in memory only.
+No. Sealed case content is encrypted; labels remain readable, an open case has plain working files, and matter inputs and the matter custody log remain plain. Copied reports are not automatically encrypted. Keep recovery material off the case drive and out of screenshots/logs/repositories.
 
-## Can a court rely on it?
+## Does verified mean authentic or admissible?
 
-traceCORE is built so that its output can be checked: every record has its source, the original files are hashed, actions are in a hash-chained custody log, and gaps are stated. Whether evidence is admitted is for the court. traceCORE does not replace a qualified examiner, and its findings should be checked before anyone relies on them.
+Read each check. File integrity, included hash chains, original import fingerprints and the external source-case custody anchor answer different questions. 7.5 reports are unsigned and do not claim admissibility. A qualified examiner must review the evidence and limitations. See [custody and hashes](custody-and-hashes.md).
 
-## Why is Windows blocking traceCORE.exe?
+## Can I verify without traceCORE?
 
-Some Defender rules block unsigned programs started from a USB drive. Use **Start traceCORE.cmd**, which opens the same app through Windows PowerShell. Code-signed releases are planned.
+Yes, H4 report packs include a standard-library Python checker. Establish trust in that checker before executing code from an untrusted pack. It can check files and exhibits/index relationships without Windows-only dependencies; it cannot establish the source case's external anchor on its own.
 
-## What does it cost?
+## Does it decrypt passwords or automatically query providers?
 
-Nothing. traceCORE is free and open source under the Apache License 2.0. [Elemental Enterprise](https://elementalenterprise.com) offers incident response and managed IT for organisations that want someone to run the case.
+Password/token extraction is outside scope. External account/provider lookups require the stated authorization, scope and outbound-data review. Offline imports remain useful without provider keys. Never attach secrets or case/client data to a bug report.
 
-## Where do I report a bug?
+## How should I handle a blocked launcher?
 
-On [GitHub issues](https://github.com/jmorgan895/traceCORE/issues). Attach the diagnostics ZIP (Diagnostics > Save diagnostics: logs only) and **never attach case or client data**. Security problems: see [SECURITY.md](../../../SECURITY.md).
+Record the refusal and consult the authorized administrator. Use only a permitted launcher or explicitly approved verified staging. Do not disable Gatekeeper, quarantine, noexec or endpoint protection.
+
+## How do I report a bug?
+
+Use [GitHub issues](https://github.com/jmorgan895/traceCORE/issues) with a minimal synthetic reproduction. Inspect diagnostics before sharing and exclude case/client data, keys and tokens. Security reporting instructions are in [SECURITY.md](../../../SECURITY.md).

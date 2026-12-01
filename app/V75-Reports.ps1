@@ -66,7 +66,7 @@ function Get-TcRptData {
     # which records: pinned, linked to findings, marked in Linked leads, payments
     $why=@{}
     foreach($k in @($marks.Keys)){if([bool](Get-TcRptP $marks[$k] 'Pinned' $false)){$why[$k]='pinned'}}
-    foreach($f in $findings){foreach($ref in @((Get-TcRptList $f.For)+(Get-TcRptList $f.Against))){if([string]$ref -like 'timeline:*'){$id=([string]$ref).Substring(9);if(-not $why.ContainsKey($id)){$why[$id]=('finding '+[string]$f.Id)}}}}
+    foreach($f in $findings){foreach($ref in (@(Get-TcRptList $f.For)+@(Get-TcRptList $f.Against))){if([string]$ref -like 'timeline:*'){$id=([string]$ref).Substring(9);if(-not $why.ContainsKey($id)){$why[$id]=('finding '+[string]$f.Id)}}}}
     foreach($mk in $leadMarks){foreach($id in @([string]$mk.Record,[string]$mk.By)){if($id -and -not $why.ContainsKey($id)){$why[$id]='linked lead'}}}
     $contra=@{};foreach($mk in $leadMarks){$contra[[string]$mk.Record]=@(@(Get-TcRptList $contra[[string]$mk.Record])+[pscustomobject]@{By=[string]$mk.By;Note=[string]$mk.Note})}
     $chron=@($why.Keys | Where-Object {$byId.ContainsKey($_)} | ForEach-Object {$byId[$_]} | Sort-Object @{e={if([string]$_.Utc){[string]$_.Utc}else{[string]$_.Start}}},@{e={[string]$_.RecordId}})

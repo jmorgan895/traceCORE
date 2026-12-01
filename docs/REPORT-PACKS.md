@@ -43,3 +43,10 @@ case for those checks. Redacted packs contain no exhibit files.
 Reports are unsigned in 7.5. The case custody entry is the anchor; traceCORE makes
 no claim of admissibility. Synthetic software checks do not validate real devices,
 native window behavior on every OS, signing, or a physical USB round trip.
+
+
+## Public walkthrough and current limitations
+
+The public report-reading guide illustrates audience defaults, genuine non-writing preview, versioned output, original-source comparisons, an intact but unanchored pack, and a changed exhibit after manifest replacement. Captures use a disposable public-edition Northwind scenario; native hardware and whole-matter exchange validation are separate. A known trusted standard-library checker can verify files and exhibit/index relationships without traceCORE, but original import fingerprints and the external custody anchor require the source case. Never execute a checker from untrusted evidence before establishing trust.
+
+Case encryption is separate from redaction or sharing: copied reports are not automatically encrypted, open cases have plain working files, and matter-level inputs and custody remain plain. Review the audience, sources and redactions before authorized disclosure.

@@ -129,7 +129,7 @@ $u=Get-UiExposure $A
 $acct=@($u.Results | Where-Object {$_.Kind -eq 'hibp-account' -and $_.Title -like 'found@*'})[0]
 Check ($u.CaseName -eq 'SAM-MAILBOX' -and $u.Domain -eq 'northwind.example' -and $u.Mailbox -eq 'sam@northwind.example' -and $u.HibpKey -and -not $u.Policy.AllowOnline) 'the screen gets the case, its mailbox domain, whether a key is saved and the policy'
 Check (@($u.Catalogs).Count -eq 3 -and @($u.Catalogs | Where-Object {-not $_.Present}).Count -eq 0 -and [string](@($u.Catalogs | Where-Object {$_.Id -eq 'epss'})[0].ScoreDate) -like '2099-01-02T*') 'catalogue dates reach the screen as written (not turned into local dates)'
-Check ($acct -and [string]$acct.Rows[0].Breached -eq '2025-03-14' -and [string]$acct.Rows[0].Added -eq '2025-06-01T10:00:00Z' -and $acct.Title -like 'found@northwind.example · in 2 public breaches' -and $acct.Fingerprint -match '^[0-9a-f]{64}$') 'a saved lookup is shown with both dates as text, its title and fingerprint'
+Check ($acct -and [string]$acct.Rows[0].Breached -eq '2025-03-14' -and [string]$acct.Rows[0].Added -eq '2025-06-01T10:00:00Z' -and $acct.Title -like ('found@northwind.example '+[char]0xB7+' in 2 public breaches') -and $acct.Fingerprint -match '^[0-9a-f]{64}$') 'a saved lookup is shown with both dates as text, its title and fingerprint'
 $u=Invoke-UiExpCves ([pscustomobject]@{Matter=$ms;Case='SAM-MAILBOX';Text="CVE-2099-0002; cve-2099-0001`nCVE-2099-0003"})
 $cv=@($u.Results | Where-Object {$_.Kind -eq 'cves'})[0]
 Check (@($cv.Rows).Count -eq 3 -and @($cv.Rows | Where-Object {$_.InKev}).Count -eq 2 -and $cv.Note -match 'KEV downloaded 20' -and $cv.Note -match 'EPSS scores of 2099-01-02') 'CVE IDs typed with commas, semicolons or lines are checked, with the catalogue dates'

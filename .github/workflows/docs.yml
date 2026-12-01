@@ -1,5 +1,6 @@
 name: docs
 
+# Every approved main update rebuilds/deploys Pages; every pull request builds for review.
 # Builds the documentation site (docs/site/build.py: plain HTML, fails on a broken link) and publishes it to
 # GitHub Pages from main. Pages must be turned on once (Settings > Pages > Source: GitHub Actions) and the repository
 # variable PAGES_ENABLED set to true (Settings > Secrets and variables > Actions > Variables); until then it only builds.
@@ -7,9 +8,7 @@ name: docs
 on:
   push:
     branches: [main]
-    paths: ['docs/**', 'app/WHAT-IT-CHECKS.html', '.github/workflows/docs.yml']
   pull_request:
-    paths: ['docs/**', 'app/WHAT-IT-CHECKS.html', '.github/workflows/docs.yml']
   workflow_dispatch:
 
 permissions:

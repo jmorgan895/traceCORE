@@ -47,7 +47,7 @@ $t0=Get-Date;do{Start-Sleep -Milliseconds 400;$s=(Get-UiM365Status $A).Json | Co
 $env:RAR_ROOT=$app
 [void](Invoke-UiTimelineBuild $A)
 $in=Join-Path $env:RAR_DATA 'inputs';& $py -I -B (Join-Path $fx 'fraud/make_fraud.py') $in | Out-Null
-[IO.File]::WriteAllText((Join-Path $in 'bank-login.csv'),"Date,Time,User,IP Address,Activity`r`n11/03/2026,04:20 AM,APCLERK,102.89.40.17,Online banking login`r`n11/03/2026,04:24 AM,APCLERK,102.89.40.17,Payee bank details changed`r`n11/03/2026,09:38 AM,APCLERK,198.51.100.20,Online banking login`r`n")
+[IO.File]::WriteAllText((Join-Path $in 'bank-login.csv'),"Date,Time,User,IP Address,Activity`r`n11/03/2026,04:20 AM,APCLERK,203.0.113.117,Online banking login`r`n11/03/2026,04:24 AM,APCLERK,203.0.113.117,Payee bank details changed`r`n11/03/2026,09:38 AM,APCLERK,198.51.100.20,Online banking login`r`n")
 [IO.File]::WriteAllText((Join-Path $in 'statement-ap.csv'),"Date,Time,Person,Statement,Approximate`r`n11/03/2026,08:00 AM,AP clerk,I did not use the bank site before I got to the office that morning,yes`r`n")
 function Add([string]$File,[string]$Type,[string]$By=''){[void](Invoke-UiMatterInput ([pscustomobject]@{Matter=$ms;Path=(Join-Path $in $File);Type=$Type;ProvidedBy=$By}))}
 Add 'payment-instruction.eml' 'EmailOriginal' 'AP mailbox, saved by IT';Add 'Invoice-4471.docx' 'DocVersion';Add 'bank-transactions.csv' 'Payment' 'Bank portal export';Add 'qbo-audit-log.csv' 'Payment' "Client's controller, by email"
@@ -55,7 +55,7 @@ foreach($x in @(@('bank-login.csv','SignIn'),@('statement-ap.csv','Statement')))
 foreach($s in @(Get-TcSources $m.Path | Where-Object {$_.Type -in @('SignIn','Statement')})){[void](Import-RcSource $m ([string]$s.Code))}
 [void](Update-RcRecords $m);[void](Update-TcTimelineIndex $m)
 $recs=@(Import-Csv -LiteralPath (Join-Path $m.Path 'records.csv'))
-$L=@(Get-TcLeads $m);$ipL=@($L | Where-Object {$_.Type -eq 'ip' -and $_.Value -eq '102.89.40.17'})[0];$one=Get-TcLead $m $ipL.Id
+$L=@(Get-TcLeads $m);$ipL=@($L | Where-Object {$_.Type -eq 'ip' -and $_.Value -eq '203.0.113.117'})[0];$one=Get-TcLead $m $ipL.Id
 $stmt=@($recs | Where-Object {$_.Side -eq 'Statement'})[0];$bkRec=@($one.List | Where-Object {$_.Code -like 'B*'})[0]
 [void](Invoke-UiLeadMark ([pscustomobject]@{Matter=$ms;Lead=$ipL.Id;Record=$bkRec.Id;By=[string]$stmt.RecordId;Note='says she did not use the bank site before reaching the office'}))
 [void](Invoke-UiCaseOpen ([pscustomobject]@{Matter=$ms;Case=$mc}))
@@ -74,7 +74,7 @@ Check ($pl.TypeName -eq 'Insurance claim' -and $on[0] -eq 'summary' -and $on[1] 
 Check ((@($pl.Warnings) -join ' ') -match 'hypothesis' -and (@($pl.Sections | Where-Object {$_.Id -eq 'losses'})[0].What) -match '\$') ('the plan warns of what is not proven and prices the losses: '+(@($pl.Sections | Where-Object {$_.Id -eq 'losses'})[0].What))
 
 # ---------------------------------------------------------------- examiner (full): unredacted, with exhibits and the timeline
-$ex=(Invoke-UiReportMake ([pscustomobject]@{Matter=$ms;Case=$mc;Type='examiner';Summary='Payment instructions were changed by someone signed in from 102.89.40.17.'})).Json | ConvertFrom-Json
+$ex=(Invoke-UiReportMake ([pscustomobject]@{Matter=$ms;Case=$mc;Type='examiner';Summary='Payment instructions were changed by someone signed in from 203.0.113.117.'})).Json | ConvertFrom-Json
 $exd=[string]$ex.Folder
 Check ($ex.Version -eq 1 -and $ex.Name -like 'v1_examiner_*' -and (Test-Path -LiteralPath (Join-Path $exd 'report.pdf')) -and (Test-Path -LiteralPath (Join-Path $exd 'timeline.csv')) -and @(Get-ChildItem -LiteralPath (Join-Path $exd 'exhibits') -File).Count -ge 4) ('examiner pack v1: report.pdf, timeline.csv and '+@(Get-ChildItem -LiteralPath (Join-Path $exd 'exhibits') -File).Count+' exhibits')
 $pdf=[IO.File]::ReadAllBytes((Join-Path $exd 'report.pdf'));Check ([Text.Encoding]::ASCII.GetString($pdf,0,5) -eq '%PDF-' -and $pdf.Length -gt 3000) ('the PDF is written ('+$pdf.Length+' bytes)')
@@ -156,6 +156,21 @@ $again=$null;try{[void](Invoke-UiReportCopy ([pscustomobject]@{Matter=$ms;Case=$
 Check ($again -like 'Already there*') 'a copy is never written over another'
 if($env:TC_RPT_KEEP){foreach($k in @($exd,$insd,$crd)){Copy-Item -LiteralPath $k -Destination $env:TC_RPT_KEEP -Recurse}}
 Check (@($script:TcStoreWriteCmds) -contains 'reportMake' -and @($script:TcStoreWriteCmds) -contains 'reportCopy') 'making and copying a report are refused on a case opened read-only'
+# One supporting and one opposing reference must remain two records, even with no pins or lead marks.
+[void](Invoke-UiCaseClose)
+[void](Invoke-UiCaseNewMatter ([pscustomobject]@{ClientId='Northwind-Shelters';Name='Single-link report fixture';TimeZone='Eastern Standard Time';AuthBy='Sam Example';AuthHow='Signed engagement letter';Scope='Synthetic report regression'}))
+$sm='Single-link-report-fixture'
+foreach($item in @(@('payment-instruction.eml','EmailOriginal'),@('statement-ap.csv','Statement'))){[void](Invoke-UiMatterInput ([pscustomobject]@{Matter=$sm;Path=(Join-Path $in $item[0]);Type=$item[1];ProvidedBy='Sam Example (synthetic)'}))}
+[void](Invoke-UiCaseNewCase ([pscustomobject]@{Matter=$sm;Name='Single-link case';Kind='Other';Custodian='Sam Example';Owner='Northwind Shelters';ConsentBasis='Custodian consented in writing'}))
+$sc=Get-TcOpenCase;[void](Invoke-UiTimelineBuild ([pscustomobject]@{Matter=$sm;Case=$sc.Case}))
+$candidates=@(Get-TcCaseRecordCandidates $sc.CaseObj $sm '' 300)
+$oneFor=@($candidates | Where-Object {$_.Source -eq 'payment-instruction.eml'})[0]
+$oneAgainst=@($candidates | Where-Object {$_.Source -eq 'statement-ap.csv'})[0]
+[void](Invoke-UiFindingSave ([pscustomobject]@{Matter=$sm;Case=$sc.Case;Statement='Synthetic instruction requires review';Status='Hypothesis';For=@([string]$oneFor.Ref);Against=@([string]$oneAgainst.Ref)}))
+$singleReport=New-TcReport $sc.CaseObj (Get-TcMatter $sm) ([pscustomobject]@{Type='examiner'})
+$singleRows=@(Import-Csv -LiteralPath (Join-Path $singleReport.Folder 'chronology.csv'))
+Check ($singleRows.Count -eq 2 -and @($singleRows | Where-Object {$_.Kind -like 'Statement*'}).Count -eq 1 -and @($singleRows | Where-Object {$_.Why -like 'finding *'}).Count -eq 2) 'one supporting and one opposing finding reference both reach the report chronology without pins or lead marks'
+[void](Invoke-UiCaseClose)
 }finally{
     if($null -ne $srv){try{$srv.Kill()}catch{}}
     $env:RAR_ROOT=$app

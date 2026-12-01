@@ -1,0 +1,134 @@
+{
+  "kind": "traceCORE documentation visual provenance",
+  "date": "2026-12-01",
+  "scope": "Existing report UI; browser captures are not native hardware validation. Linux startup image is from successful public CI. No Windows or Mac native startup image is claimed.",
+  "softwareResults": {
+    "fileChecks": 14,
+    "exhibitChecks": 2,
+    "tamperControl": "manifest file checks pass; exhibit-original fingerprint comparison fails",
+    "anchor": "only established in the source case"
+  },
+  "assets": [
+    {
+      "file": "docs/screenshot-h5-launch-linux.png",
+      "sha256": "137be4fe3231da98f725498f2e77fc4144f465781b443b885cab293f90dba3a3",
+      "bytes": 100561,
+      "source": "public CI virtual display",
+      "viewport": "1440x900",
+      "fixture": "Public default startup profile; no evidence collection performed",
+      "privacyReviewed": true,
+      "evidenceRun": "https://github.com/jmorgan895/traceCORE/actions/runs/46712461671"
+    },
+    {
+      "file": "docs/screenshot-h5-report-list.png",
+      "sha256": "896ba2b696636cacdb7f5fd862b9d5f3f9a57ae6b622cd46ce5ffb53c602c29e",
+      "bytes": 191992,
+      "source": "public edition real-engine synthetic browser capture",
+      "viewport": "1440x900",
+      "fixture": "Northwind documentation EML and statement; documentation-only IP ranges",
+      "privacyReviewed": true
+    },
+    {
+      "file": "docs/screenshot-h5-report-make.png",
+      "sha256": "09718e1e4299fe3e1f0a2c8b16184f5b3e401fe411f2caecafa933df63cead76",
+      "bytes": 205936,
+      "source": "public edition real-engine synthetic browser capture",
+      "viewport": "1440x900",
+      "fixture": "Northwind documentation EML and statement; documentation-only IP ranges",
+      "privacyReviewed": true
+    },
+    {
+      "file": "docs/screenshot-h5-report-options.png",
+      "sha256": "dcadd60a62d7e3f4c48310ed956190a19de9944d226d371f37f104a532c34310",
+      "bytes": 201226,
+      "source": "public edition real-engine synthetic browser capture",
+      "viewport": "1440x900",
+      "fixture": "Northwind documentation EML and statement; documentation-only IP ranges",
+      "privacyReviewed": true
+    },
+    {
+      "file": "docs/screenshot-h5-report-preview.png",
+      "sha256": "f4eb5ab9d1e85f21c91fcadf1290e27bbf1b621f13e336ead3ff59605152dd8c",
+      "bytes": 206746,
+      "source": "public edition real-engine synthetic browser capture",
+      "viewport": "1440x900",
+      "fixture": "Northwind documentation EML and statement; documentation-only IP ranges",
+      "privacyReviewed": true
+    },
+    {
+      "file": "docs/screenshot-h5-report-tampered.png",
+      "sha256": "79419ba6675a3f7c98c231f84d9fc160263f13139639879196661bb11568d090",
+      "bytes": 147485,
+      "source": "public edition real-engine synthetic browser capture",
+      "viewport": "1440x900",
+      "fixture": "Northwind documentation EML and statement; documentation-only IP ranges",
+      "privacyReviewed": true
+    },
+    {
+      "file": "docs/screenshot-h5-report-unanchored.png",
+      "sha256": "95444a64d92660ae3dfc88e39e8defe3666919799fda319b0b9f0f1f21d29612",
+      "bytes": 146092,
+      "source": "public edition real-engine synthetic browser capture",
+      "viewport": "1440x900",
+      "fixture": "Northwind documentation EML and statement; documentation-only IP ranges",
+      "privacyReviewed": true
+    },
+    {
+      "file": "docs/screenshot-h5-report-verify.png",
+      "sha256": "4059ad5c3e4da9969391c4dd4bd470855ab2e24845d1df2ff1603d2171533a10",
+      "bytes": 159132,
+      "source": "public edition real-engine synthetic browser capture",
+      "viewport": "1440x900",
+      "fixture": "Northwind documentation EML and statement; documentation-only IP ranges",
+      "privacyReviewed": true
+    },
+    {
+      "file": "docs/traceCORE-demo.mp4",
+      "sha256": "48b25d4003ec47673fe0feab82b5edf75e3afcbe565570530c0705d5c71c6d72",
+      "bytes": 3016609,
+      "source": "real-engine Northwind interaction; public-edition configuration",
+      "privacyReviewed": true
+    },
+    {
+      "file": "docs/demo-poster.png",
+      "sha256": "09718e1e4299fe3e1f0a2c8b16184f5b3e401fe411f2caecafa933df63cead76",
+      "bytes": 205936,
+      "source": "real-engine Northwind interaction; public-edition configuration",
+      "privacyReviewed": true
+    },
+    {
+      "file": "docs/demo-captions.vtt",
+      "sha256": "67d6106a3e02c1472f6f24e7e1052a14fabe0e0fb41a37e875e632f694369861",
+      "bytes": 878,
+      "source": "real-engine Northwind interaction; public-edition configuration",
+      "privacyReviewed": true
+    },
+    {
+      "file": "docs/demo-transcript.txt",
+      "sha256": "8e1a60157ab13a037c88e1bbc4a43d552570e7b0b40541c549dd1a199021a8b5",
+      "bytes": 812,
+      "source": "real-engine Northwind interaction; public-edition configuration",
+      "privacyReviewed": true
+    }
+  ],
+  "pending": [
+    "Windows native startup image",
+    "Mac native startup images for each architecture",
+    "physical USB/copy hardware captures"
+  ],
+  "environment": "Chromium browser and real PowerShell engine; synthetic data only",
+  "baselinePublicRevision": "2b02e5461a4b2832794dee906671f6cf90a4a4b8",
+  "captureState": "Local review build with the linked-record chronology correction; not deployed.",
+  "captureSourceHashes": {
+    "app/V75-Reports.ps1": "8f3f62e34fdff2cbfcfc83c160e85148ebdc50e1e605632ebdbe456c24e6b6df",
+    "app/Host-Loop.ps1": "36ee3d5813c9c6bcd14e45db4e5d8f758ddc3d1de2284bd03b79d824dcdd2b38",
+    "app/ui/index.html": "651c4203ea85d6b85ab20edf18f2699812a8bc8071b4c97f01bbea147052021e",
+    "app/edition.json": "5f21a8592ddd0274fb08ad69c3e36f675952c4b1bd934c57f666a030941f3955"
+  },
+  "captureMethod": "Existing report UI connected to Host-Loop.ps1 using audited synthetic EML and statement inputs; public edition configuration; browser recording encoded to H.264 without audio or input metadata.",
+  "originalRecording": {
+    "sha256": "8d39e945e0eb75cae190907881bb8bb899f0f917ec0d0e083af4468519dcd9a9",
+    "bytes": 3650328,
+    "format": "WebM, unedited browser recording"
+  }
+}

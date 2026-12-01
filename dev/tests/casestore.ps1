@@ -22,7 +22,7 @@ function New-Sleeper {$i=New-Object Diagnostics.ProcessStartInfo;$i.FileName=$pw
 function Set-FakeLock([string]$Dir,[string]$Computer,[int]$ProcId,[string]$Start){$o=New-TcCaseLockObj;$o.Computer=$Computer;$o.User='EXAMPLE\tech';$o.Pid=$ProcId;$o.PidStart=$Start;$o.Opened='2026-11-30 09:12:00';$o.Heartbeat='2026-11-30 09:51:00';[IO.File]::WriteAllText((Get-TcWriterLockPath $Dir),(ConvertTo-Json $o))}
 
 # ---------------------------------------------------------------- names
-Check ((Test-TcPortableName 'statements.csv') -eq '' -and (Test-TcPortableName 'Rapport fiscal été.pdf') -eq '') 'ordinary names (also with accents in NFC) are fine'
+Check ((Test-TcPortableName 'statements.csv') -eq '' -and (Test-TcPortableName ('Rapport fiscal '+[char]0xE9+'t'+[char]0xE9+'.pdf')) -eq '') 'ordinary names (also with accents in NFC) are fine'
 Check ((Test-TcPortableName 'CON.txt') -like '*reserves*' -and (Test-TcPortableName 'nul') -like '*reserves*' -and (Test-TcPortableName 'a:b') -like '*character*' -and (Test-TcPortableName 'notes. ') -like '*dot or a space*') 'reserved names, forbidden characters and trailing dots are caught'
 $nfd='Re'+[char]0x0301+'sume'+'.docx';Check ((Test-TcPortableName $nfd) -like '*NFC*' -and (Get-TcPortableName $nfd) -eq ('R'+[char]0x00E9+'sume.docx')) 'macOS (NFD) names are caught and written as NFC'
 Check ((Get-TcPortableName 'CON.txt') -eq '_CON.txt' -and (Get-TcPortableName 'a:b?.csv') -eq 'a_b_.csv' -and (Get-TcPortableName 'x. ') -eq 'x' -and (Get-TcPortableName ('a'*300+'.csv')).Length -le 180) 'names are made safe'
