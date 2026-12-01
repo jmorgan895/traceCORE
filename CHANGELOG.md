@@ -5,6 +5,29 @@
 Nothing after 7.3.0 has been released. The 7.4 work below was never published as a release; it ships in the first
 release, which will be 7.5.0. The edition files now say 7.5.0; the release candidate is still the gate for publishing it.
 
+### 7.5 Phase H3b-1: fraud inputs and linked leads (engine)
+
+- **Three new matter inputs** (copied into the matter and hashed first, like a sign-in log):
+  - **Email originals** (.eml, Outlook .msg): Message-ID, sender, Reply-To (said when it differs from From),
+    Return-Path, SPF/DKIM/DMARC results, the first outside server and every server the message passed, and each
+    attachment's name, size and SHA-256. Attachments are decoded in memory only to hash them; nothing is saved, opened
+    or run. A forward is recognised and the note asks for the original. Times in UTC.
+  - **Document versions** (Word, Excel, PowerPoint 2007+, older .doc/.xls/.ppt, PDF): author, last saved by, created,
+    saved and printed times, revision, the program that made it, title, company, and the file's SHA-256. A PDF saved
+    more than once says so (earlier versions may be inside). A PDF time without a zone is shown as UTC and marked "about".
+  - **Payments and transactions** (CSV bank exports, QuickBooks Online audit log; PDF and pictures read like any
+    dated document): each row with its references (wire, trace, confirmation, check numbers) kept as "Ref ...".
+    A date without a time stays "date only"; QuickBooks times are as written, in the source's time zone.
+- **Linked leads** (engine): records from different sources of the matter that share an IP address (public only),
+  an account, a Message-ID, a payment reference or a file fingerprint. Strongest first (more sources, closer in
+  time). Each lead lists its records in UTC order across time zones, with its limits (NAT/VPN/shared accounts, forged
+  headers, separate clocks, day-only records). Leads, not conclusions. Finding them reads the matter's records once
+  (about 7 seconds for a million records on the test machine).
+- **Mark a record as contradicting** a lead record (logged in the matter, can be taken back), and **make a finding**
+  from a lead: a hypothesis with the lead's records for it, contradicting records against it, and its limits as the
+  other explanations to consider (custody log).
+- The screens for these (Import › the three new inputs, Linked leads) come in H3b-2.
+
 ### 7.5 Phase H3a: investigation profiles and the investigation plan
 
 - **New case asks what you are investigating:** one of 12 profiles (General triage, BEC, Wire fraud, Account takeover,

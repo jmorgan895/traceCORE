@@ -15,7 +15,12 @@ $script:RcSourceTypes=[ordered]@{
     Statement =@{Side='Statement';Kind='Statement';Label='Account';   Help='What a person wrote or said (checked against the records)'}
     Known     =@{Side='Known';  Kind='Known';     Label='List';       Help='List of known IP addresses, phone numbers or accounts (becomes labels)'}
     Event     =@{Side='Outside';Kind='Event';     Label='Record';     Help='Other dated records'}
+    # 7.5 H3b (V75-Inputs.ps1)
+    Payment   =@{Side='Outside';Kind='Payment';   Label='Payment';    Help='Payments and transactions: bank exports, confirmations, recall requests, QuickBooks audit log'}
+    EmailOriginal=@{Side='Outside';Kind='Email';  Label='Email';      Help='Original emails (.eml, .msg): headers, servers passed, attachments'' fingerprints'}
+    DocVersion=@{Side='Outside';Kind='Document version';Label='Document';Help='Word, Excel, PowerPoint and PDF files: author, saved by, dates, program, fingerprint'}
 }
+if(Test-Path -LiteralPath (Join-Path $PSScriptRoot 'V75-Inputs.ps1')){. (Join-Path $PSScriptRoot 'V75-Inputs.ps1')}
 
 # ---------- small helpers ----------
 function Get-RcProp {param($Obj,[string]$Name,$Default=$null) if($null -ne $Obj -and $Obj.PSObject.Properties[$Name] -and $null -ne $Obj.$Name){$Obj.$Name}else{$Default}}
@@ -142,6 +147,11 @@ function Add-RcSource {
     if(-not (Test-Path -LiteralPath $File -PathType Leaf)){throw ('File not found: '+$File)}
     if(-not $script:RcSourceTypes.Contains($Type)){throw ('Unknown source type '+$Type+'. Use: '+(@($script:RcSourceTypes.Keys) -join ', '))}
     if(-not $Code){throw 'Each source needs a code (for example B02 or AT&T call log).'}
+    # 7.5 H3b: email originals and document versions carry their own zones; the reader writes UTC
+    if($Type -in @('EmailOriginal','DocVersion')){
+        if((Get-Command Test-TcInReadable -ErrorAction SilentlyContinue) -and -not (Test-TcInReadable $Type $File)){throw $(if($Type -eq 'EmailOriginal'){'Add the original email as .eml or .msg (saved from the mailbox), not a forward, a PDF or a screenshot.'}else{'Document versions reads .docx, .xlsx, .pptx, .doc, .xls, .ppt and .pdf files.'})}
+        $Zone='UTC'
+    }
     $list=New-Object 'System.Collections.Generic.List[object]';foreach($s in (Get-RcSources $Case)){$list.Add($s)}
     $codes=@($list | ForEach-Object {[string]$_.Code})
     if($codes -contains $Code){throw ('Source code '+$Code+' is already used in this case.')}
@@ -187,6 +197,33 @@ function Import-RcSource {
     $script:EvTargetTz=$tz
     $ext=[IO.Path]::GetExtension($path).ToLowerInvariant();$engine=''
     $rows=@()
+    # 7.5 H3b: email originals, document versions and payment CSVs are read by tcinputs.py
+    $inRead=((Get-Command Test-TcInReadable -ErrorAction SilentlyContinue) -and (Test-TcInReadable ([string]$src.Type) $path))
+    if($inRead){
+        $res=Invoke-TcInputsRead ([string]$src.Type) $path ([string]$src.File -replace '^[^_]*_','')
+        Save-TcInFacts $Case.Path ([string]$src.Code) $res
+        $old=@{};$op=Join-Path (Join-Path $Case.Path 'sources') ((Get-RcSlug $src.Code)+'.records.csv')
+        if(Test-Path -LiteralPath $op){foreach($o in @(Import-Csv -LiteralPath $op)){$old[$o.RecordId]=$o}}
+        $type=$script:RcSourceTypes[$src.Type];$out=New-Object 'System.Collections.Generic.List[object]';$seen=@{}
+        $szt=Resolve-RcZone $Case ([string](Get-RcProp $src 'Zone' 'Case'))
+        foreach($e in @(ConvertFrom-TcInputs $res)){
+            $r=New-RcRecord;$ref=[string]$e.Ref;$ord=0;while($seen.ContainsKey($ref+'#'+$ord)){$ord++};$seen[$ref+'#'+$ord]=1
+            $r.RecordId=Get-RcRecordId $src.Code $ref $ord;$r.Side=$type.Side;$r.Kind=$type.Kind;$r.RecordLabel=$src.RecordLabel
+            # the reader writes times in the source's zone (UTC for email and documents); records keep the case's zone
+            $st=[string]$e.Time;if($st -and $null -ne $szt -and [string]$e.Precision -ne 'date only'){try{$dd=[datetime]::SpecifyKind([datetime]::ParseExact($st,'yyyy-MM-dd HH:mm:ss',[Globalization.CultureInfo]::InvariantCulture),'Unspecified');if(-not $szt.IsInvalidTime($dd)){$st=([TimeZoneInfo]::ConvertTimeFromUtc([TimeZoneInfo]::ConvertTimeToUtc($dd,$szt),$tz)).ToString('yyyy-MM-dd HH:mm:ss')}}catch{}}
+            $r.Start=$st;$r.Precision=$(if($e.Precision -eq 'second' -and [string]$src.Precision -and [string]$src.Precision -ne 'minute'){[string]$src.Precision}else{[string]$e.Precision})
+            $r.Account=$(if($e.Account){[string]$e.Account}else{[string](Get-RcProp $src 'Account' '')});$r.Address=[string]$e.Address;$r.Action=[string]$e.Action;$r.Detail=[string]$e.Detail
+            $r.Person=[string]$src.Person;$r.Written=[string]$src.Written;$r.SourceCode=$src.Code;$r.SourceRef=$ref
+            [void](Complete-RcRecord $r)
+            $r.Checked=$(if($old.ContainsKey($r.RecordId) -and $old[$r.RecordId].Checked -ne 'yes' -and $old[$r.RecordId].Hash -eq $r.Hash){[string]$old[$r.RecordId].Checked}else{'yes'})
+            $out.Add($r)
+        }
+        Save-RcCsv $out.ToArray() $op $script:RcRecordColumns
+        $src.Imported=(Get-Date).ToString('yyyy-MM-dd HH:mm:ss');$src.Records=$out.Count;$src.NeedsChecking=0
+        Set-RcSource $Case $src
+        Add-RcLog $Case.Path 'import' ($src.Code+': '+$out.Count+' records ('+[string]$res.Format+', '+[string]$res.Engine+')'+$(if(@($res.Notes).Count){'; '+(@($res.Notes) -join ' ')}else{''}))
+        return $out.ToArray()
+    }
     switch -Regex ($ext){
         '^\.xlsx$' {$rows=@(Read-EvXlsx $path);$engine='xlsx'}
         '^\.(csv|tsv|txt)$' {$rows=@(Read-EvDelimited $path);$engine='text'}
@@ -218,6 +255,7 @@ function Import-RcSource {
         }
         if($r.Start -and $r.Start.EndsWith(' 00:00:00') -and ([string]$e.Check) -match 'No time found'){$r.Precision='date only'}
         elseif($r.Approximate -match '^(yes|y|true|1|about|approx)'){$r.Precision='about'}
+        if($src.Type -eq 'Payment' -and (Get-Command Get-TcInRefs -ErrorAction SilentlyContinue)){$rf=@(Get-TcInRefs ([string]$r.Action+' '+[string]$r.Detail));if($rf.Count){$r.Detail=((@([string]$r.Detail)+@($rf | ForEach-Object {'Ref '+$_})) | Where-Object {$_}) -join '; '}}
         $r.SourceCode=$src.Code;$r.SourceRef=$ref
         [void](Complete-RcRecord $r)
         $chk=[string]$e.Check
