@@ -241,7 +241,7 @@ function Test-TcCaseWritable {
     return ''
 }
 # Window commands that change a case. Each is checked against the case it names (Matter + Case) or the open case.
-$script:TcStoreWriteCmds=@('caseEncrypt','caseSet','caseLink','caseAddQuick','caseSetAuth','caseAttachAuth','caseSetConsent','findingSave','findingReview','timelineMark','compromiseTodo','compromiseFindings','importRun','m365Collect','expLookup','expFinding','expPolicy','expDomain','expCves','exAdd','collectResult')
+$script:TcStoreWriteCmds=@('caseSetProfile','caseEncrypt','caseSet','caseLink','caseAddQuick','caseSetAuth','caseAttachAuth','caseSetConsent','findingSave','findingReview','timelineMark','compromiseTodo','compromiseFindings','importRun','m365Collect','expLookup','expFinding','expPolicy','expDomain','expCves','exAdd','collectResult')
 function Test-UiCommandWritable {
     param([string]$Name,$A)
     if($script:TcStoreWriteCmds -notcontains $Name){return ''}

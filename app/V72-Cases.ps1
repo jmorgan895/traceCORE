@@ -136,11 +136,14 @@ function Invoke-UiCaseNewCase {
     $c=[pscustomobject]@{Id=$slug;Name=$name;Kind=$kind;Computer=([string](Get-TcCaseProp $A 'Computer' '')).Trim().ToUpperInvariant();WinUser=([string](Get-TcCaseProp $A 'WinUser' '')).Trim();Mailbox=([string](Get-TcCaseProp $A 'Mailbox' '')).Trim()
         Uses=@($codes);InMatterTimeline=$true;Runs=@();Created=(Get-Date).ToString('yyyy-MM-dd HH:mm:ss');CreatedBy=(Get-TcWho);Versions=(Get-TcVersions)}
     if($consent.Custodian -or $consent.Basis){$c | Add-Member -NotePropertyName Consent -NotePropertyValue $consent -Force}
+    # 7.5 H3a: what the case investigates (profile, questions, target), checked before anything is written
+    $inv=$null;if($A.PSObject.Properties['Investigation'] -and $null -ne $A.Investigation -and (Get-Command ConvertTo-TcInvestigation -ErrorAction SilentlyContinue)){$inv=ConvertTo-TcInvestigation $A.Investigation $m $c;$c | Add-Member -NotePropertyName Investigation -NotePropertyValue $inv -Force}
     $c | Add-Member -NotePropertyName Path -NotePropertyValue $d -Force
     Save-TcCaseObj $c
     Add-RcLog $m.Path 'case' ('Case added: '+$name+' ('+$kind+')')
     [void](Add-TcCustody $d 'Case created' ($name+' ('+$kind+$(if($c.Computer){', computer '+$c.Computer}else{''})+$(if($c.Mailbox){', mailbox '+$c.Mailbox}else{''})+')') ('Matter authority: '+(Format-TcAuthorityText (Get-TcAuthority $m))))
     if($consent.Custodian -or $consent.Basis){[void](Add-TcCustody $d 'Consent recorded' (Format-TcConsentText $consent) '')}
+    if($null -ne $inv){[void](Add-TcCustody $d 'Investigation set' (Format-TcInvestigation $inv) '')}
     [void](Add-TcCustody $m.Path 'Case added' $name '')
     # 7.5 H2b-2: with case encryption on, a new case is encrypted (it is sealed when it closes; at once if not opened)
     $enc=((Get-Command Test-TcCryptOn -ErrorAction SilentlyContinue) -and (Test-TcCryptOn) -and -not [bool](Get-TcCaseProp $A 'Plain' $false))
@@ -385,7 +388,7 @@ function Get-UiCasesTree {
             $c | Add-Member -NotePropertyName Path -NotePropertyValue $k.FullName -Force
             $cu=Read-TcCustody $k.FullName;$tail=@($cu.Entries | Select-Object -Last 200)
             $cases.Add([pscustomobject]@{Id=[string]$c.Id;Name=[string]$c.Name;Kind=[string]$c.Kind;Computer=[string]$c.Computer;WinUser=[string]$c.WinUser;Mailbox=[string]$c.Mailbox;Uses=@(Get-TcCaseProp $c 'Uses' @());InMatterTimeline=[bool](Get-TcCaseProp $c 'InMatterTimeline' $true);Versions=(Get-TcCaseProp $c 'Versions' $null);Runs=@(Get-TcCaseRuns $c);Path=$k.FullName
-                Consent=(Get-TcConsent $c);Block=(Get-TcCollectBlock $m $c);FindingsCount=@(Get-ChildItem -LiteralPath (Join-Path $k.FullName 'findings') -Filter 'F-*.json' -File -ErrorAction SilentlyContinue).Count;Custody=[pscustomobject]@{Ok=$cu.Ok;Count=$cu.Count;Problem=$cu.Problem;Entries=$tail};Crypt=$cv;Sealed=$false})
+                Consent=(Get-TcConsent $c);Block=(Get-TcCollectBlock $m $c);FindingsCount=@(Get-ChildItem -LiteralPath (Join-Path $k.FullName 'findings') -Filter 'F-*.json' -File -ErrorAction SilentlyContinue).Count;Custody=[pscustomobject]@{Ok=$cu.Ok;Count=$cu.Count;Problem=$cu.Problem;Entries=$tail};Crypt=$cv;Sealed=$false;Investigation=(Get-TcCaseProp $c 'Investigation' $null)})
         }}
         $matters.Add([pscustomobject]@{Slug=$d.Name;Name=[string]$m.Name;ClientId=[string](Get-TcCaseProp $m 'ClientId' '');Organization=[string](Get-TcCaseProp $m 'Organization' '');PeriodStart=[string](Get-TcCaseProp $m 'PeriodStart' '');PeriodEnd=[string](Get-TcCaseProp $m 'PeriodEnd' '');TimeZone=[string](Get-TcCaseProp $m 'TimeZone' '');Inputs=$inputs;Cases=$cases.ToArray();Path=$d.FullName;Authority=(Get-TcAuthority $m);AuthOk=(Test-TcAuthorityComplete (Get-TcAuthority $m))})
     }

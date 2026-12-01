@@ -34,7 +34,11 @@ CATEGORIES = ('execution', 'user-activity', 'filesystem', 'registry', 'events', 
 PROFILES = ('triage', 'bec', 'wire-fraud', 'insider', 'ip-loss', 'ransomware', 'account-takeover', 'remote-access',
             'document-manipulation', 'evidence-destruction', 'misconduct', 'insurance')
 QUESTIONS = ('who-accessed', 'remote-control', 'document-activity', 'external-storage', 'cloud-sign-ins', 'forwarding-changes',
-             'exposure', 'incident-awareness', 'evidence-destruction', 'corroboration')
+             'exposure', 'incident-awareness', 'evidence-destruction', 'corroboration', 'message-origin', 'payment-trail')
+# 7.5 H3: investigation profiles (data, like the definitions). An input is checked by one of these fixed checks.
+INPUT_CHECKS = ('m365', 'emailcheck', 'imports', 'exposure', 'input:SignIn', 'input:Call', 'input:Statement', 'input:Document',
+                'input:Known', 'input:Event', 'input:Payment', 'input:EmailOriginal', 'input:DocVersion')
+PROFILE_ID_RX = re.compile(r'^[a-z][a-z0-9-]{1,40}$')
 WIN_VARS = ('%SystemRoot%', '%SystemDrive%', '%WinDir%', '%ProgramData%', '%ProgramFiles%', '%ProgramFiles(x86)%',
             '%AllUsersProfile%', '%UserProfile%', '%AppData%', '%LocalAppData%', '%Temp%')
 UNIX_VARS = ('{home}', '{user}', '{uid}')
@@ -159,8 +163,55 @@ def validate(defs):
     return probs
 
 
-def content_hash(defs):
-    return hashlib.sha256(json.dumps(defs, sort_keys=True, separators=(',', ':'), ensure_ascii=False).encode('utf-8')).hexdigest()
+def content_hash(defs, profiles=None):
+    # 7.5 H3: a pack with profiles hashes both (a pack without them keeps the older, definitions-only hash)
+    obj = defs if profiles is None else {'Definitions': defs, 'Profiles': profiles}
+    return hashlib.sha256(json.dumps(obj, sort_keys=True, separators=(',', ':'), ensure_ascii=False).encode('utf-8')).hexdigest()
+
+
+def _text_ok(v, n=400):
+    return isinstance(v, str) and 0 < len(v) <= n
+
+
+def validate_profiles(pr):
+    # Data only: known questions, known checks, tags from the definitions' own profile list, no executable keys.
+    probs = []
+    if not isinstance(pr, dict): return ['profiles: not an object']
+    _forbidden(pr, 'profiles', probs)
+    qs = pr.get('Questions'); ins = pr.get('Inputs'); ps = pr.get('Profiles')
+    if not (isinstance(qs, list) and isinstance(ins, list) and isinstance(ps, list)): return probs + ['profiles: Questions, Inputs and Profiles must be lists']
+    qids = set()
+    for q in qs:
+        if not isinstance(q, dict) or q.get('id') not in QUESTIONS: probs.append('profiles: unknown question %r' % (q.get('id') if isinstance(q, dict) else q)); continue
+        if q['id'] in qids: probs.append('profiles: question %s twice' % q['id'])
+        if not _text_ok(q.get('text')): probs.append('profiles: question %s has no text' % q['id'])
+        qids.add(q['id'])
+    iids = set()
+    for i in ins:
+        if not isinstance(i, dict) or not PROFILE_ID_RX.match(str(i.get('id', ''))): probs.append('profiles: input without a valid id'); continue
+        if i['id'] in iids: probs.append('profiles: input %s twice' % i['id'])
+        iids.add(i['id'])
+        if i.get('check') not in INPUT_CHECKS: probs.append('profiles: input %s has unknown check %r' % (i['id'], i.get('check')))
+        if not _text_ok(i.get('name')) or not _text_ok(i.get('how')): probs.append('profiles: input %s needs a name and how' % i['id'])
+        for q in i.get('questions', []):
+            if q not in qids: probs.append('profiles: input %s names unknown question %s' % (i['id'], q))
+    pids = set()
+    for p in ps:
+        if not isinstance(p, dict) or not PROFILE_ID_RX.match(str(p.get('id', ''))): probs.append('profiles: profile without a valid id'); continue
+        pid = p['id']
+        if pid in pids: probs.append('profiles: profile %s twice' % pid)
+        pids.add(pid)
+        if not _text_ok(p.get('name'), 60) or not _text_ok(p.get('summary')): probs.append('profiles: %s needs a name and a summary' % pid)
+        if not p.get('tags') or any(t not in PROFILES for t in p.get('tags', [])): probs.append('profiles: %s tags must come from %s' % (pid, ', '.join(PROFILES)))
+        if not p.get('questions'): probs.append('profiles: %s has no questions' % pid)
+        for q in p.get('questions', []) + p.get('off', []):
+            if q not in qids: probs.append('profiles: %s names unknown question %s' % (pid, q))
+        for q in p.get('off', []):
+            if q not in p.get('questions', []): probs.append('profiles: %s turns off %s, which it does not ask' % (pid, q))
+        for i in p.get('inputs', []):
+            if i not in iids: probs.append('profiles: %s names unknown input %s' % (pid, i))
+        if p.get('collect') not in PROFILES: probs.append('profiles: %s collect profile must come from the definitions\' profiles' % pid)
+    return probs
 
 
 def summary(defs):
@@ -174,13 +225,19 @@ def summary(defs):
 def build(src, out, version, sources_meta=None):
     defs = load_src([src])
     probs = validate(defs)
+    prof = None
+    pp = os.path.join(src, 'profiles.json')
+    if os.path.exists(pp):
+        prof = json.load(open(pp, encoding='utf-8')); prof.pop('Kind', None)
+        probs += validate_profiles(prof)
     if probs: return probs
     defs.sort(key=lambda d: d['id'])
     meta = []
     mp = os.path.join(src, 'SOURCES.json')
     if os.path.exists(mp): meta = json.load(open(mp, encoding='utf-8'))
     pack = {'Kind': 'traceCORE artifact definitions', 'Format': FORMAT, 'Version': version, 'Count': len(defs),
-            'ContentSha256': content_hash(defs), 'Summary': summary(defs), 'Sources': meta, 'Definitions': defs}
+            'ContentSha256': content_hash(defs, prof), 'Summary': summary(defs), 'Sources': meta, 'Definitions': defs}
+    if prof is not None: pack['Profiles'] = prof
     os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True)
     with open(out, 'w', encoding='utf-8', newline='\n') as f: json.dump(pack, f, ensure_ascii=False, indent=0, sort_keys=False)
     return []
@@ -195,7 +252,8 @@ def read_pack(path):
 def verify(path):
     p = read_pack(path)
     probs = validate(p['Definitions'])
-    if content_hash(p['Definitions']) != p.get('ContentSha256'): probs.insert(0, 'content hash does not match: the pack was changed after it was built')
+    if 'Profiles' in p: probs += validate_profiles(p['Profiles'])
+    if content_hash(p['Definitions'], p.get('Profiles')) != p.get('ContentSha256'): probs.insert(0, 'content hash does not match: the pack was changed after it was built')
     if p.get('Count') != len(p['Definitions']): probs.insert(0, 'count does not match')
     return p, probs
 

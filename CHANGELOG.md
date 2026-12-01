@@ -5,6 +5,19 @@
 Nothing after 7.3.0 has been released. The 7.4 work below was never published as a release; it ships in the first
 release, which will be 7.5.0. The edition files now say 7.5.0; the release candidate is still the gate for publishing it.
 
+### 7.5 Phase H3a: investigation profiles and the investigation plan
+
+- **New case asks what you are investigating:** one of 12 profiles (General triage, BEC, Wire fraud, Account takeover,
+  Remote access, Ransomware, Insider threat, IP loss, Document manipulation, Evidence destruction, Employee
+  misconduct, Insurance claim), its questions (untick any), the target, the date range (the matter's) and the sensitive
+  sources allowed (off by default). Network stays offline.
+- **Investigation plan on the case screen:** per question, the sources that answer it and whether the case has them
+  (IN CASE, IN MATTER, CAN COLLECT HERE, NEEDS ADMIN, OTHER COMPUTER, M365 CASE, NOT ADDED, OPT-IN). Click a source
+  for what it shows and its limits. Collect what's missing opens the right collection for this computer.
+- **Change profile…** with a reason; the custody log keeps the old and new profile and why.
+- The profiles live in the artifact definitions pack (2026.11.30.1) as checked data, hashed with the definitions.
+  Collect from this computer (Mac, Linux) picks its collection profile from the case.
+
 ### 7.5 Phase H2b-2: encrypted cases in use
 
 - **Settings › Case encryption.** Set it up with the drive passphrase. The recovery key is shown once; print it, save

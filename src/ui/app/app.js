@@ -782,10 +782,10 @@
       }, function (e) { self.stop('emailOnline'); self.setState({ eUpdating: false }); self.say('Online checks could not run: ' + e.message); });
     }
     // ----- clients › matters › cases (7.3)
-    loadCases() { var self = this; call('casesTree').then(function (r) { self.applyCases(r); }).catch(function (e) { self.say('Could not read the cases: ' + e.message); }); call('caseLegacy').then(function (r) { self.setState({ appLegacy: r.Items || [] }); }).catch(function () {}); }
+    loadCases() { var self = this; if (!this.state.invChoices) { call('invChoices').then(function (c) { self.setState({ invChoices: c }); }).catch(function () {}); } call('casesTree').then(function (r) { self.applyCases(r); }).catch(function (e) { self.say('Could not read the cases: ' + e.message); }); call('caseLegacy').then(function (r) { self.setState({ appLegacy: r.Items || [] }); }).catch(function () {}); }
     applyCases(r) {
       var t = JSON.parse(r.Json); var open = t.Open ? t.Open.Matter + '/' + t.Open.Case : '';
-      var st = { appCases: t, cmOpen: open }; var self = this;
+      var st = { appCases: t, cmOpen: open }; var self = this; this.cpFor = null;
       if (this.state.appCases && open !== this.state.cmOpen) { setTimeout(function () { self.refresh(); }, 0); }
       if (this.state.cmSel === 'c:' || !this.state.cmSel) { st.cmSel = open ? 'k:' + open : (t.Clients && t.Clients.length ? 'c:' + t.Clients[0].Id : 'c:'); }
       if (t.Open && t.Open.Blocked) { st.cmOpen = ''; }
@@ -811,7 +811,7 @@
             var co = k.Consent || null, cu = k.Custody || { Ok: true, Count: 0, Problem: '', Entries: [] };
             var consent = co && co.Custodian && co.Basis ? { custodian: co.Custodian, owner: co.Owner || '–', basis: co.Basis, note: co.Note || '–' } : null;
             var custody = list(cu.Entries).map(function (e) { return [String(e.TimeLocal || '').slice(0, 16), String(e.Who || '').split('\\').pop(), e.Action, (e.Item || '') + (e.Reason ? ' – ' + e.Reason : ''), String(e.Hash || '').slice(0, 4) + '…' + String(e.Hash || '').slice(-4)]; }).reverse();
-            return { crypt: k.Crypt || null, sealed: !!k.Sealed, id: m.Slug + '/' + k.Id, caseId: k.Id, name: k.Name, kind: k.Kind, who: who, uses: list(k.Uses), inMatter: !!k.InMatterTimeline, computer: k.Computer || '', path: k.Path,
+            return { raw: k, crypt: k.Crypt || null, sealed: !!k.Sealed, id: m.Slug + '/' + k.Id, caseId: k.Id, name: k.Name, kind: k.Kind, who: who, uses: list(k.Uses), inMatter: !!k.InMatterTimeline, computer: k.Computer || '', path: k.Path,
               consent: consent, rawConsent: co, findingsCount: k.FindingsCount || 0, custody: custody, chainOk: cu.Ok !== false, chainCount: cu.Count, chainProblem: cu.Problem || '', block: k.Block || '',
               versions: 'App ' + (v.App || '?') + ' · Email engine ' + (v.MailEngine || '?') + ' · Definitions ' + (v.Definitions || '?'),
               matter: m.Slug,
@@ -848,6 +848,16 @@
     cmChkDismiss() { this.setState({ cmChkShow: false }); this.cmCall('caseCheckDismiss', {}); }
     cmCloseCase() { var self = this, k = this.crOpenCase(); if (k && k.crypt && k.crypt.State) { this.crWatch(true); }
       this.cmCall('caseClose', {}, k && k.crypt && k.crypt.State ? 'Case closed and sealed: every change encrypted and checked, plain copies removed.' : 'Case closed. New runs and email checks are not linked to any case until you open one.').then(function () { self.crWatch(false); }, function () { self.crWatch(false); }); }
+    // ----- investigation profile and plan (7.5 H3a)
+    cpEnsure() { var s = this.state, self = this; if (s.screen !== 'cases' || !s.cmSel || s.cmSel.indexOf('k:') !== 0 || s.cmNew) { return; } if (this.cpFor === s.cmSel) { return; } this.cpFor = s.cmSel;
+      var id = s.cmSel.slice(2), at = id.indexOf('/'), key = s.cmSel; var k = null; this.cmModel().forEach(function (c) { c.matters.forEach(function (m) { m.cases.forEach(function (x) { if (x.id === id) { k = x; } }); }); }); if (!k || k.sealed) { return; }
+      call('casePlan', { Matter: id.slice(0, at), Case: id.slice(at + 1) }).then(function (p) { if (self.state.cmSel === key) { self.setState({ casePlan: p, casePlanFor: id, cpSrc: null }); } }, function (e) { self.setState({ casePlan: null }); self.say(e.message); }); }
+    pfSave() { var s = this.state, self = this, o = s.pfOpen || {}; if (!s.ivProfile) { this.setState({ pfErr: 'Choose a profile.' }); return; }
+      call('caseSetProfile', { Matter: o.m, Case: o.k, Reason: s.pfReason || '', Investigation: { Profile: s.ivProfile, Questions: s.ivQs || [], Target: s.ivTarget || '', From: s.ivFrom || '', To: s.ivTo || '', Sensitive: { Browser: !!s.ivBrowser, Messages: !!s.ivMsgs } } }).then(function (r) { self.setState({ pfOpen: null, pfErr: '' }); self.applyCases(r); self.say(o.had ? 'Profile changed. The old one and your reason are in the custody log.' : 'Profile set. Logged in the custody log.'); }, function (e) { self.setState({ pfErr: e.message }); }); }
+    cpCollect(p) { if (!p) { return; } var t = p.Target, h = p.Here;
+      if (t === h && t === 'windows') { this.go('fraud'); return; } if (t === h) { this.go('collect'); return; }
+      if (t === 'm365') { this.say('Use Microsoft 365… on this case to collect from the tenant.'); return; } if (t === 'records') { this.say('Add the records with Import… on the matter or this case.'); return; }
+      this.say('This case is for a ' + p.TargetName + '. Run traceCORE from this drive on that computer, open this case there and collect.'); }
     // ----- case encryption (7.5 H2b-2)
     crOpenCase() { var o = this.state.cmOpen, f = null; this.cmModel().forEach(function (c) { c.matters.forEach(function (m) { m.cases.forEach(function (k) { if (k.id === o) { f = k; } }); }); }); return f; }
     crWatch(on) { var self = this; if (this.crTimer) { clearInterval(this.crTimer); this.crTimer = null; } if (!on) { this.setState({ crProg: null }); return; }
@@ -883,7 +893,7 @@
       var s = this.state, self = this;
       if (kind === 'client') { this.cmCall('caseNewClient', { Name: s.cnName || '', Profile: { OfficeIPs: s.cnOffice || '', HomeIPs: s.cnHome || '', Banks: s.cnBanks || '', BankDomains: s.cnBankDomains || '', Vendors: s.cnVendors || '', VendorDomains: s.cnVendorDomains || '', Approvers: s.cnApprovers || '', MailDomains: s.cnMail || '' } }, 'Client created.').then(function () { self.setState({ cmNew: '', cmErr: '', cmSel: 'c:' + (s.cnName || '').replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, ''), cnName: '' }); }, function () {}); }
       if (kind === 'matter') { this.cmCall('caseNewMatter', { ClientId: s.mnClient, Name: s.mnName || '', PeriodStart: s.mnFrom || '', PeriodEnd: s.mnTo || '', AuthBy: s.mnAuthBy || '', AuthRole: s.mnAuthRole || '', AuthHow: s.mnAuthHow || '', AuthDate: s.mnAuthDate || '', Scope: s.mnScope || '', NotScope: s.mnNotScope || '', AuthDocPath: s.mnAuthDocPath || '' }, 'Matter created.').then(function () { self.setState({ cmNew: '', cmErr: '', mnName: '', mnAuthBy: '', mnAuthRole: '', mnAuthHow: '', mnAuthDate: '', mnScope: '', mnNotScope: '', mnAuthDocPath: '', mnAuthDoc: '' }); }, function () {}); }
-      if (kind === 'case') { this.cmCall('caseNewCase', { Matter: s.knMatter, Name: s.knName || '', Kind: s.knKind || 'Computer', Computer: s.knComputer || '', WinUser: s.knUser || '', Mailbox: s.knMailbox || '', Custodian: s.knCustodian || '', Owner: s.knOwner || '', ConsentBasis: s.knConsent || '', ConsentNote: s.knConsentNote || '', Open: true }, 'Case created and opened.').then(function (r) { var t = JSON.parse(r.Json); self.setState({ cmNew: '', cmErr: '', knName: '', cmSel: t.Open ? 'k:' + t.Open.Matter + '/' + t.Open.Case : self.state.cmSel }); }, function () {}); }
+      if (kind === 'case') { this.cmCall('caseNewCase', { Investigation: s.ivProfile ? { Profile: s.ivProfile, Questions: s.ivQs || [], Target: s.ivTarget || '', From: s.ivFrom || '', To: s.ivTo || '', Sensitive: { Browser: !!s.ivBrowser, Messages: !!s.ivMsgs } } : null, Matter: s.knMatter, Name: s.knName || '', Kind: s.knKind || 'Computer', Computer: s.knComputer || '', WinUser: s.knUser || '', Mailbox: s.knMailbox || '', Custodian: s.knCustodian || '', Owner: s.knOwner || '', ConsentBasis: s.knConsent || '', ConsentNote: s.knConsentNote || '', Open: true }, 'Case created and opened.').then(function (r) { var t = JSON.parse(r.Json); self.setState({ cmNew: '', cmErr: '', knName: '', cmSel: t.Open ? 'k:' + t.Open.Matter + '/' + t.Open.Case : self.state.cmSel }); }, function () {}); }
     }
     cmEditAuth(m, k) {
       if (k) { var c = k.rawConsent || {}; this.setState({ cmNew: 'consent', cmErr: '', cmReason: '', knCustodian: c.Custodian || '', knOwner: c.Owner || '', knConsent: c.Basis || '', knConsentNote: c.Note || '' }); return; }
@@ -1548,6 +1558,7 @@
     }
 
     renderVals() {
+      if (!this.cpTimer) { var me = this; this.cpTimer = true; setTimeout(function () { me.cpTimer = false; me.cpEnsure(); }, 0); }
       this.props.edition = (this.state.appInfo || {}).Edition === 'Internal' ? 'Internal' : 'Public';
       var v = super.renderVals(), s = this.state, self = this;
       var info = s.appInfo || {}, setup = s.appSetup || {};

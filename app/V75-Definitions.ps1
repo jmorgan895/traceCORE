@@ -99,12 +99,17 @@ function Invoke-UiArtifactsUpdate {
 }
 
 # ---------------------------------------------------------------- 7.5 B3: the artifact library screen
+function Get-TcArtifactProfiles {
+    # 7.5 H3: the investigation profiles of the pack in use (Questions, Inputs, Profiles), or $null for an older pack
+    [void](Get-TcArtifactDefs);if($null -eq $script:TcDefList){return $null};return $script:TcDefList.Profiles
+}
 function Get-TcArtifactDefs {
     # Every definition of the pack in use (parsed once per pack file).
     $k=Get-TcArtifactPack;if($null -eq $k){return @()}
     if($null -ne $script:TcDefList -and $script:TcDefList.Sha -eq $k.FileSha256){return $script:TcDefList.Defs}
     $j=[IO.File]::ReadAllText($k.Path) | ConvertFrom-Json
-    $d=@($j.Definitions | ForEach-Object {$_});$script:TcDefList=[pscustomobject]@{Sha=$k.FileSha256;Defs=$d}
+    $d=@($j.Definitions | ForEach-Object {$_});$pr=$null;if($j.PSObject.Properties['Profiles']){$pr=$j.Profiles}
+    $script:TcDefList=[pscustomobject]@{Sha=$k.FileSha256;Defs=$d;Profiles=$pr}
     return $d
 }
 function Get-TcDefP {param($O,[string]$N,$D=$null) if($null -ne $O -and $O.PSObject.Properties[$N] -and $null -ne $O.$N){return $O.$N};return $D}

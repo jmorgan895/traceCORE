@@ -13,6 +13,7 @@ $script:UiHere=[IO.Path]::GetDirectoryName($PSCommandPath)
 . (Join-Path $script:UiHere 'V75-Drive.ps1')
 . (Join-Path $script:UiHere 'V75-CaseStore.ps1')
 . (Join-Path $script:UiHere 'V75-CaseCrypt.ps1')
+. (Join-Path $script:UiHere 'V75-Investigate.ps1')
 . (Join-Path $script:UiHere 'GUI-Helpers.ps1')
 . (Join-Path $script:UiHere 'Case-Progress.ps1')
 . (Join-Path $script:UiHere 'V5-Forensic.ps1')
@@ -381,6 +382,7 @@ $script:UiCommands=@{
     capabilities={param($a) Get-UiCapabilities}
     expGet={param($a) Get-UiExposure $a};expCatalog={param($a) Invoke-UiExpCatalog $a};expDomain={param($a) Invoke-UiExpDomain $a};expCves={param($a) Invoke-UiExpCves $a};expPolicy={param($a) Invoke-UiExpPolicy $a};expPreview={param($a) Get-UiExpPreview $a};expLookup={param($a) Invoke-UiExpLookup $a};expFinding={param($a) Invoke-UiExpFinding $a}
     collectSetup={param($a) Get-UiCollectSetup $a};collectStart={param($a) Invoke-UiCollectStart $a};collectStatus={param($a) Get-UiCollectStatus $a};collectStop={param($a) Invoke-UiCollectStop $a};collectResult={param($a) Get-UiCollectResult $a};collectPrivacy={Open-UiPrivacySettings}
+    casePlan={param($a) Get-UiCasePlan $a};caseSetProfile={param($a) [void](Invoke-UiCaseSetProfile $a);Get-UiCasesJson};invChoices={Get-UiInvChoices}
     caseEncryptPlan={param($a) Invoke-UiCaseEncryptPlan $a};caseEncrypt={param($a) [void](Invoke-UiCaseEncrypt $a);Get-UiCasesJson};caseExpand={param($a) [void](Invoke-UiCaseExpand $a);Get-UiCasesJson}
     cryptStatus={Get-UiCryptStatus};cryptSetup={param($a) Invoke-UiCryptSetup $a};cryptConfirm={param($a) Invoke-UiCryptConfirm $a};cryptSaveRecovery={param($a) Invoke-UiCryptSaveRecovery $a};cryptRecover={param($a) Invoke-UiCryptRecover $a};cryptProgress={Get-UiCryptProgress}
     caseHeartbeat={$o=Get-TcOpenCase;if($null -ne $o){[pscustomobject]@{Beat=(Update-TcCaseLockBeat $o.CaseObj.Path)}}else{[pscustomobject]@{Beat=$false}}};caseCheckDismiss={$p=Get-TcStoreCheckPath;if(Test-Path -LiteralPath $p){Remove-Item -LiteralPath $p -Force};Get-UiCasesJson}

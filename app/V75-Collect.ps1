@@ -99,7 +99,10 @@ function Get-UiCollectSetup {
     $profiles=@($script:TcCollectProfiles.Keys | ForEach-Object {[pscustomobject]@{Id=$_;Name=$script:TcCollectProfiles[$_]}})
     $base=[pscustomobject]@{Os=$os;HasCase=($null -ne $oc);HasCollector=[bool]$exe;Profiles=$profiles}
     if($null -eq $oc -or -not $exe){return $base}
-    $profile=[string](Get-TcCaseProp $A 'Profile' 'triage');if(-not $script:TcCollectProfiles.Contains($profile)){$profile='triage'}
+    # 7.5 H3a: the case's investigation profile picks the collection profile unless the examiner chose one
+    $cp='triage';$inv=Get-TcCaseProp $oc.CaseObj 'Investigation' $null
+    if($null -ne $inv -and (Get-Command Get-TcArtifactProfiles -ErrorAction SilentlyContinue)){try{foreach($pp in @((Get-TcArtifactProfiles).Profiles)){if([string]$pp.id -eq [string]$inv.Profile -and $script:TcCollectProfiles.Contains([string]$pp.collect)){$cp=[string]$pp.collect}}}catch{}}
+    $profile=[string](Get-TcCaseProp $A 'Profile' $cp);if(-not $script:TcCollectProfiles.Contains($profile)){$profile='triage'}
     $live=[bool](Get-TcCaseProp $A 'Live' $true);$priv=[bool](Get-TcCaseProp $A 'Private' $false)
     $out=Join-Path (Join-Path (Get-TcCollectDataRoot) 'Reports') '_collect'
     [void](New-Item -ItemType Directory -Force -Path $out)   # the drive check needs the folder to exist
