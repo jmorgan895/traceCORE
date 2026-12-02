@@ -16,12 +16,13 @@ def main():
     p.add_argument('--root', required=True)
     p.add_argument('--edition', required=True, choices=('public', 'internal'))
     p.add_argument('--out', required=True)
+    p.add_argument('--finalization', help='Owner-authenticated final-byte provenance record; no signing or key access')
     a = p.parse_args()
     output = Path(a.out)
     try:
         if output.exists() or output.is_symlink():
             raise InventoryError('destination-exists', 'Output already exists')
-        bom = inventory(Path(a.archive), Path(a.root), a.edition)
+        bom = inventory(Path(a.archive), Path(a.root), a.edition, a.finalization)
         data = (json.dumps(bom, indent=2, ensure_ascii=True) + '\n').encode()
         # Exclusive creation: an existing file, including a raced symlink, is never replaced.
         fd = os.open(output, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)

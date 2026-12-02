@@ -5,6 +5,36 @@
 Nothing after 7.3.0 has been released. The 7.4 work below was never published as a release; it ships in the first
 release, which will be 7.5.0. The edition files now say 7.5.0; the release candidate is still the gate for publishing it.
 
+### Linux collector notices and unsigned reassembly (private checkpoint)
+
+What's new for the technician
+- Linux validation packages can carry the exact reviewed collector, its dependency inventory and 19 notice files. These are unsigned engineering packages, not released downloads.
+
+What changed in the code
+- Pin the actual Linux collector and its four source files; record 22 linked static archives, six SDK startup objects and three incorporated Base64 implementations. Require matching dependency metadata and unchanged notice bytes. Unreviewed Mac collectors still fail closed.
+- Require a reviewed collector policy for complete release preparation; a synthetic stand-in cannot satisfy that gate.
+- Add the owner-approved private unsigned reassembly command. It preserves the original archive and staged inputs, regenerates permitted outer manifests, compares executable code separately from supported signature storage and emits an unsigned evidence payload. It does not sign or establish platform trust.
+
+Tests and limitations
+- The owner checkpoint retains focused tests, isolated regression checks, schema/member-hash verification, refusal controls and exact paired patches. No fresh CI is claimed for unpushed work.
+- Technical notices coverage is not legal release clearance. Independent SDK reproduction, native Linux collector execution, complete Mac packages, actual signing/notarization, owner hardware/USB checks, optional-tool review and release acceptance remain open. Four local SwiftPM suites remain unrun under the no-signing restriction. Proposal 1 stays held; H6 stays proposal-only. No publication or deployment.
+
+### Release package and tooling preparation (private checkpoint)
+
+What's new for the technician
+- Keep validation builds separate from released downloads and refuse compiled collectors whose embedded dependency/notices coverage has not been reviewed.
+
+What changed in the code
+- Bind collector identity/hash/license evidence; add approved numeric Mac version mapping and owner-authenticated final-byte inventory input with conservative code-change refusals.
+- Prepare private workflow controls for exact source/artifact hashes, explicit prepare/publish operations, candidate status and complete accepted assets. Preserve stable-only package-manager generation and actual Windows archive names.
+- Isolate the synthetic custody proof document to its own temporary case root.
+
+Tests
+- Retain package, targeted/regression, schema/hash and ASCII evidence in the owner checkpoint; no signing or workflow dispatch is used for development verification.
+
+Not verified yet
+- Full collector/toolkit notices and redistribution, complete Mac packages, real signed finalization, owner hardware/USB tests and release acceptance remain open. Proposal 1 is held; H6 is proposal-only. No publication, tag or deployment.
+
 ### 7.5 diagram presentation correction
 
 What's new for the technician
@@ -36,7 +66,7 @@ Evidence and current status
 ### 7.5 H5 native inventory: directory and single-file publishes
 
 What's new for the technician
-- Native build inventory handles dependency metadata beside a directory-published host as well as metadata embedded in a single-file host. Package fingerprints and license evidence stay mandatory.
+- Native build inventory handles dependency metadata beside a directory-published host as well as metadata embedded in a single-file host. Package fingerprints and licence evidence stay mandatory.
 
 What changed in the code
 - Read the published dependency file when present; otherwise require exactly one resolved intermediate file. Reject a runtime target that differs from the requested platform. Corrupt published metadata is refused rather than hidden by an intermediate fallback.
@@ -71,18 +101,18 @@ What's new for the technician
 What changed in the code
 - Namespace Unix record IDs by immutable PackageId and normalized collection folders by its digest; retain original source locators and reject reused package identities with conflicting source manifests.
 - Add real child-process interruption tests without production test controls. Guard completed switch scripts by their journal. Exclude runtime configuration and pin reviewed blank-case templates during packaging.
-- Share archive inventory with private release tooling without executing that tooling. Add native NuGet, pinned runtime and Go dependency metadata/notices, official offline schema tests and license corrections. Unreviewed binary toolkit bundles are refused.
+- Share archive inventory with private release tooling without executing that tooling. Add native NuGet, pinned runtime and Go dependency metadata/notices, official offline schema tests and licence corrections. Unreviewed binary toolkit bundles are refused.
 - Clarify existing case-encryption text: labels, open working files and matter-level files remain readable. No new controls or interfaces. Add real encrypted-case and explicitly simulated drive-plan captures to the existing guides; retain report visuals, site layout and the deployment policy.
 
 Tests
 - Both editions passed 44 suites. Encryption and sealing/recovery executed with pinned age; separate-drive recovery used a disposable APFS filesystem. Final logs, reruns and exact skips are retained in the owner checkpoint.
-- SBOM tests cover 27 cases, including metadata, license/payload tampering, native dependencies, unsafe archives, credential sentinels and no overwrite. Actual unsigned validation ZIP inventories receive separate schema, exhaustive member/hash, graph and deterministic comparison checks.
+- SBOM tests cover 27 cases, including metadata, licence/payload tampering, native dependencies, unsafe archives, credential sentinels and no overwrite. Actual unsigned validation ZIP inventories receive separate schema, exhaustive member/hash, graph and deterministic comparison checks.
 - Case-store interruption has nine checks; Unix update, rollback and cancellation each execute a real process-boundary control. The Linux zone failure is reproduced by forcing merge order, then passes with stable identities and deterministic fixture clocks, including legacy pins, ambiguous IDs and reused-package refusals. Million-row timing/memory measurements retain the original assertions.
 - ASCII/parse, sanitization/history, site/browser and unsigned archive results are recorded with the checkpoint. CI for these local changes has not run; it requires approval to push.
 
 Not verified yet
 - Whole-matter exchange remains on hold; its fresh-import/report round trip is not implemented. H6 has a researched image/disk/interface proposal, with no boot interface or image implementation.
-- Validation builds reuse the unchanged Windows host from verified earlier CI, omit full toolkit/fixed WebView2 and the Linux collector, and do not establish Mac release-archive coverage. They are not release artifacts. Runtime metadata distinguishes declared transformed payloads from exact NuGet byte matches; license review remains required.
+- Validation builds reuse the unchanged Windows host from verified earlier CI, omit full toolkit/fixed WebView2 and the Linux collector, and do not establish Mac release-archive coverage. They are not release artifacts. Runtime metadata distinguishes declared transformed payloads from exact NuGet byte matches; licence review remains required.
 - Real-device/platform collection, native Windows switch interruption, physical USB removal/round trips and H6 boot/source-protection tests remain unvalidated. Candidate metadata, signing, tags, releases and publication remain owner-controlled.
 
 ### 7.5 H5.1: evidence audit, linked report records and public guides
@@ -288,6 +318,8 @@ Not verified yet
 
 - The interface can now also talk to a native window on macOS and Linux (a small transport addition; Windows is
   unchanged). This is groundwork: there is no macOS or Linux release yet.
+- Phase A planning records in docs/7.5 (gap matrix, native host spike and its results) and the spike in
+  dev/spikes/native-host.
 
 ### 7.5 Phase H2b-1: case encryption engine (age), built into the drive
 
@@ -369,7 +401,7 @@ Not verified yet
   API (JSON) or the admin console (CSV), the Exchange Online message trace (CSV) and inbox rules (Get-InboxRule as JSON
   or CSV). They become timeline records: cloud sign-ins and failures, risk detections, app consents and sign-ins,
   account changes, mail sent and received, and mailbox rules.
-- **Tied to the case's tenant:** rows for any other organization are left out and counted (in the import record and
+- **Tied to the case's tenant:** rows for any other organisation are left out and counted (in the import record and
   the custody log), never mixed in; a file with no row for the tenant is not offered. A Microsoft 365 case gives its
   domain; otherwise the examiner says which domain(s) on the Import screen.
 - **Inbox rules have no times:** they are placed at the export time (the file's own, or entered) and say so; a rule
@@ -386,14 +418,14 @@ Not verified yet
   policy created or last changed.
 - **Provenance for every answer** (`provenance.json`): the address asked, time, HTTP status, Microsoft's request id
   and a SHA-256 of the raw answer, with the range asked or "current state". Fingerprinted with the collection.
-- Missing licenses or roles (Entra ID P1/P2, Security Reader) are recorded as gaps that say what is needed.
+- Missing licences or roles (Entra ID P1/P2, Security Reader) are recorded as gaps that say what is needed.
 - The Reader app needs three more read-only permissions (IdentityRiskyUser.Read.All, IdentityRiskEvent.Read.All,
   Policy.Read.All); see docs/M365.md. Nothing in the tenant is changed.
 
 ### 7.5 Phase G2: Exposure screen in a case
 
 - **New Exposure button on every case** (all platforms). It opens offline checks first: breached sites at a domain
-  (the HIBP catalog on the drive) and CVE IDs (known exploited per CISA, and the FIRST EPSS score), each saying
+  (the HIBP catalogue on the drive) and CVE IDs (known exploited per CISA, and the FIRST EPSS score), each saying
   what it does and does not show.
 - **Online lookups only after the case allows them**: a dialog asks which lookups and why (recorded in the custody
   log); the band shows who allowed them and when, and Stop lookups turns them off again (recorded too).
@@ -403,12 +435,12 @@ Not verified yet
   verified the breach; "no public record" is never "not exposed"; failed lookups (rate limit, refused, unavailable)
   say why. **Add as a finding** writes a hypothesis citing the saved result and its fingerprint, with the
   alternative explanation written in.
-- **Catalogs** can be downloaded or updated from the screen; **Settings > Online lookups** gains the Have I Been
+- **Catalogues** can be downloaded or updated from the screen; **Settings > Online lookups** gains the Have I Been
   Pwned key row (tested before it is saved).
 
 ### 7.5 Phase G1: exposure and vulnerability lookups (engine)
 
-- **Breach and vulnerability checks for a case, offline by default.** The Have I Been Pwned breach catalog, the
+- **Breach and vulnerability checks for a case, offline by default.** The Have I Been Pwned breach catalogue, the
   CISA Known Exploited Vulnerabilities list and FIRST EPSS scores are downloaded to the drive when the examiner asks
   (nothing about a case is sent), then checked offline: breaches of a domain's sites, and whether CVE IDs are known
   to be exploited and how likely they are to be.
@@ -463,7 +495,7 @@ Not verified yet
   per source: the sign-in log (auth.log / secure, rotated .gz copies too: SSH accepted and failed, sudo, su, new
   users and groups), the journal export (SSH, sudo, sessions, user changes, with boot IDs), wtmp sign-ins and
   sign-outs and btmp failed sign-ins, the audit log, software installed (apt with the command and who asked, dnf),
-  startup items (cron, systemd units, autostart, authorized keys), Terminal commands with times, recently opened
+  startup items (cron, systemd units, autostart, authorised keys), Terminal commands with times, recently opened
   documents and files sent to the Trash, and browser history.
 - Classic Linux logs have no year and no zone: the year comes from the collection date, and the time is placed with
   the computer's own zone, which the collector now records (from /etc/localtime). Without it the case zone is used
@@ -479,7 +511,7 @@ Not verified yet
   SELinux/AppArmor, container context and boot ID.
 - Triage collects auth.log / secure (rotated copies kept as they are), syslog / messages, the journal (raw files plus
   a filtered journalctl export and the list of boots), wtmp / btmp / lastlog, package history (apt, dpkg, dnf),
-  cron, systemd units, desktop autostart and SSH authorized keys; shell history, recent files and Trash, browser
+  cron, systemd units, desktop autostart and SSH authorised keys; shell history, recent files and Trash, browser
   history when chosen; running state (ps, ss, ip, who, last) with `--live`; audit and server logs when chosen.
 - **Offline disk:** `--offline <mount>` reads a disk mounted read-only; nothing is run; a writable mount is refused
   unless confirmed; the package names the examined computer from its own disk.
@@ -607,19 +639,9 @@ Not verified yet
 
 ### 7.4 (unreleased)
 
-- **Documentation site** (GitHub Pages, https://jmorgan895.github.io/traceCORE/): setting up the drive, your first
-  incident, one page per task, four pages for police and insurers (reading a report, chain of custody and hashes,
-  times and time zones, the evidence pack), security, optional tools, building, FAQ and roadmap. Built by
-  `docs/site/build.py` (plain HTML, no outside packages); the build fails on a broken link.
-- **Demo video** (about 75 seconds, captions, the made-up Northwind case) on the docs site, and a short GIF in the
-  README.
-- **README**: what's new in 7.4, links to the docs for each task, a "For police and insurers" section, and new
-  screenshots made from the Northwind test case in the real interface.
-- **winget and Scoop manifests** in `packaging/`, with `packaging/fill.py` to fill in the version, URL and SHA-256
-  from a release ZIP. They are submitted with the first signed release.
-- **GitHub**: bug report and feature request forms (no case or client data; the diagnostics ZIP), a pull request
-  checklist, and a docs workflow that publishes the site from main.
-- READ-ME.txt: no longer says that some screens open their own window.
+- **Public launch prep** (public repository): documentation site on GitHub Pages, demo video, README refresh with new
+  screenshots, winget and Scoop manifests (submitted with the first signed release), issue and pull request
+  templates. READ-ME.txt no longer says that some screens open their own window.
 - **Case timeline in the main window**: no more separate window.
   - A list of the case timelines on the drive (rows needing review, last version published) and New case timeline
     (name, client, period, case time zone, accounts, computers, people).
@@ -720,7 +742,7 @@ Not verified yet
   sign-in" or closing traceCORE drops it. Setup of the "traceCORE Reader" app: docs/M365.md.
 - **Rule packs (LOLDrivers, LOLBAS)**: two new rows on the Updates screen download the packs from their makers ("Download
   from the maker"); neither ships with traceCORE (LOLBAS is GPL-3.0). The drive keeps a compact copy with the source
-  address, download time, SHA-256 of the downloaded feed and the license, and refuses a download that is not the feed
+  address, download time, SHA-256 of the downloaded feed and the licence, and refuses a download that is not the feed
   or is far smaller than it (the pack already on the drive is kept).
 - **Drivers checked against LOLDrivers**: the drivers live response saw, and driver services among startup items. A
   known malicious driver by hash is evidence for "Are they still here?" (confirmed, T1068); a known vulnerable driver,
@@ -844,9 +866,9 @@ Not verified yet
 - **IT profiles**: tell traceCORE which tools your own IT runs (ScreenConnect, Defender for Endpoint, Microsoft 365
   and Intune, Edge, Chrome, VMware, Citrix, Webex and more) so they are marked "Your IT" while an attacker's copy of the
   same product is still flagged. Remote-support and management tools only count as yours when their instance matches
-  (relay host, tenant, organization ID, store or server); ordinary apps when signed by the real publisher; Quick Assist
+  (relay host, tenant, organisation ID, store or server); ordinary apps when signed by the real publisher; Quick Assist
   never. A first-launch wizard detects your tools on a PC you manage (read only). Several profiles, one per IT
-  organization, assigned per client with a default. The app catalog is in `app/itcatalog/catalog.json` and updates from
+  organisation, assigned per client with a default. The app catalog is in `app/itcatalog/catalog.json` and updates from
   this repository; the profiles applied are written to each case's custody log.
 - **Findings**: a new Findings screen per case. Each finding is one statement with a status (hypothesis, supported,
   contradicted, inconclusive), why it has that status, other explanations considered, and the records for and against
@@ -855,7 +877,7 @@ Not verified yet
   needs one against it. Every change is a new version with a reason; old versions are kept. A reviewer signs as
   themselves (a self-review is shown as one). What the incident trace flags is added as hypotheses for the examiner to
   decide on, never marked supported by the program. Every change goes into the custody log.
-- **Authority, scope and consent**: a matter records who authorized the work, how, when, the proof (copied into the
+- **Authority, scope and consent**: a matter records who authorised the work, how, when, the proof (copied into the
   matter with its SHA-256) and what is in and out of scope; a case records the custodian, who owns the device and the
   basis for examining it. Incident traces and email checks saved into a case are refused until both are filled in.
   A personally owned device needs written consent or a court order. Changes need a reason.

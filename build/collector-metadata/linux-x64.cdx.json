@@ -1,0 +1,1317 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.5",
+  "version": 1,
+  "metadata": {
+    "component": {
+      "type": "application",
+      "bom-ref": "collector:linux-x64",
+      "name": "tccollect",
+      "version": "7.5.0"
+    },
+    "properties": [
+      {
+        "name": "traceCORE:platform",
+        "value": "linux-x64"
+      },
+      {
+        "name": "traceCORE:payloadSha256",
+        "value": "263e0bee4af45b9fa916796f8b402525e690bb9ac7b5692216da540f2e81f1a6"
+      },
+      {
+        "name": "traceCORE:sourceFiles",
+        "value": "{\"src/collectors/tccollect/Sources/tccollect/Collector.swift\":\"54a58ecf3144c143ccf618341aed95ebbf9e20c1f52615ab3140cee2fd34aa93\",\"src/collectors/tccollect/Sources/tccollect/SHA256.swift\":\"2a27ac5eb2853677c27bb75b575147fde71ad5dc78b4de7b7536b5b2df775064\",\"src/collectors/tccollect/Sources/tccollect/Support.swift\":\"073af21dfe65dac8672a0985965dd4e7e6830f54e9fae3f40542126f807ea9d5\",\"src/collectors/tccollect/Sources/tccollect/main.swift\":\"ea50806f41b16cc8c94160cc00d66e72daf0936d62df8e11adbc3b52afd42fc3\"}"
+      },
+      {
+        "name": "traceCORE:sdkArchiveSha256",
+        "value": "3786b179936d9cc9e266dd506bd1654176358d7b25288e243359f4d17cc4dc5a"
+      },
+      {
+        "name": "traceCORE:toolchainArchiveSha256",
+        "value": "0a7d8489900d21dbf5f0187cb570e646a4c0226d0ddef2cbde8c7f54dfe79736"
+      },
+      {
+        "name": "traceCORE:linkedStaticArchives",
+        "value": "[{\"bytes\":10169846,\"component\":\"static:libc++.a\",\"name\":\"libc++.a\",\"sha256\":\"f61aff43503899723cbac689c1dc144a228fe46dee3302ecb1c4cf84db5556e9\"},{\"bytes\":1762292,\"component\":\"static:libc++abi.a\",\"name\":\"libc++abi.a\",\"sha256\":\"d286f0606ef80e41b9ee96ab63477df94d433a860ed171d9f3d8360648e49a0e\"},{\"bytes\":3448940,\"component\":\"static:libc.a\",\"name\":\"libc.a\",\"sha256\":\"8229a3eb104a08ca88cf6c3577db5a27cb9bda6ddc8a1c7bdf30c2b5aef16844\"},{\"bytes\":41866,\"component\":\"static:libfts.a\",\"name\":\"libfts.a\",\"sha256\":\"ca6df9e2eae35af305dbabc971a91cc946c093862c43ec6ae6ec53b7b59bd0d5\"},{\"bytes\":346562,\"component\":\"static:libunwind.a\",\"name\":\"libunwind.a\",\"sha256\":\"2a94f59aceb007a0170eb5b8cd8eec4720ab17a41506f5c8d9795ce21f495b01\"},{\"bytes\":385884,\"component\":\"static:libclang_rt.builtins-x86_64.a\",\"name\":\"libclang_rt.builtins-x86_64.a\",\"sha256\":\"28fd86c111a7870f629999ecab77ab33091a0e3360ef5bb5bc5cb5136052b429\"},{\"bytes\":29988,\"component\":\"static:libBlocksRuntime.a\",\"name\":\"libBlocksRuntime.a\",\"sha256\":\"96c41e4b437e81bebbbd425272b237815fae159b8401cfa2409fb0e07fc8d648\"},{\"bytes\":8705478,\"component\":\"static:libCoreFoundation.a\",\"name\":\"libCoreFoundation.a\",\"sha256\":\"0e77bc1f620d59cd7c8396c0fce71a66cd44a264edd04889164c6bf805443010\"},{\"bytes\":26311002,\"component\":\"static:libFoundation.a\",\"name\":\"libFoundation.a\",\"sha256\":\"8206900ad0f7b276aae8f00af7fa7d06c58ee4fcd743fd4a17b20e8f2f760f8b\"},{\"bytes\":40115864,\"component\":\"static:libFoundationEssentials.a\",\"name\":\"libFoundationEssentials.a\",\"sha256\":\"0235c555a22e884624df8ff6332b909d028655d216809ab21e6bc6668850d199\"},{\"bytes\":12789240,\"component\":\"static:libFoundationInternationalization.a\",\"name\":\"libFoundationInternationalization.a\",\"sha256\":\"243eba834b7d434b6f7686cd94512cb6526b5506b3285bb47d3a1268dfc41fbc\"},{\"bytes\":23442,\"component\":\"static:lib_FoundationCShims.a\",\"name\":\"lib_FoundationCShims.a\",\"sha256\":\"37f94b2e3987ab7e257dfee634302af2d8a2265df15f2309843f67b318565680\"},{\"bytes\":8729244,\"component\":\"static:lib_FoundationCollections.a\",\"name\":\"lib_FoundationCollections.a\",\"sha256\":\"52f583ba556cc56fa51c5488e4561154a671072fa6d09eb48b796ec9791f2bc7\"},{\"bytes\":88625038,\"component\":\"static:lib_FoundationICU.a\",\"name\":\"lib_FoundationICU.a\",\"sha256\":\"a912064a67602bb9cb49d6837ef888a50f3fbced835a9605b0eee805fe3d1f78\"},{\"bytes\":1783020,\"component\":\"static:libdispatch.a\",\"name\":\"libdispatch.a\",\"sha256\":\"d60258f6d3a69ed9501dd60c0049b2f78efe3ac3357693054dcf9690017ee348\"},{\"bytes\":56856888,\"component\":\"static:libswiftCore.a\",\"name\":\"libswiftCore.a\",\"sha256\":\"79e626193808ce199bfdf5eea25853011e3adffc943a07d73248080b0c91cbcf\"},{\"bytes\":1082014,\"component\":\"static:libswiftDispatch.a\",\"name\":\"libswiftDispatch.a\",\"sha256\":\"f49f02cb4c19a67cd56d6b16c1d12b10ecb5dafab70661c5f86c9b52fcfd06f0\"},{\"bytes\":188544,\"component\":\"static:libswiftMusl.a\",\"name\":\"libswiftMusl.a\",\"sha256\":\"aca506c576aa374a7c9d2ca6a83be96acb5707f135849791642304be8a6a84e6\"},{\"bytes\":265222,\"component\":\"static:libswiftSynchronization.a\",\"name\":\"libswiftSynchronization.a\",\"sha256\":\"28caab0c27b9c26ffcc234fe1dae48e270370e8d137009ce4edbd82595ab1cb0\"},{\"bytes\":4222816,\"component\":\"static:libswift_Concurrency.a\",\"name\":\"libswift_Concurrency.a\",\"sha256\":\"1b75faff0c4be8ca8df9983c1ad650eed8defdae2baf4f64e26044f78a71189d\"},{\"bytes\":6692636,\"component\":\"static:libswift_RegexParser.a\",\"name\":\"libswift_RegexParser.a\",\"sha256\":\"5e28f335017c27e97b59ff71598bd3c6a6d2e6406cd6688c6e53d4163f22550e\"},{\"bytes\":4455258,\"component\":\"static:libswift_StringProcessing.a\",\"name\":\"libswift_StringProcessing.a\",\"sha256\":\"48338d7e456e83bb62dd3cf48f8cd2bceffe643c15f34c07724f5b7560729554\"}]"
+      },
+      {
+        "name": "traceCORE:linkedObjects",
+        "value": "[{\"bytes\":1392,\"component\":\"object:crt1.o\",\"name\":\"crt1.o\",\"sha256\":\"d9326a8c4a9ae0dc21914dc4be9e5f7ceba8b398e74f01ec7786e5aaaa90cde9\"},{\"bytes\":656,\"component\":\"object:crti.o\",\"name\":\"crti.o\",\"sha256\":\"db272440036cb7259bc88fc94b34e5d4966e7cd72ad778995688607c95d58455\"},{\"bytes\":600,\"component\":\"object:crtn.o\",\"name\":\"crtn.o\",\"sha256\":\"4455d3ab8b9893624eebf605495c610f1b7156684118d394b0278bbea6c2f250\"},{\"bytes\":2800,\"component\":\"object:clang_rt.crtbegin-x86_64.o\",\"name\":\"clang_rt.crtbegin-x86_64.o\",\"sha256\":\"1e00661aa0008f12b798863e32bfe266b852b4d4ba1f1e0140b98be162e5ed59\"},{\"bytes\":872,\"component\":\"object:clang_rt.crtend-x86_64.o\",\"name\":\"clang_rt.crtend-x86_64.o\",\"sha256\":\"3618665b9ee3049f37de15b860c4a3d307f4a0a5940e0ba7baf3c8b9badef18b\"},{\"bytes\":13400,\"component\":\"object:swiftrt.o\",\"name\":\"swiftrt.o\",\"sha256\":\"830f0d676576d9de85696f9802d2b7061cd087ac43c2914ddca91e083ca86484\"}]"
+      },
+      {
+        "name": "traceCORE:licenseFileHashes",
+        "value": "{\"collector-licenses/blocks-data.c-attribution.txt\":\"99f4307d985672a53d59aa48c980bc71531646b0ac88e3452fb8f10616a17dd2\",\"collector-licenses/blocks-runtime.c-attribution.txt\":\"99f4307d985672a53d59aa48c980bc71531646b0ac88e3452fb8f10616a17dd2\",\"collector-licenses/collections-LICENSE.txt\":\"770af8291f708538d8ff885a0bbc4e045cd700531741c4f99528d435c14d7f55\",\"collector-licenses/icu-upstream-LICENSE.txt\":\"01edac20612b1e590c1c1cfb02b7218c6adc7b0a944eda7a1e03aeee10725aed\",\"collector-licenses/llvm-project-compiler-rt_LICENSE.TXT.txt\":\"1a8f1058753f1ba890de984e48f0242a3a5c29a6a8f2ed9fd813f36985387e8d\",\"collector-licenses/llvm-project-libcxx_LICENSE.TXT.txt\":\"539dd7aed86e8a4f12cbdd0e6c50c189c7d74847e4fecc64ce2c6ee3a01da38b\",\"collector-licenses/llvm-project-libcxxabi_LICENSE.TXT.txt\":\"e2b35be49f7284a45b7baca8fc7b3ab7440e7902392b2528a457816b5bb2a15c\",\"collector-licenses/llvm-project-libunwind_LICENSE.TXT.txt\":\"b5efebcaca80879234098e52d1725e6d9eb8fb96a19fce625d39184b705f7b6d\",\"collector-licenses/llvm-project-llvm_LICENSE.TXT.txt\":\"8d85c1057d742e597985c7d4e6320b015a9139385cff4cbae06ffc0ebe89afee\",\"collector-licenses/musl-COPYRIGHT.txt\":\"f9bc4423732350eb0b3f7ed7e91d530298476f8fec0c6c427a1c04ade22655af\",\"collector-licenses/musl-fts-COPYING.txt\":\"55af87e4017668f54467a3380e7ebbac5e672d8c763bfe95e6fc882a6fdc4046\",\"collector-licenses/musl-fts-source-attribution.txt\":\"936e8b940e369cbcec2161362350d37950304002dc17d409c3108e88a572e08b\",\"collector-licenses/swift-LICENSE.txt.txt\":\"770af8291f708538d8ff885a0bbc4e045cd700531741c4f99528d435c14d7f55\",\"collector-licenses/swift-corelibs-blocksruntime-LICENSE.txt\":\"0ca84095d1de77cad1a866ebbad28f8db98a0826c6055d92b0608c5baa1643e2\",\"collector-licenses/swift-corelibs-foundation-LICENSE.txt\":\"0ca84095d1de77cad1a866ebbad28f8db98a0826c6055d92b0608c5baa1643e2\",\"collector-licenses/swift-corelibs-libdispatch-LICENSE.txt\":\"0ca84095d1de77cad1a866ebbad28f8db98a0826c6055d92b0608c5baa1643e2\",\"collector-licenses/swift-foundation-LICENSE.md.txt\":\"2245a990b635558be210fb3eb4f8a6f7a49aebc0fefbf5859146a65ddc7ddcf3\",\"collector-licenses/swift-foundation-NOTICE.txt.txt\":\"c2e757911b86a76230099804831d8d847a865e88b5912171627492a7a49f0456\",\"collector-licenses/swift-foundation-icu-LICENSE.md.txt\":\"2245a990b635558be210fb3eb4f8a6f7a49aebc0fefbf5859146a65ddc7ddcf3\"}"
+      },
+      {
+        "name": "traceCORE:linkMapSha256",
+        "value": "20306ffe1773f43791a417233806da548eccfb94c2e829b68de3888e7dd282aa"
+      },
+      {
+        "name": "traceCORE:releaseClearance",
+        "value": "Not granted; technical inventory and notices coverage only"
+      },
+      {
+        "name": "traceCORE:provenanceLimit",
+        "value": "SDK bytes and declared release sources are pinned; no independent SDK rebuild or Linux execution claim"
+      }
+    ]
+  },
+  "components": [
+    {
+      "type": "library",
+      "bom-ref": "static:libc++.a",
+      "name": "libc++.a",
+      "version": "sdk-6.4.2-sha256-f61aff4350389972",
+      "licenses": [
+        {
+          "license": {
+            "name": "Apache-2.0 WITH LLVM-exception AND legacy notices"
+          }
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "f61aff43503899723cbac689c1dc144a228fe46dee3302ecb1c4cf84db5556e9"
+        }
+      ],
+      "properties": [
+        {
+          "name": "traceCORE:hashScope",
+          "value": "link input static archive, not a separately shipped library file"
+        },
+        {
+          "name": "traceCORE:origin",
+          "value": "https://github.com/swiftlang/llvm-project/tree/fb5f84d903a3b4e7aea15cd5666598a46f56c833"
+        },
+        {
+          "name": "traceCORE:sourceIdentityBasis",
+          "value": "Official SDK release declaration and corresponding upstream release/tag; not an independently reproduced SDK build"
+        },
+        {
+          "name": "traceCORE:licenseEvidence",
+          "value": "[\"collector-licenses/llvm-project-libcxx_LICENSE.TXT.txt\",\"collector-licenses/llvm-project-llvm_LICENSE.TXT.txt\"]"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "static:libc++abi.a",
+      "name": "libc++abi.a",
+      "version": "sdk-6.4.2-sha256-d286f0606ef80e41",
+      "licenses": [
+        {
+          "license": {
+            "name": "Apache-2.0 WITH LLVM-exception AND legacy notices"
+          }
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "d286f0606ef80e41b9ee96ab63477df94d433a860ed171d9f3d8360648e49a0e"
+        }
+      ],
+      "properties": [
+        {
+          "name": "traceCORE:hashScope",
+          "value": "link input static archive, not a separately shipped library file"
+        },
+        {
+          "name": "traceCORE:origin",
+          "value": "https://github.com/swiftlang/llvm-project/tree/fb5f84d903a3b4e7aea15cd5666598a46f56c833"
+        },
+        {
+          "name": "traceCORE:sourceIdentityBasis",
+          "value": "Official SDK release declaration and corresponding upstream release/tag; not an independently reproduced SDK build"
+        },
+        {
+          "name": "traceCORE:licenseEvidence",
+          "value": "[\"collector-licenses/llvm-project-libcxxabi_LICENSE.TXT.txt\",\"collector-licenses/llvm-project-llvm_LICENSE.TXT.txt\"]"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "static:libc.a",
+      "name": "libc.a",
+      "version": "1.2.5",
+      "licenses": [
+        {
+          "license": {
+            "name": "MIT AND musl incorporated-software notices"
+          }
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "8229a3eb104a08ca88cf6c3577db5a27cb9bda6ddc8a1c7bdf30c2b5aef16844"
+        }
+      ],
+      "properties": [
+        {
+          "name": "traceCORE:hashScope",
+          "value": "link input static archive, not a separately shipped library file"
+        },
+        {
+          "name": "traceCORE:origin",
+          "value": "https://musl.libc.org/releases/musl-1.2.5.tar.gz"
+        },
+        {
+          "name": "traceCORE:sourceIdentityBasis",
+          "value": "Official SDK release declaration and corresponding upstream release/tag; not an independently reproduced SDK build"
+        },
+        {
+          "name": "traceCORE:licenseEvidence",
+          "value": "[\"collector-licenses/musl-COPYRIGHT.txt\"]"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "static:libfts.a",
+      "name": "libfts.a",
+      "version": "1.2.7",
+      "licenses": [
+        {
+          "license": {
+            "name": "BSD-3-Clause"
+          }
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "ca6df9e2eae35af305dbabc971a91cc946c093862c43ec6ae6ec53b7b59bd0d5"
+        }
+      ],
+      "properties": [
+        {
+          "name": "traceCORE:hashScope",
+          "value": "link input static archive, not a separately shipped library file"
+        },
+        {
+          "name": "traceCORE:origin",
+          "value": "https://github.com/void-linux/musl-fts/tree/v1.2.7"
+        },
+        {
+          "name": "traceCORE:sourceIdentityBasis",
+          "value": "Official SDK release declaration and corresponding upstream release/tag; not an independently reproduced SDK build"
+        },
+        {
+          "name": "traceCORE:licenseEvidence",
+          "value": "[\"collector-licenses/musl-fts-COPYING.txt\",\"collector-licenses/musl-fts-source-attribution.txt\"]"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "static:libunwind.a",
+      "name": "libunwind.a",
+      "version": "sdk-6.4.2-sha256-2a94f59aceb007a0",
+      "licenses": [
+        {
+          "license": {
+            "name": "Apache-2.0 WITH LLVM-exception AND legacy notices"
+          }
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "2a94f59aceb007a0170eb5b8cd8eec4720ab17a41506f5c8d9795ce21f495b01"
+        }
+      ],
+      "properties": [
+        {
+          "name": "traceCORE:hashScope",
+          "value": "link input static archive, not a separately shipped library file"
+        },
+        {
+          "name": "traceCORE:origin",
+          "value": "https://github.com/swiftlang/llvm-project/tree/fb5f84d903a3b4e7aea15cd5666598a46f56c833"
+        },
+        {
+          "name": "traceCORE:sourceIdentityBasis",
+          "value": "Official SDK release declaration and corresponding upstream release/tag; not an independently reproduced SDK build"
+        },
+        {
+          "name": "traceCORE:licenseEvidence",
+          "value": "[\"collector-licenses/llvm-project-libunwind_LICENSE.TXT.txt\",\"collector-licenses/llvm-project-llvm_LICENSE.TXT.txt\"]"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "static:libclang_rt.builtins-x86_64.a",
+      "name": "libclang_rt.builtins-x86_64.a",
+      "version": "sdk-6.4.2-sha256-28fd86c111a7870f",
+      "licenses": [
+        {
+          "license": {
+            "name": "Apache-2.0 WITH LLVM-exception AND legacy notices"
+          }
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "28fd86c111a7870f629999ecab77ab33091a0e3360ef5bb5bc5cb5136052b429"
+        }
+      ],
+      "properties": [
+        {
+          "name": "traceCORE:hashScope",
+          "value": "link input static archive, not a separately shipped library file"
+        },
+        {
+          "name": "traceCORE:origin",
+          "value": "https://github.com/swiftlang/llvm-project/tree/fb5f84d903a3b4e7aea15cd5666598a46f56c833"
+        },
+        {
+          "name": "traceCORE:sourceIdentityBasis",
+          "value": "Official SDK release declaration and corresponding upstream release/tag; not an independently reproduced SDK build"
+        },
+        {
+          "name": "traceCORE:licenseEvidence",
+          "value": "[\"collector-licenses/llvm-project-compiler-rt_LICENSE.TXT.txt\",\"collector-licenses/llvm-project-llvm_LICENSE.TXT.txt\"]"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "static:libBlocksRuntime.a",
+      "name": "libBlocksRuntime.a",
+      "version": "6.4.2",
+      "licenses": [
+        {
+          "license": {
+            "name": "Apache-2.0 WITH Swift-exception AND incorporated-source notices"
+          }
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "96c41e4b437e81bebbbd425272b237815fae159b8401cfa2409fb0e07fc8d648"
+        }
+      ],
+      "properties": [
+        {
+          "name": "traceCORE:hashScope",
+          "value": "link input static archive, not a separately shipped library file"
+        },
+        {
+          "name": "traceCORE:origin",
+          "value": "https://github.com/swiftlang/swift-corelibs-blocksruntime/tree/63319b62157ceb7642d91d42eac22b99555568f8"
+        },
+        {
+          "name": "traceCORE:sourceIdentityBasis",
+          "value": "Official SDK release declaration and corresponding upstream release/tag; not an independently reproduced SDK build"
+        },
+        {
+          "name": "traceCORE:licenseEvidence",
+          "value": "[\"collector-licenses/swift-corelibs-blocksruntime-LICENSE.txt\",\"collector-licenses/blocks-data.c-attribution.txt\",\"collector-licenses/blocks-runtime.c-attribution.txt\"]"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "static:libCoreFoundation.a",
+      "name": "libCoreFoundation.a",
+      "version": "6.4.2",
+      "licenses": [
+        {
+          "license": {
+            "name": "Apache-2.0 WITH Swift-exception"
+          }
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "0e77bc1f620d59cd7c8396c0fce71a66cd44a264edd04889164c6bf805443010"
+        }
+      ],
+      "properties": [
+        {
+          "name": "traceCORE:hashScope",
+          "value": "link input static archive, not a separately shipped library file"
+        },
+        {
+          "name": "traceCORE:origin",
+          "value": "https://github.com/swiftlang/swift-corelibs-foundation/tree/783c06a9327793da1e353bc69205628ff2520a9a"
+        },
+        {
+          "name": "traceCORE:sourceIdentityBasis",
+          "value": "Official SDK release declaration and corresponding upstream release/tag; not an independently reproduced SDK build"
+        },
+        {
+          "name": "traceCORE:licenseEvidence",
+          "value": "[\"collector-licenses/swift-corelibs-foundation-LICENSE.txt\",\"collector-licenses/swift-foundation-NOTICE.txt.txt\"]"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "static:libFoundation.a",
+      "name": "libFoundation.a",
+      "version": "6.4.2",
+      "licenses": [
+        {
+          "license": {
+            "name": "Apache-2.0 WITH Swift-exception"
+          }
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "8206900ad0f7b276aae8f00af7fa7d06c58ee4fcd743fd4a17b20e8f2f760f8b"
+        }
+      ],
+      "properties": [
+        {
+          "name": "traceCORE:hashScope",
+          "value": "link input static archive, not a separately shipped library file"
+        },
+        {
+          "name": "traceCORE:origin",
+          "value": "https://github.com/swiftlang/swift-corelibs-foundation/tree/783c06a9327793da1e353bc69205628ff2520a9a"
+        },
+        {
+          "name": "traceCORE:sourceIdentityBasis",
+          "value": "Official SDK release declaration and corresponding upstream release/tag; not an independently reproduced SDK build"
+        },
+        {
+          "name": "traceCORE:licenseEvidence",
+          "value": "[\"collector-licenses/swift-corelibs-foundation-LICENSE.txt\",\"collector-licenses/swift-foundation-NOTICE.txt.txt\"]"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "static:libFoundationEssentials.a",
+      "name": "libFoundationEssentials.a",
+      "version": "6.4.2",
+      "licenses": [
+        {
+          "license": {
+            "name": "Apache-2.0 WITH Swift-exception AND incorporated Base64 notices"
+          }
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "0235c555a22e884624df8ff6332b909d028655d216809ab21e6bc6668850d199"
+        }
+      ],
+      "properties": [
+        {
+          "name": "traceCORE:hashScope",
+          "value": "link input static archive, not a separately shipped library file"
+        },
+        {
+          "name": "traceCORE:origin",
+          "value": "https://github.com/swiftlang/swift-foundation/tree/e4049b2d77e2d5d70c4cfcc99fd5eca32e1bcb06"
+        },
+        {
+          "name": "traceCORE:sourceIdentityBasis",
+          "value": "Official SDK release declaration and corresponding upstream release/tag; not an independently reproduced SDK build"
+        },
+        {
+          "name": "traceCORE:licenseEvidence",
+          "value": "[\"collector-licenses/swift-foundation-LICENSE.md.txt\",\"collector-licenses/swift-foundation-NOTICE.txt.txt\"]"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "static:libFoundationInternationalization.a",
+      "name": "libFoundationInternationalization.a",
+      "version": "6.4.2",
+      "licenses": [
+        {
+          "license": {
+            "name": "Apache-2.0 WITH Swift-exception AND incorporated Base64 notices"
+          }
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "243eba834b7d434b6f7686cd94512cb6526b5506b3285bb47d3a1268dfc41fbc"
+        }
+      ],
+      "properties": [
+        {
+          "name": "traceCORE:hashScope",
+          "value": "link input static archive, not a separately shipped library file"
+        },
+        {
+          "name": "traceCORE:origin",
+          "value": "https://github.com/swiftlang/swift-foundation/tree/e4049b2d77e2d5d70c4cfcc99fd5eca32e1bcb06"
+        },
+        {
+          "name": "traceCORE:sourceIdentityBasis",
+          "value": "Official SDK release declaration and corresponding upstream release/tag; not an independently reproduced SDK build"
+        },
+        {
+          "name": "traceCORE:licenseEvidence",
+          "value": "[\"collector-licenses/swift-foundation-LICENSE.md.txt\",\"collector-licenses/swift-foundation-NOTICE.txt.txt\"]"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "static:lib_FoundationCShims.a",
+      "name": "lib_FoundationCShims.a",
+      "version": "6.4.2",
+      "licenses": [
+        {
+          "license": {
+            "name": "Apache-2.0 WITH Swift-exception AND incorporated Base64 notices"
+          }
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "37f94b2e3987ab7e257dfee634302af2d8a2265df15f2309843f67b318565680"
+        }
+      ],
+      "properties": [
+        {
+          "name": "traceCORE:hashScope",
+          "value": "link input static archive, not a separately shipped library file"
+        },
+        {
+          "name": "traceCORE:origin",
+          "value": "https://github.com/swiftlang/swift-foundation/tree/e4049b2d77e2d5d70c4cfcc99fd5eca32e1bcb06"
+        },
+        {
+          "name": "traceCORE:sourceIdentityBasis",
+          "value": "Official SDK release declaration and corresponding upstream release/tag; not an independently reproduced SDK build"
+        },
+        {
+          "name": "traceCORE:licenseEvidence",
+          "value": "[\"collector-licenses/swift-foundation-LICENSE.md.txt\",\"collector-licenses/swift-foundation-NOTICE.txt.txt\"]"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "static:lib_FoundationCollections.a",
+      "name": "lib_FoundationCollections.a",
+      "version": "1.1.6",
+      "licenses": [
+        {
+          "license": {
+            "name": "Apache-2.0 WITH Swift-exception"
+          }
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "52f583ba556cc56fa51c5488e4561154a671072fa6d09eb48b796ec9791f2bc7"
+        }
+      ],
+      "properties": [
+        {
+          "name": "traceCORE:hashScope",
+          "value": "link input static archive, not a separately shipped library file"
+        },
+        {
+          "name": "traceCORE:origin",
+          "value": "https://github.com/apple/swift-collections/tree/1.1.6"
+        },
+        {
+          "name": "traceCORE:sourceIdentityBasis",
+          "value": "Official SDK release declaration and corresponding upstream release/tag; not an independently reproduced SDK build"
+        },
+        {
+          "name": "traceCORE:licenseEvidence",
+          "value": "[\"collector-licenses/collections-LICENSE.txt\"]"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "static:lib_FoundationICU.a",
+      "name": "lib_FoundationICU.a",
+      "version": "76.1-swift-6.4.2",
+      "licenses": [
+        {
+          "license": {
+            "name": "Apache-2.0 WITH Swift-exception AND Unicode-3.0 with ICU third-party notices"
+          }
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "a912064a67602bb9cb49d6837ef888a50f3fbced835a9605b0eee805fe3d1f78"
+        }
+      ],
+      "properties": [
+        {
+          "name": "traceCORE:hashScope",
+          "value": "link input static archive, not a separately shipped library file"
+        },
+        {
+          "name": "traceCORE:origin",
+          "value": "https://github.com/swiftlang/swift-foundation-icu/tree/f986d0728da0766cf81f371521b909d4a11681d2"
+        },
+        {
+          "name": "traceCORE:sourceIdentityBasis",
+          "value": "Official SDK release declaration and corresponding upstream release/tag; not an independently reproduced SDK build"
+        },
+        {
+          "name": "traceCORE:licenseEvidence",
+          "value": "[\"collector-licenses/swift-foundation-icu-LICENSE.md.txt\",\"collector-licenses/icu-upstream-LICENSE.txt\"]"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "static:libdispatch.a",
+      "name": "libdispatch.a",
+      "version": "6.4.2",
+      "licenses": [
+        {
+          "license": {
+            "name": "Apache-2.0 WITH Swift-exception"
+          }
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "d60258f6d3a69ed9501dd60c0049b2f78efe3ac3357693054dcf9690017ee348"
+        }
+      ],
+      "properties": [
+        {
+          "name": "traceCORE:hashScope",
+          "value": "link input static archive, not a separately shipped library file"
+        },
+        {
+          "name": "traceCORE:origin",
+          "value": "https://github.com/swiftlang/swift-corelibs-libdispatch/tree/2017c8a7ed86a201604cec55cd648b725afadab5"
+        },
+        {
+          "name": "traceCORE:sourceIdentityBasis",
+          "value": "Official SDK release declaration and corresponding upstream release/tag; not an independently reproduced SDK build"
+        },
+        {
+          "name": "traceCORE:licenseEvidence",
+          "value": "[\"collector-licenses/swift-corelibs-libdispatch-LICENSE.txt\"]"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "static:libswiftCore.a",
+      "name": "libswiftCore.a",
+      "version": "6.4.2",
+      "licenses": [
+        {
+          "license": {
+            "name": "Apache-2.0 WITH Swift-exception"
+          }
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "79e626193808ce199bfdf5eea25853011e3adffc943a07d73248080b0c91cbcf"
+        }
+      ],
+      "properties": [
+        {
+          "name": "traceCORE:hashScope",
+          "value": "link input static archive, not a separately shipped library file"
+        },
+        {
+          "name": "traceCORE:origin",
+          "value": "https://github.com/swiftlang/swift/tree/83eb12448e4323abbf81b0153dced2faff02d22f"
+        },
+        {
+          "name": "traceCORE:sourceIdentityBasis",
+          "value": "Official SDK release declaration and corresponding upstream release/tag; not an independently reproduced SDK build"
+        },
+        {
+          "name": "traceCORE:licenseEvidence",
+          "value": "[\"collector-licenses/swift-LICENSE.txt.txt\"]"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "static:libswiftDispatch.a",
+      "name": "libswiftDispatch.a",
+      "version": "6.4.2",
+      "licenses": [
+        {
+          "license": {
+            "name": "Apache-2.0 WITH Swift-exception"
+          }
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "f49f02cb4c19a67cd56d6b16c1d12b10ecb5dafab70661c5f86c9b52fcfd06f0"
+        }
+      ],
+      "properties": [
+        {
+          "name": "traceCORE:hashScope",
+          "value": "link input static archive, not a separately shipped library file"
+        },
+        {
+          "name": "traceCORE:origin",
+          "value": "https://github.com/swiftlang/swift-corelibs-libdispatch/tree/2017c8a7ed86a201604cec55cd648b725afadab5"
+        },
+        {
+          "name": "traceCORE:sourceIdentityBasis",
+          "value": "Official SDK release declaration and corresponding upstream release/tag; not an independently reproduced SDK build"
+        },
+        {
+          "name": "traceCORE:licenseEvidence",
+          "value": "[\"collector-licenses/swift-corelibs-libdispatch-LICENSE.txt\"]"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "static:libswiftMusl.a",
+      "name": "libswiftMusl.a",
+      "version": "6.4.2",
+      "licenses": [
+        {
+          "license": {
+            "name": "Apache-2.0 WITH Swift-exception"
+          }
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "aca506c576aa374a7c9d2ca6a83be96acb5707f135849791642304be8a6a84e6"
+        }
+      ],
+      "properties": [
+        {
+          "name": "traceCORE:hashScope",
+          "value": "link input static archive, not a separately shipped library file"
+        },
+        {
+          "name": "traceCORE:origin",
+          "value": "https://github.com/swiftlang/swift/tree/83eb12448e4323abbf81b0153dced2faff02d22f"
+        },
+        {
+          "name": "traceCORE:sourceIdentityBasis",
+          "value": "Official SDK release declaration and corresponding upstream release/tag; not an independently reproduced SDK build"
+        },
+        {
+          "name": "traceCORE:licenseEvidence",
+          "value": "[\"collector-licenses/swift-LICENSE.txt.txt\"]"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "static:libswiftSynchronization.a",
+      "name": "libswiftSynchronization.a",
+      "version": "6.4.2",
+      "licenses": [
+        {
+          "license": {
+            "name": "Apache-2.0 WITH Swift-exception"
+          }
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "28caab0c27b9c26ffcc234fe1dae48e270370e8d137009ce4edbd82595ab1cb0"
+        }
+      ],
+      "properties": [
+        {
+          "name": "traceCORE:hashScope",
+          "value": "link input static archive, not a separately shipped library file"
+        },
+        {
+          "name": "traceCORE:origin",
+          "value": "https://github.com/swiftlang/swift/tree/83eb12448e4323abbf81b0153dced2faff02d22f"
+        },
+        {
+          "name": "traceCORE:sourceIdentityBasis",
+          "value": "Official SDK release declaration and corresponding upstream release/tag; not an independently reproduced SDK build"
+        },
+        {
+          "name": "traceCORE:licenseEvidence",
+          "value": "[\"collector-licenses/swift-LICENSE.txt.txt\"]"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "static:libswift_Concurrency.a",
+      "name": "libswift_Concurrency.a",
+      "version": "6.4.2",
+      "licenses": [
+        {
+          "license": {
+            "name": "Apache-2.0 WITH Swift-exception"
+          }
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "1b75faff0c4be8ca8df9983c1ad650eed8defdae2baf4f64e26044f78a71189d"
+        }
+      ],
+      "properties": [
+        {
+          "name": "traceCORE:hashScope",
+          "value": "link input static archive, not a separately shipped library file"
+        },
+        {
+          "name": "traceCORE:origin",
+          "value": "https://github.com/swiftlang/swift/tree/83eb12448e4323abbf81b0153dced2faff02d22f"
+        },
+        {
+          "name": "traceCORE:sourceIdentityBasis",
+          "value": "Official SDK release declaration and corresponding upstream release/tag; not an independently reproduced SDK build"
+        },
+        {
+          "name": "traceCORE:licenseEvidence",
+          "value": "[\"collector-licenses/swift-LICENSE.txt.txt\"]"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "static:libswift_RegexParser.a",
+      "name": "libswift_RegexParser.a",
+      "version": "6.4.2",
+      "licenses": [
+        {
+          "license": {
+            "name": "Apache-2.0 WITH Swift-exception"
+          }
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "5e28f335017c27e97b59ff71598bd3c6a6d2e6406cd6688c6e53d4163f22550e"
+        }
+      ],
+      "properties": [
+        {
+          "name": "traceCORE:hashScope",
+          "value": "link input static archive, not a separately shipped library file"
+        },
+        {
+          "name": "traceCORE:origin",
+          "value": "https://github.com/swiftlang/swift/tree/83eb12448e4323abbf81b0153dced2faff02d22f"
+        },
+        {
+          "name": "traceCORE:sourceIdentityBasis",
+          "value": "Official SDK release declaration and corresponding upstream release/tag; not an independently reproduced SDK build"
+        },
+        {
+          "name": "traceCORE:licenseEvidence",
+          "value": "[\"collector-licenses/swift-LICENSE.txt.txt\"]"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "static:libswift_StringProcessing.a",
+      "name": "libswift_StringProcessing.a",
+      "version": "6.4.2",
+      "licenses": [
+        {
+          "license": {
+            "name": "Apache-2.0 WITH Swift-exception"
+          }
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "48338d7e456e83bb62dd3cf48f8cd2bceffe643c15f34c07724f5b7560729554"
+        }
+      ],
+      "properties": [
+        {
+          "name": "traceCORE:hashScope",
+          "value": "link input static archive, not a separately shipped library file"
+        },
+        {
+          "name": "traceCORE:origin",
+          "value": "https://github.com/swiftlang/swift/tree/83eb12448e4323abbf81b0153dced2faff02d22f"
+        },
+        {
+          "name": "traceCORE:sourceIdentityBasis",
+          "value": "Official SDK release declaration and corresponding upstream release/tag; not an independently reproduced SDK build"
+        },
+        {
+          "name": "traceCORE:licenseEvidence",
+          "value": "[\"collector-licenses/swift-LICENSE.txt.txt\"]"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "incorporated:swift-extras-base64",
+      "name": "swift-extras-base64 (Foundation derivation)",
+      "version": "foundation-source-sha256-14b4bb84f397fc956f8d489c71d4b52634730398cab1269d121bf158bd7b17d0",
+      "licenses": [
+        {
+          "license": {
+            "name": "Apache-2.0"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "traceCORE:origin",
+          "value": "https://github.com/swift-extras/swift-extras-base64"
+        },
+        {
+          "name": "traceCORE:identityScope",
+          "value": "Derivation incorporated in the pinned Foundation release; independent upstream version not claimed"
+        },
+        {
+          "name": "traceCORE:licenseEvidence",
+          "value": "[\"collector-licenses/swift-foundation-NOTICE.txt.txt\"]"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "incorporated:fastbase64",
+      "name": "fastbase64 (Foundation derivation)",
+      "version": "foundation-source-sha256-14b4bb84f397fc956f8d489c71d4b52634730398cab1269d121bf158bd7b17d0",
+      "licenses": [
+        {
+          "license": {
+            "name": "BSD-2-Clause"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "traceCORE:origin",
+          "value": "https://github.com/lemire/fastbase64"
+        },
+        {
+          "name": "traceCORE:identityScope",
+          "value": "Derivation incorporated in the pinned Foundation release; independent upstream version not claimed"
+        },
+        {
+          "name": "traceCORE:licenseEvidence",
+          "value": "[\"collector-licenses/swift-foundation-NOTICE.txt.txt\"]"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "incorporated:stringencoders",
+      "name": "stringencoders (Foundation derivation)",
+      "version": "foundation-source-sha256-14b4bb84f397fc956f8d489c71d4b52634730398cab1269d121bf158bd7b17d0",
+      "licenses": [
+        {
+          "license": {
+            "name": "MIT"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "traceCORE:origin",
+          "value": "https://github.com/client9/stringencoders"
+        },
+        {
+          "name": "traceCORE:identityScope",
+          "value": "Derivation incorporated in the pinned Foundation release; independent upstream version not claimed"
+        },
+        {
+          "name": "traceCORE:licenseEvidence",
+          "value": "[\"collector-licenses/swift-foundation-NOTICE.txt.txt\"]"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "object:crt1.o",
+      "name": "crt1.o",
+      "version": "1.2.5",
+      "licenses": [
+        {
+          "license": {
+            "name": "MIT AND incorporated-software notices"
+          }
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "d9326a8c4a9ae0dc21914dc4be9e5f7ceba8b398e74f01ec7786e5aaaa90cde9"
+        }
+      ],
+      "properties": [
+        {
+          "name": "traceCORE:hashScope",
+          "value": "direct SDK relocatable link input"
+        },
+        {
+          "name": "traceCORE:origin",
+          "value": "https://musl.libc.org/releases/musl-1.2.5.tar.gz"
+        },
+        {
+          "name": "traceCORE:licenseEvidence",
+          "value": "[\"collector-licenses/musl-COPYRIGHT.txt\"]"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "object:crti.o",
+      "name": "crti.o",
+      "version": "1.2.5",
+      "licenses": [
+        {
+          "license": {
+            "name": "MIT AND incorporated-software notices"
+          }
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "db272440036cb7259bc88fc94b34e5d4966e7cd72ad778995688607c95d58455"
+        }
+      ],
+      "properties": [
+        {
+          "name": "traceCORE:hashScope",
+          "value": "direct SDK relocatable link input"
+        },
+        {
+          "name": "traceCORE:origin",
+          "value": "https://musl.libc.org/releases/musl-1.2.5.tar.gz"
+        },
+        {
+          "name": "traceCORE:licenseEvidence",
+          "value": "[\"collector-licenses/musl-COPYRIGHT.txt\"]"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "object:crtn.o",
+      "name": "crtn.o",
+      "version": "1.2.5",
+      "licenses": [
+        {
+          "license": {
+            "name": "MIT AND incorporated-software notices"
+          }
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "4455d3ab8b9893624eebf605495c610f1b7156684118d394b0278bbea6c2f250"
+        }
+      ],
+      "properties": [
+        {
+          "name": "traceCORE:hashScope",
+          "value": "direct SDK relocatable link input"
+        },
+        {
+          "name": "traceCORE:origin",
+          "value": "https://musl.libc.org/releases/musl-1.2.5.tar.gz"
+        },
+        {
+          "name": "traceCORE:licenseEvidence",
+          "value": "[\"collector-licenses/musl-COPYRIGHT.txt\"]"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "object:clang_rt.crtbegin-x86_64.o",
+      "name": "clang_rt.crtbegin-x86_64.o",
+      "version": "sdk-6.4.2-sha256-1e00661aa0008f12",
+      "licenses": [
+        {
+          "license": {
+            "name": "Apache-2.0 WITH LLVM-exception"
+          }
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "1e00661aa0008f12b798863e32bfe266b852b4d4ba1f1e0140b98be162e5ed59"
+        }
+      ],
+      "properties": [
+        {
+          "name": "traceCORE:hashScope",
+          "value": "direct SDK relocatable link input"
+        },
+        {
+          "name": "traceCORE:origin",
+          "value": "https://github.com/swiftlang/llvm-project/tree/fb5f84d903a3b4e7aea15cd5666598a46f56c833"
+        },
+        {
+          "name": "traceCORE:licenseEvidence",
+          "value": "[\"collector-licenses/llvm-project-compiler-rt_LICENSE.TXT.txt\"]"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "object:clang_rt.crtend-x86_64.o",
+      "name": "clang_rt.crtend-x86_64.o",
+      "version": "sdk-6.4.2-sha256-3618665b9ee3049f",
+      "licenses": [
+        {
+          "license": {
+            "name": "Apache-2.0 WITH LLVM-exception"
+          }
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "3618665b9ee3049f37de15b860c4a3d307f4a0a5940e0ba7baf3c8b9badef18b"
+        }
+      ],
+      "properties": [
+        {
+          "name": "traceCORE:hashScope",
+          "value": "direct SDK relocatable link input"
+        },
+        {
+          "name": "traceCORE:origin",
+          "value": "https://github.com/swiftlang/llvm-project/tree/fb5f84d903a3b4e7aea15cd5666598a46f56c833"
+        },
+        {
+          "name": "traceCORE:licenseEvidence",
+          "value": "[\"collector-licenses/llvm-project-compiler-rt_LICENSE.TXT.txt\"]"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "object:swiftrt.o",
+      "name": "swiftrt.o",
+      "version": "6.4.2",
+      "licenses": [
+        {
+          "license": {
+            "name": "Apache-2.0 WITH Swift-exception"
+          }
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "830f0d676576d9de85696f9802d2b7061cd087ac43c2914ddca91e083ca86484"
+        }
+      ],
+      "properties": [
+        {
+          "name": "traceCORE:hashScope",
+          "value": "direct SDK relocatable link input"
+        },
+        {
+          "name": "traceCORE:origin",
+          "value": "https://github.com/swiftlang/swift/tree/83eb12448e4323abbf81b0153dced2faff02d22f"
+        },
+        {
+          "name": "traceCORE:licenseEvidence",
+          "value": "[\"collector-licenses/swift-LICENSE.txt.txt\"]"
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "static:libc++.a",
+      "dependsOn": []
+    },
+    {
+      "ref": "static:libc++abi.a",
+      "dependsOn": []
+    },
+    {
+      "ref": "static:libc.a",
+      "dependsOn": []
+    },
+    {
+      "ref": "static:libfts.a",
+      "dependsOn": []
+    },
+    {
+      "ref": "static:libunwind.a",
+      "dependsOn": []
+    },
+    {
+      "ref": "static:libclang_rt.builtins-x86_64.a",
+      "dependsOn": []
+    },
+    {
+      "ref": "static:libBlocksRuntime.a",
+      "dependsOn": []
+    },
+    {
+      "ref": "static:libCoreFoundation.a",
+      "dependsOn": []
+    },
+    {
+      "ref": "static:libFoundation.a",
+      "dependsOn": []
+    },
+    {
+      "ref": "static:libFoundationEssentials.a",
+      "dependsOn": [
+        "incorporated:swift-extras-base64",
+        "incorporated:fastbase64",
+        "incorporated:stringencoders"
+      ]
+    },
+    {
+      "ref": "static:libFoundationInternationalization.a",
+      "dependsOn": []
+    },
+    {
+      "ref": "static:lib_FoundationCShims.a",
+      "dependsOn": []
+    },
+    {
+      "ref": "static:lib_FoundationCollections.a",
+      "dependsOn": []
+    },
+    {
+      "ref": "static:lib_FoundationICU.a",
+      "dependsOn": []
+    },
+    {
+      "ref": "static:libdispatch.a",
+      "dependsOn": []
+    },
+    {
+      "ref": "static:libswiftCore.a",
+      "dependsOn": []
+    },
+    {
+      "ref": "static:libswiftDispatch.a",
+      "dependsOn": []
+    },
+    {
+      "ref": "static:libswiftMusl.a",
+      "dependsOn": []
+    },
+    {
+      "ref": "static:libswiftSynchronization.a",
+      "dependsOn": []
+    },
+    {
+      "ref": "static:libswift_Concurrency.a",
+      "dependsOn": []
+    },
+    {
+      "ref": "static:libswift_RegexParser.a",
+      "dependsOn": []
+    },
+    {
+      "ref": "static:libswift_StringProcessing.a",
+      "dependsOn": []
+    },
+    {
+      "ref": "incorporated:swift-extras-base64",
+      "dependsOn": []
+    },
+    {
+      "ref": "incorporated:fastbase64",
+      "dependsOn": []
+    },
+    {
+      "ref": "incorporated:stringencoders",
+      "dependsOn": []
+    },
+    {
+      "ref": "object:crt1.o",
+      "dependsOn": []
+    },
+    {
+      "ref": "object:crti.o",
+      "dependsOn": []
+    },
+    {
+      "ref": "object:crtn.o",
+      "dependsOn": []
+    },
+    {
+      "ref": "object:clang_rt.crtbegin-x86_64.o",
+      "dependsOn": []
+    },
+    {
+      "ref": "object:clang_rt.crtend-x86_64.o",
+      "dependsOn": []
+    },
+    {
+      "ref": "object:swiftrt.o",
+      "dependsOn": []
+    },
+    {
+      "ref": "collector:linux-x64",
+      "dependsOn": [
+        "static:libc++.a",
+        "static:libc++abi.a",
+        "static:libc.a",
+        "static:libfts.a",
+        "static:libunwind.a",
+        "static:libclang_rt.builtins-x86_64.a",
+        "static:libBlocksRuntime.a",
+        "static:libCoreFoundation.a",
+        "static:libFoundation.a",
+        "static:libFoundationEssentials.a",
+        "static:libFoundationInternationalization.a",
+        "static:lib_FoundationCShims.a",
+        "static:lib_FoundationCollections.a",
+        "static:lib_FoundationICU.a",
+        "static:libdispatch.a",
+        "static:libswiftCore.a",
+        "static:libswiftDispatch.a",
+        "static:libswiftMusl.a",
+        "static:libswiftSynchronization.a",
+        "static:libswift_Concurrency.a",
+        "static:libswift_RegexParser.a",
+        "static:libswift_StringProcessing.a",
+        "object:crt1.o",
+        "object:crti.o",
+        "object:crtn.o",
+        "object:clang_rt.crtbegin-x86_64.o",
+        "object:clang_rt.crtend-x86_64.o",
+        "object:swiftrt.o"
+      ]
+    }
+  ]
+}

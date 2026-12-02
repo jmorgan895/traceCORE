@@ -37,13 +37,19 @@ def component(ref, name, version, licence, origin):
             'licenses': [{'license': {'name': licence}}], 'properties': [prop('origin', origin)]}
 
 
-def inventory(archive, root, edition):
+def inventory(archive, root, edition, finalization=None):
     root = Path(root)
+    finalized = None
+    if finalization is not None:
+        from finalization import VerifiedFinalization
+        finalized = VerifiedFinalization(finalization,archive,root,edition)
     # Reuse the portable path contract, without importing private release orchestration.
     spec = importlib.util.spec_from_file_location('tcx_sbom', root / 'app/exchange/tcx.py')
     tcx = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(tcx)
     before = digest(archive)
+    if finalized is not None and before!=finalized.data['archiveSha256']:
+        raise InventoryError('source-changed','Archive changed after finalization authentication')
     try:
         z = zipfile.ZipFile(archive)
     except zipfile.BadZipFile as e:
@@ -96,6 +102,10 @@ def inventory(archive, root, edition):
             member_hashes[name]=h.hexdigest()
             return member_hashes[name]
 
+        def matches_pin(name,want):
+            if member_digest(name)==want:return True
+            return finalized is not None and finalized.allows(name,want,read(name,256*1024**2))
+
         eds = [n for n in entries if n.endswith('/traceCORE/edition.json') or n == 'traceCORE/edition.json']
         if len(eds) != 1:
             raise InventoryError('edition', 'Expected exactly one packaged edition')
@@ -132,7 +142,7 @@ def inventory(archive, root, edition):
             for tool, want in pins['components']['age']['sha256'][platform].items():
                 binary = prefix+tool+('.exe' if goos=='windows' else '')
                 raw = read(binary)
-                if hashlib.sha256(raw).hexdigest() != want: raise InventoryError('runtime-pin','age binary differs from pinned build')
+                if not matches_pin(binary,want): raise InventoryError('runtime-pin','age binary differs from pinned build')
                 try: version, lines = build_info(raw)
                 except ValueError as e: raise InventoryError('go-inventory',str(e)) from e
                 settings = dict(line[1].split('=',1) for line in lines if line[0]=='build' and len(line)==2 and '=' in line[1])
@@ -196,7 +206,7 @@ def inventory(archive, root, edition):
                         raise InventoryError('missing-license','Missing or changed runtime dependency licence')
                 if not evidence:raise InventoryError('missing-license','Runtime dependency has no licence evidence')
                 for proof in json.loads(props.get('traceCORE:payloadEvidence','[]')):
-                    if member_digest(prefix+proof['path'])!=proof['sha256']:raise InventoryError('runtime-inventory','Runtime dependency payload fingerprint differs')
+                    if not matches_pin(prefix+proof['path'],proof['sha256']):raise InventoryError('runtime-inventory','Runtime dependency payload fingerprint differs')
                 c['properties']=[p for p in c['properties'] if p['name']!='traceCORE:licenseEvidence']+[prop('licenseEvidence',json.dumps([prefix+p for p in evidence]))]
                 components[c['bom-ref']]=c;deps[c['bom-ref']]=[]
             for edge in approved['dependencies']:
@@ -229,7 +239,7 @@ def inventory(archive, root, edition):
         if 'age:windows-x64' in components: age_dependencies(app+'bin/age/','windows-x64','age:windows-x64')
         for exe, want in age['sha256']['windows-x64'].items():
             n = app + 'bin/age/' + exe + '.exe'
-            if n in entries and hashlib.sha256(read(n)).hexdigest() != want:
+            if n in entries and not matches_pin(n,want):
                 raise InventoryError('runtime-pin', 'age binary differs from pinned build')
         for tool in tools['files']:
             n = app + 'addons/' + tool['path'].replace('\\', '/')
@@ -300,12 +310,45 @@ def inventory(archive, root, edition):
                         if edge['ref'] in refs:
                             if any(child not in refs for child in edge['dependsOn']): raise InventoryError('native-inventory','Broken native dependency link')
                             deps[refs[edge['ref']]] += [refs[child] for child in edge['dependsOn']]
-                    members = [p for p in entries if p.startswith(pd) and p not in {n,pd+'SHA256SUMS',pd+'EXECUTABLES'} and not any(p.startswith(pd+kind+'/') for kind in ('pwsh','python','age')) and p != pd+'tccollect']
+                    members = [p for p in entries if p.startswith(pd) and p not in {n,pd+'SHA256SUMS',pd+'EXECUTABLES',pd+'collector-components.cdx.json'} and not any(p.startswith(pd+kind+'/') for kind in ('pwsh','python','age','collector-licenses')) and p != pd+'tccollect']
                     add('platform:'+plat+':host-native',c['Name'],c['Version'],c['Licence'],c.get('Source','src/host-native'),members,[pd+'third-party/'])
                     deps['platform:'+plat+':host-native'] += list(refs.values())
                     continue
                 elif ident == 'tccollect':
                     members = [pd + 'tccollect']
+                    if (c.get('Version') != version or c.get('Source') != 'src/collectors/tccollect'
+                            or c.get('Licence') != 'Apache-2.0' or not re.fullmatch('[0-9a-f]{64}',c.get('Sha256',''))
+                            or not matches_pin(members[0],c['Sha256'])):
+                        raise InventoryError('collector-inventory','Collector identity or fingerprint differs from its platform component')
+                    raw=read(members[0],256*1024**2)
+                    if raw[:4] in (b'\x7fELF',b'\xcf\xfa\xed\xfe',b'\xca\xfe\xba\xbe'):
+                        import collector_components
+                        try:approved,cp=collector_components.policy(root,plat)
+                        except (ValueError,OSError,KeyError) as e:raise InventoryError('collector-dependencies',str(e)) from e
+                        meta=pd+'collector-components.cdx.json'
+                        if meta not in entries or js(meta)!=approved or not matches_pin(members[0],cp['traceCORE:payloadSha256']):raise InventoryError('collector-dependencies','Collector payload/dependency metadata differs from reviewed policy')
+                        proof=json.loads(cp['traceCORE:licenseFileHashes'])
+                        for path,want in proof.items():
+                            if pd+path not in entries or member_digest(pd+path)!=want:raise InventoryError('missing-license','Collector incorporated-software notice is missing or changed')
+                        extras=[p for p in entries if p.startswith(pd+'collector-licenses/')]
+                        if set(extras)!={pd+p for p in proof}:raise InventoryError('collector-dependencies','Collector notice membership differs')
+                        members += [meta]+extras
+                        mapped={d['bom-ref']:'platform:'+plat+':collector:'+d['bom-ref'] for d in approved['components']}
+                        for dep in approved['components']:
+                            item=json.loads(json.dumps(dep));item['bom-ref']=mapped[dep['bom-ref']]
+                            for p in item.get('properties',[]):
+                                if p['name']=='traceCORE:licenseEvidence':p['value']=json.dumps([pd+n for n in json.loads(p['value'])])
+                            components[item['bom-ref']]=item;deps[item['bom-ref']]=[]
+                        collector_ref='platform:'+plat+':'+ident
+                        add(collector_ref,c['Name'],c['Version'],c['Licence'],c['Source'],members,[app+'LICENSE-TOOL.txt'])
+                        for edge in approved['dependencies']:
+                            parent=collector_ref if edge['ref']==approved['metadata']['component']['bom-ref'] else mapped[edge['ref']]
+                            deps[parent]=[mapped[n] for n in edge['dependsOn']]
+                        components[collector_ref]['properties'] += [prop('buildSha256',c['Sha256']),prop('collectorPolicyVerified','true'),prop('reviewLimit',cp['traceCORE:provenanceLimit']),prop('releaseClearance',cp['traceCORE:releaseClearance'])]
+                    else:
+                        add('platform:' + plat + ':' + ident,c['Name'],c['Version'],c['Licence'],c['Source'],members,[app+'LICENSE-TOOL.txt'])
+                        components['platform:'+plat+':'+ident]['properties'].append(prop('buildSha256',c['Sha256']))
+                    continue
                 add('platform:' + plat + ':' + ident, c['Name'], c['Version'], c['Licence'], c.get('Url') or c.get('Source', ''), members,
                     [p for p in members if re.search(r'(?i)(licen[cs]e|copying|third.party)', p)])
                 ref = 'platform:' + plat + ':' + ident
@@ -326,6 +369,8 @@ def inventory(archive, root, edition):
         own = 'application:traceCORE'
         for n, f in sorted(entries.items()):
             if n not in owners:
+                if n.startswith(app+'platform/') and n.endswith('/tccollect'):
+                    raise InventoryError('collector-inventory','Collector has no declared platform component')
                 with z.open(f) as stream: magic = stream.read(4)
                 if (Path(n).suffix.lower() in {'.exe', '.dll', '.so', '.dylib', '.woff', '.woff2', '.ttf', '.otf'} or magic in (b'\x7fELF', b'\xcf\xfa\xed\xfe')) and n != drive + 'traceCORE.exe':
                     raise InventoryError('unresolved-component', 'Unmapped bundled binary: ' + n)
@@ -340,6 +385,7 @@ def inventory(archive, root, edition):
             file_components.append({'type': 'file', 'bom-ref': ref, 'name': n, 'hashes': [{'alg': 'SHA-256', 'content': h.hexdigest()}],
                                     'properties': [prop('bytes', length), prop('owner', owners[n])]})
             deps.setdefault(owners[n], []).append(ref)
+        if finalized is not None:finalized.finish(read,entries,drive,app,platform_set)
         if digest(archive) != before:
             raise InventoryError('source-changed', 'Archive changed during inventory')
         deps.setdefault(own, []).extend(sorted(components))

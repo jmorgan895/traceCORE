@@ -13,7 +13,7 @@ def main():
     ver, zip_path = sys.argv[1], sys.argv[2]
     if not re.match(r'^\d+\.\d+\.\d+$', ver): sys.exit('The version must look like 7.4.0')
     name = os.path.basename(zip_path)
-    if name != 'traceCORE-%s-windows-portable.zip' % ver: sys.exit('Expected traceCORE-%s-windows-portable.zip, got %s' % (ver, name))
+    if name not in ('traceCORE-%s-windows-portable.zip' % ver, 'traceCORE-%s-windows.zip' % ver): sys.exit('Expected the stable Windows archive for %s, got %s' % (ver, name))
     h = hashlib.sha256()
     with open(zip_path, 'rb') as f:
         for b in iter(lambda: f.read(1 << 20), b''): h.update(b)

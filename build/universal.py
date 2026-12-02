@@ -195,6 +195,8 @@ def mac_inner_app(src, dest, version):
 
 
 def write_plist(path, name, ident, exe, version):
+    from versioning import mac_versions
+    short_version, build_version = mac_versions(version, os.path.join(ROOT,'build','release-version.json'))
     open(path, 'w', encoding='utf-8').write('''<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
@@ -209,7 +211,7 @@ def write_plist(path, name, ident, exe, version):
   <key>LSMinimumSystemVersion</key><string>12.0</string>
   <key>NSHighResolutionCapable</key><true/>
 </dict></plist>
-''' % (name, name, ident, exe, version, version))
+''' % (name, name, ident, exe, short_version, build_version))
 
 
 def fat_macho(slices, out):
@@ -365,6 +367,9 @@ def assemble(dist, version, edition, opts):
         tc = opts.get('tccollect', {}).get(p)
         if tc:
             shutil.copyfile(tc, os.path.join(pd, 'tccollect')); os.chmod(os.path.join(pd, 'tccollect'), 0o755)
+            if not opts.get('pins'):
+                import collector_components
+                collector_components.install(ROOT,p,tc,pd)
             comps.append({'Id': 'tccollect', 'Name': 'tccollect (traceCORE collector)', 'Version': version, 'Licence': 'Apache-2.0',
                           'Sha256': sha(tc), 'Source': 'src/collectors/tccollect'})
         else:

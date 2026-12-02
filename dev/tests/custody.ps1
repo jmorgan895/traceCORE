@@ -26,7 +26,7 @@ Check (Throws {Invoke-UiEmailCheck ([pscustomobject]@{Headers="Received: from a 
 $q=Invoke-UiEmailCheck ([pscustomobject]@{Quick=$true;Headers="Received: from a by b; Wed, 4 Nov 2026 10:00:00 +0000`r`nFrom: x@example.com`r`nSubject: t`r`n"})
 Check ($null -ne $q) 'quick check (not in a case) still works'
 # authority, then consent
-$doc=Join-Path ([IO.Path]::GetTempPath()) 'engagement-letter.pdf';[IO.File]::WriteAllText($doc,'%PDF-1.4 test letter')
+$doc=Join-Path $env:RAR_DATA 'engagement-letter.pdf';[IO.File]::WriteAllText($doc,'%PDF-1.4 test letter')
 [void](Invoke-UiCaseSetAuth ([pscustomobject]@{Matter=$ms;AuthBy='Owner';AuthRole='Owner';AuthHow='Signed engagement letter';AuthDate='2026-05-16';Scope='Office computers, 1-15 May 2026'}))
 [void](Invoke-UiCaseAttachAuth ([pscustomobject]@{Matter=$ms;Path=$doc}))
 $m=Get-TcMatter $ms
