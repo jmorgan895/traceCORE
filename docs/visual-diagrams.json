@@ -1,0 +1,592 @@
+{
+  "schemaVersion": 1,
+  "scope": "The twenty originally promised technical diagrams; capture IDs in older private plans are separate.",
+  "diagrams": [
+    {
+      "id": "V01",
+      "number": 1,
+      "slug": "platform-architecture",
+      "title": "Universal platform architecture",
+      "page": "docs/site/pages/architecture.md",
+      "file": "docs/diagram-01-platform-architecture.svg",
+      "summary": "Different source systems feed one reviewable evidence model; collection rights and host support remain platform-specific.",
+      "explanation": "The Windows host and native macOS/Linux hosts present the same application workflows, but collectors and operating-system prerequisites differ. Source packages, Windows run outputs, authorized cloud collections and supplied records retain their provenance when read into the case. Normalized records support a shared chronology and examiner review; report audiences select presentation and redactions rather than changing the original evidence.",
+      "boundary": "Native portable operation is separate from bootability. Linux arm64 is outside the 7.5 drive target set. Cross-building a host is not evidence of native execution or a physical USB round trip.",
+      "sources": [
+        "docs/BUILDING.md",
+        "src/host-native/traceCORE.csproj",
+        "app/V72-Cases.ps1",
+        "app/V75-Reports.ps1"
+      ],
+      "availability": "Implemented in unreleased 7.5; the stated software evidence does not establish owner hardware validation.",
+      "sha256": "c6bdeb50266e5ce26f6242140194ef2da64eebadce87c1a8a69eeb8068e7515d",
+      "bytes": 8238,
+      "kind": "static-vector-illustration",
+      "synthetic": true,
+      "privacyReviewed": true,
+      "sourceHashes": {
+        "docs/BUILDING.md": "1e31d32188f17adb7d5ceb962885576f22f745290b9cd6d69ec2b1164a5bb693",
+        "src/host-native/traceCORE.csproj": "6a298764e80048121a26f9c5227198b632ae7698acbe4e02549871b0964fc208",
+        "app/V72-Cases.ps1": "27c4057b0a5182256458190c6e7980606296e3ed508cf995a4c00eb46ef568da",
+        "app/V75-Reports.ps1": "8f3f62e34fdff2cbfcfc83c160e85148ebdc50e1e605632ebdbe456c24e6b6df"
+      },
+      "sourcePublicCommit": "db58d0c10b6498483992668ab5ff47779cd9ae56",
+      "authoring": "Repository-native SVG; not an application screenshot or hardware test"
+    },
+    {
+      "id": "V02",
+      "number": 2,
+      "slug": "investigation-lifecycle",
+      "title": "Investigation lifecycle",
+      "page": "docs/site/pages/first-incident.md",
+      "file": "docs/diagram-02-investigation-lifecycle.svg",
+      "summary": "An investigation moves from a scoped question to reviewed findings and a checked handover, with unknowns retained throughout.",
+      "explanation": "Choose the question before choosing tools. Collection and import provide records; they do not settle the question by themselves. Review the source of each proposed relationship, preserve statements as statements and retain records that oppose a finding. A recipient should receive an intentionally selected, verified report copy and the limits needed to interpret it. New evidence can require another review and another retained version.",
+      "boundary": "A missing source is a gap, not proof that an event did not happen. Neither a report nor a passing file check guarantees attribution or admissibility.",
+      "sources": [
+        "app/V75-Investigate.ps1",
+        "app/V74-Timeline.ps1",
+        "app/V75-Reports.ps1"
+      ],
+      "availability": "Implemented in unreleased 7.5; the stated software evidence does not establish owner hardware validation.",
+      "sha256": "dfa9988b3b20b1fbb103e7bde427a435ba67c09ea2764bbebcf6a40d3b9ddfe1",
+      "bytes": 7868,
+      "kind": "static-vector-illustration",
+      "synthetic": true,
+      "privacyReviewed": true,
+      "sourceHashes": {
+        "app/V75-Investigate.ps1": "4d08d12f82882448967c74b1a231cc3633b7a855b3e3a9e0a7dc7407cc19c975",
+        "app/V74-Timeline.ps1": "b0db7038e4afaa33fc30f74c84f6ce9328863174081b85f9b92b97828ad8b2e2",
+        "app/V75-Reports.ps1": "8f3f62e34fdff2cbfcfc83c160e85148ebdc50e1e605632ebdbe456c24e6b6df"
+      },
+      "sourcePublicCommit": "db58d0c10b6498483992668ab5ff47779cd9ae56",
+      "authoring": "Repository-native SVG; not an application screenshot or hardware test"
+    },
+    {
+      "id": "V03",
+      "number": 3,
+      "slug": "usb-structure",
+      "title": "Universal USB structure",
+      "page": "docs/site/pages/setup.md",
+      "file": "docs/diagram-03-usb-structure.svg",
+      "summary": "A shared transport root contains platform entry points, their runtimes and the investigation data; it is not automatically a boot disk.",
+      "explanation": "Extract the complete selected archive rather than copying only an executable. Universal assembly supplies the intended platform entry points and runtime folders; smaller archives contain only their stated set. Investigation data and program files have different preservation requirements during an update. Source permission, execution policy and available space must be checked on the actual destination.",
+      "boundary": "exFAT transport does not establish that every operating system, filesystem or firmware is validated. The experimental H6 UEFI Linux option is not implemented; do not infer it from a portable launcher.",
+      "sources": [
+        "build/universal.py",
+        "app/V75-Drive.ps1",
+        "docs/BUILDING.md"
+      ],
+      "availability": "Implemented in unreleased 7.5; the stated software evidence does not establish owner hardware validation.",
+      "sha256": "ae95f7d885d6fceb4e3ef101f33e451766b4466da4af79e130d878e29d7a28f8",
+      "bytes": 8124,
+      "kind": "static-vector-illustration",
+      "synthetic": true,
+      "privacyReviewed": true,
+      "sourceHashes": {
+        "build/universal.py": "25817b7b4241ffcfedde0887c2a527732ec4d689086d8d4b50bb2c40a621ebb7",
+        "app/V75-Drive.ps1": "f8951736e7a0fcfb0c0dfb0bd58faaaea086c7757f5f49df8b1f05babf31a994",
+        "docs/BUILDING.md": "1e31d32188f17adb7d5ceb962885576f22f745290b9cd6d69ec2b1164a5bb693"
+      },
+      "sourcePublicCommit": "db58d0c10b6498483992668ab5ff47779cd9ae56",
+      "authoring": "Repository-native SVG; not an application screenshot or hardware test"
+    },
+    {
+      "id": "V04",
+      "number": 4,
+      "slug": "windows-collection",
+      "title": "Windows artifact collection",
+      "page": "docs/site/pages/incident-trace.md",
+      "file": "docs/diagram-04-windows-collection.svg",
+      "summary": "Capture scoped volatile and persistent Windows records, recording what succeeded, changed, failed or was not collected.",
+      "explanation": "The incident trace starts with information that can disappear while the computer is running, then reads the selected persistent artifacts. Optional memory acquisition is a distinct, consented action with additional effects on the target. The output keeps acquisition and integrity information alongside partial, failed and skipped states. Review the original artifact behind a detection or timeline row rather than treating a completed tool run as a finding.",
+      "boundary": "These are Windows-specific sources. Live response changes volatile state and may leave system logs or caches. Administrator access, optional tools and owner hardware coverage are separate requirements.",
+      "sources": [
+        "app/Run-Collection.ps1",
+        "app/V75-Collect.ps1",
+        "docs/site/pages/incident-trace.md"
+      ],
+      "availability": "Implemented in unreleased 7.5; the stated software evidence does not establish owner hardware validation.",
+      "sha256": "441a919bd127fd257e5fa6cca28da1c518411793a2d3df09c2c669f179353d40",
+      "bytes": 7228,
+      "kind": "static-vector-illustration",
+      "synthetic": true,
+      "privacyReviewed": true,
+      "sourceHashes": {
+        "app/Run-Collection.ps1": "4f50acb239322f99aad99a458e00bc625bb0f6ddb748ae7d1cde4738111a6f64",
+        "app/V75-Collect.ps1": "60401d7f80173e8baaadfbab4432ae12fdf8f4e357ae9223a74e346995f03f05",
+        "docs/site/pages/incident-trace.md": "cd51b45c0a08cd811c43ccbf96329d3525c4d69c17404f76c44c4d5a8d552dc9"
+      },
+      "sourcePublicCommit": "db58d0c10b6498483992668ab5ff47779cd9ae56",
+      "authoring": "Repository-native SVG; not an application screenshot or hardware test"
+    },
+    {
+      "id": "V05",
+      "number": 5,
+      "slug": "macos-collection",
+      "title": "macOS artifact collection",
+      "page": "docs/site/pages/incident-trace.md",
+      "file": "docs/diagram-05-macos-collection.svg",
+      "summary": "The native collector packages authorized Mac artifacts with explicit permission and coverage limits for later verification and import.",
+      "explanation": "The Swift collector records selected source files and their coverage rather than claiming that every artifact is accessible. Mac package readers work from protected copies, retaining locators into the originals. Install, launch, download, browser, shell and system records describe different observations; for example, a download or quarantine entry is not proof that a file was executed. The package remains independently verifiable before it is used in the chronology.",
+      "boundary": "TCC, Full Disk Access, source availability and actual Mac architecture must be validated in the authorized environment. Denied access is reported, not bypassed. A cross-built host does not validate a Mac field acquisition.",
+      "sources": [
+        "src/collectors/tccollect/README.md",
+        "src/collectors/tccollect/Sources/tccollect/Collector.swift",
+        "app/exchange/tcmac.py",
+        "app/V75-MacArtifacts.ps1"
+      ],
+      "availability": "Implemented in unreleased 7.5; the stated software evidence does not establish owner hardware validation.",
+      "sha256": "6595584e77ca1f83172f11080eed2326b728586258a9822f890c43695b9cbd88",
+      "bytes": 7522,
+      "kind": "static-vector-illustration",
+      "synthetic": true,
+      "privacyReviewed": true,
+      "sourceHashes": {
+        "src/collectors/tccollect/README.md": "adb04599a5ad406ba0b3848008d64b1c09e989f77eaf0efa46de33b59bf083a2",
+        "src/collectors/tccollect/Sources/tccollect/Collector.swift": "54a58ecf3144c143ccf618341aed95ebbf9e20c1f52615ab3140cee2fd34aa93",
+        "app/exchange/tcmac.py": "df26c0486ef3fd74edb5405e5acf06e5e5abcd5fdfe340a0303d6b78d6037401",
+        "app/V75-MacArtifacts.ps1": "de208e5c901224e2b1548cda87756c3bd31846bea999d7fdbb37d00c977729b2"
+      },
+      "sourcePublicCommit": "db58d0c10b6498483992668ab5ff47779cd9ae56",
+      "authoring": "Repository-native SVG; not an application screenshot or hardware test"
+    },
+    {
+      "id": "V06",
+      "number": 6,
+      "slug": "linux-collection",
+      "title": "Linux artifact collection",
+      "page": "docs/site/pages/incident-trace.md",
+      "file": "docs/diagram-06-linux-collection.svg",
+      "summary": "Linux collection distinguishes live commands from offline reads and carries distribution, journal, permission and time-zone context.",
+      "explanation": "Live collection can read selected running state and a filtered journal export. Offline collection reads the specified source and does not execute programs from that disk. The manifest records source context and reasons for partial coverage. Imported package identity separates records even when different collections share raw line references or device/minute names. A missing computer zone is handled with the documented case-zone assumption and a visible note.",
+      "boundary": "A writable offline mount requires explicit confirmation; that is not hardware write blocking. Distribution/device coverage and static collector builds remain separately evidenced. Sensitive secrets are not silently collected.",
+      "sources": [
+        "src/collectors/tccollect/Sources/tccollect/Collector.swift",
+        "app/exchange/tclinux.py",
+        "app/V75-MacArtifacts.ps1",
+        "dev/tests/linuxcollect.ps1"
+      ],
+      "availability": "Implemented in unreleased 7.5; the stated software evidence does not establish owner hardware validation.",
+      "sha256": "99014719a273e9651e046029cc1cbb29f42cbdf8fd98cb15b33722b9bbfa75c4",
+      "bytes": 8511,
+      "kind": "static-vector-illustration",
+      "synthetic": true,
+      "privacyReviewed": true,
+      "sourceHashes": {
+        "src/collectors/tccollect/Sources/tccollect/Collector.swift": "54a58ecf3144c143ccf618341aed95ebbf9e20c1f52615ab3140cee2fd34aa93",
+        "app/exchange/tclinux.py": "59aa4213c9161f8c097abadc3877d8bf457af79bfb9eede86307f6291975070e",
+        "app/V75-MacArtifacts.ps1": "de208e5c901224e2b1548cda87756c3bd31846bea999d7fdbb37d00c977729b2",
+        "dev/tests/linuxcollect.ps1": "de074e37a91e685549202ceef89080abe4479d569037c4ce3d8f495dc1907135"
+      },
+      "sourcePublicCommit": "db58d0c10b6498483992668ab5ff47779cd9ae56",
+      "authoring": "Repository-native SVG; not an application screenshot or hardware test"
+    },
+    {
+      "id": "V07",
+      "number": 7,
+      "slug": "cloud-evidence",
+      "title": "Cloud evidence architecture",
+      "page": "docs/M365.md",
+      "file": "docs/diagram-07-cloud-evidence.svg",
+      "summary": "Read-only Microsoft 365 collection and imported cloud exports retain source, scope, timing and permission/retention gaps.",
+      "explanation": "Microsoft 365 collection uses the configured public-client registration and the tenant consent/permissions required for the selected items. Other supported cloud formats are imports of supplied exports, including Okta System Log, Google Workspace audit and Exchange Online trace/rule data; they are not all live API collectors. Requests, raw answers and hashes keep a result traceable to its source and requested period. Failures and unavailable history must remain visible in the case.",
+      "boundary": "Provider retention, licensing, permissions and changing API formats affect coverage. A policy snapshot is not a historical change log. Offline/mock software tests do not validate an actual tenant, and collection does not remove rules, reset passwords or revoke sessions.",
+      "sources": [
+        "docs/M365.md",
+        "app/V74-M365.ps1",
+        "app/mail/tcm365.py",
+        "app/V75-CloudImport.ps1"
+      ],
+      "availability": "Implemented in unreleased 7.5; the stated software evidence does not establish owner hardware validation.",
+      "sha256": "30797925d4d051ad25fa332dc1c5b8ecb4ab6bb4dd9f6f2002989896d4a979a6",
+      "bytes": 8377,
+      "kind": "static-vector-illustration",
+      "synthetic": true,
+      "privacyReviewed": true,
+      "sourceHashes": {
+        "docs/M365.md": "c1f01e21b10c8afe401102a517b42355f80bc25c39bb7ac707c58ab7ab2a1781",
+        "app/V74-M365.ps1": "885297e45b8319699dbe911761de703ec3e9a6d44b47ef901dfb3a510ba80fe4",
+        "app/mail/tcm365.py": "58156a5e9632f4533b8e4ae25a010cf90ad3feeeb6ad006c04202dbfa3df149b",
+        "app/V75-CloudImport.ps1": "6603e07d865e20b4f8d93122891e9c916412e51a47d4166d2aaead8e3d1d667f"
+      },
+      "sourcePublicCommit": "db58d0c10b6498483992668ab5ff47779cd9ae56",
+      "authoring": "Repository-native SVG; not an application screenshot or hardware test"
+    },
+    {
+      "id": "V08",
+      "number": 8,
+      "slug": "chain-of-custody",
+      "title": "Chain of custody",
+      "page": "docs/site/pages/custody-and-hashes.md",
+      "file": "docs/diagram-08-chain-of-custody.svg",
+      "summary": "Original fingerprints, case custody and a report manifest answer related but different integrity and provenance questions.",
+      "explanation": "SHA-256 can reveal a change when its recorded comparison value is trustworthy. The case retains original import fingerprints and a custody event that names a report manifest fingerprint. A report may also contain its own manifest and custody-log copy. Check those internal relationships, then compare them with the protected source-case records where available. Replacing both a file and its adjacent hash does not recreate the original external record.",
+      "boundary": "7.5 report packs are unsigned. An intact included chain alone is not an independent trust anchor, trusted timestamp, attribution proof or admissibility guarantee. Protect originals and the independent case history separately.",
+      "sources": [
+        "app/V74-Custody.ps1",
+        "app/V75-Reports.ps1",
+        "app/exchange/verify_report.py"
+      ],
+      "availability": "Implemented in unreleased 7.5; the stated software evidence does not establish owner hardware validation.",
+      "sha256": "4b52298003b4b0214e2c02ae20d3658af6626425637c9ef4ce4f10e6fa297cec",
+      "bytes": 7517,
+      "kind": "static-vector-illustration",
+      "synthetic": true,
+      "privacyReviewed": true,
+      "sourceHashes": {
+        "app/V74-Custody.ps1": "1f8c810f778dff5ce83e528fbfe6c6739993f228d65a8478c9588dd22303505f",
+        "app/V75-Reports.ps1": "8f3f62e34fdff2cbfcfc83c160e85148ebdc50e1e605632ebdbe456c24e6b6df",
+        "app/exchange/verify_report.py": "29d53f373ebb537ab7125994cb1fa986b30f818f532b1b93c26e245a2a9081c6"
+      },
+      "sourcePublicCommit": "db58d0c10b6498483992668ab5ff47779cd9ae56",
+      "authoring": "Repository-native SVG; not an application screenshot or hardware test"
+    },
+    {
+      "id": "V09",
+      "number": 9,
+      "slug": "case-encryption",
+      "title": "Case encryption lifecycle",
+      "page": "docs/site/pages/setup.md",
+      "file": "docs/diagram-09-case-encryption.svg",
+      "summary": "Case content alternates between an open plaintext working state and sealed age files; recovery material is kept off the case drive.",
+      "explanation": "The existing case encryption workflow creates standard age-encrypted content and supports recovery material that is confirmed during setup. A sealed case is different from an open case: tools that examine it need a plain working copy, and large sealed files may be opened when needed. Changes are sealed again when the case closes. Keep recovery material out of reports, screenshots, repositories and the same transport drive.",
+      "boundary": "This is not whole-drive encryption. Case labels, matter-level inputs and matter custody remain readable; copied reports are not automatically encrypted. Recovery, permissions and removable-drive behavior require their stated validation.",
+      "sources": [
+        "app/V75-CaseCrypt.ps1",
+        "dev/tests/casecrypt.ps1",
+        "dev/tests/caseseal.ps1"
+      ],
+      "availability": "Implemented in unreleased 7.5; the stated software evidence does not establish owner hardware validation.",
+      "sha256": "772913408e3131e06fbb0663837aabfb55f7f045963d6de874ea87e436c29571",
+      "bytes": 7053,
+      "kind": "static-vector-illustration",
+      "synthetic": true,
+      "privacyReviewed": true,
+      "sourceHashes": {
+        "app/V75-CaseCrypt.ps1": "9b50e08cb12b8fa5379b666a7753680e649d297f27b14bdce34f824e7aa0cb4b",
+        "dev/tests/casecrypt.ps1": "3c26de414417a14d0ddddee5b0bbbc15bca35ff67f9e29de3ec902e00e02b187",
+        "dev/tests/caseseal.ps1": "12b01bc3e384b23f601748190ca61ccd6b63f857b282208c0a73b2e522b4968a"
+      },
+      "sourcePublicCommit": "db58d0c10b6498483992668ab5ff47779cd9ae56",
+      "authoring": "Repository-native SVG; not an application screenshot or hardware test"
+    },
+    {
+      "id": "V10",
+      "number": 10,
+      "slug": "recovery-locking",
+      "title": "Case recovery and locking",
+      "page": "docs/site/pages/custody-and-hashes.md",
+      "file": "docs/diagram-10-recovery-locking.svg",
+      "summary": "Writer ownership and staged replacement protect the last complete state; recovery and takeover must not erase an active writer.",
+      "explanation": "Case-store controls distinguish writer ownership from the content being written. A candidate is staged before replacement, so a partial write is not treated as a completed state. The interruption tests kill actual child processes at observed write/flush/replace/append boundaries and reopen in a separate process. Repeated recovery is checked along with custody and protected bytes. A stale lock is a reason to review ownership, not to take over a live writer silently.",
+      "boundary": "Process-boundary software tests and an owned disposable filesystem are not a physical power-loss or USB-surprise-removal lab result. Do not equate recoverable files with authenticated evidence.",
+      "sources": [
+        "app/V75-CaseStore.ps1",
+        "dev/tests/casestorecrash.ps1",
+        "dev/tests/casestore.ps1"
+      ],
+      "availability": "Implemented in unreleased 7.5; the stated software evidence does not establish owner hardware validation.",
+      "sha256": "49d329858bd111f4e663f291ae872f0c79bcf4b5092c1e1b4b65dae9e46aabd8",
+      "bytes": 6943,
+      "kind": "static-vector-illustration",
+      "synthetic": true,
+      "privacyReviewed": true,
+      "sourceHashes": {
+        "app/V75-CaseStore.ps1": "95ef23b95fde499236db627d5f7a6f50b8062b40f2b611aae069d4dee65a5ad4",
+        "dev/tests/casestorecrash.ps1": "e0afbb0892a06ebb05e793767257baca83e4250afa3ea2ca225eedac447c03cc",
+        "dev/tests/casestore.ps1": "7e4f61750496bcc33f033174925e240547f603a5d2fd49c665c6a7a7ade55e46"
+      },
+      "sourcePublicCommit": "db58d0c10b6498483992668ab5ff47779cd9ae56",
+      "authoring": "Repository-native SVG; not an application screenshot or hardware test"
+    },
+    {
+      "id": "V11",
+      "number": 11,
+      "slug": "unified-timeline",
+      "title": "Unified timeline",
+      "page": "docs/site/pages/timeline.md",
+      "file": "docs/diagram-11-unified-timeline.svg",
+      "summary": "Normalize a representation for comparison while preserving original time, source, precision, assumptions and uncertainty.",
+      "explanation": "A common chronology makes records comparable without pretending their clocks were identical. The original representation and precision remain important: a date-only payment must not receive an invented second. Sources whose zone is not known can be held until it is set; Unix package records without a computer zone use the documented case-zone fallback with a note. Pins and analyst wording are maintained apart from the underlying record.",
+      "boundary": "Time conversion does not repair an inaccurate clock. Clock-change ambiguity, source gaps and case-zone assumptions need review before a sequence is described as established.",
+      "sources": [
+        "app/V74-Timeline.ps1",
+        "app/V72-Case.ps1",
+        "app/V75-MacArtifacts.ps1",
+        "docs/site/pages/times-and-zones.md"
+      ],
+      "availability": "Implemented in unreleased 7.5; the stated software evidence does not establish owner hardware validation.",
+      "sha256": "9778105a8b405637d8ffab49356b11657a9c0f48be8768fff208255fdbfec190",
+      "bytes": 7118,
+      "kind": "static-vector-illustration",
+      "synthetic": true,
+      "privacyReviewed": true,
+      "sourceHashes": {
+        "app/V74-Timeline.ps1": "b0db7038e4afaa33fc30f74c84f6ce9328863174081b85f9b92b97828ad8b2e2",
+        "app/V72-Case.ps1": "0d4a87b64b72b5969c483d68e36d9a2f06a1f07753cca549fe5b1d36ff51748c",
+        "app/V75-MacArtifacts.ps1": "de208e5c901224e2b1548cda87756c3bd31846bea999d7fdbb37d00c977729b2",
+        "docs/site/pages/times-and-zones.md": "54810ec8f13e0689d3b3cf1be20f46a42bdedefb6459ba4d4862a8b8b35b4bee"
+      },
+      "sourcePublicCommit": "db58d0c10b6498483992668ab5ff47779cd9ae56",
+      "authoring": "Repository-native SVG; not an application screenshot or hardware test"
+    },
+    {
+      "id": "V12",
+      "number": 12,
+      "slug": "fraud-correlation",
+      "title": "Fraud correlation",
+      "page": "docs/site/pages/case-timeline.md",
+      "file": "docs/diagram-12-fraud-correlation.svg",
+      "summary": "Shared indicators suggest reviewable links; the examiner must weigh context, opposition and alternative explanations.",
+      "explanation": "The correlation engine can connect records by explicit indicators and preserve links back to their sources. Those links reduce the search burden; they do not establish who controlled an account or what a person intended. Review original messages, account context, document history, payments and any contradictory statement before drafting a finding. The report should identify which records support or oppose that wording and which questions remain unanswered.",
+      "boundary": "Shared infrastructure, reused accounts, forged headers and missing records can support competing explanations. Exposure intelligence and correlation scores must not be presented as proof of compromise or attribution.",
+      "sources": [
+        "app/V75-Investigate.ps1",
+        "app/V75-Reports.ps1",
+        "dev/tests/wirefraudcase.ps1"
+      ],
+      "availability": "Implemented in unreleased 7.5; the stated software evidence does not establish owner hardware validation.",
+      "sha256": "0984b41d2e791fa1fa5c9c533aceada91e8575564a6006e616353ab529a303bf",
+      "bytes": 7818,
+      "kind": "static-vector-illustration",
+      "synthetic": true,
+      "privacyReviewed": true,
+      "sourceHashes": {
+        "app/V75-Investigate.ps1": "4d08d12f82882448967c74b1a231cc3633b7a855b3e3a9e0a7dc7407cc19c975",
+        "app/V75-Reports.ps1": "8f3f62e34fdff2cbfcfc83c160e85148ebdc50e1e605632ebdbe456c24e6b6df",
+        "dev/tests/wirefraudcase.ps1": "e240d7449a1b29be4dc6b7278e6ad9146e23c9053f7c63aa7f303cf6a1bc5873"
+      },
+      "sourcePublicCommit": "db58d0c10b6498483992668ab5ff47779cd9ae56",
+      "authoring": "Repository-native SVG; not an application screenshot or hardware test"
+    },
+    {
+      "id": "V13",
+      "number": 13,
+      "slug": "wire-fraud-example",
+      "title": "Synthetic wire fraud example",
+      "page": "docs/site/pages/first-incident.md",
+      "file": "docs/diagram-13-wire-fraud-example.svg",
+      "summary": "A made-up Northwind matter illustrates cross-source review without turning a plausible connection into a verdict.",
+      "explanation": "The Northwind example combines supplied financial records, original messages/documents and computer/cloud evidence. A common reference or nearby timestamp can motivate further review. The examiner compares the person's account with machine observations, records contradictions and names missing sources instead of inventing them. A report preserves that distinction and the references needed for another examiner to follow the reasoning.",
+      "boundary": "This is synthetic demonstration data, not a real investigation, loss determination or completed cross-platform whole-matter round trip. Source-package import is available; the new whole-matter exchange remains held.",
+      "sources": [
+        "dev/tests/wirefraudcase.ps1",
+        "app/V75-Inputs.ps1",
+        "app/V75-Reports.ps1"
+      ],
+      "availability": "Implemented in unreleased 7.5; the stated software evidence does not establish owner hardware validation.",
+      "sha256": "444ccc8958d26ada2532d2bea888215e21e0ac64b680f93715c22d15d1b194ee",
+      "bytes": 8607,
+      "kind": "static-vector-illustration",
+      "synthetic": true,
+      "privacyReviewed": true,
+      "sourceHashes": {
+        "dev/tests/wirefraudcase.ps1": "e240d7449a1b29be4dc6b7278e6ad9146e23c9053f7c63aa7f303cf6a1bc5873",
+        "app/V75-Inputs.ps1": "b9fcdb8580d1455364652cf3e14b2a564a43e03b5bfd23f58a8fca8782f80392",
+        "app/V75-Reports.ps1": "8f3f62e34fdff2cbfcfc83c160e85148ebdc50e1e605632ebdbe456c24e6b6df"
+      },
+      "sourcePublicCommit": "db58d0c10b6498483992668ab5ff47779cd9ae56",
+      "authoring": "Repository-native SVG; not an application screenshot or hardware test"
+    },
+    {
+      "id": "V14",
+      "number": 14,
+      "slug": "investigation-profiles",
+      "title": "Investigation profiles",
+      "page": "docs/site/pages/first-incident.md",
+      "file": "docs/diagram-14-investigation-profiles.svg",
+      "summary": "A profile connects the question and target to sources and coverage states; it does not certify what the records prove.",
+      "explanation": "Profiles are data in the definitions pack, mapped to platforms, questions and fixed source checks. The plan distinguishes records already present from sources that could be collected, need permission, belong on another computer or have not been added. Selecting a source is not evidence that it covers the whole incident period. Changing the investigation profile or questions is recorded so the scope of the work remains understandable.",
+      "boundary": "A plan is guidance, not an automatic finding or a guarantee that a device will permit collection. Browser and message sources retain their explicit sensitive-source choices.",
+      "sources": [
+        "app/V75-Investigate.ps1",
+        "app/V75-Definitions.ps1"
+      ],
+      "availability": "Implemented in unreleased 7.5; the stated software evidence does not establish owner hardware validation.",
+      "sha256": "c269b4e176d2dcefdab4b6ea33e7cddff9a3d1746024add783a4c2ed1cf444c5",
+      "bytes": 7138,
+      "kind": "static-vector-illustration",
+      "synthetic": true,
+      "privacyReviewed": true,
+      "sourceHashes": {
+        "app/V75-Investigate.ps1": "4d08d12f82882448967c74b1a231cc3633b7a855b3e3a9e0a7dc7407cc19c975",
+        "app/V75-Definitions.ps1": "ef6aa1f8d2d3b9a262608b8533955fe2f61d494529837e1b5cca2d8798cc00f6"
+      },
+      "sourcePublicCommit": "db58d0c10b6498483992668ab5ff47779cd9ae56",
+      "authoring": "Repository-native SVG; not an application screenshot or hardware test"
+    },
+    {
+      "id": "V15",
+      "number": 15,
+      "slug": "exposure-assessment",
+      "title": "Exposure assessment",
+      "page": "docs/site/pages/compromise-check.md",
+      "file": "docs/diagram-15-exposure-assessment.svg",
+      "summary": "Offline catalogs and explicitly allowed provider lookups produce dated intelligence to review in context, not proof of an incident.",
+      "explanation": "Catalog downloads are examiner-initiated and do not send case facts. Offline CVE checks use the saved KEV/EPSS catalogs; a cached breach catalog can describe a site. A case-specific HIBP account/domain lookup has a different boundary: policy must allow it, the exact outbound value is previewed and the examiner's key is used without being written into the result. Saved source and timing make the intelligence reviewable.",
+      "boundary": "A CVE/KEV entry or breach listing does not establish exploitation of this device or account. Provider terms, access, catalog age and asset/version matching matter; this workflow is not an active vulnerability scan.",
+      "sources": [
+        "app/V75-Exposure.ps1",
+        "app/exposure/tcexpose.py"
+      ],
+      "availability": "Implemented in unreleased 7.5; the stated software evidence does not establish owner hardware validation.",
+      "sha256": "8741d784d0282b2e46f532cb431b5c542d3754013c49c58c2beb2b7137286ed9",
+      "bytes": 8376,
+      "kind": "static-vector-illustration",
+      "synthetic": true,
+      "privacyReviewed": true,
+      "sourceHashes": {
+        "app/V75-Exposure.ps1": "38cac2ed40a60b932a2f1e534cd6761022ed765bb6f5e6ab245ae85f1b5f4aa9",
+        "app/exposure/tcexpose.py": "f736d0e9f53ff66dea62975e634a2582c71f41d5aca305dec6694939fac826ab"
+      },
+      "sourcePublicCommit": "db58d0c10b6498483992668ab5ff47779cd9ae56",
+      "authoring": "Repository-native SVG; not an application screenshot or hardware test"
+    },
+    {
+      "id": "V16",
+      "number": 16,
+      "slug": "offline-examination",
+      "title": "Offline examination",
+      "page": "docs/site/pages/offline-examination.md",
+      "file": "docs/diagram-16-offline-examination.svg",
+      "summary": "Identify the source and its protection state before reading; preserve the difference between software intent and verified write blocking.",
+      "explanation": "Offline examination has platform-specific paths. The existing Windows workflow can examine an attached Windows disk or operate in a locally prepared Windows PE environment. The Unix collector can read an explicit offline root without running live commands from that source. Record how the source was mounted and protected, what access was granted and what could not be read; a writable-source confirmation is a boundary that must be understood, not a hardware-blocking claim.",
+      "boundary": "Operating-system mounts and filesystem journal/replay behavior can have effects before or during access. Software read-only intent is not a substitute for validated hardware write blocking. H6 Linux boot media remains proposal-only.",
+      "sources": [
+        "app/V7-Offline.ps1",
+        "app/V74-OfflineUi.ps1",
+        "src/collectors/tccollect/README.md"
+      ],
+      "availability": "Implemented in unreleased 7.5; the stated software evidence does not establish owner hardware validation.",
+      "sha256": "20a22d28501378e46df7cc66c2fcac412d512eb1afa34d088fc24754be7eed65",
+      "bytes": 7582,
+      "kind": "static-vector-illustration",
+      "synthetic": true,
+      "privacyReviewed": true,
+      "sourceHashes": {
+        "app/V7-Offline.ps1": "e88f9a7b79b9abf60cb7aa9fe1bbbe817e8898313f06f3263e82ce2118f9f67d",
+        "app/V74-OfflineUi.ps1": "213bd18b3253bda6ccd37b5a02943cc01a54956a85bf9759153fc14413e37191",
+        "src/collectors/tccollect/README.md": "adb04599a5ad406ba0b3848008d64b1c09e989f77eaf0efa46de33b59bf083a2"
+      },
+      "sourcePublicCommit": "db58d0c10b6498483992668ab5ff47779cd9ae56",
+      "authoring": "Repository-native SVG; not an application screenshot or hardware test"
+    },
+    {
+      "id": "V17",
+      "number": 17,
+      "slug": "evidence-exchange",
+      "title": "Evidence exchange",
+      "page": "docs/site/pages/import-tools.md",
+      "file": "docs/diagram-17-evidence-exchange.svg",
+      "summary": "Current exchange packages preserve a source collection or supported run, not a newly implemented whole-matter export contract.",
+      "explanation": "A verified source package can be staged into a case and checked again before its copy is retained. Readers normalize supported records while preserving their package identity, original references and acquisition limits. Existing run export is a specific contract and must not be described as a complete matter export. Source-package verification and independent report verification are also different operations.",
+      "boundary": "The new whole-matter format and empty-destination import/verify/export commands are not implemented because Proposal 1 is held. Do not imply that cases, findings, contradictions, gaps and custody have completed that round trip.",
+      "sources": [
+        "app/V75-Exchange.ps1",
+        "app/exchange/tcx.py",
+        "app/V75-MacArtifacts.ps1"
+      ],
+      "availability": "Implemented in unreleased 7.5; the stated software evidence does not establish owner hardware validation.",
+      "sha256": "b90e09e240bef955bb691bb3218dbaf97939badb7241e14397621050fc8f1a63",
+      "bytes": 7129,
+      "kind": "static-vector-illustration",
+      "synthetic": true,
+      "privacyReviewed": true,
+      "sourceHashes": {
+        "app/V75-Exchange.ps1": "38662f405bc2f06318b7e8659694f875efe8328a6c2c2d39a3a40b15c83ac01d",
+        "app/exchange/tcx.py": "5d02450bd01293049d82cbdf3755173727615f0e63b58b64e295b86dae84daeb",
+        "app/V75-MacArtifacts.ps1": "de208e5c901224e2b1548cda87756c3bd31846bea999d7fdbb37d00c977729b2"
+      },
+      "sourcePublicCommit": "db58d0c10b6498483992668ab5ff47779cd9ae56",
+      "authoring": "Repository-native SVG; not an application screenshot or hardware test"
+    },
+    {
+      "id": "V18",
+      "number": 18,
+      "slug": "report-generation",
+      "title": "Professional report generation",
+      "page": "docs/site/pages/reading-a-report.md",
+      "file": "docs/diagram-18-report-generation.svg",
+      "summary": "Five audience defaults shape a reviewed copy, while originals and earlier report versions remain separate.",
+      "explanation": "The H4 reporting workflow provides criminal-referral, civil/attorney, insurance-claim, client-summary and examiner configurations. Review the selected sections, redactions and any examiner wording after choosing the audience. Preview does not create a report version. Making the report retains a version and records its manifest fingerprint in the source-case custody history; saving a checked copy is the separate folder/ZIP handover step.",
+      "boundary": "Redacted reports may omit exhibits or the complete timeline. Reports are unsigned, and changing presentation does not change the underlying source evidence or guarantee legal admissibility.",
+      "sources": [
+        "app/V75-Reports.ps1",
+        "app/exchange/verify_report.py",
+        "dev/tests/reports.ps1"
+      ],
+      "availability": "Implemented in unreleased 7.5; the stated software evidence does not establish owner hardware validation.",
+      "sha256": "9db09c39881d787cf281623e637eb6be55793e59fda1a9e71ea3ea1b4bf106e0",
+      "bytes": 7071,
+      "kind": "static-vector-illustration",
+      "synthetic": true,
+      "privacyReviewed": true,
+      "sourceHashes": {
+        "app/V75-Reports.ps1": "8f3f62e34fdff2cbfcfc83c160e85148ebdc50e1e605632ebdbe456c24e6b6df",
+        "app/exchange/verify_report.py": "29d53f373ebb537ab7125994cb1fa986b30f818f532b1b93c26e245a2a9081c6",
+        "dev/tests/reports.ps1": "08fe352b546459a13f3f221dbdc1380f1d3e31424fbeee9d877696a5bc6fb8c8"
+      },
+      "sourcePublicCommit": "db58d0c10b6498483992668ab5ff47779cd9ae56",
+      "authoring": "Repository-native SVG; not an application screenshot or hardware test"
+    },
+    {
+      "id": "V19",
+      "number": 19,
+      "slug": "independent-verification",
+      "title": "Independent verification",
+      "page": "docs/site/pages/custody-and-hashes.md",
+      "file": "docs/diagram-19-independent-verification.svg",
+      "summary": "Read file integrity, exhibit relationships and the source-case anchor separately; an intact pack outside its case can correctly remain unanchored.",
+      "explanation": "The checker shipped in an H4 pack uses standard-library Python and can compare the pack's files and exhibit/index relationships. A deliberately changed exhibit can fail even after its file manifest is rebuilt. If the exhibit and index are replaced together, comparison with the original import fingerprints held by the source case is essential. A report's manifest fingerprint can also be checked against the external Report made custody entry when that case is available.",
+      "boundary": "A standalone checker does not possess the source case's external trust records. Files verified, not anchored is a meaningful result, not an all-clear or a digital signature. Do not execute a checker from an untrusted pack until its trust is established.",
+      "sources": [
+        "app/exchange/verify_report.py",
+        "app/V75-Reports.ps1",
+        "dev/tests/reports.ps1"
+      ],
+      "availability": "Implemented in unreleased 7.5; the stated software evidence does not establish owner hardware validation.",
+      "sha256": "c87723fbaf0e3d95240069f8c78f3d48a0d3880a4c86af60d8f874a7b1d11142",
+      "bytes": 7465,
+      "kind": "static-vector-illustration",
+      "synthetic": true,
+      "privacyReviewed": true,
+      "sourceHashes": {
+        "app/exchange/verify_report.py": "29d53f373ebb537ab7125994cb1fa986b30f818f532b1b93c26e245a2a9081c6",
+        "app/V75-Reports.ps1": "8f3f62e34fdff2cbfcfc83c160e85148ebdc50e1e605632ebdbe456c24e6b6df",
+        "dev/tests/reports.ps1": "08fe352b546459a13f3f221dbdc1380f1d3e31424fbeee9d877696a5bc6fb8c8"
+      },
+      "sourcePublicCommit": "db58d0c10b6498483992668ab5ff47779cd9ae56",
+      "authoring": "Repository-native SVG; not an application screenshot or hardware test"
+    },
+    {
+      "id": "V20",
+      "number": 20,
+      "slug": "updates-rollback",
+      "title": "USB updates and rollback",
+      "page": "docs/site/pages/setup.md",
+      "file": "docs/diagram-20-updates-rollback.svg",
+      "summary": "Plan and verify program changes while preserving investigation data, then use the switch journal to recover or roll back.",
+      "explanation": "The existing drive workflow first presents the target and program-change plan. Program staging is separate from the protected case/report/configuration areas. The switch journal allows update and rollback recovery; completed switches and cancellation are checked again after waiting for the application to exit. The interruption controls execute disposable Unix switch processes and compare retained bytes rather than treating a successful copy command as the whole validation.",
+      "boundary": "Software/fixture and process-interruption checks are not physical USB surprise-removal or cross-platform drive-round-trip evidence. Fresh preparation/formatting is a separate explicit action; the H6 boot option remains unimplemented.",
+      "sources": [
+        "app/V75-Drive.ps1",
+        "dev/tests/drivecopy.ps1",
+        "dev/tests/drivecrash.py"
+      ],
+      "availability": "Implemented in unreleased 7.5; the stated software evidence does not establish owner hardware validation.",
+      "sha256": "d988f11bef0ebf219b830227933e83ac34fb04c3beda178a0390aa5c8bf7b921",
+      "bytes": 7452,
+      "kind": "static-vector-illustration",
+      "synthetic": true,
+      "privacyReviewed": true,
+      "sourceHashes": {
+        "app/V75-Drive.ps1": "f8951736e7a0fcfb0c0dfb0bd58faaaea086c7757f5f49df8b1f05babf31a994",
+        "dev/tests/drivecopy.ps1": "d18305325f32472304ae73c898d01ff3a4c98255f69c5d19de53d54d72f208b1",
+        "dev/tests/drivecrash.py": "c387c5f32249b2a58839e48a105e0bcfb6730187226e23166faf3fd13710c435"
+      },
+      "sourcePublicCommit": "db58d0c10b6498483992668ab5ff47779cd9ae56",
+      "authoring": "Repository-native SVG; not an application screenshot or hardware test"
+    }
+  ]
+}

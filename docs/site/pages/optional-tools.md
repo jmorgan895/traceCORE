@@ -1,6 +1,6 @@
 # Optional tools from their makers
 
-Some programs cannot be shipped in a free download, or are kept out of it on purpose. traceCORE gets them for you, from their makers, when you ask: open **Settings > Components**, accept the maker's licence and click **Download**. Every file is checked (signature or published SHA-256) when it arrives and again before every run, and is stored on the drive so it stays portable.
+Some programs cannot be shipped in a free download, or are kept out of it on purpose. traceCORE gets them for you, from their makers, when you ask: open **Settings > Components**, accept the maker's license and click **Download**. Every file is checked (signature or published SHA-256) when it arrives and again before every run, and is stored on the drive so it stays portable.
 
 | Tool | Why it is not bundled | Used for |
 | --- | --- | --- |
@@ -12,4 +12,4 @@ Some programs cannot be shipped in a free download, or are kept out of it on pur
 | LOLDrivers rule pack | downloaded on demand from loldrivers.io (Apache-2.0) | known vulnerable and malicious drivers |
 | LOLBAS rule pack | GPL-3.0; downloaded on demand from lolbas-project.github.io | Windows programs attackers misuse |
 
-Everything else (Eric Zimmerman's tools, Hindsight, SQLite Dissect, CCL Chromium Reader, YARA, Tesseract, private Python and .NET runtimes) is in the release ZIP under its own licence; see `app/THIRD-PARTY-NOTICES.txt` in the release.
+Everything else (Eric Zimmerman's tools, Hindsight, SQLite Dissect, CCL Chromium Reader, YARA, Tesseract, private Python and .NET runtimes) is in the release ZIP under its own license; see `app/THIRD-PARTY-NOTICES.txt` in the release.

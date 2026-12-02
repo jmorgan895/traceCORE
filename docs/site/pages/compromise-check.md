@@ -25,3 +25,17 @@ For a Microsoft 365 case the same three questions are asked of the account: sign
 ## Findings
 
 **Make findings from this** turns the answers into findings in the case: statements you can confirm, change or reject, each linked to its records and versioned.
+
+## Diagram 15: Exposure assessment
+
+Offline catalogs and explicitly allowed provider lookups produce dated intelligence to review in context, not proof of an incident.
+
+![Offline catalogs and explicitly allowed provider lookups produce dated intelligence to review in context, not proof of an incident.](../../diagram-15-exposure-assessment.svg)
+
+[Open the scalable diagram](../../diagram-15-exposure-assessment.svg). The illustration is a workflow explanation, not an application screenshot or hardware validation.
+
+**How it works.** Catalog downloads are examiner-initiated and do not send case facts. Offline CVE checks use the saved KEV/EPSS catalogs; a cached breach catalog can describe a site. A case-specific HIBP account/domain lookup has a different boundary: policy must allow it, the exact outbound value is previewed and the examiner's key is used without being written into the result. Saved source and timing make the intelligence reviewable.
+
+**Availability and limits.** Implemented in unreleased 7.5; the stated software evidence does not establish owner hardware validation. A CVE/KEV entry or breach listing does not establish exploitation of this device or account. Provider terms, access, catalog age and asset/version matching matter; this workflow is not an active vulnerability scan.
+
+**Follow the implementation:** [V75-Exposure.ps1](https://github.com/jmorgan895/traceCORE/blob/main/app/V75-Exposure.ps1), [tcexpose.py](https://github.com/jmorgan895/traceCORE/blob/main/app/exposure/tcexpose.py).

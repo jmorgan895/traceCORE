@@ -51,4 +51,46 @@ The app aims to keep its results, working files and controlled caches on the dri
 
 ## Bootability is separate
 
-Native portable use does not require booting the computer from this drive. Keep the existing Windows PE/local ADK path separate. The H6 x86-64 UEFI Linux boot option is planned, experimental and off by default; its interface, image, licences, source protection and real boot tests are not yet approved or implemented. Generic PC boot is not promised for Apple silicon or T2 Macs.
+Native portable use does not require booting the computer from this drive. Keep the existing Windows PE/local ADK path separate. The H6 x86-64 UEFI Linux boot option is planned, experimental and off by default; its interface, image, licenses, source protection and real boot tests are not yet approved or implemented. Generic PC boot is not promised for Apple silicon or T2 Macs.
+
+## Diagram 03: Universal USB structure
+
+A shared transport root contains platform entry points, their runtimes and the investigation data; it is not automatically a boot disk.
+
+![A shared transport root contains platform entry points, their runtimes and the investigation data; it is not automatically a boot disk.](../../diagram-03-usb-structure.svg)
+
+[Open the scalable diagram](../../diagram-03-usb-structure.svg). The illustration is a workflow explanation, not an application screenshot or hardware validation.
+
+**How it works.** Extract the complete selected archive rather than copying only an executable. Universal assembly supplies the intended platform entry points and runtime folders; smaller archives contain only their stated set. Investigation data and program files have different preservation requirements during an update. Source permission, execution policy and available space must be checked on the actual destination.
+
+**Availability and limits.** Implemented in unreleased 7.5; the stated software evidence does not establish owner hardware validation. exFAT transport does not establish that every operating system, filesystem or firmware is validated. The experimental H6 UEFI Linux option is not implemented; do not infer it from a portable launcher.
+
+**Follow the implementation:** [universal.py](https://github.com/jmorgan895/traceCORE/blob/main/build/universal.py), [V75-Drive.ps1](https://github.com/jmorgan895/traceCORE/blob/main/app/V75-Drive.ps1), [BUILDING.md](https://github.com/jmorgan895/traceCORE/blob/main/docs/BUILDING.md).
+
+## Diagram 09: Case encryption lifecycle
+
+Case content alternates between an open plaintext working state and sealed age files; recovery material is kept off the case drive.
+
+![Case content alternates between an open plaintext working state and sealed age files; recovery material is kept off the case drive.](../../diagram-09-case-encryption.svg)
+
+[Open the scalable diagram](../../diagram-09-case-encryption.svg). The illustration is a workflow explanation, not an application screenshot or hardware validation.
+
+**How it works.** The existing case encryption workflow creates standard age-encrypted content and supports recovery material that is confirmed during setup. A sealed case is different from an open case: tools that examine it need a plain working copy, and large sealed files may be opened when needed. Changes are sealed again when the case closes. Keep recovery material out of reports, screenshots, repositories and the same transport drive.
+
+**Availability and limits.** Implemented in unreleased 7.5; the stated software evidence does not establish owner hardware validation. This is not whole-drive encryption. Case labels, matter-level inputs and matter custody remain readable; copied reports are not automatically encrypted. Recovery, permissions and removable-drive behavior require their stated validation.
+
+**Follow the implementation:** [V75-CaseCrypt.ps1](https://github.com/jmorgan895/traceCORE/blob/main/app/V75-CaseCrypt.ps1), [casecrypt.ps1](https://github.com/jmorgan895/traceCORE/blob/main/dev/tests/casecrypt.ps1), [caseseal.ps1](https://github.com/jmorgan895/traceCORE/blob/main/dev/tests/caseseal.ps1).
+
+## Diagram 20: USB updates and rollback
+
+Plan and verify program changes while preserving investigation data, then use the switch journal to recover or roll back.
+
+![Plan and verify program changes while preserving investigation data, then use the switch journal to recover or roll back.](../../diagram-20-updates-rollback.svg)
+
+[Open the scalable diagram](../../diagram-20-updates-rollback.svg). The illustration is a workflow explanation, not an application screenshot or hardware validation.
+
+**How it works.** The existing drive workflow first presents the target and program-change plan. Program staging is separate from the protected case/report/configuration areas. The switch journal allows update and rollback recovery; completed switches and cancellation are checked again after waiting for the application to exit. The interruption controls execute disposable Unix switch processes and compare retained bytes rather than treating a successful copy command as the whole validation.
+
+**Availability and limits.** Implemented in unreleased 7.5; the stated software evidence does not establish owner hardware validation. Software/fixture and process-interruption checks are not physical USB surprise-removal or cross-platform drive-round-trip evidence. Fresh preparation/formatting is a separate explicit action; the H6 boot option remains unimplemented.
+
+**Follow the implementation:** [V75-Drive.ps1](https://github.com/jmorgan895/traceCORE/blob/main/app/V75-Drive.ps1), [drivecopy.ps1](https://github.com/jmorgan895/traceCORE/blob/main/dev/tests/drivecopy.ps1), [drivecrash.py](https://github.com/jmorgan895/traceCORE/blob/main/dev/tests/drivecrash.py).

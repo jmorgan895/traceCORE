@@ -7,6 +7,7 @@ Pages are Markdown files in docs/site/pages/ plus a few documents from docs/ (li
 page links to a page or file that does not exist, so a broken link never reaches the published site.
 """
 import html, os, re, shutil, sys
+from explore import EXPLORE, render as explore_page
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
@@ -31,7 +32,7 @@ def latest_technician_change():
 
 # (section, [(slug, source relative to the repository, title in the menu)])
 NAV = [
-    ('Start', [('index', 'docs/site/pages/index.md', 'Overview'), ('setup', 'docs/site/pages/setup.md', 'Set up the USB drive'),
+    ('Start', [('guides', 'docs/site/pages/index.md', 'All guides'), ('setup', 'docs/site/pages/setup.md', 'Set up the USB drive'),
                ('first-incident', 'docs/site/pages/first-incident.md', 'Your first incident'), ('demo', 'docs/site/pages/demo.md', 'Demo video')]),
     ('Tasks', [('incident-trace', 'docs/site/pages/incident-trace.md', 'Incident trace'), ('compromise-check', 'docs/site/pages/compromise-check.md', 'Compromise check'),
                ('timeline', 'docs/site/pages/timeline.md', 'Unified timeline'), ('case-timeline', 'docs/site/pages/case-timeline.md', 'Case timeline'),
@@ -46,6 +47,7 @@ NAV = [
     ('Reference', [('security', 'docs/THREAT-MODEL.md', 'Security and threat model'), ('optional-tools', 'docs/site/pages/optional-tools.md', 'Optional tools'),
                ('building', 'docs/BUILDING.md', 'Build from source'), ('faq', 'docs/site/pages/faq.md', 'FAQ'), ('roadmap', 'docs/site/pages/roadmap.md', 'Roadmap')]),
 ]
+NAV.insert(0, ('Explore', [('index', 'docs/site/pages/home.md', 'From preserved records to reviewed findings'), ('architecture', 'docs/site/pages/architecture.md', 'Architecture'), ('workflow', 'docs/site/pages/workflow.md', 'Guided investigation example'), ('features-collection', 'docs/site/pages/features-collection.md', 'Collect within scope. Preserve the source.'), ('features-timeline', 'docs/site/pages/features-timeline.md', 'One chronology. Retain the uncertainty.'), ('features-reports', 'docs/site/pages/features-reports.md', 'Choose the recipient. Show the working.'), ('features-verification', 'docs/site/pages/features-verification.md', 'Read each verification result separately.'), ('features-platforms', 'docs/site/pages/features-platforms.md', 'Separate implementation from validation.')]))
 # files copied as they are (published path: source)
 ASSETS = {'img/traceCORE-icon.png': 'docs/traceCORE-icon.png', 'WHAT-IT-CHECKS.html': 'app/WHAT-IT-CHECKS.html'}
 for f in os.listdir(os.path.join(REPO, 'docs')):
@@ -54,6 +56,11 @@ for f in ('traceCORE-demo.mp4', 'traceCORE-demo.gif', 'demo-poster.png', 'demo-c
     if os.path.exists(os.path.join(REPO, 'docs', f)): ASSETS['media/' + f] = 'docs/' + f
 
 ASSETS['visual-provenance.json'] = 'docs/visual-provenance.json'
+ASSETS['explore.css'] = 'docs/site/explore.css'
+ASSETS['visual-diagrams.json'] = 'docs/visual-diagrams.json'
+for f in sorted(os.listdir(os.path.join(REPO, 'docs'))):
+    if re.fullmatch(r'diagram-[0-9]{2}-[a-z0-9-]+\.svg', f):
+        ASSETS['diagrams/' + f] = 'docs/' + f
 
 SLUG_OF = {}   # repository path of a page -> slug
 for _, pages in NAV:
@@ -178,6 +185,20 @@ footer{color:var(--mut);font-size:13px;margin-top:30px}
 '''
 
 def page(slug, title, body, prev, nxt):
+    first = re.search(r'<p>(.*?)</p>', body, re.S)
+    description = html.unescape(re.sub(r'<[^>]+>', '', first.group(1))) if first else title
+    description = ' '.join(description.split())[:180]
+    canonical = 'https://jmorgan895.github.io/traceCORE/' + slug + '.html'
+    head_meta = ('<link rel="canonical" href="%s"><meta property="og:type" content="website">'
+                 '<meta property="og:title" content="%s"><meta property="og:description" content="%s">'
+                 '<meta property="og:url" content="%s"><meta property="og:image" content="https://jmorgan895.github.io/traceCORE/media/demo-poster.png">'
+                 '<meta name="twitter:card" content="summary_large_image">') % (
+                     html.escape(canonical, quote=True), html.escape(title + ' · traceCORE', quote=True),
+                     html.escape(description, quote=True), html.escape(canonical, quote=True))
+
+    if slug in EXPLORE:
+        latest = md(latest_technician_change(), 'docs/site/pages/home.md')[1]
+        return explore_page(slug, title, body, head_meta, REVISION_NOTE, latest)
     menu = []
     for sec, pages in NAV:
         menu.append('<h4>%s</h4>' % html.escape(sec))
@@ -188,17 +209,17 @@ def page(slug, title, body, prev, nxt):
     head_title = 'traceCORE' if slug == 'index' else html.escape(title) + ' - traceCORE'
     return '''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>%s</title><meta name="description" content="Portable investigation, audience-specific reports and independent evidence checks. Unreleased 7.5 validation status and known limitations.">
-<link rel="icon" href="img/traceCORE-icon.png"><style>%s</style></head><body>
+<link rel="icon" href="img/traceCORE-icon.png">%s<style>%s</style></head><body>
 <header><a class="brand" href="index.html"><img src="img/traceCORE-icon.png" alt="">traceCORE</a><span class="by">by Elemental Enterprise &middot; free and open source</span>
 <nav><a href="index.html">Docs</a><a href="demo.html">Demo video</a><a href="%s">GitHub</a><a class="dl" href="%s/releases">Releases</a></nav>
 <button id="menu" aria-expanded="false" aria-controls="side">Menu</button></header>
 <div class="wrap"><aside id="side" aria-label="Documentation">%s</aside><main><h1>%s</h1>
 %s
 %s
-<footer>%s<br>traceCORE is provided as is, without warranty. It helps you collect and organise facts; it does not replace a qualified examiner.
+<footer>%s<br>traceCORE is provided as is, without warranty. It helps you collect and organize facts; it does not replace a qualified examiner.
 &ldquo;traceCORE&rdquo; and &ldquo;Elemental Enterprise&rdquo; are trademarks of Elemental Enterprise. <a href="%s/edit/main/%s">Suggest an edit</a></footer></main></div>
 <script>document.getElementById('menu').onclick=function(){var a=document.getElementById('side');var o=a.classList.toggle('open');this.setAttribute('aria-expanded',o)};</script>
-</body></html>''' % (head_title, CSS, GITHUB, GITHUB, '\n'.join(menu), html.escape(title), body, pager, REVISION_NOTE, GITHUB, SRC_OF[slug])
+</body></html>''' % (head_title, head_meta, CSS, GITHUB, GITHUB, '\n'.join(menu), html.escape(title), body, pager, REVISION_NOTE, GITHUB, SRC_OF[slug])
 
 SRC_OF = {slug: src for _, ps in NAV for slug, src, _t in ps}
 
@@ -209,13 +230,16 @@ def main():
     for n, (slug, menu_title) in enumerate(flat):
         src = SRC_OF[slug]
         text = open(os.path.join(REPO, src), encoding='utf-8').read()
-        if slug == 'index':
+        if slug == 'guides':
             text = text.replace('<!-- latest-change -->', latest_technician_change())
         title, body = md(text, src)
         open(os.path.join(OUT, slug + '.html'), 'w', encoding='utf-8').write(
             page(slug, title or menu_title, body, flat[n - 1] if n else None, flat[n + 1] if n + 1 < len(flat) else None))
     for pub, src in ASSETS.items():
         dp = os.path.join(OUT, pub); os.makedirs(os.path.dirname(dp), exist_ok=True); shutil.copyfile(os.path.join(REPO, src), dp)
+        if pub == 'WHAT-IT-CHECKS.html':
+            with open(dp, encoding='utf-8') as f: reference = f.read()
+            with open(dp, 'w', encoding='utf-8') as f: f.write(re.sub(r'\blicence\b', 'license', reference))
     open(os.path.join(OUT, '.nojekyll'), 'w').close()
     # every local link and image in the built pages must exist
     for f in os.listdir(OUT):

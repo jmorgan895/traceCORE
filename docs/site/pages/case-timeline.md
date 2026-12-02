@@ -37,3 +37,17 @@ New evidence can be added at any time: your decisions and wording are kept, and 
 - **Show times in** prints the version in the case zone, another zone or UTC. Rows you edited whose times would be converted are shown for checking first.
 - **Publish version** is blocked while rows need review or a source has no time zone. **Publish as a draft** works any time and is marked Draft on every page.
 - Every version is new, in `published\v<n>_<date>\`: PDF, HTML, the rows as published and an evidence index with SHA-256. Row numbers (T01, T02 ...) never change once published; later rows get letters (T03a).
+
+## Diagram 12: Fraud correlation
+
+Shared indicators suggest reviewable links; the examiner must weigh context, opposition and alternative explanations.
+
+![Shared indicators suggest reviewable links; the examiner must weigh context, opposition and alternative explanations.](../../diagram-12-fraud-correlation.svg)
+
+[Open the scalable diagram](../../diagram-12-fraud-correlation.svg). The illustration is a workflow explanation, not an application screenshot or hardware validation.
+
+**How it works.** The correlation engine can connect records by explicit indicators and preserve links back to their sources. Those links reduce the search burden; they do not establish who controlled an account or what a person intended. Review original messages, account context, document history, payments and any contradictory statement before drafting a finding. The report should identify which records support or oppose that wording and which questions remain unanswered.
+
+**Availability and limits.** Implemented in unreleased 7.5; the stated software evidence does not establish owner hardware validation. Shared infrastructure, reused accounts, forged headers and missing records can support competing explanations. Exposure intelligence and correlation scores must not be presented as proof of compromise or attribution.
+
+**Follow the implementation:** [V75-Investigate.ps1](https://github.com/jmorgan895/traceCORE/blob/main/app/V75-Investigate.ps1), [V75-Reports.ps1](https://github.com/jmorgan895/traceCORE/blob/main/app/V75-Reports.ps1), [wirefraudcase.ps1](https://github.com/jmorgan895/traceCORE/blob/main/dev/tests/wirefraudcase.ps1).

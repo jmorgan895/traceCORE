@@ -63,3 +63,30 @@ The captured intact example returned `Ok: true`, checked 14 of 14 files and chec
 ## Save and share
 
 **Save a copy** writes a verified folder and ZIP into the selected destination; **Show in folder** opens its location. Review the audience, redactions, time zone and included exhibits before sharing. These operations do not sign the report. Keep the original case and custody anchor separately protected. See [custody and hashes](custody-and-hashes.md), the [evidence-pack distinction](evidence-pack.md) and the [captioned tour](demo.md).
+
+## Diagram 18: Professional report generation
+
+Five audience defaults shape a reviewed copy, while originals and earlier report versions remain separate.
+
+![Five audience defaults shape a reviewed copy, while originals and earlier report versions remain separate.](../../diagram-18-report-generation.svg)
+
+[Open the scalable diagram](../../diagram-18-report-generation.svg). The illustration is a workflow explanation, not an application screenshot or hardware validation.
+
+**How it works.** The H4 reporting workflow provides criminal-referral, civil/attorney, insurance-claim, client-summary and examiner configurations. Review the selected sections, redactions and any examiner wording after choosing the audience. Preview does not create a report version. Making the report retains a version and records its manifest fingerprint in the source-case custody history; saving a checked copy is the separate folder/ZIP handover step.
+
+**Availability and limits.** Implemented in unreleased 7.5; the stated software evidence does not establish owner hardware validation. Redacted reports may omit exhibits or the complete timeline. Reports are unsigned, and changing presentation does not change the underlying source evidence or guarantee legal admissibility.
+
+**Follow the implementation:** [V75-Reports.ps1](https://github.com/jmorgan895/traceCORE/blob/main/app/V75-Reports.ps1), [verify_report.py](https://github.com/jmorgan895/traceCORE/blob/main/app/exchange/verify_report.py), [reports.ps1](https://github.com/jmorgan895/traceCORE/blob/main/dev/tests/reports.ps1).
+
+
+## Match the report to its recipient
+
+| Recipient | Useful emphasis | Boundary to retain |
+| --- | --- | --- |
+| Law enforcement / criminal referral | Source-backed chronology, exhibits, acquisition scope and explicit unanswered questions | A software finding is not an attribution or admissibility decision. Preserve access to originals and source-case trust records. |
+| Civil attorney | Chronology, supporting and opposing records, examiner wording and missing sources | Keep observation, statement and inference distinct. A redacted copy may omit material needed for another review. |
+| Insurer | Documented event sequence, payment/loss references, coverage gaps and the basis of a finding | Claimed loss and confirmed record content are different; the tool does not decide policy coverage. |
+| Client | A readable summary, chosen redactions, scope and practical limits | A summary is a selected view; it does not replace the retained case or full examiner material. |
+| Examiner | Full technical references, source indexes, original fingerprints and verification results | Protect unredacted content and recovery material. Read file integrity and custody anchoring separately. |
+
+Use the actual audience defaults, then review sections and redactions. Do not silently turn a statement, rule hit or exposure result into an established fact.

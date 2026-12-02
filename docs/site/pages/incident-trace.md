@@ -37,3 +37,45 @@ In the case folder: the incident trace report (PDF), the case timeline CSV, appe
 ## Limits
 
 A tool finishing is not a finding, and an empty result is not a clean bill of health. Partial and failed steps are listed in the report with their reason. Logs that were never kept, or that do not reach back far enough, are named as gaps.
+
+## Diagram 04: Windows artifact collection
+
+Capture scoped volatile and persistent Windows records, recording what succeeded, changed, failed or was not collected.
+
+![Capture scoped volatile and persistent Windows records, recording what succeeded, changed, failed or was not collected.](../../diagram-04-windows-collection.svg)
+
+[Open the scalable diagram](../../diagram-04-windows-collection.svg). The illustration is a workflow explanation, not an application screenshot or hardware validation.
+
+**How it works.** The incident trace starts with information that can disappear while the computer is running, then reads the selected persistent artifacts. Optional memory acquisition is a distinct, consented action with additional effects on the target. The output keeps acquisition and integrity information alongside partial, failed and skipped states. Review the original artifact behind a detection or timeline row rather than treating a completed tool run as a finding.
+
+**Availability and limits.** Implemented in unreleased 7.5; the stated software evidence does not establish owner hardware validation. These are Windows-specific sources. Live response changes volatile state and may leave system logs or caches. Administrator access, optional tools and owner hardware coverage are separate requirements.
+
+**Follow the implementation:** [Run-Collection.ps1](https://github.com/jmorgan895/traceCORE/blob/main/app/Run-Collection.ps1), [V75-Collect.ps1](https://github.com/jmorgan895/traceCORE/blob/main/app/V75-Collect.ps1), [incident-trace.md](https://github.com/jmorgan895/traceCORE/blob/main/docs/site/pages/incident-trace.md).
+
+## Diagram 05: macOS artifact collection
+
+The native collector packages authorized Mac artifacts with explicit permission and coverage limits for later verification and import.
+
+![The native collector packages authorized Mac artifacts with explicit permission and coverage limits for later verification and import.](../../diagram-05-macos-collection.svg)
+
+[Open the scalable diagram](../../diagram-05-macos-collection.svg). The illustration is a workflow explanation, not an application screenshot or hardware validation.
+
+**How it works.** The Swift collector records selected source files and their coverage rather than claiming that every artifact is accessible. Mac package readers work from protected copies, retaining locators into the originals. Install, launch, download, browser, shell and system records describe different observations; for example, a download or quarantine entry is not proof that a file was executed. The package remains independently verifiable before it is used in the chronology.
+
+**Availability and limits.** Implemented in unreleased 7.5; the stated software evidence does not establish owner hardware validation. TCC, Full Disk Access, source availability and actual Mac architecture must be validated in the authorized environment. Denied access is reported, not bypassed. A cross-built host does not validate a Mac field acquisition.
+
+**Follow the implementation:** [README.md](https://github.com/jmorgan895/traceCORE/blob/main/src/collectors/tccollect/README.md), [Collector.swift](https://github.com/jmorgan895/traceCORE/blob/main/src/collectors/tccollect/Sources/tccollect/Collector.swift), [tcmac.py](https://github.com/jmorgan895/traceCORE/blob/main/app/exchange/tcmac.py), [V75-MacArtifacts.ps1](https://github.com/jmorgan895/traceCORE/blob/main/app/V75-MacArtifacts.ps1).
+
+## Diagram 06: Linux artifact collection
+
+Linux collection distinguishes live commands from offline reads and carries distribution, journal, permission and time-zone context.
+
+![Linux collection distinguishes live commands from offline reads and carries distribution, journal, permission and time-zone context.](../../diagram-06-linux-collection.svg)
+
+[Open the scalable diagram](../../diagram-06-linux-collection.svg). The illustration is a workflow explanation, not an application screenshot or hardware validation.
+
+**How it works.** Live collection can read selected running state and a filtered journal export. Offline collection reads the specified source and does not execute programs from that disk. The manifest records source context and reasons for partial coverage. Imported package identity separates records even when different collections share raw line references or device/minute names. A missing computer zone is handled with the documented case-zone assumption and a visible note.
+
+**Availability and limits.** Implemented in unreleased 7.5; the stated software evidence does not establish owner hardware validation. A writable offline mount requires explicit confirmation; that is not hardware write blocking. Distribution/device coverage and static collector builds remain separately evidenced. Sensitive secrets are not silently collected.
+
+**Follow the implementation:** [Collector.swift](https://github.com/jmorgan895/traceCORE/blob/main/src/collectors/tccollect/Sources/tccollect/Collector.swift), [tclinux.py](https://github.com/jmorgan895/traceCORE/blob/main/app/exchange/tclinux.py), [V75-MacArtifacts.ps1](https://github.com/jmorgan895/traceCORE/blob/main/app/V75-MacArtifacts.ps1), [linuxcollect.ps1](https://github.com/jmorgan895/traceCORE/blob/main/dev/tests/linuxcollect.ps1).

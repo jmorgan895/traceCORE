@@ -12,7 +12,7 @@ The unsigned per-archive SBOM command and process-interruption controls are impl
 
 At the 2 December prepublication review, the legacy-fixture correction had passed 44 suites per repository, both application builds and Windows/macOS encryption. Both native-window jobs then failed in the inventory helper's directory-publish metadata lookup. A narrow helper correction has local real-SDK single-file/directory evidence and 33 passing focused tests per edition. Fresh native CI is required. Read the changelog for the bounded evidence and the current revision's [Actions results](https://github.com/jmorgan895/traceCORE/actions/workflows/build.yml) for the latest publication checks. These observations do not establish owner hardware support.
 
-Whole-matter export/import remains unavailable pending format approval; its mixed-platform round trip is not complete. Complete release-archive coverage, licence review, candidate metadata and owner hardware evidence remain release gates. New interfaces need approval before implementation.
+Whole-matter export/import remains unavailable pending format approval; its mixed-platform round trip is not complete. Complete release-archive coverage, license review, candidate metadata and owner hardware evidence remain release gates. New interfaces need approval before implementation.
 
 ## Platform validation targets
 
@@ -27,7 +27,7 @@ Linux arm64 is outside the supported drive set. Exact OS builds and feature resu
 
 ## H6 follows H5 review
 
-The optional x86-64 UEFI Linux boot add-on is experimental, off by default and not implemented. It needs an approved image/licence/hash, an approved partition/confirmation interface, read-only source protection, Secure Boot compatibility evidence and owner boot tests. It is separate from native portable operation and the existing Windows PE path. Generic PC multiboot is not promised for Apple silicon or T2 Macs.
+The optional x86-64 UEFI Linux boot add-on is experimental, off by default and not implemented. It needs an approved image/license/hash, an approved partition/confirmation interface, read-only source protection, Secure Boot compatibility evidence and owner boot tests. It is separate from native portable operation and the existing Windows PE path. Generic PC multiboot is not promised for Apple silicon or T2 Macs.
 
 ## Owner release decisions
 

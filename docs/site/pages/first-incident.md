@@ -33,3 +33,45 @@ Give the recipient the necessary report, verification instructions and limitatio
 ## Current validation limits
 
 The current software tests and native Linux virtual-display check are positive evidence. Real-device collection, a physical USB round trip and the full mixed-matter export/import contract remain H5 work. The report tour is a real-engine synthetic example, not a completed field investigation or a release approval.
+
+## Diagram 02: Investigation lifecycle
+
+An investigation moves from a scoped question to reviewed findings and a checked handover, with unknowns retained throughout.
+
+![An investigation moves from a scoped question to reviewed findings and a checked handover, with unknowns retained throughout.](../../diagram-02-investigation-lifecycle.svg)
+
+[Open the scalable diagram](../../diagram-02-investigation-lifecycle.svg). The illustration is a workflow explanation, not an application screenshot or hardware validation.
+
+**How it works.** Choose the question before choosing tools. Collection and import provide records; they do not settle the question by themselves. Review the source of each proposed relationship, preserve statements as statements and retain records that oppose a finding. A recipient should receive an intentionally selected, verified report copy and the limits needed to interpret it. New evidence can require another review and another retained version.
+
+**Availability and limits.** Implemented in unreleased 7.5; the stated software evidence does not establish owner hardware validation. A missing source is a gap, not proof that an event did not happen. Neither a report nor a passing file check guarantees attribution or admissibility.
+
+**Follow the implementation:** [V75-Investigate.ps1](https://github.com/jmorgan895/traceCORE/blob/main/app/V75-Investigate.ps1), [V74-Timeline.ps1](https://github.com/jmorgan895/traceCORE/blob/main/app/V74-Timeline.ps1), [V75-Reports.ps1](https://github.com/jmorgan895/traceCORE/blob/main/app/V75-Reports.ps1).
+
+## Diagram 13: Synthetic wire fraud example
+
+A made-up Northwind matter illustrates cross-source review without turning a plausible connection into a verdict.
+
+![A made-up Northwind matter illustrates cross-source review without turning a plausible connection into a verdict.](../../diagram-13-wire-fraud-example.svg)
+
+[Open the scalable diagram](../../diagram-13-wire-fraud-example.svg). The illustration is a workflow explanation, not an application screenshot or hardware validation.
+
+**How it works.** The Northwind example combines supplied financial records, original messages/documents and computer/cloud evidence. A common reference or nearby timestamp can motivate further review. The examiner compares the person's account with machine observations, records contradictions and names missing sources instead of inventing them. A report preserves that distinction and the references needed for another examiner to follow the reasoning.
+
+**Availability and limits.** Implemented in unreleased 7.5; the stated software evidence does not establish owner hardware validation. This is synthetic demonstration data, not a real investigation, loss determination or completed cross-platform whole-matter round trip. Source-package import is available; the new whole-matter exchange remains held.
+
+**Follow the implementation:** [wirefraudcase.ps1](https://github.com/jmorgan895/traceCORE/blob/main/dev/tests/wirefraudcase.ps1), [V75-Inputs.ps1](https://github.com/jmorgan895/traceCORE/blob/main/app/V75-Inputs.ps1), [V75-Reports.ps1](https://github.com/jmorgan895/traceCORE/blob/main/app/V75-Reports.ps1).
+
+## Diagram 14: Investigation profiles
+
+A profile connects the question and target to sources and coverage states; it does not certify what the records prove.
+
+![A profile connects the question and target to sources and coverage states; it does not certify what the records prove.](../../diagram-14-investigation-profiles.svg)
+
+[Open the scalable diagram](../../diagram-14-investigation-profiles.svg). The illustration is a workflow explanation, not an application screenshot or hardware validation.
+
+**How it works.** Profiles are data in the definitions pack, mapped to platforms, questions and fixed source checks. The plan distinguishes records already present from sources that could be collected, need permission, belong on another computer or have not been added. Selecting a source is not evidence that it covers the whole incident period. Changing the investigation profile or questions is recorded so the scope of the work remains understandable.
+
+**Availability and limits.** Implemented in unreleased 7.5; the stated software evidence does not establish owner hardware validation. A plan is guidance, not an automatic finding or a guarantee that a device will permit collection. Browser and message sources retain their explicit sensitive-source choices.
+
+**Follow the implementation:** [V75-Investigate.ps1](https://github.com/jmorgan895/traceCORE/blob/main/app/V75-Investigate.ps1), [V75-Definitions.ps1](https://github.com/jmorgan895/traceCORE/blob/main/app/V75-Definitions.ps1).
