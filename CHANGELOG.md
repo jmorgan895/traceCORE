@@ -5,6 +5,21 @@
 Nothing after 7.3.0 has been released. The 7.4 work below was never published as a release; it ships in the first
 release, which will be 7.5.0. The edition files now say 7.5.0; the release candidate is still the gate for publishing it.
 
+### 7.5 H5 native inventory: directory and single-file publishes
+
+What's new for the technician
+- Native build inventory handles dependency metadata beside a directory-published host as well as metadata embedded in a single-file host. Package fingerprints and licence evidence stay mandatory.
+
+What changed in the code
+- Read the published dependency file when present; otherwise require exactly one resolved intermediate file. Reject a runtime target that differs from the requested platform. Corrupt published metadata is refused rather than hidden by an intermediate fallback.
+- Add six controls covering directory/single-file output, stale or ambiguous intermediate metadata, wrong platforms, corrupt published JSON and changed package bytes. No application, UI, interface or version changes.
+
+Prepublication evidence (2 December 2026)
+- The prior legacy-fixture correction passed 44 suites in each repository. Both application builds and Windows/macOS encryption passed. The subsequent native-window jobs failed at inventory preparation for osx-arm64. The original 43/44 fixture failures and these later native failures are retained.
+- A real .NET SDK directory publish reproduces the original helper failure despite a valid published dependency file. With the correction, real Linux x64 directory and single-file outputs each produce a schema-valid inventory of three packages with seven notice/metadata files and valid dependency links. A wrong platform is refused.
+- Focused inventory suites pass 33 tests per edition. This local evidence is not Mac native execution or a complete universal build. Fresh native CI remains required. Consult the current revision's [Actions results](https://github.com/jmorgan895/traceCORE/actions/workflows/build.yml) for publication checks.
+- Proposal 1 remains held and H6 remains proposal-only. No signing workflow, tag or release is included.
+
 ### 7.5 H5 CI fixture correction: select the intended package
 
 What's new for the technician

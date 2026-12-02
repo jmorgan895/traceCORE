@@ -8,6 +8,57 @@ class InventoryTests(unittest.TestCase):
   self.tmp=tempfile.TemporaryDirectory();self.addCleanup(self.tmp.cleanup);self.d=pathlib.Path(self.tmp.name);self.ed=json.loads((ROOT/'app/edition.json').read_text());self.edition=self.ed['Edition'].lower()
   self.files={'traceCORE/'+n:(ROOT/'app'/n).read_bytes() for n in ['edition.json','addons/components.json','addons/tools.manifest.json','LICENSE-TOOL.txt','THIRD-PARTY-NOTICES.txt']}
   self.files['traceCORE/UI.ps1']=b'# synthetic source\n'
+ def native_build_fixture(self,published=True,rid='osx-arm64'):
+  import base64
+  root=self.d/'native-build';project=root/'src/host-native';project.mkdir(parents=True)
+  (root/'app').mkdir();(root/'app/edition.json').write_text(json.dumps(self.ed))
+  (root/'build/native-licenses').mkdir(parents=True);(root/'build/native-licenses/pins.json').write_text('{}')
+  obj=project/'obj';obj.mkdir();out=root/'published';out.mkdir()
+  cache=root/'cache';folder=cache/'fixture.dependency/1.0';folder.mkdir(parents=True)
+  package=folder/'fixture.dependency.1.0.nupkg';package.write_bytes(b'synthetic package bytes')
+  package.with_suffix('.nupkg.sha512').write_text(base64.b64encode(hashlib.sha512(package.read_bytes()).digest()).decode())
+  (folder/'fixture.dependency.nuspec').write_text('<package><metadata><license type="expression">MIT</license></metadata></package>')
+  (folder/'LICENSE').write_text('Synthetic MIT licence evidence')
+  (obj/'project.assets.json').write_text(json.dumps({'packageFolders':{str(cache):{}}}))
+  target='.NETCoreApp,Version=v10.0/'+rid
+  deps={'runtimeTarget':{'name':target},'targets':{target:{'Fixture.Dependency/1.0':{}}},'libraries':{'Fixture.Dependency/1.0':{'type':'package'}}}
+  path=out/'traceCORE.deps.json' if published else obj/'Release/net10.0'/rid/'traceCORE.deps.json'
+  path.parent.mkdir(parents=True,exist_ok=True);path.write_text(json.dumps(deps))
+  return project,obj,out,path,folder
+ def test_native_directory_publish_inventory(self):
+  from native_components import write_native_inventory
+  project,obj,out,path,folder=self.native_build_fixture()
+  # A stale intermediate file must not replace the metadata beside the actual payload.
+  stale=obj/'Release/net9.0/osx-arm64/traceCORE.deps.json';stale.parent.mkdir(parents=True);stale.write_text('{}')
+  result=write_native_inventory(project,obj,out,'osx-arm64')
+  self.assertEqual(result['components'][0]['name'],'Fixture.Dependency')
+  self.assertEqual((out/'third-party/Fixture.Dependency-1.0/LICENSE').read_bytes(),(folder/'LICENSE').read_bytes())
+  self.assertEqual(result['dependencies'][-1]['dependsOn'],['nuget:Fixture.Dependency/1.0'])
+ def test_native_single_file_publish_inventory(self):
+  from native_components import write_native_inventory
+  project,obj,out,path,folder=self.native_build_fixture(False,'linux-x64')
+  result=write_native_inventory(project,obj,out,'linux-x64')
+  self.assertEqual(result['components'][0]['hashes'][0]['content'],hashlib.sha512((folder/'fixture.dependency.1.0.nupkg').read_bytes()).hexdigest())
+  self.assertTrue((out/'native-components.cdx.json').is_file())
+ def test_native_ambiguous_intermediate_refused(self):
+  from native_components import write_native_inventory
+  project,obj,out,path,folder=self.native_build_fixture(False)
+  other=obj/'Release/net9.0/osx-arm64/traceCORE.deps.json';other.parent.mkdir(parents=True);other.write_bytes(path.read_bytes())
+  with self.assertRaisesRegex(ValueError,'Exactly one'):write_native_inventory(project,obj,out,'osx-arm64')
+ def test_native_wrong_publish_platform_refused(self):
+  from native_components import write_native_inventory
+  project,obj,out,path,folder=self.native_build_fixture(True,'osx-x64')
+  with self.assertRaisesRegex(ValueError,'platform differs'):write_native_inventory(project,obj,out,'osx-arm64')
+  self.assertFalse((out/'native-components.cdx.json').exists())
+ def test_native_corrupt_published_metadata_refused(self):
+  from native_components import write_native_inventory
+  project,obj,out,path,folder=self.native_build_fixture();path.write_text('not JSON')
+  other=obj/'Release/net10.0/osx-arm64/traceCORE.deps.json';other.parent.mkdir(parents=True);other.write_text('{}')
+  with self.assertRaises(json.JSONDecodeError):write_native_inventory(project,obj,out,'osx-arm64')
+ def test_native_package_fingerprint_still_refused(self):
+  from native_components import write_native_inventory
+  project,obj,out,path,folder=self.native_build_fixture();(folder/'fixture.dependency.1.0.nupkg').write_bytes(b'changed bytes')
+  with self.assertRaisesRegex(ValueError,'fingerprint differs'):write_native_inventory(project,obj,out,'osx-arm64')
  def archive(self,files=None):
   p=self.d/('p'+str(len(list(self.d.glob('*.zip'))))+'.zip')
   with zipfile.ZipFile(p,'w') as z:

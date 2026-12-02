@@ -8,7 +8,9 @@ H4 report screens and exhibit verification are implemented. The corrected baseli
 
 ## H5 in progress
 
-The unsigned per-archive SBOM command and process-interruption controls are implemented for local validation. The Linux unknown-zone regression now has a deterministic failing control and a package-identity repair. The checkpoint includes measured timeline performance and an updated owner matrix. Read the current changelog for exact results. The checkpoint was published, and its first CI run passed 43 of 44 suites in each edition; a test-setup folder-selection failure stopped the dependent jobs. A correction is prepared locally with a deterministic ordering control and 41 passing Linux-suite checks per edition; it still needs approval to push and fresh CI. Pages for the published checkpoint deployed and passed live-file verification.
+The unsigned per-archive SBOM command and process-interruption controls are implemented. The Linux unknown-zone regression has a deterministic failing control and a package-identity repair. The checkpoint includes measured timeline performance and an updated owner matrix.
+
+At the 2 December prepublication review, the legacy-fixture correction had passed 44 suites per repository, both application builds and Windows/macOS encryption. Both native-window jobs then failed in the inventory helper's directory-publish metadata lookup. A narrow helper correction has local real-SDK single-file/directory evidence and 33 passing focused tests per edition. Fresh native CI is required. Read the changelog for the bounded evidence and the current revision's [Actions results](https://github.com/jmorgan895/traceCORE/actions/workflows/build.yml) for the latest publication checks. These observations do not establish owner hardware support.
 
 Whole-matter export/import remains unavailable pending format approval; its mixed-platform round trip is not complete. Complete release-archive coverage, licence review, candidate metadata and owner hardware evidence remain release gates. New interfaces need approval before implementation.
 

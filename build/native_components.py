@@ -15,10 +15,19 @@ def write_native_inventory(project, intermediate, output, rid):
     project, intermediate, output = map(Path, (project, intermediate, output))
     root = project.parents[1]
     assets = json.loads((intermediate / 'project.assets.json').read_text())
-    candidates = list(intermediate.glob('**/' + rid + '/traceCORE.deps.json'))
-    if len(candidates) != 1:
-        raise ValueError('Exactly one resolved native dependency file is required for ' + rid)
-    deps = json.loads(candidates[0].read_text())
+    # Directory publishes retain this file beside the actual payload. Single-file
+    # publishes embed it, leaving the resolved copy in the intermediate tree.
+    published = output / 'traceCORE.deps.json'
+    if published.is_file():
+        dependency_file = published
+    else:
+        candidates = list(intermediate.glob('**/' + rid + '/traceCORE.deps.json'))
+        if len(candidates) != 1:
+            raise ValueError('Exactly one resolved native dependency file is required for ' + rid)
+        dependency_file = candidates[0]
+    deps = json.loads(dependency_file.read_text())
+    if deps.get('runtimeTarget', {}).get('name', '').rsplit('/', 1)[-1] != rid:
+        raise ValueError('Resolved native dependency platform differs from ' + rid)
     pins = json.loads((root / 'build/native-licenses/pins.json').read_text())
     packages, graph = [], []
     references = {}
