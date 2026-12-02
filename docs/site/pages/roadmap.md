@@ -8,7 +8,7 @@ H4 report screens and exhibit verification are implemented. The corrected baseli
 
 ## H5 in progress
 
-The unsigned per-archive SBOM command and process-interruption controls are implemented for local validation. The Linux unknown-zone regression now has a deterministic failing control and a package-identity repair. The checkpoint includes measured timeline performance and an updated owner matrix. Read the current changelog for the exact results; these local changes have not run through CI until an approved push.
+The unsigned per-archive SBOM command and process-interruption controls are implemented for local validation. The Linux unknown-zone regression now has a deterministic failing control and a package-identity repair. The checkpoint includes measured timeline performance and an updated owner matrix. Read the current changelog for exact results. The checkpoint was published, and its first CI run passed 43 of 44 suites in each edition; a test-setup folder-selection failure stopped the dependent jobs. A correction is prepared locally with a deterministic ordering control and 41 passing Linux-suite checks per edition; it still needs approval to push and fresh CI. Pages for the published checkpoint deployed and passed live-file verification.
 
 Whole-matter export/import remains unavailable pending format approval; its mixed-platform round trip is not complete. Complete release-archive coverage, licence review, candidate metadata and owner hardware evidence remain release gates. New interfaces need approval before implementation.
 

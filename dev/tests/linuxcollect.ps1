@@ -85,7 +85,7 @@ try{
 [void](Invoke-UiCaseNewMatter ([pscustomobject]@{ClientId='Northwind-Shelters';Name='Wire fraud';PeriodStart='2026-10-15';PeriodEnd='2026-11-05';TimeZone='Eastern Standard Time';AuthBy='Owner';AuthHow='Signed engagement letter';Scope='Office computers'}))
 $ms=(Get-TcMatterDirs)[0].Name
 [void](Invoke-UiCaseNewCase ([pscustomobject]@{Matter=$ms;Name='NW-FILES';Kind='Computer';Computer='nw-files';Custodian='IT';Owner='The client company';ConsentBasis='Custodian consented in writing'}))
-$oc=Get-TcOpenCase;[void](Import-TcPackage $oc.CaseObj.Path $pk3)
+$oc=Get-TcOpenCase;$knownImport=Import-TcPackage $oc.CaseObj.Path $pk3
 $b=(Invoke-UiTimelineBuild ([pscustomobject]@{Matter=$ms;Case=$oc.Case})).Json | ConvertFrom-Json;$parts=@(@($b.Runs)[0].Parts)
 function P([string]$n){$x=@($parts | Where-Object {[string]$_.Part -like $n});if($x.Count){return [string]$x[0].Records};return 'none'}
 Check ((P 'Linux: Sign-in log*') -eq '6' -and (P 'Linux: Journal*') -eq '3' -and (P 'Linux: Sign-ins and sign-outs (wtmp)') -eq '2' -and (P 'Linux: Failed sign-ins (btmp)') -eq '1' -and (P 'Linux: Software installed*') -eq '1' -and (P 'Linux: Startup items*') -eq '4' -and (P 'Linux: Recent files and Trash') -eq '2' -and (P 'Linux: Audit log*') -eq '1') ('the Linux package is read as one run with a part per source ('+(@($parts | Where-Object {[string]$_.Part -like 'Linux:*'} | ForEach-Object {[string]$_.Part+' '+[string]$_.Records}) -join '; ')+')')
@@ -103,7 +103,19 @@ $x=RL 'SSH authorised keys*';Check ($x.Count -eq 1 -and $x[0].Start -eq '2026-11
 Check (@($recs | Where-Object {($_.Detail+$_.Action) -match 'MUST.NEVER'}).Count -eq 0) 'no secret text in any record'
 # Keep the known-zone normalized collection first in a stable sort. The unknown-zone check
 # must pass without depending on two imports overwriting the same device/minute folder.
-$knownDir=@(Get-ChildItem -LiteralPath (Join-Path (Get-TcMatter $ms).Path 'collected') -Directory)[0]
+# Force the empty, unrelated email collection ahead of the package on every host.
+$emptyCollections=@(Get-ChildItem -LiteralPath (Join-Path (Get-TcMatter $ms).Path 'collected') -Directory | Where-Object {(Read-RcJson (Join-Path $_.FullName 'collection.json')).Run -eq 'email-checks'})
+if($emptyCollections.Count -ne 1){throw 'Expected exactly one unrelated email collection in this fixture'}
+Rename-Item -LiteralPath $emptyCollections[0].FullName -NewName '000-empty-email-collection'
+Check (@(Get-ChildItem -LiteralPath (Join-Path (Get-TcMatter $ms).Path 'collected') -Directory | Sort-Object Name)[0].Name -eq '000-empty-email-collection') 'an unrelated empty collection sorts before the known package'
+$knownCollections=@(Get-ChildItem -LiteralPath (Join-Path (Get-TcMatter $ms).Path 'collected') -Directory | Where-Object {
+    $info=Read-RcJson (Join-Path $_.FullName 'collection.json')
+    [string]::Equals([string]$info.Origin,[string]$knownImport.Folder,[StringComparison]::Ordinal)
+})
+if($knownCollections.Count -ne 1){throw 'Expected exactly one normalized collection for the known package origin'}
+$knownDir=$knownCollections[0]
+Check (@(Import-Csv -LiteralPath (Join-Path $knownDir.FullName 'records.csv')).Count -gt 0) 'the known package is selected by its origin, not folder order'
+
 Rename-Item -LiteralPath $knownDir.FullName -NewName '000-known-collection'
 # a computer whose time zone was not recorded: local times use the case zone, and say so
 Remove-Item -LiteralPath (Join-Path $root 'etc/localtime') -Force

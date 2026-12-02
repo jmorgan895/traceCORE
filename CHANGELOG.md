@@ -5,6 +5,19 @@
 Nothing after 7.3.0 has been released. The 7.4 work below was never published as a release; it ships in the first
 release, which will be 7.5.0. The edition files now say 7.5.0; the release candidate is still the gate for publishing it.
 
+### 7.5 H5 CI fixture correction: select the intended package
+
+What's new for the technician
+- The legacy-record identity test now selects its imported package by the recorded source folder, even when an unrelated empty email collection sorts first. This changes test setup only; application behavior and interfaces are unchanged.
+
+What changed in the code
+- Retain the known package import result, force an empty unrelated collection to sort first, and require exactly one matching package collection with records before exercising legacy IDs and pins.
+
+Tests and current CI status
+- The published checkpoint's first CI run passed 43 of 44 suites in each edition. Both failed in the legacy-test setup when the first collection was empty; dependent native/build and Windows/macOS encryption jobs were skipped. Pages deployed successfully, and all 51 live files match the published checkpoint.
+- A deterministic local control forces that ordering and reproduces the same missing RecordId error. The corrected Linux suite passes 41 checks in each edition, including preserved legacy IDs/pins, collision refusal and clock controls. Static musl builds remain untested locally because the SDK is absent.
+- This correction is prepared locally and has not been pushed or run through CI. No new interface, signing, tag or release is included. Proposal 1 remains held and H6 remains proposal-only.
+
 ### 7.5 H5 software checkpoint: archive inventories and recovery controls
 
 What's new for the technician
