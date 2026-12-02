@@ -9,9 +9,21 @@ Examine a Windows disk whose own Windows is not running: connect it to another c
 3. **What to do:** an evidence copy (event logs, registry, app usage, Prefetch, tasks, user registry, PowerShell history; optionally browser history and the Windows Update database), files deleted in the look-back period, and the offline IT health check.
 4. **Start.** Progress, the current step, time left and Stop. What was copied stays if you stop.
 
+## Standard collection scope
+
+The Windows offline evidence copy excludes the SAM and SECURITY registry hives, their supporting logs and backup files. Restricted acquisition has no opt-in in this workflow. The ordinary SYSTEM, SOFTWARE and DEFAULT hives remain in scope, as do the selected user registry files. The Security event log (`Security.evtx`) is a separate artifact and remains in scope.
+
+The optional Chromium browser-history collection includes History and Preferences. It excludes the Web Data autofill database and its journal/WAL/supporting files; selecting browser history does not select saved form values.
+
+New runs record these limits in the existing run log, chain-of-custody text and results rows. Older runs are not relabeled or altered. The copy worker also refuses direct attempts to copy the excluded paths before reading or hashing their contents.
+
+These are targeted evidence-copy exclusions, not content redaction for every remaining artifact. Deleted-file recovery and supplied evidence imports are separate workflows; the scope regression does not establish their sensitive-content coverage.
+
 ## Results
 
 Saved on the tool drive in `Reports\Offline_<drive>_<time>\`: the evidence copy with `evidence-manifest.csv` (every file's SHA-256, checked before and after copying), the health check report, deleted files with what could be recovered, `Chain-of-Custody.txt` and the run log.
+
+The scope regression uses harmless fixture files: actual selection and copies, manifest hashes, excluded-path refusal, unchanged sources and historical-result preservation. It does not validate a real Windows disk, BitLocker unlock, WinPE boot or hardware write blocking. See [platform validation](features-platforms.md) for the remaining owner checks.
 
 ## Booted from the tool drive
 

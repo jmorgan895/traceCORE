@@ -8,6 +8,8 @@ Retain original bytes, source locators, timestamps and precision, manifest finge
 
 Live response changes volatile state and may create operating-system logs or caches. Offline software intent is not validated hardware write blocking. Mac permission denials and Linux mount state remain explicit limits; do not bypass endpoint controls.
 
+Standard Windows offline collection excludes SAM/SECURITY hives and supporting files. Its optional browser-history collection excludes the Web Data autofill database. New runs record the scope in the existing results and custody text; historical runs retain their original record. Read the [offline scope and software-test limits](offline-examination.md#standard-collection-scope) before choosing evidence sources.
+
 ## Read the source-specific guides
 
 - [Windows, Mac and Linux collection](incident-trace.md)

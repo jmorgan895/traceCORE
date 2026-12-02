@@ -141,6 +141,13 @@ function Get-TcOffResultModel {
     if(Test-Path -LiteralPath $man){$m=@(Import-Csv -LiteralPath $man);$ok=@($m | Where-Object {$_.CopyVerified -eq 'yes'}).Count;$by=0.0;foreach($x in $m){$n=0.0;if([double]::TryParse([string]$x.Bytes,[ref]$n)){$by+=$n}}
         & $add 'Evidence copy' ([string]$ok+' files copied and verified (SHA-256 before and after), '+[Math]::Round($by/1MB)+' MB'+$(if($m.Count -gt $ok){'; '+($m.Count-$ok)+' could not be copied (see evidence-manifest.csv)'}else{''}))}
     elseif([bool](Get-TcHcP $rq 'Collect' $false)){& $add 'Evidence copy' 'Not finished: no evidence-manifest.csv was written.'}
+    # Reuse the existing result rows. Only runs that recorded the correction get
+    # this note; historical runs must not acquire a new collection-scope claim.
+    $coc=Join-Path $Dir 'Chain-of-Custody.txt'
+    if(Test-Path -LiteralPath $coc){
+        $scope=@([IO.File]::ReadAllLines($coc) | Where-Object {$_.StartsWith('Collection scope: ')} | Select-Object -Last 1)
+        if($scope.Count){& $add 'Collection scope' $scope[0].Substring('Collection scope: '.Length)}
+    }
     $find=@();$fp=Join-Path $Dir 'findings.csv'
     if(Test-Path -LiteralPath $fp){$F=@(Import-Csv -LiteralPath $fp);$n=@{};foreach($s in 'Critical','High','Medium','Low'){$n[$s]=@($F | Where-Object {$_.Severity -eq $s}).Count}
         $c=@();if($n.Critical){$c+=([string]$n.Critical+' act now')};if($n.High){$c+=([string]$n.High+' fix soon')};if($n.Medium){$c+=([string]$n.Medium+' plan to fix')};if($n.Low){$c+=([string]$n.Low+' worth a look')}

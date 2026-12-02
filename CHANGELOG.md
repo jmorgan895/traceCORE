@@ -5,6 +5,40 @@
 Nothing after 7.3.0 has been released. The 7.4 work below was never published as a release; it ships in the first
 release, which will be 7.5.0. The edition files now say 7.5.0; the release candidate is still the gate for publishing it.
 
+### Strict no-sign CI publication amendment
+
+What's new for the technician
+- Ordinary CI compiles Windows/Linux encryption tools and Linux native hosts only. Mac age, native host and launcher compilation are withheld to avoid creating compiler signatures.
+
+What changed in the code
+- Use the existing age platform list, TC_RIDS and universal --platforms options. Preserve workflow/job identifiers, tests and hash pins. No new application command, workflow input or artifact-reuse interface.
+- Keep the public age-macos job explicitly skipped and record the coverage limit in CI summaries. Check that the assembled validation drive has no Mac launcher/platform folders.
+
+Tests
+- Retain the offline checkpoint's 41 local suites per edition, encryption/recovery and browser evidence. Verify the amendment with workflow parsing, unsafe-baseline rejection, negative controls, existing builder tests and a Linux-only synthetic assembly that refuses any Mac-launcher invocation.
+- Expected fresh CI: three active private jobs; four active public code jobs plus the explicitly skipped Mac encryption job; Pages build/deploy. A skipped Mac job is not a pass.
+
+Not verified yet
+- Fresh Mac CI coverage needs a separately approved exact-byte reuse or signing policy; no new reuse interface is implemented. Owner hardware/USB, complete release packages and release acceptance remain open. Proposal 1 stays held and H6 stays proposal-only. No signing, tags or releases.
+
+### Offline collection scope and software functionality (private checkpoint)
+
+What's new for the technician
+- Standard Windows offline evidence copies omit SAM/SECURITY hives and their supporting files. Browser-history collection omits the Web Data autofill database. Ordinary registry evidence, Security.evtx and browser History remain available.
+- New runs explain the exclusions in existing result rows, the run log and chain-of-custody text. Historical runs retain their original records.
+
+What changed in the code
+- Narrow source selection and refuse excluded paths before opening or hashing them, including backups, case variants, dot segments and supporting files. No new option, bridge command, request field or restricted-acquisition opt-in.
+- Add 23 synthetic offline-scope regression checks, including actual copies and independent source/manifest hashes. Reuse the existing report, import, timeline, findings, encryption and recovery suites.
+
+Tests
+- 41 permitted suites pass per edition, including 54 archive-inventory unit tests within that suite count. Encryption (22 checks) and sealing/recovery (43 checks) use existing pinned age binaries and a disposable second filesystem.
+- Real-engine report browser checks pass in both editions; the offline result model renders with its scope row at two desktop widths. Both editions pass ASCII/parse checks across 152 PowerShell files and reproduce the generated UI byte for byte. Local documentation checks are retained with the owner checkpoint.
+
+Not verified yet
+- Four collector suites per edition that invoke Mac compilation remain unrun under the no-signing restriction. Synthetic software checks do not close the 28 owner hardware/USB acceptance cells, real Windows/BitLocker/WinPE acquisition, native Mac execution or actual tenant/export diversity.
+- Complete release packages, redistribution/owner legal clearance, signing/notarization and candidate acceptance remain open. Proposal 1 is held; H6 is proposal-only. No push, fresh CI, signing, tag, release or deployment is included.
+
 ### Linux collector notices and unsigned reassembly (private checkpoint)
 
 What's new for the technician

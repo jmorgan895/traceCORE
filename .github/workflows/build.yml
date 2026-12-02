@@ -28,11 +28,15 @@ jobs:
           if ($bad) { exit 1 }
       - name: Install pinned SBOM schema test dependency (not bundled)
         run: python3 -m pip install --require-hashes -r dev/sbom-requirements.txt
-      - name: Build age from its pinned source (7.5 H2b; every binary must match its pinned SHA-256)
+      - name: Build pinned Windows/Linux age only (no new Mac compiler signatures)
         shell: bash
         run: |
-          python3 build/agebuild.py --out "$RUNNER_TEMP/age" --platforms linux-x64,windows-x64,macos-arm64
+          python3 build/agebuild.py --out "$RUNNER_TEMP/age" --platforms linux-x64,windows-x64
           echo "TC_AGE=$RUNNER_TEMP/age/age-v1.3.2/linux-x64" >> "$GITHUB_ENV"
+      - name: Record strict no-sign CI coverage
+        shell: bash
+        run: |
+          echo 'Strict no-sign CI: Windows/Linux builds, Linux software suites/native window and Windows encryption remain active. Mac age/native-host/launcher builds are withheld; no fresh Mac CI pass is claimed. No signing, notarization, tag or release.' >> "$GITHUB_STEP_SUMMARY"
       - name: Run the test suites (made-up Northwind case)
         shell: pwsh
         run: |
@@ -72,6 +76,9 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit 1 }
 
   age-macos:
+    # Explicitly held: generating Mac age binaries would create linker signatures.
+    # Existing local pinned-byte encryption evidence is separate from this skipped CI job.
+    if: ${{ false }}
     # 7.5 H2b: case encryption on macOS (Apple silicon) with PowerShell 7
     needs: tests
     runs-on: macos-latest
@@ -93,8 +100,8 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit 1 }
 
   native-window:
-    # 7.5 Phase F/H1: builds the macOS and Linux window, assembles the universal drive and opens the Linux window
-    # from it under a virtual display (WebKitGTK).
+    # Strict no-sign CI: build Linux hosts only; assemble Windows/Linux validation parts.
+    # Mac compilation/launcher creation is withheld, not reported as a pass.
     needs: tests
     runs-on: ubuntu-latest
     steps:
@@ -104,20 +111,20 @@ jobs:
           dotnet-version: '10.0.x'
       - name: Install WebKitGTK and a virtual display
         run: sudo apt-get update && sudo apt-get install -y libwebkit2gtk-4.1-0 libgtk-3-0 libnotify4 xvfb xdotool imagemagick
-      - name: Build linux-x64, linux-arm64, osx-arm64, osx-x64
-        run: bash src/host-native/build.sh "$RUNNER_TEMP/hn"
+      - name: Build Linux native windows (Mac compilation withheld under no-signing policy)
+        run: TC_RIDS="linux-x64 linux-arm64" bash src/host-native/build.sh "$RUNNER_TEMP/hn"
       - name: Assemble the universal drive (7.5 H1; pinned PowerShell and Python, checked against their SHA-256)
         run: |
-          printf 'ziglang==0.13.0 --hash=sha256:3ce0c9f16547e5d61b32e0d226926e9a2552ef4b91fccf7ab5ea1a623a77824b\n' > "$RUNNER_TEMP/zig.txt"
-          python3 -m pip install --break-system-packages --require-hashes -r "$RUNNER_TEMP/zig.txt"
-          python3 build/build.py --universal --no-exe --no-zip --host-out "$RUNNER_TEMP/hn"
+          python3 build/build.py --universal --platforms linux-x64 --no-exe --no-zip --host-out "$RUNNER_TEMP/hn"
       - name: Open the Linux window from the drive (Start-traceCORE-linux.sh, the drive's own PowerShell) and verify it after
         run: |
           drive=$(ls -d dist/traceCORE-*/ | head -1)
           bash src/host-native/xvfb-check.sh "$drive" "$RUNNER_TEMP/shots"
           grep -q 'PowerShell .*/traceCORE/platform/linux-x64/pwsh/pwsh' "$drive"/Reports/_temp/s*/host.log
           bash "$drive/Start-traceCORE-linux.sh" --verify
-          file "$drive/Start traceCORE.app/Contents/MacOS/Start traceCORE" | grep -q 'universal binary with 2 architectures'
+          test ! -e "$drive/Start traceCORE.app"
+          test ! -d "$drive/traceCORE/platform/macos-arm64"
+          test ! -d "$drive/traceCORE/platform/macos-x64"
       - uses: actions/upload-artifact@v4
         if: always()
         with:

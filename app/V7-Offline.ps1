@@ -26,9 +26,26 @@ function Get-OffTargetTz {
     return $tz
 }
 function Get-OffSha {param([string]$Path) try{(Get-FileHash -LiteralPath $Path -Algorithm SHA256 -ErrorAction Stop).Hash}catch{''}}
+function Test-OffExcludedSourcePath {
+    # Standard offline acquisition has no restricted-hive opt-in. Protect direct
+    # copy calls as well as enumeration, including backups and supporting files.
+    param([string]$Path)
+    $normal=[IO.Path]::GetFullPath($Path.Replace([char]92,[IO.Path]::DirectorySeparatorChar))
+    if($normal -match '(?i)[\\/]Windows[\\/]System32[\\/]config[\\/](?:RegBack[\\/])?(?:SAM|SECURITY)(?:$|[.{])'){return $true}
+    # Browser history does not authorize collecting saved form/autofill values.
+    return [bool]($normal -match '(?i)[\\/]Users[\\/][^\\/]+[\\/]AppData[\\/]Local[\\/](?:Microsoft[\\/]Edge|Google[\\/]Chrome|BraveSoftware[\\/]Brave-Browser)[\\/]User Data[\\/][^\\/]+[\\/]Web Data(?:$|[-.])')
+}
+function Get-OffCollectionScopeNote {
+    return 'Standard offline collection excludes SAM and SECURITY hives and their supporting files; restricted acquisition is not available in this workflow. Browser history excludes the Web Data autofill database and its supporting files.'
+}
 function Copy-OffFile {
     param([string]$Source,[string]$Dest,$Manifest,[string]$Category)
     try{
+      if(Test-OffExcludedSourcePath $Source){
+        # Do not open or fingerprint excluded files, even if a caller supplies one.
+        $Manifest.Add([pscustomobject]@{Category=$Category;Source=$Source;Copy='';Bytes=0;CreatedUtc='';ModifiedUtc='';AccessedUtc='';SHA256='';CopyVerified='Not copied: excluded by standard offline scope (restricted hive, autofill database or supporting file).'})
+        return $false
+      }
         $fi=Get-Item -LiteralPath $Source -Force -ErrorAction Stop
         [void](New-Item -ItemType Directory -Force -Path (Split-Path $Dest -Parent))
         $h1=''
@@ -53,7 +70,8 @@ function Get-OffSources {
     $addDir={param($cat,$dir,$filter,$rec) if(Test-Path -LiteralPath $dir){foreach($f in @(Get-ChildItem -LiteralPath $dir -Filter $filter -File -Force -Recurse:$rec -ErrorAction SilentlyContinue)){$list.Add([pscustomobject]@{Category=$cat;Path=$f.FullName})}}}
     $addFile={param($cat,$p) if(Test-Path -LiteralPath $p){$list.Add([pscustomobject]@{Category=$cat;Path=$p})}}
     & $addDir 'Event logs' (Join-Path $W 'System32\winevt\Logs') '*.evtx' $false
-    foreach($h in @('SYSTEM','SOFTWARE','SAM','SECURITY','DEFAULT')){foreach($x in @('','.LOG1','.LOG2')){& $addFile 'Registry (system)' (Join-Path $W ('System32\config\'+$h+$x))}}
+    # SAM/SECURITY and their logs require a separately approved restricted scope.
+    foreach($h in @('SYSTEM','SOFTWARE','DEFAULT')){foreach($x in @('','.LOG1','.LOG2')){& $addFile 'Registry (system)' (Join-Path $W ('System32\config\'+$h+$x))}}
     & $addDir 'App usage (SRUM)' (Join-Path $W 'System32\sru') '*' $false
     foreach($x in @('Amcache.hve','Amcache.hve.LOG1','Amcache.hve.LOG2')){& $addFile 'Program inventory (Amcache)' (Join-Path $W ('AppCompat\Programs\'+$x))}
     & $addDir 'Prefetch' (Join-Path $W 'Prefetch') '*.pf' $false
@@ -75,7 +93,7 @@ function Get-OffSources {
         if($Browsers){
             foreach($b in @('Microsoft\Edge\User Data','Google\Chrome\User Data','BraveSoftware\Brave-Browser\User Data')){
                 $root=Join-Path $u.FullName ('AppData\Local\'+$b)
-                foreach($pr in @(Get-ChildItem -LiteralPath $root -Directory -Force -ErrorAction SilentlyContinue | Where-Object {$_.Name -eq 'Default' -or $_.Name -like 'Profile *'})){foreach($x in @('History','History-journal','Web Data','Preferences')){& $addFile ($c+' browser history') (Join-Path $pr.FullName $x)}}
+                foreach($pr in @(Get-ChildItem -LiteralPath $root -Directory -Force -ErrorAction SilentlyContinue | Where-Object {$_.Name -eq 'Default' -or $_.Name -like 'Profile *'})){foreach($x in @('History','History-journal','Preferences')){& $addFile ($c+' browser history') (Join-Path $pr.FullName $x)}}
             }
             foreach($pr in @(Get-ChildItem -LiteralPath (Join-Path $u.FullName 'AppData\Roaming\Mozilla\Firefox\Profiles') -Directory -Force -ErrorAction SilentlyContinue)){foreach($x in @('places.sqlite','places.sqlite-wal')){& $addFile ($c+' browser history') (Join-Path $pr.FullName $x)}}
         }
@@ -274,9 +292,10 @@ function Invoke-OfflineRun {
     try{
         $vol=([string]$q.WindowsVolume).TrimEnd('\')+'\'
         Write-HcLog ('Offline examination of '+$vol+' started; tool running on '+$env:COMPUTERNAME+' ('+$(if($env:SystemDrive -eq 'X:'){'WinPE'}else{'Windows'})+')')
+        Write-HcLog (Get-OffCollectionScopeNote)
         $man=@()
         if([bool](Get-HcProp $q 'Collect' $true)){
-            Set-HcProgress 3 'Copying evidence from the examined Windows (read-only)'
+            Set-HcProgress 3 'Copying evidence (read-only; SAM and SECURITY excluded)'
             $man=@(Invoke-OffCollect $vol $out ([bool](Get-HcProp $q 'Browsers' $true)) ([bool](Get-HcProp $q 'UpdateDb' $false)) {param($p,$t) Set-HcProgress $p $t})
             Write-HcLog ('Evidence copied: '+@($man | Where-Object {$_.CopyVerified -eq 'yes'}).Count+' files verified, '+@($man | Where-Object {$_.CopyVerified -ne 'yes'}).Count+' not copied')
         }
@@ -306,6 +325,7 @@ function Invoke-OfflineRun {
             [IO.File]::WriteAllText($prog,($done|ConvertTo-Json),[Text.Encoding]::UTF8)
         }
         $coc=@('CHAIN OF CUSTODY - offline examination','Examined volume: '+$vol,'Tool: traceCORE 7.2 running on '+$env:COMPUTERNAME+$(if($env:SystemDrive -eq 'X:'){' (WinPE, booted from the tool USB)'}else{''}),'Examiner: '+[string](Get-HcProp $q 'Examiner' ''),'Case: '+[string](Get-HcProp $q 'CaseNumber' ''),'Started/finished (UTC): '+(Get-Date).ToUniversalTime().ToString('u'),'Files copied: '+@($man | Where-Object {$_.CopyVerified -eq 'yes'}).Count+' (SHA-256 of each source and copy in evidence-manifest.csv)','BitLocker: '+$(if([bool](Get-HcProp $q 'WasUnlocked' $false)){'the volume was unlocked for this examination with a key supplied by the examiner (key not recorded)'}else{'not unlocked by this tool'}),'Method: files opened read-only; registry examined from copies only; no software installed on the examined disk.','Limit: not a full disk image; WinPE does not hardware-block writes.')
+        $coc+=('Collection scope: '+(Get-OffCollectionScopeNote))
         [IO.File]::WriteAllLines((Join-Path $out 'Chain-of-Custody.txt'),$coc)
     }catch{
         Write-HcLog ('FAILED: '+$_.Exception.Message+' '+$_.ScriptStackTrace)
