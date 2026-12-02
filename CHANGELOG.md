@@ -5,6 +5,19 @@
 Nothing after 7.3.0 has been released. The 7.4 work below was never published as a release; it ships in the first
 release, which will be 7.5.0. The edition files now say 7.5.0; the release candidate is still the gate for publishing it.
 
+### 7.5 diagram presentation correction
+
+What's new for the technician
+- The README uses compact landscape overviews linked to the full architecture and investigation diagrams. The full twenty-guide library and detailed validation tables remain available in expandable sections.
+- Documentation pages show bounded diagram previews. Click or press Enter to read the full vector in an accessible viewer; Escape or Close diagram returns to the preview. Full SVG links work without scripting.
+
+What changed in the code
+- Add two small overview SVGs, shared preview/viewer styling and a documentation-only enlargement script. Preserve all twenty full illustrations, explanations, source references and American-English wording. No application, version, exchange or boot changes.
+
+Validation and status
+- Local review measures desktop/mobile preview limits, full-size expansion, keyboard focus/close behavior, no-script links, all existing pages/media and exact paired patches. Consult the checkpoint for measured results and the revision's Actions after publication.
+- This is a separate private correction pending owner publication approval. Proposal 1 remains held, H6 remains proposal-only, and no signing, tag or release is included.
+
 ### 7.5 public explanation library: twenty diagrams
 
 What's new for the technician

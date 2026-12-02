@@ -12,19 +12,26 @@ traceCORE brings authorized computer, cloud and supplied records into a source-t
 
 ## Understand the platform
 
-![Windows, macOS/Linux and cloud or supplied records feed verified imports, case storage, review and unsigned reports with separate trust checks](docs/diagram-01-platform-architecture.svg)
+<a href="docs/diagram-01-platform-architecture.svg"><img src="docs/preview-01-platform.svg" width="760" alt="Compact platform overview: scoped sources, verification and preservation, case review, and a checked report. Click to expand the complete diagram."></a>
+
+[Expand the full architecture diagram](docs/diagram-01-platform-architecture.svg).
 
 This is an explanatory diagram of the implemented development architecture. Native portability and experimental boot media are separate; field collection and physical USB validation remain open.
 
 ## Follow an investigation
 
-![Authority and scope lead to collection, preserved sources, chronology, review, an audience report and independent checks](docs/diagram-02-investigation-lifecycle.svg)
+<a href="docs/diagram-02-investigation-lifecycle.svg"><img src="docs/preview-02-workflow.svg" width="760" alt="Compact investigation overview: scope, preserve, review, report and verify. Click to expand the complete diagram."></a>
+
+[Expand the full investigation diagram](docs/diagram-02-investigation-lifecycle.svg).
 
 [Read the synthetic Northwind walkthrough](https://jmorgan895.github.io/traceCORE/first-incident.html). A shared IP, account, timestamp or payment reference is a lead to review, not automatic attribution. A missing log is not proof that nothing happened.
 
 ## Twenty visual guides
 
 The complete technical illustration library is below. Every guide explains the flow, what is available, what is untested or held, and where the implementation lives. Static SVGs render directly on GitHub and Pages without an external diagram service.
+
+<details>
+<summary>Explore all twenty visual guides</summary>
 
 | Diagram | What it explains |
 | --- | --- |
@@ -49,6 +56,11 @@ The complete technical illustration library is below. Every guide explains the f
 | [19 · Independent verification](https://jmorgan895.github.io/traceCORE/custody-and-hashes.html#diagram-19-independent-verification) | Read file integrity, exhibit relationships and the source-case anchor separately; an intact pack outside its case can correctly remain unanchored. |
 | [20 · USB updates and rollback](https://jmorgan895.github.io/traceCORE/setup.html#diagram-20-usb-updates-and-rollback) | Plan and verify program changes while preserving investigation data, then use the switch journal to recover or roll back. |
 
+</details>
+
+<details>
+<summary>Implementation and platform validation details</summary>
+
 ## What is implemented, and what is validated
 
 | Capability | Implemented in unreleased 7.5 | Validation / availability boundary |
@@ -72,6 +84,8 @@ The complete technical illustration library is below. Every guide explains the f
 | Linux x64 | Synthetic collection/import tests, actual native window under a CI virtual display | Real distro/device/permissions, source protection and physical USB validation remain pending. |
 
 The 2 December native inventory correction passed [all five public code jobs](https://github.com/jmorgan895/traceCORE/actions/runs/46916137882), including 44 suites, 33 inventory tests, native assembly/window verification and Windows/macOS encryption. The [Pages workflow](https://github.com/jmorgan895/traceCORE/actions/runs/46916137795) also passed. These are dated software results. Linux/macOS CI skip separate-drive recovery where no second filesystem exists; earlier local APFS evidence is separate. Static musl collector builds and owner lab cells remain unvalidated as stated in the [roadmap](https://jmorgan895.github.io/traceCORE/roadmap.html).
+
+</details>
 
 ## Reports that show their working
 

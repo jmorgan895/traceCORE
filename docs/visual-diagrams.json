@@ -31,7 +31,14 @@
         "app/V75-Reports.ps1": "8f3f62e34fdff2cbfcfc83c160e85148ebdc50e1e605632ebdbe456c24e6b6df"
       },
       "sourcePublicCommit": "db58d0c10b6498483992668ab5ff47779cd9ae56",
-      "authoring": "Repository-native SVG; not an application screenshot or hardware test"
+      "authoring": "Repository-native SVG; not an application screenshot or hardware test",
+      "compactPreview": {
+        "file": "docs/preview-01-platform.svg",
+        "sha256": "d4bb2713d9162f387e2424d9c1976bd6379bddcd6763ef56d3b4d234cc9e904c",
+        "bytes": 2623,
+        "sourceDiagramSha256": "c6bdeb50266e5ce26f6242140194ef2da64eebadce87c1a8a69eeb8068e7515d",
+        "purpose": "Compact README overview linked to the unchanged complete diagram"
+      }
     },
     {
       "id": "V02",
@@ -60,7 +67,14 @@
         "app/V75-Reports.ps1": "8f3f62e34fdff2cbfcfc83c160e85148ebdc50e1e605632ebdbe456c24e6b6df"
       },
       "sourcePublicCommit": "db58d0c10b6498483992668ab5ff47779cd9ae56",
-      "authoring": "Repository-native SVG; not an application screenshot or hardware test"
+      "authoring": "Repository-native SVG; not an application screenshot or hardware test",
+      "compactPreview": {
+        "file": "docs/preview-02-workflow.svg",
+        "sha256": "03c3646f6ff3aff076314ac51cb79d3f7ffc9b7ffc1628b7682d72db7afc8d5d",
+        "bytes": 1969,
+        "sourceDiagramSha256": "dfa9988b3b20b1fbb103e7bde427a435ba67c09ea2764bbebcf6a40d3b9ddfe1",
+        "purpose": "Compact README overview linked to the unchanged complete diagram"
+      }
     },
     {
       "id": "V03",

@@ -57,6 +57,8 @@ for f in ('traceCORE-demo.mp4', 'traceCORE-demo.gif', 'demo-poster.png', 'demo-c
 
 ASSETS['visual-provenance.json'] = 'docs/visual-provenance.json'
 ASSETS['explore.css'] = 'docs/site/explore.css'
+ASSETS['diagrams.css'] = 'docs/site/diagrams.css'
+ASSETS['diagrams.js'] = 'docs/site/diagrams.js'
 ASSETS['visual-diagrams.json'] = 'docs/visual-diagrams.json'
 for f in sorted(os.listdir(os.path.join(REPO, 'docs'))):
     if re.fullmatch(r'diagram-[0-9]{2}-[a-z0-9-]+\.svg', f):
@@ -76,7 +78,13 @@ def inline(t, src):
 
 def inline_text(t, src):
     t = html.escape(t, quote=False)
-    t = re.sub(r'!\[([^\]]*)\]\(([^)\s]+)\)', lambda m: '<img src="%s" alt="%s" loading="lazy">' % (link(m.group(2), src), m.group(1)), t)
+    def image(m):
+        target = link(m.group(2), src)
+        label = html.unescape(m.group(1))
+        if re.fullmatch(r'diagrams/diagram-[0-9]{2}-[a-z0-9-]+\.svg', target):
+            return '<a href="%s" class="diagram-preview" data-diagram="%s" aria-label="Expand diagram: %s"><img src="%s" alt="%s" loading="lazy"><span>Expand diagram &#8599;</span></a>' % (target, target, html.escape(label, quote=True), target, html.escape(label, quote=True))
+        return '<img src="%s" alt="%s" loading="lazy">' % (target, html.escape(label, quote=True))
+    t = re.sub(r'!\[([^\]]*)\]\(([^)\s]+)\)', image, t)
     t = re.sub(r'\[([^\]]+)\]\(([^)\s]+)\)', lambda m: '<a href="%s">%s</a>' % (link(m.group(2), src), m.group(1)), t)
     t = re.sub(r'\*\*([^*]+)\*\*', r'<b>\1</b>', t)
     t = re.sub(r'(?<![\w*])\*([^*\s][^*]*)\*(?![\w*])', r'<i>\1</i>', t)
@@ -234,7 +242,7 @@ def main():
             text = text.replace('<!-- latest-change -->', latest_technician_change())
         title, body = md(text, src)
         open(os.path.join(OUT, slug + '.html'), 'w', encoding='utf-8').write(
-            page(slug, title or menu_title, body, flat[n - 1] if n else None, flat[n + 1] if n + 1 < len(flat) else None))
+            page(slug, title or menu_title, body, flat[n - 1] if n else None, flat[n + 1] if n + 1 < len(flat) else None).replace('</head>', '<link rel="stylesheet" href="diagrams.css"></head>').replace('</body>', '<script src="diagrams.js" defer></script></body>'))
     for pub, src in ASSETS.items():
         dp = os.path.join(OUT, pub); os.makedirs(os.path.dirname(dp), exist_ok=True); shutil.copyfile(os.path.join(REPO, src), dp)
         if pub == 'WHAT-IT-CHECKS.html':
