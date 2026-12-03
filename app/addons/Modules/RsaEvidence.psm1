@@ -43,7 +43,7 @@ function Write-RsLog([string]$Message) {
 function New-RsDir([string]$Name) { $p = Join-Path $script:Rs.Out $Name; New-Item -ItemType Directory -Force -Path $p | Out-Null; return $p }
 function Save-RsCsv($Rows, [string]$Name) {
     $p = Join-Path $script:Rs.Out $Name
-    $arr = @($Rows)
+    $arr = @($Rows | Where-Object {$null -ne $_})
     if ($arr.Count) { $arr | Export-Csv -LiteralPath $p -NoTypeInformation -Encoding UTF8 } else { Set-Content -LiteralPath $p -Value '"(no rows)"' -Encoding UTF8 }
 }
 
@@ -648,13 +648,21 @@ function Get-RsBursts($Slots, [int]$GapSeconds = 90) {
 
 function Get-RsDeviceRating($Corr) {
     if (-not $Corr) { return @('UNDETERMINED', 'Bank comparison row not available.') }
+    # Correlation is a comparison of retained records, not a device/operator identity test.
     $v = [string]$Corr.Verdict
+    $aliases=@{
+        'RECORDED ASLEEP/OFF'='NOT THIS COMPUTER - asleep/off'
+        'NO CONNECTION RETAINED'='NOT THIS COMPUTER - no network'
+        'NETWORK CONTEXT DIFFERS'='NOT THIS COMPUTER - different network'
+        'CONSISTENT RECORDS'='CONSISTENT WITH THIS COMPUTER'
+        'NO BANK VISIT RETAINED'='NO BANK ACTIVITY ON THIS COMPUTER'
+    };if($aliases.ContainsKey($v)){$v=$aliases[$v]}
     switch -Wildcard ($v) {
-        'NOT THIS COMPUTER - asleep/off' { return @('IMPOSSIBLE', 'This computer was asleep, hibernating or off at that minute (' + $Corr.ComputerPower + ').') }
-        'NOT THIS COMPUTER - no network' { return @('IMPOSSIBLE', 'This computer had no internet connection at that minute (' + $Corr.ComputerNetwork + ').') }
-        'NOT THIS COMPUTER - different network' { return @('NOT POSSIBLE', 'This computer was on, but on a different internet connection: ' + $Corr.Reason) }
-        'CONSISTENT WITH THIS COMPUTER' { return @('LIKELY', $Corr.Reason) }
-        'NO BANK ACTIVITY ON THIS COMPUTER' { return @('UNLIKELY', $Corr.Reason) }
+        'NOT THIS COMPUTER - asleep/off' { return @('UNLIKELY', 'Retained power records suggest sleep or shutdown at that minute: ' + $Corr.ComputerPower + '. Clock and coverage limits apply; this does not identify the bank device.') }
+        'NOT THIS COMPUTER - no network' { return @('UNDETERMINED', 'No connection was recorded: ' + $Corr.ComputerNetwork + '. Missing connection records do not rule out connectivity.') }
+        'NOT THIS COMPUTER - different network' { return @('UNDETERMINED', 'Network context differs: ' + $Corr.Reason + ' Shared connections, VPNs and clock differences limit attribution.') }
+        'CONSISTENT WITH THIS COMPUTER' { return @('POSSIBLE', $Corr.Reason + ' Consistency does not identify the device or operator.') }
+        'NO BANK ACTIVITY ON THIS COMPUTER' { return @('UNDETERMINED', $Corr.Reason + ' Missing browser activity does not exclude use.') }
         default { return @('UNDETERMINED', $Corr.Reason) }
     }
 }
@@ -689,15 +697,15 @@ function Invoke-RsAssess {
         $lastUser = @($users | Where-Object { $_.Time -le $to } | Select-Object -Last 1)
         $covered = ($script:Rs.SrumFrom -and $b.Time -ge $script:Rs.SrumFrom -and $b.Time -le $script:Rs.SrumTo)
         if ($isToken) {
-            if (-not $rsaInstalled) { $code = 'NOT POSSIBLE'; $codeWhy = 'No RSA SecurID app is installed on this computer.' }
+            if (-not $rsaInstalled) { $code = 'UNDETERMINED'; $codeWhy = 'No current RSA SecurID install was found. This does not establish historical installation or the source of a bank code.' }
             elseif ($dev[0] -eq 'IMPOSSIBLE' -and $dev[1] -like '*asleep*') { $code = 'IMPOSSIBLE'; $codeWhy = 'This computer was asleep/off, so its RSA app could not show a code.' }
-            elseif ($covered -and $clicks.Count) { $code = 'LIKELY'; $codeWhy = 'The RSA app on this computer was on screen and clicked between ' + (Format-RsTime ($clicks | Sort-Object Start | Select-Object -First 1).Start).Substring(11) + ' and ' + (Format-RsTime ($clicks | Sort-Object End | Select-Object -Last 1).End).Substring(11) + ' (SRUM).' }
+            elseif ($covered -and $clicks.Count) { $code = 'POSSIBLE'; $codeWhy = 'The RSA app was on screen and clicked; this does not show which code was displayed or disclosed. Recorded interval: ' + (Format-RsTime ($clicks | Sort-Object Start | Select-Object -First 1).Start).Substring(11) + ' and ' + (Format-RsTime ($clicks | Sort-Object End | Select-Object -Last 1).End).Substring(11) + ' (SRUM).' }
             elseif ($covered -and $focus.Count) { $code = 'POSSIBLE'; $codeWhy = 'The RSA app was on screen at that time but no click/typing was recorded (SRUM).' }
-            elseif ($covered) { $code = 'UNLIKELY'; $codeWhy = 'SRUM covers this time and shows no use of the RSA app on this computer within 3 minutes.' }
+            elseif ($covered) { $code = 'UNDETERMINED'; $codeWhy = 'No RSA input was retained in the covered slots within 3 minutes. This does not show where the bank code came from.' }
             else {
                 $run = @($rsaRuns | Where-Object { $r = [datetime]$_.RunTimeLocal; $r -ge $from -and $r -le $to })
                 $hr = @($hourly | Where-Object { $h = [datetime]$_.HourEndingLocal; $h -gt $b.Time -and $h -le $b.Time.AddMinutes(75) -and [double]$_.OnScreenMinutes -gt 0 })
-                if ($run.Count) { $code = 'LIKELY'; $codeWhy = 'The RSA app was started on this computer at ' + $run[0].RunTimeLocal + ' (Prefetch).' }
+                if ($run.Count) { $code = 'POSSIBLE'; $codeWhy = 'A program start does not show a code was supplied. The RSA app was started on this computer at ' + $run[0].RunTimeLocal + ' (Prefetch).' }
                 elseif ($hr.Count) { $code = 'POSSIBLE'; $codeWhy = 'Minute-level data has aged out; the RSA app was on screen ' + $hr[0].OnScreenMinutes + ' min in the hour ending ' + $hr[0].HourEndingLocal + ' (SRUM hourly).' }
                 else { $code = 'UNDETERMINED'; $codeWhy = 'Minute-level app data does not go back this far.' }
             }
@@ -717,7 +725,7 @@ function Invoke-RsAssess {
 
     # Method check: known-good token sign-ins should show an RSA click if this computer is the token source.
     $good = @($script:Rs.Ratings | Where-Object { $_.BankFunction -match 'Token Login Successful' -and $_.BankLabel -notmatch '^(ATTACKER|SUSPECT|REVIEW)' -and $_.MinuteDataCovers })
-    $goodHit = @($good | Where-Object { $_.RsaOnThisComputerSuppliedCode -eq 'LIKELY' })
+    $goodHit = @($good | Where-Object { $_.RsaClicksWithin3Min -gt 0 })
     $script:Rs.Validation = [pscustomobject]@{ KnownGoodTokenLogins = $good.Count; WithRsaClickOnThisComputer = $goodHit.Count
         Reliable = ($good.Count -ge 5 -and $goodHit.Count -ge [Math]::Ceiling($good.Count * 0.9)) }
 
@@ -736,6 +744,7 @@ function Invoke-RsAssess {
 function Get-RsMax([string[]]$Ratings) {
     $best = 'UNDETERMINED'; $bv = -1
     foreach ($r in $Ratings) { if ($script:RatingOrder.ContainsKey($r) -and $script:RatingOrder[$r] -gt $bv) { $bv = $script:RatingOrder[$r]; $best = $r } }
+    if($best -in @('IMPOSSIBLE','NOT POSSIBLE','UNLIKELY') -and @($Ratings | Where-Object {$_ -eq 'UNDETERMINED'}).Count){return 'UNDETERMINED'}
     return $best
 }
 
@@ -751,7 +760,7 @@ function Get-RsQuestions {
         Rating = $(if ($rsaInstalled.Count) { 'LIKELY' } else { 'NOT POSSIBLE' }); Answer = $(if ($rsaInstalled.Count) { 'Yes. ' + (($rsaInstalled | Select-Object -First 2 | ForEach-Object { $_.Name + ' ' + $_.Version }) -join '; ') + '.' } else { 'No RSA SecurID software was found.' }); Label = $(if ($rsaInstalled.Count) { 'YES' } else { 'NO' }) }
     if ($v.KnownGoodTokenLogins) {
         $q += [pscustomobject]@{ Id = 'Q1'; Question = 'Is this computer''s RSA app the one used for the normal, legitimate bank sign-ins?'
-            Rating = $(if ($v.Reliable) { 'LIKELY' } elseif ($v.WithRsaClickOnThisComputer) { 'POSSIBLE' } else { 'UNLIKELY' })
+            Rating = $(if ($v.WithRsaClickOnThisComputer) { 'POSSIBLE' } else { 'UNDETERMINED' })
             Answer = "$($v.WithRsaClickOnThisComputer) of $($v.KnownGoodTokenLogins) legitimate token sign-ins in the period this computer's minute-level records cover line up with a click in its RSA app within the same few minutes."; Label = '' }
     }
     if ($att.Count) {
@@ -763,35 +772,35 @@ function Get-RsQuestions {
     if ($attTok.Count) {
         $codes = @($attTok | Select-Object -ExpandProperty RsaOnThisComputerSuppliedCode)
         $q += [pscustomobject]@{ Id = 'Q3'; Question = 'Did this computer''s RSA app supply the security codes used in the attacker''s token sign-ins?'
-            Rating = (Get-RsMax $codes); Answer = ([string]@($attTok | Where-Object { $_.RsaOnThisComputerSuppliedCode -eq 'LIKELY' }).Count + ' of ' + $attTok.Count + ' attacker code sign-ins line up with a click in this computer''s RSA app in the same minute. Each one is listed with its date and time in the table below.'); Label = '' }
+            Rating = (Get-RsMax $codes); Answer = ([string]@($attTok | Where-Object { $_.RsaClicksWithin3Min -gt 0 }).Count + ' of ' + $attTok.Count + ' attacker code sign-ins have retained RSA app input within three minutes. This association does not identify the code displayed or supplied. Each one is listed with its date and time in the table below.'); Label = '' }
         $rem = @($attTok | Where-Object { $_.RemoteControlNearby -ne 'none within 15 min' })
         $q += [pscustomobject]@{ Id = 'Q4'; Question = 'Was someone controlling this computer remotely when those codes were used?'
-            Rating = $(if ($rem.Count) { 'POSSIBLE' } else { 'UNLIKELY' }); Answer = $(if ($rem.Count) { 'Remote-control records within 15 minutes: ' + (($rem | ForEach-Object { $_.BankTimeLocal.Substring(11) + ' ' + $_.RemoteControlNearby }) -join '; ') } else { 'No remote-control session, remote sign-in or other remote tool activity was recorded within 15 minutes of the attacker''s token sign-ins (the approved ScreenConnect agent''s background connection is not a session; any actual session from any instance, including ours, would be counted).' }); Label = '' }
-        $present = @($attTok | Where-Object { $_.RsaOnThisComputerSuppliedCode -eq 'LIKELY' -and -not $rem.Count })
+            Rating = $(if ($rem.Count) { 'POSSIBLE' } else { 'UNDETERMINED' }); Answer = $(if ($rem.Count) { 'Remote-control records within 15 minutes: ' + (($rem | ForEach-Object { $_.BankTimeLocal.Substring(11) + ' ' + $_.RemoteControlNearby }) -join '; ') } else { 'No remote-control session, remote sign-in or other remote tool activity was recorded within 15 minutes of the attacker''s token sign-ins (the approved ScreenConnect agent''s background connection is not a session; any actual session from any instance, including ours, would be counted).' }); Label = '' }
+        $present = @($attTok | Where-Object { $_.RsaClicksWithin3Min -gt 0 -and -not $rem.Count })
         $q += [pscustomobject]@{ Id = 'Q5'; Question = 'Was a person at this computer, signed in, when the attacker''s codes were used?'
-            Rating = $(if ($present.Count) { 'LIKELY' } else { 'UNDETERMINED' }); Answer = $(if ($present.Count) { 'Yes. The RSA app was clicked on this computer while Windows was unlocked and signed in as ' + $(if ($present[0].WindowsUserState -match 'USER-ACTIVE (\S+)') { $Matches[1] } else { 'the user' }) + '.' } else { 'Not shown by the records.' }); Label = '' }
+            Rating = $(if ($present.Count) { 'POSSIBLE' } else { 'UNDETERMINED' }); Answer = $(if ($present.Count) { 'Input was recorded in the RSA app near these times. This does not identify a person or distinguish local from unrecorded remote input. Last retained user state: ' + $(if ($present[0].WindowsUserState -match 'USER-ACTIVE (\S+)') { $Matches[1] } else { 'the user' }) + '.' } else { 'Not shown by the records.' }); Label = '' }
         $typed = @($attTok | Where-Object { $_.BrowserTypingWithin2Min -gt 0 })
         $q += [pscustomobject]@{ Id = 'Q6'; Question = 'Was the code typed into a web browser on this computer at that moment?'
-            Rating = $(if ($typed.Count) { 'POSSIBLE' } elseif (@($attTok | Where-Object { $_.MinuteDataCovers }).Count) { 'UNLIKELY' } else { 'UNDETERMINED' })
-            Answer = ('Typing in a web browser on this computer around ' + [string]@($typed).Count + ' of ' + $attTok.Count + ' attacker code sign-ins. ' + $(if (@($attTok | Where-Object { $_.AudioApps }).Count) { 'Audio was active in an app on this computer at some of them.' } else { 'No call audio on this computer at any of them.' }) + ' Minute-by-minute detail: attacker-minute-evidence.csv.'); Label = '' }
+            Rating = $(if ($typed.Count) { 'POSSIBLE' } else { 'UNDETERMINED' })
+            Answer = ('Typing in a web browser on this computer around ' + [string]@($typed).Count + ' of ' + $attTok.Count + ' attacker code sign-ins. ' + $(if (@($attTok | Where-Object { $_.AudioApps }).Count) { 'Audio was active in an app on this computer at some of them.' } else { 'No audio activity was retained in these records; missing or private-device audio is not excluded.' }) + ' Minute-by-minute detail: attacker-minute-evidence.csv.'); Label = '' }
     }
     $attDays = @($att | ForEach-Object { $_.BankTimeLocal.Substring(0, 10) } | Sort-Object -Unique)
     foreach ($day in $attDays) {
         $sess = @($script:Rs.RemoteSessions | Where-Object { $_.TimeLocal.StartsWith($day) -and $_.Record -in @('Session started','Remote Desktop sign-in','Remote action') })
         $hot = @($script:Rs.RemoteNetFlag | Where-Object { $_.HourEndingLocal.StartsWith($day) -and $_.LooksLikeScreenSharing })
         $maxMb = 0; foreach ($z in @($script:Rs.RemoteNetFlag | Where-Object { $_.HourEndingLocal.StartsWith($day) })) { if ([double]$z.MBSent -gt $maxMb) { $maxMb = [double]$z.MBSent } }
-        $rating = $(if ($sess.Count) { 'LIKELY' } elseif ($hot.Count) { 'POSSIBLE' } elseif (@($script:Rs.RemoteNetFlag).Count) { 'UNLIKELY' } else { 'UNDETERMINED' })
+        $rating = $(if ($sess.Count) { 'LIKELY' } elseif ($hot.Count) { 'POSSIBLE' } else { 'UNDETERMINED' })
         $ans = $(if ($sess.Count) { 'Session records: ' + (($sess | ForEach-Object { $_.TimeLocal.Substring(11) + ' ' + $_.Tool + ' ' + $_.Record + ' ' + $_.Operator }) -join '; ') } else { 'No session start, remote action or Remote Desktop sign-in was logged by ScreenConnect (any instance, including the approved one) or any other remote tool on ' + $day + '.' })
-        if (@($script:Rs.RemoteNetFlag).Count) { $ans += ' Highest remote-tool data sent in one hour that day: ' + $maxMb + ' MB' + $(if ($hot.Count) { '; hours that look like screen sharing: ' + (($hot | ForEach-Object { $_.HourEndingLocal.Substring(11) + ' ' + $_.App + ' ' + $_.MBSent + ' MB' }) -join ', ') } else { ' (normal background level; no hour looks like screen sharing).' }) }
+        if (@($script:Rs.RemoteNetFlag).Count) { $ans += ' Highest remote-tool data sent in one hour that day: ' + $maxMb + ' MB' + $(if ($hot.Count) { '; hours that look like screen sharing: ' + (($hot | ForEach-Object { $_.HourEndingLocal.Substring(11) + ' ' + $_.App + ' ' + $_.MBSent + ' MB' }) -join ', ') } else { ' (volume alone cannot establish or exclude a session).' }) }
         $q += [pscustomobject]@{ Id = 'Q8'; Question = 'Did ScreenConnect or any remote tool - including our approved ScreenConnect - have an active session on this computer on ' + $day + '?'; Rating = $rating; Answer = $ans; Label = '' }
     }
     $fails = @($att | Where-Object { $_.BankFunction -match 'Password Login' } | Where-Object {
         $t = [datetime]$_.BankTimeLocal; $ip = $_.BankIP
         -not @($att | Where-Object { $_.BankIP -eq $ip -and $_.BankFunction -match 'Token Login Successful' -and ([datetime]$_.BankTimeLocal) -ge $t -and ([datetime]$_.BankTimeLocal) -le $t.AddMinutes(10) }).Count })
     if ($fails.Count) {
-        $q += [pscustomobject]@{ Id = 'Q7'; Question = 'When the attacker signed in with a password but did NOT get past the security-code step, could this computer''s RSA app have shown a code?'
-            Rating = (Get-RsMax @($fails | Select-Object -ExpandProperty ThisComputerWasTheDevice | ForEach-Object { if ($_ -eq 'IMPOSSIBLE') { 'IMPOSSIBLE' } else { 'POSSIBLE' } }))
-            Answer = (@($fails | ForEach-Object { $_.BankTimeLocal.Substring(5) + ' ' + $_.BankIP + ': computer ' + $(if ($_.ThisComputerWasTheDevice -eq 'IMPOSSIBLE') { 'asleep/offline - no code available' } else { 'awake' }) }) -join '; '); Label = '' }
+        $q += [pscustomobject]@{ Id = 'Q7'; Question = 'When the retained bank log has a password event without a nearby token event, what can be established about a code?'
+            Rating = 'UNDETERMINED'
+            Answer = 'A missing nearby token event does not establish whether a code was available or used. Review the original bank records and source coverage.'; Label = '' }
     }
     $script:Rs.Questions = $q
     Save-RsCsv $q 'executive-questions.csv'

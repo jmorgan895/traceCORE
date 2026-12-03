@@ -18,6 +18,7 @@ function Get-V5Request {
 
 function Save-V5Csv {
     param([object[]]$Rows,[string]$Path)
+    $Rows=@($Rows | Where-Object {$null -ne $_})
     if(@($Rows).Count){@($Rows) | Export-Csv -LiteralPath $Path -NoTypeInformation -Encoding UTF8}
     else{Set-Content -LiteralPath $Path -Value '"(no rows)"' -Encoding UTF8}
 }
@@ -39,7 +40,7 @@ function Read-V5Csv {
     Add-Type -AssemblyName Microsoft.VisualBasic
     $out=New-Object 'System.Collections.Generic.List[object]'
     $fs=New-Object IO.FileStream($Path,[IO.FileMode]::Open,[IO.FileAccess]::Read,[IO.FileShare]::ReadWrite)
-    $len=[Math]::Max(1,$fs.Length)
+    $len=[Math]::Max([long]1,$fs.Length)
     $p=New-Object Microsoft.VisualBasic.FileIO.TextFieldParser($fs)
     try{
         $p.TextFieldType='Delimited';$p.SetDelimiters(',');$p.HasFieldsEnclosedInQuotes=$true
@@ -48,7 +49,7 @@ function Read-V5Csv {
         while(-not $p.EndOfData -and $out.Count -lt $Max){
             $n++
             if($ProgressStep -and $n % 20000 -eq 0){Set-CaseStepPercent $ProgressStep ($From+($To-$From)*[Math]::Min(1.0,$fs.Position/$len)) ($ProgressNote+' ('+('{0:N0}' -f $n)+' rows read)')}
-            $f=$null;try{$f=$p.ReadFields()}catch{continue}
+            $f=$null;try{$f=$p.ReadFields()}catch{throw ('CSV parse failed near record '+$n+' in '+[IO.Path]::GetFileName($Path)+'. The source is retained; no complete parse is claimed.')}
             if($null -eq $f){continue}
             $row=[ordered]@{};for($i=0;$i -lt $head.Count;$i++){$row[$head[$i]]=$(if($i -lt $f.Count){$f[$i]}else{''})}
             if(& $Filter $row){$out.Add([pscustomobject]$row)}
@@ -88,6 +89,14 @@ function Invoke-V5Exe {
 }
 
 $script:V5ShortRuns=New-Object 'System.Collections.Generic.List[object]'
+
+function Get-V5ToolStatus {
+    param($Native,[int]$OutputCount)
+    if($Native.TimedOut){return 'Incomplete - timeout'}
+    if($Native.ExitCode -ne 0){return 'Failed or partial - inspect output'}
+    if($OutputCount -eq 0){return 'No structured output'}
+    return 'Completed'
+}
 
 function Invoke-V5BundleTool {
     # Same contract as the bundle's Invoke-ForensicAddon.ps1 (copies, credential exclusion, run.json), but the
@@ -138,9 +147,9 @@ function Invoke-V5BundleTool {
     }
     $native=Invoke-BundleProcess $exe ($prefix+$a) $run (Join-Path $run 'stdout.txt') (Join-Path $run 'stderr.txt') ($TimeoutMinutes*60) $Bundle
     $outputs=@(Get-ChildItem $resultDir -File -Recurse -Force -ErrorAction SilentlyContinue)
-    $status=if($native.TimedOut){'Incomplete - timeout'}elseif($native.ExitCode -ne 0){'Failed or partial - inspect output'}elseif($outputs.Count -eq 0){'No structured output'}else{'Completed'}
+    $status=Get-V5ToolStatus $native $outputs.Count
     [pscustomobject]@{Tool=$Tool;Source=$source;Status=$status;Native=$native;OutputFiles=@($outputs | ForEach-Object {[pscustomobject]@{Path=$_.FullName.Substring($run.Length+1);Bytes=$_.Length}});Meaning='Tool output on analysis copies; not a verdict.'} | ConvertTo-Json -Depth 8 | Set-Content (Join-Path $run 'run.json') -Encoding UTF8
-    [pscustomobject]@{Status=$status;Run=$run;Output=$resultDir;Files=$outputs}
+    [pscustomobject]@{Status=$status;Run=$run;Output=$resultDir;Files=$outputs;Detail=($status+'; see run.json, stdout.txt and stderr.txt in '+$runName+' (the run may be archived as a ZIP).')}
 }
 
 function Complete-V5ShortRuns {
@@ -402,7 +411,7 @@ function Get-V5UsnRows {
     $reader=New-Object IO.StreamReader($Path)
     try{
         $line=$null
-        $len=[Math]::Max(1,$reader.BaseStream.Length);$n=0
+        $len=[Math]::Max([long]1,$reader.BaseStream.Length);$n=0
         while($null -ne ($line=$reader.ReadLine())){
             $n++;if($ProgressStep -and $n % 5000 -eq 0){Set-CaseStepPercent $ProgressStep ($From+($To-$From)*[Math]::Min(1.0,$reader.BaseStream.Position/$len)) ('Reading change-journal records ('+('{0:N0}' -f $n)+' so far)')}
             if(-not $line.Trim()){continue}
@@ -697,7 +706,7 @@ function Invoke-V5Forensic {
                     Set-CaseStepPercent $c.Step (100.0*($runs-1)/[Math]::Max(1,$sqTotal)) ($p.User+' '+$p.Browser+' '+$db+' ('+$runs+' of '+$sqTotal+')')
                     try{$r=Invoke-V5BundleTool -Bundle $bundle -Tool SQLECmd -EvidencePath $f -OutputDirectory (Join-Path $out ('sqlecmd\'+$p.User+'_'+$p.Browser+'_'+($p.Profile -replace '[^A-Za-z0-9]',''))) -TimeoutMinutes $timeout
                         $u=@(Get-V5UrlRows $r.Output 'SQLECmd' ($p.User+' '+$p.Browser+' '+$p.Profile+' '+$db));foreach($x in $u){$allUrls.Add($x);[void]$live.Add($x.Url)};$n+=$u.Count
-                        if($r.Status -ne 'Completed'){$errs+=($db+': '+$r.Status)}}catch{$errs+=($db+': '+$_.Exception.Message)}}}
+                        if($r.Status -ne 'Completed'){$errs+=($db+': '+[string](Get-V5Prop $r 'Detail' $r.Status))}}catch{$errs+=($db+': '+$_.Exception.Message)}}}
                 & $setMod 'SqleParse' $(if(-not $errs.Count){'Done'}elseif($n){'Partial'}else{'Failed'}) (($runs.ToString()+' databases; '+$n+' web addresses. '+(($errs | Select-Object -First 4) -join ' | ')).Trim()) 'forensic-v5\sqlecmd'
             }
             if((& $want 'SqliteCarve') -and $profiles.Count){
@@ -710,7 +719,7 @@ function Invoke-V5Forensic {
                     Set-CaseStepPercent $c.Step (95.0*($runs-1)/[Math]::Max(1,$targets.Count)) ($t.Label+' ('+$runs+' of '+$targets.Count+')')
                     try{$r=Invoke-V5BundleTool -Bundle $bundle -Tool SQLiteDissect -EvidencePath $t.File -OutputDirectory (Join-Path $out ('sqlite-dissect\'+$t.Dir)) -TimeoutMinutes $timeout
                         $u=@(Get-V5UrlRows $r.Output 'SQLite Dissect' $t.Label);foreach($x in $u){$carvedRows.Add($x)};$n+=$u.Count
-                        if($r.Status -ne 'Completed'){$errs+=($t.Label+': '+$r.Status)}}catch{$errs+=($t.Label+': '+$_.Exception.Message)}}
+                        if($r.Status -ne 'Completed'){$errs+=($t.Label+': '+[string](Get-V5Prop $r 'Detail' $r.Status))}}catch{$errs+=($t.Label+': '+$_.Exception.Message)}}
                 # Recovered = found by carving but not in the browser's current records.
                 $haveLive=($live.Count -gt 0)
                 $rec=@($carvedRows | Where-Object {$_.Carved -or ($haveLive -and -not $live.Contains($_.Url)) -or $_.Profile -like 'Shadow-copy*'} | Group-Object Url | ForEach-Object {$g=@($_.Group | Sort-Object @{e={if($_.Time){0}else{1}}},Time);[pscustomobject]@{Url=$_.Name;Time=$g[0].Time;TimeMeaning=$g[0].TimeMeaning;Profile=$g[0].Profile;CarvedRecord=[bool](@($g | Where-Object {$_.Carved}).Count);NotInCurrentHistory=$(if($haveLive){[string](-not $live.Contains($_.Name))}else{'not checked'});Copies=$_.Count;File=$g[0].File}})
@@ -744,7 +753,7 @@ function Invoke-V5Forensic {
                 $cacheUniq=@($cacheRows | Group-Object Url | ForEach-Object {$g=@($_.Group | Sort-Object @{e={if($_.Time){0}else{1}}},Time);[pscustomobject]@{Url=$_.Name;Time=$g[0].Time;Profile=$g[0].Profile;NotInCurrentHistory=$(if($live.Count){[string](-not $live.Contains($_.Name))}else{'not checked'})}})
                 Save-V5Csv @($cacheUniq | Select-Object @{n='TimeLocal';e={if($_.Time){$_.Time.ToString('yyyy-MM-dd HH:mm:ss')}else{''}}},Url,Profile,NotInCurrentHistory) (Join-Path $out 'browser-cache-addresses.csv')
                 $bankCache=@($cacheUniq | Where-Object {$_.Url -match '(?i)dollar.?bank'})
-                foreach($x in @($cacheUniq | Where-Object {$_.Time -and $_.Time -ge $start -and $_.Time -lt $end -and $_.Url -match $script:V5RemnantRx} | Sort-Object Time | Select-Object -First 40)){$tl.Add([pscustomobject]@{Time=$x.Time;Source='BROWSER (cache)';What='Page loaded (from browser cache)';Detail=$x.Url;Flag='REVIEW'})}
+                foreach($x in @($cacheUniq | Where-Object {$_.Time -and $_.Time -ge $start -and $_.Time -lt $end -and $_.Url -match $script:V5RemnantRx} | Sort-Object Time | Select-Object -First 40)){$tl.Add([pscustomobject]@{Time=$x.Time;Source='BROWSER (cache)';What='URL retained in browser cache (not proof of a visit)';Detail=$x.Url;Flag='REVIEW'})}
                 if($runs){$findings.Add([pscustomobject]@{Area='Browser history';Question='Does the browser cache show pages that are missing from the history?';Rating=$(if(@($cacheUniq | Where-Object {$_.NotInCurrentHistory -eq 'True'}).Count){'LIKELY'}elseif($cacheUniq.Count){'POSSIBLE'}else{'UNDETERMINED'});Answer=([string]$cacheUniq.Count+' addresses decoded from the cache, '+$(if($live.Count){[string]@($cacheUniq | Where-Object {$_.NotInCurrentHistory -eq 'True'}).Count+' of them not in the current history, '}else{'(not compared with the history because the history parse step was not selected), '})+$bankCache.Count+' for Example Bank. Cached times are when the page was stored or served, not proof of who viewed it. See browser-cache-addresses.csv.')})}
                 & $setMod 'CacheDecode' $(if($runs -eq 0){'Skipped'}elseif(-not $errs.Count){'Done'}elseif($n){'Partial'}else{'Failed'}) $(if($runs -eq 0){'No live browser cache folders were found for the selected users.'}else{($runs.ToString()+' caches; '+$cacheUniq.Count+' addresses. '+(($errs | Select-Object -First 3) -join ' | ')).Trim()}) 'forensic-v5\ccl-cache'
             }

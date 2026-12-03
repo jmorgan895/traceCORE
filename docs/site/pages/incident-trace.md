@@ -38,6 +38,18 @@ In the case folder: the incident trace report (PDF), the case timeline CSV, appe
 
 A tool finishing is not a finding, and an empty result is not a clean bill of health. Partial and failed steps are listed in the report with their reason. Logs that were never kept, or that do not reach back far enough, are named as gaps.
 
+The selected incident interval includes its start and excludes its end. Broader
+banking or security module context is labeled separately. A client-like filename
+is a candidate to review, not proof of an installed or used remote-access client.
+Missing logs, different networks, nearby RSA app input and an earliest browser
+entry do not alone prove attribution, a supplied code or deleted history.
+
+Packing failure, insufficient capacity and a failed custody write do not return
+a successful run. Retain the readable report, loose evidence and diagnostics;
+read the actual per-tool state before relying on completeness. A UTF-8 launch
+setting and bounded diagnostics do not repair every frozen third-party parser.
+Native Windows parser and physical-media interruption checks remain open.
+
 ## Diagram 04: Windows artifact collection
 
 Capture scoped volatile and persistent Windows records, recording what succeeded, changed, failed or was not collected.

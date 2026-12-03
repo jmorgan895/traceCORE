@@ -53,6 +53,13 @@ function New-BcDir([string]$Name) {
     $p = Join-Path $script:Bc.Out $Name; New-Item -ItemType Directory -Force -Path $p | Out-Null; return $p
 }
 
+function Get-BcHistoryAssessment {
+    param($First,[datetime]$WindowStart,[bool]$LowSequence=$false)
+    if($null -eq $First){return 'No earliest retained visit was established. Coverage is undetermined.'}
+    if([datetime]$First -gt $WindowStart){return ('RETENTION BOUNDARY: earliest retained visit '+([datetime]$First).ToString('yyyy-MM-dd HH:mm:ss')+'. Earlier activity, deletion and its timing are not established.'+$(if($LowSequence){' Low sequence IDs can also reflect a new or reset database.'}else{''}))}
+    return 'Retained visits begin on or before the window start; this does not establish uninterrupted coverage.'
+}
+
 function Get-BcProfiles {
     $list = @()
     foreach ($k in Get-ChildItem 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\ProfileList' -ErrorAction SilentlyContinue) {
@@ -315,8 +322,8 @@ function Get-BcBrowserTimeline {
                         $first = $null; try { $first = [datetime]::ParseExact([string]$c.FirstVisitLocal, 'yyyy-MM-dd HH:mm:ss', [Globalization.CultureInfo]::InvariantCulture) } catch { }
                         $cleared = ($first -and $first -gt $script:Bc.Start.AddDays(1) -and [string]$c.MinUrlId -eq '1' -and [int]("0" + $c.UrlSeq) -lt 5000)
                         $script:Bc.HistoryCoverage += [pscustomobject]@{ User = $p.Name; Browser = "$($b[0])/$($pr.Name)"; FirstVisitLocal = $c.FirstVisitLocal; LastVisitLocal = $c.LastVisitLocal; Visits = $c.Visits; UrlIdsStartAt = $c.MinUrlId; UrlsKeptWithoutVisits = $c.KeptUrls
-                            Assessment = $(if ($cleared) { 'HISTORY CLEARED: database restarted (ids from 1) and the first visit is ' + $c.FirstVisitLocal + ', after the start of the review window. Browsing before that was deleted.' } elseif ($first -and $first -gt $script:Bc.Start.AddDays(1)) { 'History starts ' + $c.FirstVisitLocal + ' (after the window start; may have been cleared or the browser not used)' } else { 'Covers the window' }) }
-                        if ($cleared) { Add-BcTimeline $first 'BROWSER' 'HISTORY-CLEARED' ("$($b[0]) $($p.Name): history before this time was deleted") 'Browser history database' }
+                            Assessment = (Get-BcHistoryAssessment $first $script:Bc.Start ([bool]$cleared)) }
+                        if ($first -and $first -gt $script:Bc.Start) { Add-BcTimeline $first 'BROWSER' 'HISTORY-BOUNDARY' ("$($b[0]) $($p.Name): earliest retained history; earlier activity and any deletion are not established") 'Browser history database' }
                     }
                     # v4.5: other browser files that often keep pages after history is cleared.
                     $xd = Join-Path $dir ('extra\' + $tag)
@@ -726,9 +733,9 @@ function Get-BcDailyActivity {
             NetworksSeen = ((@($on | Where-Object { $_.Network } | Select-Object -ExpandProperty Network -Unique)) -join '; ')
             ExternalIPsRecorded = $ext
             BankSessionIPs = $bankIps
-            NotThisComputer = @($res | Where-Object { $_.Verdict -like 'NOT THIS COMPUTER*' }).Count
-            ConsistentWithComputer = @($res | Where-Object { $_.Verdict -eq 'CONSISTENT WITH THIS COMPUTER' }).Count
-            NoBankActivityHere = @($res | Where-Object { $_.Verdict -eq 'NO BANK ACTIVITY ON THIS COMPUTER' }).Count
+            NotThisComputer = @($res | Where-Object { $_.Verdict -in @('RECORDED ASLEEP/OFF','NO CONNECTION RETAINED','NETWORK CONTEXT DIFFERS') }).Count
+            ConsistentWithComputer = @($res | Where-Object { $_.Verdict -eq 'CONSISTENT RECORDS' }).Count
+            NoBankActivityHere = @($res | Where-Object { $_.Verdict -eq 'NO BANK VISIT RETAINED' }).Count
             Flagged = @($bankToday | Where-Object { $_.Label -match '^(ATTACKER|SUSPECT|REVIEW)' }).Count })
         $d = $e
     }
@@ -837,15 +844,15 @@ function Invoke-BcCorrelate {
         $script:BcVarNote = '' 
         $verdict = 'UNDETERMINED'; $why = ''
         if (-not $covered) { $why = 'This computer''s System log does not go back this far.' }
-        elseif ($asleep) { $verdict = 'NOT THIS COMPUTER - asleep/off'; $why = "Power: $power; no other activity recorded within 2 minutes." }
-        elseif ($offline -and -not $compIp) { $verdict = 'NOT THIS COMPUTER - no network'; $why = "Network: $net." }
-        elseif ($mismatch) { $verdict = 'NOT THIS COMPUTER - different network'; $why = $mismatch }
-        elseif ($compIp -and $compIp -eq $b.IP -and -not $script:Bc.BrowserReadable) { $verdict = 'CONSISTENT WITH THIS COMPUTER'; $why = 'Computer was online through the same internet connection the bank saw (browser history not readable to confirm the bank site was open here).' }
-        elseif ($bankNear.Count -gt 0) { $verdict = 'CONSISTENT WITH THIS COMPUTER'; $why = 'Bank site open here: ' + (($bankNear | Select-Object -First 2 | ForEach-Object { $_.Time.ToString('HH:mm:ss') + ' ' + $_.Detail }) -join ' | ') }
-        elseif ($script:Bc.BrowserReadable) { $verdict = 'NO BANK ACTIVITY ON THIS COMPUTER'; $why = 'Computer was not shown asleep/offline, but no browser on it visited the bank within 10 minutes.' }
+        elseif ($asleep) { $verdict = 'RECORDED ASLEEP/OFF'; $why = "Power: $power; no other activity recorded within 2 minutes." }
+        elseif ($offline -and -not $compIp) { $verdict = 'NO CONNECTION RETAINED'; $why = "Network: $net." }
+        elseif ($mismatch) { $verdict = 'NETWORK CONTEXT DIFFERS'; $why = $mismatch }
+        elseif ($compIp -and $compIp -eq $b.IP -and -not $script:Bc.BrowserReadable) { $verdict = 'CONSISTENT RECORDS'; $why = 'Computer was online through the same internet connection the bank saw (browser history not readable to confirm the bank site was open here).' }
+        elseif ($bankNear.Count -gt 0) { $verdict = 'CONSISTENT RECORDS'; $why = 'Bank site open here: ' + (($bankNear | Select-Object -First 2 | ForEach-Object { $_.Time.ToString('HH:mm:ss') + ' ' + $_.Detail }) -join ' | ') }
+        elseif ($script:Bc.BrowserReadable) { $verdict = 'NO BANK VISIT RETAINED'; $why = 'Computer was not shown asleep/offline, but no browser on it visited the bank within 10 minutes.' }
         else { $why = 'Browser history could not be read; power/network did not rule it out.' }
-        $why += $sameNote
-        if ($others.Count) { $why += ' Concurrent bank session(s) within 5 min from other IP(s): ' + ($others -join ', ') + ' (two different devices/networks).' }
+        $why += $sameNote+' These retained-record comparisons do not establish a bank device or operator; source clocks, retention, shared networks and VPNs limit attribution.'
+        if ($others.Count) { $why += ' Concurrent bank session(s) within 5 min from other IP(s): ' + ($others -join ', ') + ' (device/operator identities are not established by IP addresses).' }
         if ($remoteNear.Count) { $why += ' REMOTE ACTIVITY nearby: ' + (($remoteNear | Select-Object -First 3 | ForEach-Object { $_.Time.ToString('HH:mm:ss') + ' ' + $_.State }) -join ' | ') }
         $rows.Add([pscustomobject]@{
             BankTimeLocal = $t.ToString('yyyy-MM-dd HH:mm'); BankIP = $b.IP; BankFunction = $b.Function; BankLabel = $b.Label
@@ -945,10 +952,10 @@ function Invoke-BankCorrelation {
         TimelineEvents = $script:Bc.Sorted.Count; BrowserVisits = $script:Bc.BrowserVisits; BankSiteVisits = $script:Bc.BankVisits
         SavedBankLogins = @($script:Bc.SavedLogins).Count; AuthenticatorApps = @($script:Bc.Authenticators).Count
         SqliteVerified = [bool]$sqliteOk
-        DifferentNetwork = @($res | Where-Object { $_.Verdict -eq 'NOT THIS COMPUTER - different network' }).Count
-        NotThisComputer = @($res | Where-Object { $_.Verdict -like 'NOT THIS COMPUTER*' }).Count
-        Consistent = @($res | Where-Object { $_.Verdict -eq 'CONSISTENT WITH THIS COMPUTER' }).Count
-        NoBankActivity = @($res | Where-Object { $_.Verdict -eq 'NO BANK ACTIVITY ON THIS COMPUTER' }).Count
+        DifferentNetwork = @($res | Where-Object { $_.Verdict -eq 'NETWORK CONTEXT DIFFERS' }).Count
+        NotThisComputer = @($res | Where-Object { $_.Verdict -in @('RECORDED ASLEEP/OFF','NO CONNECTION RETAINED','NETWORK CONTEXT DIFFERS') }).Count
+        Consistent = @($res | Where-Object { $_.Verdict -eq 'CONSISTENT RECORDS' }).Count
+        NoBankActivity = @($res | Where-Object { $_.Verdict -eq 'NO BANK VISIT RETAINED' }).Count
         Undetermined = @($res | Where-Object { $_.Verdict -eq 'UNDETERMINED' }).Count
         FlaggedRows = $flagged.Count
         ExternalIpRecords = $script:Bc.ExtIp.Count

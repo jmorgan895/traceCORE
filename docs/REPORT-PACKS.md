@@ -50,3 +50,28 @@ native window behavior on every OS, signing, or a physical USB round trip.
 The public report-reading guide illustrates audience defaults, genuine non-writing preview, versioned output, original-source comparisons, an intact but unanchored pack, and a changed exhibit after manifest replacement. Captures use a disposable public-edition Northwind scenario; native hardware and whole-matter exchange validation are separate. A known trusted standard-library checker can verify files and exhibit/index relationships without traceCORE, but original import fingerprints and the external custody anchor require the source case. Never execute a checker from untrusted evidence before establishing trust.
 
 Case encryption is separate from redaction or sharing: copied reports are not automatically encrypted, open cases have plain working files, and matter-level inputs and custody remain plain. Review the audience, sources and redactions before authorized disclosure.
+
+## Landscape chronology and evidence limits
+
+New report versions use landscape Letter pages. A six-column chronology keeps the
+display ID, time/precision, record type, address/number, explanation and source
+locator together. Date chapters and column headings repeat across pages. Long
+explanations continue onto the next page; they are not silently shortened.
+
+Display IDs are deterministic prefixes derived from the full record ID. The full
+ID is printed in the source column and kept in the existing chronology CSV.
+The CSV's columns and the five audience choices are unchanged. Previously made
+reports remain unchanged; create another version to use this layout.
+
+Minute-only sources do not acquire seconds, date-only sources do not acquire a
+midnight time, and whole-minute call lengths give an approximate end time.
+Statements retain both the event estimate and the date they were written.
+Examiner notes and linked contradictions stay attributed; an original statement
+is not silently replaced by a correction. Unresolved clock-change times remain
+unresolved. Coverage limitations appear before the selected chronology.
+
+Missing logs do not establish that an event did not happen. A different recorded
+network, app input near a sign-in, an earliest retained history row or a tool name
+alone does not establish device identity, a supplied authentication code, deletion
+or tampering. A source locator helps a reviewer find the record; the reviewer must
+still check its content and meaning.

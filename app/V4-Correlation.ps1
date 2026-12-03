@@ -1,4 +1,4 @@
-# v4 bank-session correlation glue. Dot-sourced by Review-RemoteAccess.ps1 (same pattern as V3-*.ps1).
+﻿# v4 bank-session correlation glue. Dot-sourced by Review-RemoteAccess.ps1 (same pattern as V3-*.ps1).
 # Compares this computer's own records with the bank's login log (case\bank-sessions.csv) to show,
 # session by session, whether this computer could have been the device used.
 
@@ -53,11 +53,12 @@ function Add-V4PdfSection {
     Add-ReviewPdfPage $D 'Was this computer used for the bank sessions? (v4)' $Subtitle
     if($c.Status -ne 'Collected'){Add-PdfCallout $D 'BANK CORRELATION DID NOT RUN' ([string]$c.Detail) '#A46A12' '#FFF4DE';return}
     $s=$c.Summary
+    Add-PdfParagraph $D 'CONTEXT SOURCE: this section compares the bank-supplied log period, which may be broader than the selected incident window in the page heading. Each row keeps its own date. The combined incident chronology uses the exact selected start and exclusive end.' 9 '#8a5a00'
     Add-PdfParagraph $D ('This page compares '+$s.BankRows+' entries from the bank''s login log with this computer''s own records: when it was on, asleep or off, which network it was on, who was signed in, any remote-control activity, and every visit to the bank''s website in its browsers. Browser passwords were never read.') 9.5 '#536677'
     Add-PdfMetrics $D @(
-        [pscustomobject]@{Value=$s.NotThisComputer;Label='Bank entries this computer could NOT have made';Color='#007F83'},
-        [pscustomobject]@{Value=$s.Consistent;Label='Consistent with this computer';Color='#326EB8'},
-        [pscustomobject]@{Value=$s.NoBankActivity;Label='Computer on, but no bank visit here';Color='#A46A12'},
+        [pscustomobject]@{Value=$s.NotThisComputer;Label='Retained power/network discrepancies';Color='#007F83'},
+        [pscustomobject]@{Value=$s.Consistent;Label='Bank/browser timing associations';Color='#326EB8'},
+        [pscustomobject]@{Value=$s.NoBankActivity;Label='No bank visit retained nearby';Color='#A46A12'},
         [pscustomobject]@{Value=$s.Undetermined;Label='Undetermined (logs too short)';Color='#536677'}
     )
     Add-PdfParagraph $D ('Browser history: '+$s.BrowserVisits+' page visits in the window, '+$s.BankSiteVisits+' to the bank. Saved bank logins found: '+$s.SavedBankLogins+'. Authenticator/token apps found: '+$s.AuthenticatorApps+'. History reader verified: '+$s.SqliteVerified+'.') 9 '#536677'
@@ -94,5 +95,5 @@ function Add-V4PdfSection {
         Add-PdfParagraph $D ('External IPs recorded on this computer: '+$(if($dd.ExternalIPsRecorded){$dd.ExternalIPsRecorded}else{'none'})+'  |  Bank sessions that day: '+$dd.BankSessionIPs+'  |  Not this computer: '+$dd.NotThisComputer+', consistent: '+$dd.ConsistentWithComputer) 8.5 '#536677'
     }
     Add-PdfParagraph $D 'Every day in the window: bank-correlation-v4\daily-online-activity.csv. Every online/awake period: online-intervals.csv.' 8.5 '#536677'
-    Add-PdfParagraph $D 'How to read this: "NOT THIS COMPUTER" means this computer''s own logs show it was asleep/off, offline, or on a different network at that minute. "No bank visit here" means it was on but none of its browsers opened the bank site near that time. Results depend on the computer''s clock and log retention (see coverage). Full detail: bank-correlation-v4\bank-session-correlation.csv and computer-timeline.csv.' 8.5 '#536677'
+    Add-PdfParagraph $D 'How to read this: labels describe retained power, network and browser records, not a proven device or operator. Legacy "NOT THIS COMPUTER" labels should be read as comparisons requiring review. Missing browser/network records, a shared IP or network mismatch do not rule out use. Clock and source retention limits apply (see coverage). Full detail: bank-correlation-v4\bank-session-correlation.csv and computer-timeline.csv.' 8.5 '#536677'
 }

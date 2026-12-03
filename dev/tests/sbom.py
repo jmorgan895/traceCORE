@@ -4,6 +4,12 @@ ROOT=pathlib.Path(sys.argv[1]).resolve();sys.argv=sys.argv[:1]
 sys.path.insert(0,str(ROOT/'build'))
 from sbom_inventory import inventory,InventoryError
 class InventoryTests(unittest.TestCase):
+ def test_mutable_configuration_is_excluded_without_exempting_program_bytes(self):
+  spec=importlib.util.spec_from_file_location('tc_build_fixture',ROOT/'build/build.py');module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
+  for p in ['settings.json','addons/tools.local.json','config/open-case.json','CONFIG\\case-keys.dat']:
+   self.assertTrue(module.mutable_app_path(p),p)
+  for p in ['UI-Bridge.ps1','addons/tools.manifest.json','addons/Tools/Example.exe','config.ps1','settings.json.exe']:
+   self.assertFalse(module.mutable_app_path(p),p)
  def setUp(self):
   self.tmp=tempfile.TemporaryDirectory();self.addCleanup(self.tmp.cleanup);self.d=pathlib.Path(self.tmp.name);self.ed=json.loads((ROOT/'app/edition.json').read_text());self.edition=self.ed['Edition'].lower()
   self.files={'traceCORE/'+n:(ROOT/'app'/n).read_bytes() for n in ['edition.json','addons/components.json','addons/tools.manifest.json','LICENSE-TOOL.txt','THIRD-PARTY-NOTICES.txt']}

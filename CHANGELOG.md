@@ -5,6 +5,25 @@
 Nothing after 7.3.0 has been released. The 7.4 work below was never published as a release; it ships in the first
 release, which will be 7.5.0. The edition files now say 7.5.0; the release candidate is still the gate for publishing it.
 
+### Incident reliability and landscape reports (private checkpoint)
+
+What's new for the technician
+- New report versions use landscape pages with six columns, date groups, full source references, long-row continuation and attributed statements/corrections. Existing audiences and CSV columns stay unchanged.
+- Requested packing/custody failures no longer return a successful run. Readable report paths survive packing. Incident dates use the exact selected interval; broader context stays labeled.
+
+What changed in the code
+- Correct 64-bit byte arithmetic; retain diagnostics and final ZIP hash checks. Deduplicate packing inputs and reject redirected/outside-root evidence. Qualify remote-client file candidates without turning a filename into a confirmed installation.
+- Exclude reusable live browser authentication/autofill/session stores and sidecars while retaining ordinary history. Keep empty, malformed, timeout, partial and completed parser states distinct; bound recovery paths and preserve duplicate versions.
+- Qualify missing-evidence and app/network associations; do not infer a supplied code, deleted history or tampering from those observations alone. Separate mutable configuration from immutable program fingerprints.
+
+Tests
+- Add synthetic packaging/status/path/scope/detection/attribution, source-time and real-engine report regressions. Retain encryption/recovery checks with existing pinned age binaries and a disposable second filesystem. Match public documentation and synthetic report screenshots locally.
+- The owner checkpoint records exact final suite results, failed attempts, ASCII/parse checks and intentionally unrun suites. A passing simulated test is not a native hardware result.
+
+Not verified yet
+- Frozen Windows SQLite export/carving, long paths, device retention and physical media need native validation. UTF-8 launcher checks do not establish repair of the existing frozen exporter or malformed B-tree handling.
+- The 28 owner hardware/USB cells, full platform packages, release acceptance and redistribution clearance remain open. Four Mac-building collector suites are withheld under the no-signing restriction. Proposal 1 stays held; H6 is proposal-only. No drive rebuild, live collection, push, deployment, signing, tag or release is included.
+
 ### Strict no-sign CI publication amendment
 
 What's new for the technician

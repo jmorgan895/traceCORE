@@ -73,6 +73,11 @@ try {
     # Run in this worker process, with all diagnostic streams preserved on disk.
     $paths=@(& (Join-Path $here 'Review-RemoteAccess.ps1') @argsForCollector 2>&1 3>&1 4>&1 5>&1 6>&1 | ForEach-Object {
         if ($_ -is [string] -and $_.EndsWith('Report.pdf') -and (Test-Path -LiteralPath $_ -PathType Leaf)) {$_}
+        elseif($_ -is [Management.Automation.ErrorRecord]){
+            # Formatting an ErrorRecord alone can collapse it to just "Export-Csv :".
+            if(Get-Command Write-RarError -ErrorAction SilentlyContinue){Write-RarError $_ 'Collector diagnostic stream' $true}
+            Write-RunLog ($_.Exception.Message+"`r`n"+$_.ScriptStackTrace)
+        }
         else {Write-RunLog (($_ | Out-String -Width 180).TrimEnd())}
     })
     $paths=@($paths | Select-Object -Unique)
@@ -91,8 +96,10 @@ try {
         Write-RunLog ('Bundle complete: '+$folder)
     } catch {
         Set-CaseProgress 'Evidence package and chain of custody' 'Failed' $_.Exception.Message
-        Write-RunLog ('Bundling failed (evidence and report are still saved): '+$_.Exception.Message)
+        Write-RunLog ('Bundling failed; retained evidence must be reviewed: '+$_.Exception.Message)
+        throw
     }
+    if(-not $final -or -not (Test-Path -LiteralPath $final -PathType Leaf)){throw 'The final readable report is missing. Check the retained evidence and collection.log.'}
     try{Copy-TcExceptionsToCase $folder 'end'}catch{}
     try{Save-TcPowerRecord $folder $runStarted}catch{}
     Disable-TcStayAwake
@@ -105,7 +112,8 @@ try {
     Disable-TcStayAwake
     try {
         Write-RunLog $text
-        Write-GuiResult $folder 'Failed' '' $text
+        $retained=Get-GuiRetainedReportPath $folder $(if(Get-Variable -Name final -ErrorAction SilentlyContinue){[string]$final}else{''})
+        Write-GuiResult $folder 'Failed' $retained $text
     } catch {Write-Error 'Could not save collection error details.' -ErrorAction Continue}
     exit 1
 }

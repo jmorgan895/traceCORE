@@ -33,7 +33,7 @@ function Invoke-TeExe {
 }
 function Write-TeLog([string]$Message) { if ($script:Te) { Add-Content -LiteralPath $script:Te.Log -Value ('{0:u} {1}' -f (Get-Date).ToUniversalTime(), $Message) -Encoding UTF8 } }
 function Save-TeCsv($Rows, [string]$Name) {
-    $p = Join-Path $script:Te.Out $Name; $a = @($Rows)
+    $p = Join-Path $script:Te.Out $Name; $a = @($Rows | Where-Object {$null -ne $_})
     if ($a.Count) { $a | Export-Csv -LiteralPath $p -NoTypeInformation -Encoding UTF8 } else { Set-Content -LiteralPath $p -Value '"(no rows)"' -Encoding UTF8 }
 }
 function Format-TeTime($T) { if ($null -eq $T -or [string]$T -eq '') { return '' }; try { return ([datetime]$T).ToString('yyyy-MM-dd HH:mm:ss') } catch { return [string]$T } }
@@ -297,12 +297,12 @@ function Get-TeAntiForensics {
     foreach ($x in @($Prefetch)) {
         $exe = [string]$x.Executable; $t = $null; try { $t = [datetime]$x.RunTimeLocal } catch { continue }
         if ($t -lt $script:Te.Start.AddDays(-30) -or (Test-TeOurs $t)) { continue }
-        if ($exe -match $script:CleanRx) { $rows += [pscustomobject]@{ TimeLocal = (Format-TeTime $t); Program = $exe; Source = 'Prefetch'; Kind = 'Clean-up / anti-security tool' }; Add-TeFinding 'Anti-forensics' $t "Clean-up or anti-security tool run: $exe" 'LIKELY' 'This kind of tool wipes history, deletes files securely or turns off security software.' 'Prefetch' }
-        elseif ($exe -match $script:LolRx) { $rows += [pscustomobject]@{ TimeLocal = (Format-TeTime $t); Program = $exe; Source = 'Prefetch'; Kind = 'Windows tool that can delete logs/backups' }; Add-TeFinding 'Anti-forensics' $t "Windows tool that can clear logs or delete backups was run: $exe" 'POSSIBLE' 'Normal Windows maintenance also runs some of these. Check the time against IT work.' 'Prefetch' }
+        if ($exe -match $script:CleanRx) { $rows += [pscustomobject]@{ TimeLocal = (Format-TeTime $t); Program = $exe; Source = 'Prefetch'; Kind = 'Clean-up / anti-security tool' }; Add-TeFinding 'Anti-forensics' $t "Program execution requiring context: $exe" 'UNDETERMINED' 'A name or execution record does not establish which operation ran, its purpose or whether data was removed.' 'Prefetch' }
+        elseif ($exe -match $script:LolRx) { $rows += [pscustomobject]@{ TimeLocal = (Format-TeTime $t); Program = $exe; Source = 'Prefetch'; Kind = 'Windows tool that can delete logs/backups' }; Add-TeFinding 'Anti-forensics' $t "Windows administration tool recorded: $exe" 'UNDETERMINED' 'Normal maintenance also uses this tool. Without arguments and corroborating records, no log deletion or malicious intent is established.' 'Prefetch' }
     }
     foreach ($u in @($UserAssist)) {
         $name = Split-Path ([string]$u.Program) -Leaf
-        if (($name -match $script:CleanRx) -and $u.LastRunLocal) { $rows += [pscustomobject]@{ TimeLocal = $u.LastRunLocal; Program = $u.Program; Source = 'UserAssist (' + $u.User + ')'; Kind = 'Clean-up / anti-security tool' }; Add-TeFinding 'Anti-forensics' $u.LastRunLocal "Clean-up or anti-security tool opened by $($u.User): $name" 'LIKELY' $u.Program 'UserAssist' }
+        if (($name -match $script:CleanRx) -and $u.LastRunLocal) { $rows += [pscustomobject]@{ TimeLocal = $u.LastRunLocal; Program = $u.Program; Source = 'UserAssist (' + $u.User + ')'; Kind = 'Clean-up / anti-security tool' }; Add-TeFinding 'Anti-forensics' $u.LastRunLocal "Program opened; purpose not established ($($u.User)): $name" 'UNDETERMINED' $u.Program 'UserAssist' }
     }
     # Evidence-keeping settings.
     $pf = Get-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager\Memory Management\PrefetchParameters' -ErrorAction SilentlyContinue
@@ -317,13 +317,13 @@ function Get-TeAntiForensics {
 # ------------------------------------------------------------------------------- questions
 function Get-TeQuestions {
     $f = $script:Te.Findings.ToArray()
-    $rank = @{ 'LIKELY' = 4; 'POSSIBLE' = 3; 'UNLIKELY' = 2; 'NOT POSSIBLE' = 1; 'IMPOSSIBLE' = 0 }
-    $top = { param($rows) $b = 'UNLIKELY'; foreach ($r in $rows) { if ($rank[$r.Rating] -gt $rank[$b]) { $b = $r.Rating } }; $b }
+    $rank = @{ 'LIKELY' = 4; 'POSSIBLE' = 3; 'UNLIKELY' = 2; 'NOT POSSIBLE' = 1; 'IMPOSSIBLE' = 0; 'UNDETERMINED' = -1 }
+    $top = { param($rows) $b = 'UNDETERMINED'; foreach ($r in $rows) { if ($rank[$r.Rating] -gt $rank[$b]) { $b = $r.Rating } }; $b }
     $q = @()
-    $cl = @($f | Where-Object { $_.What -match 'CLEARED|logging service stopped' })
-    $q += [pscustomobject]@{ Id = 'T1'; Question = 'Were any event logs cleared on this computer?'; Rating = $(if ($cl.Count) { 'LIKELY' } else { 'UNLIKELY' }); Answer = $(if ($cl.Count) { "$($cl.Count) log-clearing record(s). Each is listed with its date and time in the table below." } else { 'No log-clearing record was found in any log that was kept.' }); Label = '' }
-    $mis = @($f | Where-Object { $_.Area -eq 'Missing logs' -and $_.What -notmatch 'CLEARED|logging service stopped' })
-    $q += [pscustomobject]@{ Id = 'T2'; Question = 'Are records missing from the logs, or were logs turned off or shrunk?'; Rating = (& $top $mis); Answer = $(if ($mis.Count) { "$($mis.Count) item(s): record-number gaps, silent periods, logs turned off or starting late. See the table below." } else { 'Record numbers are continuous and the main logs are on at normal sizes.' }); Label = '' }
+    $cl = @($f | Where-Object { $_.What -match 'CLEARED' })
+    $q += [pscustomobject]@{ Id = 'T1'; Question = 'Were any event logs cleared on this computer?'; Rating = $(if ($cl.Count) { 'LIKELY' } else { 'UNDETERMINED' }); Answer = $(if ($cl.Count) { "$($cl.Count) log-clearing record(s). Each is listed with its date and time in the table below." } else { 'No log-clearing record was found in any log that was kept.' }); Label = '' }
+    $mis = @($f | Where-Object { $_.Area -eq 'Missing logs' -and $_.What -notmatch 'CLEARED' })
+    $q += [pscustomobject]@{ Id = 'T2'; Question = 'Are records missing from the logs, or were logs turned off or shrunk?'; Rating = (& $top $mis); Answer = $(if ($mis.Count) { "$($mis.Count) item(s): record-number gaps, silent periods, service stops, logs turned off or starting late. See the table below." } else { 'No missing-log or disabled-log finding was produced from the retained sources. Missing or unreadable logs and limited retention remain unresolved; continuity and normal settings are not established by an empty result.' }); Label = '' }
     $sec = @($f | Where-Object { $_.Area -eq 'Security software' })
     $q += [pscustomobject]@{ Id = 'T3'; Question = 'Was antivirus or other security software turned off, blocked, out of date or crashing?'; Rating = (& $top $sec); Answer = $(if ($sec.Count) { "$($sec.Count) item(s). See security-software-status.csv, security-software-failures.csv and program-blocks-and-redirects.csv." } else { 'No sign of security software being disabled, blocked or failing was recorded.' }); Label = '' }
     $af = @($f | Where-Object { $_.Area -eq 'Anti-forensics' })

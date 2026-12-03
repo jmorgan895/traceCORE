@@ -1,4 +1,4 @@
-# traceCORE 7.5 Phase H1b - this drive: copy traceCORE to a drive, earlier versions (go back), prepare a new drive.
+﻿# traceCORE 7.5 Phase H1b - this drive: copy traceCORE to a drive, earlier versions (go back), prepare a new drive.
 #
 # Program files are what the release lists: traceCORE\PACKAGE-SHA256.json, each traceCORE\platform\<p>\MANIFEST.json,
 # the Windows toolkit and runtime folders, and the launchers at the drive root. Everything else on a drive is the
@@ -406,7 +406,7 @@ function Invoke-TcDrvCopy {
     # an earlier switch that was cut off: finish it first
     if(Test-Path -LiteralPath $jr){& $say 'switch' 2 'Finishing an earlier interrupted switch';[void](Invoke-TcDrvMoves $jr);Remove-Item -LiteralPath $jr -Force;Remove-TcDrvEmptyDirs (Join-Path $app '.staging')}
     $items=@($src.Items | Where-Object {Test-TcDrvWanted $_.Rel $plan.Platforms});$total=[long]0;foreach($i in $items){$total+=$i.Size};$script:__tcDone=[long]0;$script:__tcLast=[DateTime]::UtcNow
-    $tick={param($n) $script:__tcDone+=$n;if(([DateTime]::UtcNow-$script:__tcLast).TotalMilliseconds -gt 700){$script:__tcLast=[DateTime]::UtcNow;& $say 'copy' (5+80*$script:__tcDone/[math]::Max(1,$total)) ('Copying '+(Format-TcDrvSize $script:__tcDone)+' of '+(Format-TcDrvSize $total))}}
+    $tick={param($n) $script:__tcDone+=$n;if(([DateTime]::UtcNow-$script:__tcLast).TotalMilliseconds -gt 700){$script:__tcLast=[DateTime]::UtcNow;& $say 'copy' (5+80*$script:__tcDone/[math]::Max([long]1,[long]$total)) ('Copying '+(Format-TcDrvSize $script:__tcDone)+' of '+(Format-TcDrvSize $total))}}
     $za=$null;if($src.Kind -eq 'zip'){Add-Type -AssemblyName System.IO.Compression,System.IO.Compression.FileSystem -ErrorAction SilentlyContinue;$za=[IO.Compression.ZipFile]::OpenRead($src.Path)}
     $hashes=@{};$updated=0;$bad=@();$reused=0
     try{

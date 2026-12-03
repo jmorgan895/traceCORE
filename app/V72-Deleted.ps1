@@ -37,6 +37,25 @@ function Copy-TcNtfsFile {
     return (Get-Item -LiteralPath $Dest)
 }
 
+function Get-TcRecoveryDestination {
+    # Preserve the original path in the existing manifest. Shorten only the derived copy path when needed.
+    param([string]$Root,[string]$Original)
+    $base=[IO.Path]::GetFullPath($Root).TrimEnd('\','/')
+    $safe=(($Original -replace '^[A-Za-z]:[\\/]','') -replace '[:*?"<>|]','_') -replace '\\','/'
+    if($safe.StartsWith('/') -or @($safe.Split('/') | Where-Object {$_ -in @('.','..')}).Count){throw 'Unsafe recovery path; the original is listed but was not recovered.'}
+    $candidate=Join-Path $base $safe
+    if($candidate.Length -ge 235){
+        $sha=[Security.Cryptography.SHA256]::Create()
+        try{$key=([BitConverter]::ToString($sha.ComputeHash([Text.Encoding]::UTF8.GetBytes($Original))) -replace '-','').Substring(0,20).ToLowerInvariant()}finally{$sha.Dispose()}
+        $leaf=($safe -split '/')[-1];if($leaf.Length -gt 60){$leaf=$leaf.Substring(0,60)}
+        $candidate=Join-Path (Join-Path $base '_long-paths') ($key+'_'+$leaf)
+    }
+    $stem=$candidate;$n=1
+    while(Test-Path -LiteralPath $candidate){$n++;$candidate=$stem+'~'+$n}
+    if($candidate.Length -ge 248){throw 'The recovery output path is too long. Choose a shorter evidence destination; the original remains listed.'}
+    return $candidate
+}
+
 # ---------- what a path is ----------
 $script:TcDelUpdates=@(
     @('Windows Update','(?i)\\Windows\\(SoftwareDistribution|WinSxS|servicing|Installer\\\$PatchCache\$|CbsTemp|Logs\\CBS|SystemTemp\\.*\.(cab|msu|psf))\\|\\Windows\\Temp\\[0-9A-F-]{36}\\|\\\$WinREAgent\\|\\Windows\\System32\\DriverStore\\Temp'),
@@ -165,8 +184,8 @@ function Invoke-TcDeletedScan {
                 Recovered='';Method='';RecoveredFile='';SHA256='';Note=''}
             $want=($Collect -contains $cat[0]) -and -not $it.Directory
             if($want){
-                $safe=(($it.Path -replace '^[A-Za-z]:\\','') -replace '[:*?"<>|]','_')
-                $dest=Join-Path $rec $safe;[void](New-Item -ItemType Directory -Force -Path (Split-Path $dest -Parent))
+                try{$dest=Get-TcRecoveryDestination $rec $it.Path;[void](New-Item -ItemType Directory -Force -Path (Split-Path $dest -Parent) -ErrorAction Stop)}
+                catch{$row.Recovered='no';$row.Note=$_.Exception.Message;$files.Add([pscustomobject]$row);continue}
                 $done=$false
                 if($total -ge $maxTotal){$row.Note='Not recovered: the total limit ('+$MaxTotalMB+' MB) was reached'}
                 else{

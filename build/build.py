@@ -30,6 +30,12 @@ NUGET = {  # id, version, SHA-256 of the .nupkg
 }
 
 
+def mutable_app_path(relative):
+    """Portable user configuration is preserved separately from immutable program fingerprints."""
+    relative = relative.replace('\\', '/').lower()
+    return relative in ('settings.json', 'addons/tools.local.json') or relative.startswith('config/')
+
+
 def nuget(key):
     pid, ver, want = NUGET[key]
     dest = os.path.join(CACHE, key)
@@ -212,7 +218,7 @@ def main():
     for d, _, fs in os.walk(app):
         for f in fs:
             rel = os.path.relpath(os.path.join(d, f), app).replace(os.sep, '/')
-            if rel == 'PACKAGE-SHA256.json' or rel.startswith(('tools/Forensic-Bundle/', 'runtime/', 'platform/')) or rel.endswith('Windows-Forensic-Tools-Bundle.zip'):
+            if rel == 'PACKAGE-SHA256.json' or mutable_app_path(rel) or rel.startswith(('tools/Forensic-Bundle/', 'runtime/', 'platform/')) or rel.endswith('Windows-Forensic-Tools-Bundle.zip'):
                 continue
             pk[rel] = sha(os.path.join(d, f))
     json.dump(dict(sorted(pk.items())), open(os.path.join(app, 'PACKAGE-SHA256.json'), 'w'), indent=2)

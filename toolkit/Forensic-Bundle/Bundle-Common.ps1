@@ -82,6 +82,11 @@ function Invoke-BundleProcess {
     $info.FileName=$Executable;$info.Arguments=($Arguments | ForEach-Object {Quote-BundleArgument $_}) -join ' '
     $info.WorkingDirectory=$WorkingDirectory;$info.UseShellExecute=$false;$info.CreateNoWindow=$true
     $info.RedirectStandardOutput=$true;$info.RedirectStandardError=$true
+    # Python CSV/text exporters otherwise inherit the Windows ANSI code page and can fail on valid Unicode.
+    $info.EnvironmentVariables['PYTHONUTF8']='1'
+    $info.EnvironmentVariables['PYTHONIOENCODING']='utf-8:backslashreplace'
+    $info.StandardOutputEncoding=New-Object Text.UTF8Encoding $false
+    $info.StandardErrorEncoding=New-Object Text.UTF8Encoding $false
     $info.EnvironmentVariables['DOTNET_CLI_TELEMETRY_OPTOUT']='1';$info.EnvironmentVariables['DOTNET_SKIP_FIRST_TIME_EXPERIENCE']='1'
     $info.EnvironmentVariables['DOTNET_MULTILEVEL_LOOKUP']='0';$info.EnvironmentVariables['DOTNET_ROOT']=(Join-Path $BundleRoot 'runtimes/dotnet')
     $info.EnvironmentVariables['PYTHONDONTWRITEBYTECODE']='1'

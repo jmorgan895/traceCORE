@@ -53,6 +53,25 @@ function Get-TcRptAmount {
 }
 function Format-TcRptMoney {param([double]$V) return ('$'+$V.ToString('#,##0.00',[Globalization.CultureInfo]::InvariantCulture))}
 
+function Get-TcRptOrder {
+    param($Record,$Zone)
+    try{
+        if([string](Get-TcRptP $Record 'Hold' '') -or [string](Get-TcRptP $Record 'Approximate' '') -match 'clock-change hour'){return [long]::MaxValue}
+        if([string]$Record.Utc){return ([datetimeoffset]::Parse([string]$Record.Utc,[Globalization.CultureInfo]::InvariantCulture,[Globalization.DateTimeStyles]::AssumeUniversal)).UtcDateTime.Ticks}
+        $local=[datetime]::SpecifyKind([datetime]::Parse([string]$Record.Start,[Globalization.CultureInfo]::InvariantCulture),[DateTimeKind]::Unspecified)
+        if($Zone.IsInvalidTime($local) -or $Zone.IsAmbiguousTime($local)){return [long]::MaxValue}
+        return [TimeZoneInfo]::ConvertTimeToUtc($local,$Zone).Ticks
+    }catch{return [long]::MaxValue}
+}
+
+function Format-TcRptWhen {
+    param([string]$Time,[string]$Precision)
+    if($Precision -in @('day','date only') -and $Time -match '^\d{4}-\d{2}-\d{2}'){return $Time.Substring(0,10)}
+    $dropSeconds=($Precision -eq 'minute' -or ($Precision -eq 'about' -and $Time -match ':00(?:\.0+)?(?:Z|[+-]\d{2}:\d{2})?$'))
+    if($dropSeconds -and $Time -match '^(\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}):\d{2}(?:\.\d+)?(.*)$'){return ($Matches[1]+$Matches[2])}
+    return $Time
+}
+
 # ---------------------------------------------------------------- gathering
 function Get-TcRptData {
     # everything the sections need, from the case and its matter (nothing is invented; every row names its source)
@@ -69,7 +88,8 @@ function Get-TcRptData {
     foreach($f in $findings){foreach($ref in (@(Get-TcRptList $f.For)+@(Get-TcRptList $f.Against))){if([string]$ref -like 'timeline:*'){$id=([string]$ref).Substring(9);if(-not $why.ContainsKey($id)){$why[$id]=('finding '+[string]$f.Id)}}}}
     foreach($mk in $leadMarks){foreach($id in @([string]$mk.Record,[string]$mk.By)){if($id -and -not $why.ContainsKey($id)){$why[$id]='linked lead'}}}
     $contra=@{};foreach($mk in $leadMarks){$contra[[string]$mk.Record]=@(@(Get-TcRptList $contra[[string]$mk.Record])+[pscustomobject]@{By=[string]$mk.By;Note=[string]$mk.Note})}
-    $chron=@($why.Keys | Where-Object {$byId.ContainsKey($_)} | ForEach-Object {$byId[$_]} | Sort-Object @{e={if([string]$_.Utc){[string]$_.Utc}else{[string]$_.Start}}},@{e={[string]$_.RecordId}})
+    $reportZone=Get-RcTz $M
+    $chron=@($why.Keys | Where-Object {$byId.ContainsKey($_)} | ForEach-Object {$byId[$_]} | Sort-Object @{e={Get-TcRptOrder $_ $reportZone}},@{e={[string]$_.Start}},@{e={[string]$_.RecordId}})
     # losses: the payment records the examiner chose (pinned, linked to a finding, marked), with an amount. A bank export
     # also holds payroll and fees: traceCORE does not decide which payments are losses.
     $loss=@();foreach($r in @($recs | Where-Object {[string]$_.Kind -eq 'Payment' -and $why.ContainsKey([string]$_.RecordId)})){$a=Get-TcRptAmount ([string]$r.Detail+' '+[string]$r.Action);if($null -eq $a){continue}
@@ -149,6 +169,74 @@ function Get-TcRptPlan {
 # ---------------------------------------------------------------- making the pack
 function Write-TcRptCsv {param($Rows,[string]$Path) if(@($Rows).Count){@($Rows) | Export-Csv -LiteralPath $Path -NoTypeInformation -Encoding UTF8}else{[IO.File]::WriteAllText($Path,"(none)`r`n")}}
 function Get-TcRptSourceName {param($Data,[string]$Code) $s=$Data.SourceBy[$Code];if($null -ne $s){return ([string]$s.Code+' '+[string]$s.Description)};return $Code}
+
+function Add-TcRptChronology {
+    # Six-column, source-linked output. Split long rows at line boundaries; repeat headings on every page.
+    # Full RecordId is kept in chronology.csv; display IDs are deterministic prefixes, extended on collision.
+    param($D,$Rows)
+    $widths=@(53.0,101.0,72.0,89.0,242.0,151.0)
+    $headers=@('ID','TIME / PRECISION','RECORD','ADDRESS / NUMBER','WHAT THE RECORD SHOWS','SOURCE')
+    $head={
+        param([string]$Day,[bool]$Continued=$false)
+        Add-ReviewPdfPage $D 'Incident chronology' $D.Title
+        Add-PdfParagraph $D ($Day+$(if($Continued){' (continued)'}else{''})) 12 '#123047' $true 0 8
+        $x=42.0;Draw-PdfRectangle $D 42 $D.Y 708 30 '#123047'
+        for($col=0;$col -lt 6;$col++){
+            $top=$D.Y+5
+            foreach($line in @(Get-PdfLines $D $headers[$col] ($widths[$col]-12) 7.2 'Helvetica-Bold')){Draw-PdfText $D $line ($x+6) $top 7.2 '#FFFFFF' 'Helvetica-Bold';$top+=9}
+            $x+=$widths[$col]
+        };$D.Y+=30
+    }
+    $day='';$rowNo=0;$used=@{}
+    foreach($item in @($Rows)){
+        $date=$(if([string]$item.Time -match '^\d{4}-\d{2}-\d{2}'){([string]$item.Time).Substring(0,10)}else{'Date not resolved'})
+        if($date -ne $day){$day=$date;& $head $day}
+        $id=[string]$item.RecordId;$sha=[Security.Cryptography.SHA256]::Create()
+        try{$hex=([BitConverter]::ToString($sha.ComputeHash([Text.Encoding]::UTF8.GetBytes($id))) -replace '-','').ToLowerInvariant()}finally{$sha.Dispose()}
+        $length=8;$display='T-'+$hex.Substring(0,$length)
+        while($used.ContainsKey($display) -and $used[$display] -ne $id){if($length -ge 64){throw 'Chronology display ID collision; the report was not finalized.'};$length+=4;$display='T-'+$hex.Substring(0,$length)}
+        $used[$display]=$id
+        $when=Format-TcRptWhen ([string]$item.Time) ([string]$item.Precision)
+        if($item.PSObject.Properties['End'] -and $item.End -and [string]$item.End -ne [string]$item.Time){
+            $end=Format-TcRptWhen ([string]$item.End) ([string]$item.Precision)
+            $when+=' to '+$(if($item.Kind -eq 'Call' -and $item.Precision -eq 'minute'){'about '}else{''})+$end
+        }
+        $when+='; '+[string]$item.Precision
+        if([string](Get-TcRptP $item 'Hold' '')){$when+='; TIME NOT RESOLVED: '+[string]$item.Hold}
+        if([string](Get-TcRptP $item 'RecordedZone' '')){$when+='; source clock '+[string]$item.RecordedZone}
+        $approx=[string](Get-TcRptP $item 'Approximate' '')
+        if($approx -and $approx -notin @('no','false','0')){$when+='; '+$approx+' (approximate)'}
+        $detail=[string]$item.What
+        if($item.Detail){$detail+=$(if($detail){'. '}else{''})+[string]$item.Detail}
+        if($item.PSObject.Properties['Written'] -and $item.Written){$detail+=' | Statement written: '+[string]$item.Written}
+        if($item.ContradictedBy){$detail+=' | Contradicted by: '+[string]$item.ContradictedBy}
+        if($item.Note){$detail+=' | Examiner note: '+[string]$item.Note}
+        $source=[string]$item.Source+$(if($item.PSObject.Properties['SourceRef'] -and $item.SourceRef){'; locator '+[string]$item.SourceRef}else{'; locator not supplied'})+'; record '+$id
+        $cells=@($display,$when,[string]$item.Kind,[string](Get-TcRptP $item 'Address' ''),$detail,$source)
+        $lines=@();for($col=0;$col -lt 6;$col++){$lines+=,@(Get-PdfLines $D $cells[$col] ($widths[$col]-12) 7.5)}
+        $at=0;$max=0;foreach($set in $lines){if($set.Count -gt $max){$max=$set.Count}}
+        while($at -lt $max){
+            $room=[int][Math]::Floor(((Get-PdfPageHeight $D)-54-$D.Y-12)/10)
+            if($room -lt 2){& $head $day $true;continue}
+            $take=[Math]::Min($room,$max-$at);$height=12+10*$take;$x=42.0
+            $fill=$(if($item.Kind -like 'Statement*'){'#edf4fc'}elseif($item.ContradictedBy){'#fff4de'}elseif($rowNo % 2 -eq 0){'#f2f6f9'}else{'#ffffff'})
+            Draw-PdfRectangle $D 42 $D.Y 708 $height $fill
+            for($col=0;$col -lt 6;$col++){
+                $top=$D.Y+6
+                if($at -gt 0 -and $col -eq 0){foreach($part in @(Get-PdfLines $D ($display+' (cont.)') ($widths[$col]-12) 6)){Draw-PdfText $D $part ($x+6) $top 6 '#536677';$top+=8}}
+                else{
+                    $firstLine=$at
+                    if($at -gt 0 -and $col -ne 4 -and $at -ge $lines[$col].Count){$firstLine=0}
+                    for($lineNo=$firstLine;$lineNo -lt [Math]::Min($firstLine+$take,$lines[$col].Count);$lineNo++){
+                    Draw-PdfText $D $lines[$col][$lineNo] ($x+6) $top 7.5 '#123047';$top+=10
+                }}
+                $x+=$widths[$col]
+            }
+            $D.Y+=$height;$at+=$take
+            if($at -lt $max){& $head $day $true}
+        };$rowNo++
+    }
+}
 function New-TcReport {
     # A: Type, Sections (ids; default the type's), Redact (ids; default the type's), Summary (the examiner's own words, optional)
     param($C,$M,$A)
@@ -176,7 +264,8 @@ function New-TcReport {
             [pscustomobject]@{Time=[string]$r.Start;Utc=[string]$r.Utc;Precision=[string]$r.Precision;Kind=$(if([string]$r.Side -eq 'Statement'){'Statement (what a person said)'}else{[string]$r.Kind});What=(& $X ((@([string]$r.Action,[string]$r.Account,[string]$r.Address) | Where-Object {$_}) -join ' - '))
                 Detail=(& $X ([string]$r.Detail));Source=(Get-TcRptSourceName $data ([string]$r.SourceCode));Computer=(& $X ([string]$r.Computer));Why=[string]$data.Why[[string]$r.RecordId]
                 ContradictedBy=((@($cx | ForEach-Object {$b=$data.ById[$_.By];if($null -ne $b){[string]$b.Start+' '+(Get-TcRptSourceName $data ([string]$b.SourceCode))+$(if($_.Note -and $red -notcontains 'notes'){' ('+(& $X $_.Note)+')'}else{''})}}) -join '; '))
-                Note=$(if($red -contains 'notes'){''}else{& $X ([string](Get-TcRptP $data.Marks[[string]$r.RecordId] 'Note' ''))});RecordId=[string]$r.RecordId}})
+                Note=$(if($red -contains 'notes'){''}else{& $X ([string](Get-TcRptP $data.Marks[[string]$r.RecordId] 'Note' ''))});RecordId=[string]$r.RecordId
+                End=[string](Get-TcRptP $r 'End' '');Address=(& $X ([string]$r.Address));SourceRef=(& $X ([string](Get-TcRptP $r 'SourceRef' '')));Written=[string](Get-TcRptP $r 'Written' '');Approximate=[string](Get-TcRptP $r 'Approximate' '');Hold=(& $X ([string](Get-TcRptP $r 'Hold' '')));RecordedZone=[string](Get-TcRptP $r 'RecordedZone' '')}})
         $finds=@($data.Findings | ForEach-Object {[pscustomobject]@{Id=[string]$_.Id;Status=[string]$_.Status;Statement=(& $X ([string]$_.Statement));Why=(& $X ([string]$_.Why));OtherExplanations=(& $X ([string]$_.Alt));RecordsFor=@(Get-TcRptList $_.For).Count;RecordsAgainst=@(Get-TcRptList $_.Against).Count}})
         $losses=@($data.Losses | Sort-Object {[string]$_.Rec.Start} | ForEach-Object {[pscustomobject]@{Date=([string]$_.Rec.Start).Substring(0,[math]::Min(10,([string]$_.Rec.Start).Length));What=(& $X ([string]$_.Rec.Action));Amount=(Format-TcRptMoney $_.Amount);Reference=[string]$_.Ref;Source=(Get-TcRptSourceName $data ([string]$_.Rec.SourceCode));Detail=(& $X ([string]$_.Rec.Detail))}})
         $lossSum=0.0;foreach($g in @($data.Losses | Group-Object {if($_.Ref){$_.Ref}else{[string]$_.Rec.RecordId}})){$lossSum+=(@($g.Group | ForEach-Object {$_.Amount}) | Measure-Object -Maximum).Maximum}
@@ -195,7 +284,10 @@ function New-TcReport {
             [pscustomobject]@{Item='Packages';Value='Not signed in 7.5. The custody entry "Report made" in the case names this pack''s manifest SHA-256.'})
         foreach($aq in $data.Acq){$coll+=[pscustomobject]@{Item=('Acquisition '+[string]$aq.Id);Value=(& $X ([string]$aq.Kind+' on '+[string]$aq.Computer+' by '+[string]$aq.Operator+'; '+[string](Get-TcRptP $aq 'Method' '')))}}
         # --- files
-        if($secs -contains 'chronology'){Write-TcRptCsv $chron (Join-Path $tmp 'chronology.csv')}
+        if($secs -contains 'chronology'){
+            # Keep the existing CSV interface; extra layout metadata is only used in the PDF.
+            Write-TcRptCsv @($chron | Select-Object Time,Utc,Precision,Kind,What,Detail,Source,Computer,Why,ContradictedBy,Note,RecordId) (Join-Path $tmp 'chronology.csv')
+        }
         if($secs -contains 'findings'){Write-TcRptCsv $finds (Join-Path $tmp 'findings.csv')}
         if($secs -contains 'losses'){Write-TcRptCsv $losses (Join-Path $tmp 'losses.csv')}
         if($secs -contains 'unknowns'){Write-TcRptCsv $unk (Join-Path $tmp 'unknowns.csv')}
@@ -215,9 +307,15 @@ function New-TcReport {
         if(-not (Get-Command New-ReviewPdf -ErrorAction SilentlyContinue)){. (Join-Path $script:TcRptHere 'Pdf-Writer.ps1')}
         $null=. {  # the PDF writer reports where it drew each line; that is not wanted here
         $D=New-ReviewPdf (Join-Path $tmp 'report.pdf') ([string]$t.Name+' report: '+[string]$M.Name) (Join-Path $script:TcRptHere 'pdf-font-widths.json')
+        $D | Add-Member -NotePropertyName PageW -NotePropertyValue 792.0 -Force
+        $D | Add-Member -NotePropertyName PageH -NotePropertyValue 612.0 -Force
         $D.Brand=('TRACECORE / '+([string]$t.Name).ToUpperInvariant()+' REPORT / v'+$ver);$D.Continued=([string]$t.Name+' report (continued)')
         $D | Add-Member -NotePropertyName Footer -NotePropertyValue ('CONFIDENTIAL | '+[string]$t.Name+' report v'+$ver+' | Check it with verify-report.py; the manifest SHA-256 is in the case custody log.') -Force
         Add-ReviewPdfPage $D ([string]$M.Name+' - '+(& $X ([string]$C.Name))) ('Matter period '+[string](Get-TcRptP $M 'PeriodStart' '')+' to '+[string](Get-TcRptP $M 'PeriodEnd' '')+' - times in '+$zw+' time - made '+(Get-Date).ToString('d MMM yyyy HH:mm')+' by '+$who+' - traceCORE '+$app+$(if($defs){', definitions '+$defs}else{''}))
+        Add-PdfHeading $D 'Read this report with its evidence limits'
+        Add-PdfParagraph $D 'Only examiner-selected records appear in the chronology. Statements remain attributed; a correction or contradiction does not replace the original. Times retain the source precision and clock basis. Missing records are not proof an event did not happen. Each printed row names its full record ID, which is also in chronology.csv, and its source locator when supplied.' 9 '#536677'
+        foreach($gap in @($unk | Where-Object {$_.Area -eq 'Coverage'})){Add-PdfParagraph $D ($gap.Item+': '+$gap.Status+'. '+$gap.Detail) 8.5 '#8a5a00' $false 0 3}
+        if(-not @($unk | Where-Object {$_.Area -eq 'Coverage'}).Count){Add-PdfParagraph $D 'No source-retention gaps were supplied to this report. This is not a claim that every source or date is covered.' 8.5 '#536677'}
         foreach($s in $secs){
             switch($s){
                 'summary' {Add-PdfHeading $D 'Summary'
@@ -228,10 +326,9 @@ function New-TcReport {
                     if(-not $losses.Count){Add-PdfParagraph $D 'No payments were chosen as losses (pinned in the timeline or linked to a finding).'}
                     foreach($l in $losses){Add-PdfParagraph $D ($l.Date+'  '+$l.What+'  '+$l.Amount+$(if($l.Reference){'  ref '+$l.Reference}else{''})+'  ('+$l.Source+')') 9 '#123047' $false 0 3}
                     if($losses.Count){Add-PdfParagraph $D ('Total by reference: '+(Format-TcRptMoney $lossSum)+'. The same payment recorded in two sources is counted once. Amounts are as the records show them; recoveries are not deducted.') 9 '#536677' $false 0 6}}
-                'chronology' {Add-PdfHeading $D ('Incident chronology ('+$chron.Count+')')
-                    if(-not $chron.Count){Add-PdfParagraph $D 'No records were pinned, linked to findings or marked in Linked leads.'}
-                    foreach($r in $chron){Add-PdfParagraph $D ($r.Time.Substring(0,[math]::Min(16,$r.Time.Length))+'  '+$r.Kind+': '+$r.What+$(if($r.Detail){' - '+$(if($r.Detail.Length -gt 220){$r.Detail.Substring(0,220)+'...'}else{$r.Detail})}else{''})) 9 '#123047' $false 0 1
-                        Add-PdfParagraph $D ('Source: '+$r.Source+$(if($r.Precision -and $r.Precision -ne 'second'){'; time '+$r.Precision}else{''})+$(if($r.ContradictedBy){'; CONTRADICTED BY '+$r.ContradictedBy}else{''})+$(if($r.Note){'; note: '+$r.Note}else{''})) 8 $(if($r.ContradictedBy){'#8a5a00'}else{'#536677'}) $false 12 5}}
+                'chronology' {
+                    if(-not $chron.Count){Add-PdfHeading $D 'Incident chronology';Add-PdfParagraph $D 'No records were pinned, linked to findings or marked in Linked leads.'}
+                    else{Add-TcRptChronology $D $chron}}
                 'affected' {Add-PdfHeading $D 'Affected systems and accounts'
                     foreach($af in $aff){Add-PdfParagraph $D ($af.Case+' ('+$af.Kind+$(if($af.Computer){', '+$af.Computer}else{''})+$(if($af.Mailbox){', '+$af.Mailbox}else{''})+'): '+$af.Runs+' collection(s)') 9 '#123047' $false 0 3}}
                 'findings' {Add-PdfHeading $D 'Findings'

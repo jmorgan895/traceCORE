@@ -1,4 +1,4 @@
-# v4.5 RSA authenticator review glue. Dot-sourced by Review-RemoteAccess.ps1 (same pattern as V3-*.ps1 / V4-*.ps1).
+﻿# v4.5 RSA authenticator review glue. Dot-sourced by Review-RemoteAccess.ps1 (same pattern as V3-*.ps1 / V4-*.ps1).
 # Uses the v4 bank comparison (power, network, sign-ins) plus RSA-specific evidence (SRUM minute-level app use,
 # Prefetch, app logs, notifications) to rate how this computer's RSA SecurID app was used for each bank sign-in.
 
@@ -22,12 +22,12 @@ function Invoke-V45Rsa {
         $r=Invoke-RsaEvidence -KitRoot (Join-Path $ToolRoot 'addons') -OutputRoot $Folder -Bank @($raw.Bank) -CorrelationRows @($raw.Results) -Timeline @($raw.Timeline) -Start ([datetime]$raw.WindowStart) -End ([datetime]$raw.WindowEnd) -NoHostChanges:$noHost
         $result | Add-Member NoteProperty Prefetch @($r.Prefetch) -Force; $result | Add-Member NoteProperty UserAssist @($r.UserAssist) -Force
         $result.Status='Collected';$result.Summary=$r.Summary;$result.Ratings=@($r.Ratings);$result.Questions=@($r.Questions);$result.Bursts=@($r.Bursts);$result.Installs=@($r.Installs);$result.Validation=$r.Validation;$result.RsaRuns=@($r.RsaRuns)
-        # Browser history coverage (cleared history is itself evidence).
-        $hc=@($raw.HistoryCoverage | Where-Object {$_.Assessment -like 'HISTORY CLEARED*'})
+        # Retention boundaries are not proof of deletion or a deletion time.
+        $hc=@($raw.HistoryCoverage | Where-Object {$_.Assessment -match '^(HISTORY CLEARED|RETENTION BOUNDARY)'})
         if(@($raw.HistoryCoverage).Count){
-            $result.Questions=@($result.Questions)+@([pscustomobject]@{Id='Q9';Question='Was this computer''s web-browser history deleted during the review period?'
-                Rating=$(if($hc.Count){'LIKELY'}else{'UNLIKELY'})
-                Answer=$(if($hc.Count){(@($hc | ForEach-Object {$_.Browser+' ('+$_.User+'): history starts '+$_.FirstVisitLocal+'; everything before was deleted'}) -join '. ')+'.'+$(if(@($raw.ClearDialog | Where-Object {$_.TimeRangeLastChosen -eq 'ALL TIME'}).Count){' The "Clear browsing data" window was last used with time range ALL TIME.'}else{''})+$(if(@($raw.Recovered).Count){' An older copy of the history was RECOVERED from a Windows shadow copy (see recovered-history-from-shadow-copies.csv).'}else{' No older copy was found in Windows shadow copies.'})+' Pages recovered from other browser files: pages-from-other-browser-files.csv.'}else{'Each browser''s history reaches back to the start of the review period.'});Label=''})
+            $result.Questions=@($result.Questions)+@([pscustomobject]@{Id='Q9';Question='What can the retained browser history establish about earlier activity?'
+                Rating='UNDETERMINED'
+                Answer='The earliest retained visits are coverage boundaries, not deletion events. Database sequence IDs, saved Clear browsing data choices and older copies can add context but do not establish intent or the exact deletion time. Review HistoryCoverage and recovered-history-from-shadow-copies.csv.';Label=''})
         }
         $result.KeyTimeline=@(Get-V45KeyTimeline $raw $r)
         Save-ReviewCsv @($result.KeyTimeline) (Join-Path $Folder 'rsa-authenticator-v4.5\key-timeline-flagged-days.csv') @('TimeLocal','What','Detail','Rating')
@@ -68,7 +68,7 @@ function Get-V45KeyTimeline {
                 $what=$(if($x.State -eq 'NET-UP'){'Connected to network'}else{'Disconnected from network'});$det=$n+$(if($m.Count){' = '+$m[0].Location+' ('+$m[0].PublicIP+')'}else{''})
             } elseif($x.Category -eq 'USER' -and $x.State -eq 'USER-ACTIVE'){ $what='Windows sign-in / unlock';$det=[string]$x.Detail }
             elseif($x.Category -eq 'REMOTE'){ $what='REMOTE ACCESS RECORD';$det=([string]$x.State+' '+[string]$x.Detail);if($det.Length -gt 120){$det=$det.Substring(0,120)} }
-            elseif($x.Category -eq 'BROWSER' -and $x.State -eq 'HISTORY-CLEARED'){ $what='BROWSER HISTORY CLEARED (first entry kept)';$det=[string]$x.Detail }
+            elseif($x.Category -eq 'BROWSER' -and $x.State -in @('HISTORY-CLEARED','HISTORY-BOUNDARY')){ $what='BROWSER HISTORY BOUNDARY (earliest retained entry)';$det=[string]$x.Detail }
             elseif($x.Category -eq 'EXTIP'){ $what='Computer''s own internet address recorded';$det=[string]$x.Detail }
             else{continue}
             $k=$what+'|'+$det
@@ -95,15 +95,11 @@ function Get-V45BottomLine {
     $q=@{};foreach($x in @($R.Questions)){$q[$x.Id]=$x}
     if(-not $q.ContainsKey('Q2') -and -not $q.ContainsKey('Q3')){return 'No sessions in the bank log are labelled ATTACKER or SUSPECT, so no attacker-specific rating was made. Each sign-in is still rated in the technical section.'}
     $dev=$(if($q.ContainsKey('Q2')){$q['Q2'].Rating}else{'UNDETERMINED'});$code=$(if($q.ContainsKey('Q3')){$q['Q3'].Rating}else{'UNDETERMINED'})
-    $remote=$(if($q.ContainsKey('Q4')){$q['Q4'].Rating}else{'UNDETERMINED'})
-    $s=''
-    if($dev -in @('NOT POSSIBLE','IMPOSSIBLE')){$s='This computer was NOT the device the attacker used to sign in to the bank (its own records show it was asleep or on a different internet connection at those minutes). '}
-    elseif($dev -eq 'LIKELY'){$s='This computer''s records are consistent with it being used for at least one attacker sign-in. '}
-    else{$s='Whether this computer was the attacker''s device could not be settled from its records. '}
-    if($code -eq 'LIKELY'){$s+='However, the security codes the attacker needed most likely came from the RSA app on this computer: the app was opened and clicked on this computer in the same minutes the attacker''s code was accepted. '}
-    elseif($code -eq 'POSSIBLE'){$s+='The RSA app on this computer was on screen around the attacker''s code sign-ins, so it is possible the codes came from it. '}
-    elseif($code -in @('UNLIKELY','NOT POSSIBLE','IMPOSSIBLE')){$s+='The records do not show the RSA app on this computer being used when the attacker''s codes were accepted ('+$code+'). '}
-    if($code -eq 'LIKELY' -and $remote -eq 'UNLIKELY'){$s+='No remote control of the computer was recorded at those times, which points to the code being read, copied or passed on by someone at the computer (for example during a phone call or into a fake page or message) rather than taken by malware or remote access.'}
+    $s='Retained bank, device and app records do not establish who supplied a security code or operated a bank session. '
+    if($code -in @('LIKELY','POSSIBLE')){$s+='App activity or hourly usage may be associated in time; it does not show the code displayed or disclosed. '}
+    else{$s+='No code source was established from the retained app records. '}
+    $s+='Missing remote-session records do not exclude remote access. Review source coverage, clock precision, original bank records and alternative explanations.'
+
     return $s.Trim()
 }
 
@@ -182,6 +178,7 @@ function Add-V45ExecutivePdfSection {
     if(-not $M.PSObject.Properties['RsaReview'] -or $null -eq $M.RsaReview -or $M.RsaReview.Status -eq 'Not run'){return}
     $r=$M.RsaReview
     Add-ReviewPdfPage $D 'Plain-English answer: RSA authenticator and the bank sign-ins' $Subtitle
+    Add-PdfParagraph $D 'CONTEXT SOURCE: bank/app comparisons below use the bank-supplied record period and available app retention. They may extend beyond the selected incident dates in the page heading. Association, lack of input and missing remote records do not establish a code source.' 9 '#8a5a00'
     if($r.Status -ne 'Collected'){Add-PdfCallout $D 'RSA REVIEW DID NOT RUN' ([string]$r.Detail) '#A46A12' '#FFF4DE';return}
     Add-PdfCallout $D 'BOTTOM LINE' ([string]$r.BottomLine) '#123047' '#EAF1F7'
     foreach($q in @($r.Questions)){
@@ -196,7 +193,7 @@ function Add-V45ExecutivePdfSection {
         '2. Ask the computer''s user, without blame, what was happening at the exact minutes listed on the key-timeline page (phone calls, texts, pop-ups, "bank" or "IT" callers, codes read aloud or typed anywhere).',
         '3. Preserve the user''s mobile phone call log and messages for those minutes; check the user''s sent email and Teams chats for the same minutes.',
         '4. Have the bank re-issue the RSA token and reset the online-banking password; move the token to a device only the authorized user controls.',
-        '5. Keep this evidence package sealed for law enforcement; the technical pages and CSV files support every rating above.')){Add-PdfParagraph $D $t 9.2}
+        '5. Preserve the original evidence and verify finalization, hashes and custody records before sharing. Review limitations with the source records; this PDF does not certify that a package was completed.')){Add-PdfParagraph $D $t 9.2}
 }
 
 function Add-V45TechPdfSection {

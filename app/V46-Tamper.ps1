@@ -77,10 +77,10 @@ function Add-V46ExecutivePdfSection {
     param($D,$M,[string]$Subtitle)
     if(-not $M.PSObject.Properties['TamperReview'] -or $null -eq $M.TamperReview -or $M.TamperReview.Status -eq 'Not run'){return}
     $t=$M.TamperReview
-    Add-ReviewPdfPage $D 'Signs of tampering: missing logs and disabled security software' $Subtitle
+    Add-ReviewPdfPage $D 'Log coverage and security settings requiring review' $Subtitle
     if($t.Status -ne 'Collected'){Add-PdfCallout $D 'TAMPER REVIEW DID NOT RUN' ([string]$t.Detail) '#A46A12' '#FFF4DE';return}
     $likely=@($t.Findings | Where-Object {$_.Rating -eq 'LIKELY'}).Count;$poss=@($t.Findings | Where-Object {$_.Rating -eq 'POSSIBLE'}).Count
-    Add-PdfCallout $D $(if($likely){'SIGNS OF TAMPERING FOUND'}elseif($poss){'ITEMS TO REVIEW'}else{'NO SIGN OF TAMPERING FOUND'}) ("$likely likely and $poss possible signs that logs were removed, records are missing, clean-up tools were used, or security software was turned off, blocked or failing. A rating describes what the computer's own records show; each item has its date and time below.") $(if($likely){'#B94D4D'}elseif($poss){'#A46A12'}else{'#007F83'}) $(if($likely){'#FDF1F0'}else{'#FFF4DE'})
+    Add-PdfCallout $D $(if($likely){'RECORDS AND SETTINGS REQUIRING REVIEW'}elseif($poss){'ITEMS TO REVIEW'}else{'NO SUPPORTED TAMPERING CONCLUSION'}) ("$likely likely and $poss possible records/settings requiring review. Missing coverage, disabled settings and program names do not by themselves establish malicious tampering. Context-only findings remain in the full CSV; the table shows the items with supporting records or settings.") $(if($likely){'#B94D4D'}elseif($poss){'#A46A12'}else{'#536677'}) $(if($likely){'#FDF1F0'}else{'#FFF4DE'})
     foreach($q in @($t.Questions)){Add-V45Rating $D ([string]$q.Rating) ([string]$q.Question) ([string]$q.Answer)}
     $rows=@($t.Findings | Where-Object {$_.Rating -in @('LIKELY','POSSIBLE')} | Sort-Object @{e={if($_.Rating -eq 'LIKELY'){0}else{1}}},TimeLocal | Select-Object -First 60)
     if($rows.Count){Add-PdfHeading $D 'Each item, by date and time';Add-V46FindingTable $D @($rows | Sort-Object @{e={if($_.TimeLocal -match '^\d'){$_.TimeLocal}else{'0'}}})}

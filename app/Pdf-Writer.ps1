@@ -34,17 +34,17 @@ function Draw-PdfText {
 function Add-ReviewPdfPage {
     param($D,[string]$Heading,[string]$Subtitle='Executive evidence review')
     $D.Commands=New-Object Text.StringBuilder;$D.Pages.Add($D.Commands);$D.PageNumber++
-    Draw-PdfRectangle $D 0 0 612 92 '#123047'
+    Draw-PdfRectangle $D 0 0 (Get-PdfPageWidth $D) 92 '#123047'
     Draw-PdfText $D ([string]$D.Brand) 42 19 8.5 '#72D6CE' 'Helvetica-Bold'
     $title=Convert-PdfText $Heading;$size=21.0
-    while ((Get-PdfWidth $D $title $size 'Helvetica-Bold') -gt 528 -and $size -gt 14) {$size--}
+    while ((Get-PdfWidth $D $title $size 'Helvetica-Bold') -gt ((Get-PdfPageWidth $D)-84) -and $size -gt 14) {$size--}
     Draw-PdfText $D $title 42 39 $size '#FFFFFF' 'Helvetica-Bold'
-    $subtitleLines=@(Get-PdfLines $D $Subtitle 528 8.0)
+    $subtitleLines=@(Get-PdfLines $D $Subtitle ((Get-PdfPageWidth $D)-84) 8.0)
     $subtitleTop=67
     foreach($sub in @($subtitleLines | Select-Object -First 2)){Draw-PdfText $D $sub 42 $subtitleTop 8.0 '#D8E5EE';$subtitleTop+=11}
     $foot='CONFIDENTIAL | Local evidence. Historical and current findings are separated.';if($D.PSObject.Properties['Footer'] -and $D.Footer){$foot=[string]$D.Footer}
-    Draw-PdfText $D $foot 42 765 7.5 '#536677'
-    Draw-PdfText $D ([string]$D.PageNumber) 558 765 8 '#536677'
+    Draw-PdfText $D $foot 42 ((Get-PdfPageHeight $D)-27) 7.5 '#536677'
+    Draw-PdfText $D ([string]$D.PageNumber) ((Get-PdfPageWidth $D)-54) ((Get-PdfPageHeight $D)-27) 8 '#536677'
     $D.Y=112.0
 }
 function Get-PdfLines {
@@ -66,9 +66,9 @@ function Get-PdfLines {
 }
 function Add-PdfParagraph {
     param($D,[string]$Text,[double]$Size=10,[string]$Color='#123047',[bool]$Bold=$false,[double]$Indent=0,[double]$After=9)
-    $font=if($Bold){'Helvetica-Bold'}else{'Helvetica'};$width=528-$Indent
+    $font=if($Bold){'Helvetica-Bold'}else{'Helvetica'};$width=(Get-PdfPageWidth $D)-84-$Indent
     foreach($line in @(Get-PdfLines $D $Text $width $Size $font)) {
-        if ($D.Y+$Size*1.4 -gt 738) {Add-ReviewPdfPage $D $D.Continued $D.Title}
+        if ($D.Y+$Size*1.4 -gt ((Get-PdfPageHeight $D)-54)) {Add-ReviewPdfPage $D $D.Continued $D.Title}
         Draw-PdfText $D $line (42+$Indent) $D.Y $Size $Color $font
         $D.Bounds.Add([pscustomobject]@{Page=$D.PageNumber;Y=$D.Y;Width=(Get-PdfWidth $D $line $Size $font);Available=$width;Size=$Size})
         $D.Y+=$Size*1.4
@@ -77,15 +77,15 @@ function Add-PdfParagraph {
 }
 function Add-PdfHeading {
     param($D,[string]$Text)
-    if ($D.Y+52 -gt 738) {Add-ReviewPdfPage $D $D.Continued $D.Title}
+    if ($D.Y+52 -gt ((Get-PdfPageHeight $D)-54)) {Add-ReviewPdfPage $D $D.Continued $D.Title}
     $D.Y+=8;Add-PdfParagraph $D $Text 13 '#123047' $true 0 9
 }
 function Add-PdfCallout {
     param($D,[string]$Title,[string]$Text,[string]$Accent='#A46A12',[string]$Fill='#FFF4DE')
-    $titleLines=@(Get-PdfLines $D $Title 492 11 'Helvetica-Bold');$bodyLines=@(Get-PdfLines $D $Text 492 10)
+    $titleLines=@(Get-PdfLines $D $Title ((Get-PdfPageWidth $D)-120) 11 'Helvetica-Bold');$bodyLines=@(Get-PdfLines $D $Text ((Get-PdfPageWidth $D)-120) 10)
     $h=24+($titleLines.Count*15)+($bodyLines.Count*14)+8
-    if ($D.Y+$h -gt 738) {Add-ReviewPdfPage $D $D.Continued $D.Title}
-    Draw-PdfRectangle $D 42 $D.Y 528 $h $Fill;Draw-PdfRectangle $D 42 $D.Y 5 $h $Accent
+    if ($D.Y+$h -gt ((Get-PdfPageHeight $D)-54)) {Add-ReviewPdfPage $D $D.Continued $D.Title}
+    Draw-PdfRectangle $D 42 $D.Y ((Get-PdfPageWidth $D)-84) $h $Fill;Draw-PdfRectangle $D 42 $D.Y 5 $h $Accent
     $t=$D.Y+12
     foreach($l in $titleLines){Draw-PdfText $D $l 58 $t 11 $Accent 'Helvetica-Bold';$t+=15}
     $t+=4;foreach($l in $bodyLines){Draw-PdfText $D $l 58 $t 10 '#123047';$t+=14}
@@ -93,8 +93,8 @@ function Add-PdfCallout {
 }
 function Add-PdfMetrics {
     param($D,[object[]]$Items)
-    if ($D.Y+85 -gt 738) {Add-ReviewPdfPage $D $D.Continued $D.Title}
-    $n=$Items.Count;$w=(528-8*($n-1))/$n
+    if ($D.Y+85 -gt ((Get-PdfPageHeight $D)-54)) {Add-ReviewPdfPage $D $D.Continued $D.Title}
+    $n=$Items.Count;$w=((Get-PdfPageWidth $D)-84-8*($n-1))/$n
     for($i=0;$i -lt $n;$i++) {
         $x=42+$i*($w+8);$item=$Items[$i];Draw-PdfRectangle $D $x $D.Y $w 76 '#F2F6F9'
         $size=24.0;while((Get-PdfWidth $D ([string]$item.Value) $size 'Helvetica-Bold') -gt $w-20 -and $size -gt 10){$size--}
@@ -105,7 +105,7 @@ function Add-PdfMetrics {
 }
 function Add-PdfBar {
     param($D,[string]$Label,[int]$Value,[int]$Max,[string]$Color='#007F83')
-    if ($D.Y+31 -gt 738){Add-ReviewPdfPage $D $D.Continued $D.Title}
+    if ($D.Y+31 -gt ((Get-PdfPageHeight $D)-54)){Add-ReviewPdfPage $D $D.Continued $D.Title}
     Draw-PdfText $D $Label 42 $D.Y 9
     $ratio=if($Max -gt 0){[math]::Min(1.0,$Value/[double]$Max)}else{0}
     Draw-PdfRectangle $D 255 ($D.Y+1) 260 11 '#E6EDF2'

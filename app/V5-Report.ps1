@@ -47,7 +47,8 @@ function Get-V5CombinedTimeline {
             $rows.Add([pscustomobject]@{Time=$x.Time;HasTime=$ht;Source=[string]$x.Source;What=[string]$x.What;Detail=[string]$x.Detail;Note='';Flag=[string]$x.Flag})
         }
     }
-    $keep=@($rows | Where-Object {$null -eq $start -or (($_.Time -ge $start.Date) -and ($_.Time -lt $end.Date.AddDays(1)))})
+    # Respect the exact half-open selection. Raw context remains in the source module outputs.
+    $keep=@($rows | Where-Object {$null -eq $start -or (($_.Time -ge $start) -and ($_.Time -lt $end))})
     return @($keep | Sort-Object Time,@{e={switch -Wildcard ($_.Source){'STATEMENT*'{0}'BANK*'{1}default{2}}}})
 }
 
@@ -176,7 +177,7 @@ function Add-V5AppendixPdfSection {
         @('Appendix C','Technical-Report.html','Full event-by-event collector view (opens in a browser).'),
         @('Timeline','Case-Timeline CSV','Every combined-timeline row; opens in Excel.'),
         @('Evidence','Evidence folder + Evidence-Package ZIP','All original copies, tool outputs and SHA-256 hash lists. forensic-v5\ holds the version 5 toolkit output; malwarebytes-v5.2\ the Malwarebytes logs, scan history and detections.'),
-        @('Custody','Chain-of-Custody.txt','Who collected what, when, and the hash of the sealed package, with a transfer log to sign.')
+        @('Custody','Chain-of-Custody.txt','Written during finalization if successful: who collected what, when, report and package hashes, and a transfer log. Check result.json and packing-log.txt; this PDF is made before finalization and does not certify it succeeded.')
     )
     foreach($a in $list){Add-PdfParagraph $D ($a[0]+'  -  '+$a[1]) 10 '#123047' $true 0 2;Add-PdfParagraph $D $a[2] 9 '#536677' $false 14 8}
 }

@@ -10,6 +10,17 @@ Explain the basis for findings, supporting and opposing records, statements, gap
 
 ## Read and check a report
 
+New report versions use landscape pages with a six-column, date-grouped chronology.
+Stable display IDs, full record IDs, source locators, precise times and attributed
+statements stay visible. Long explanations continue across repeated table headings.
+Coverage limits appear before the chronology; the underlying CSV columns and five
+audience choices are unchanged.
+
+![Actual synthetic report output: landscape chronology with time precision, attributed statements and source locators](../../screenshot-landscape-chronology.png)
+
+[Read the layout and evidence limits](reading-a-report.md#landscape-chronology-and-source-precision).
+This is real-engine output from synthetic inputs, not a field collection or a released binary.
+
 - [Five recipients and report controls](reading-a-report.md)
 - [Captioned tour with transcript](demo.md)
 - [Independent checks and source-case anchoring](custody-and-hashes.md)

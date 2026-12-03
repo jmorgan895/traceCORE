@@ -10,6 +10,11 @@ Live response changes volatile state and may create operating-system logs or cac
 
 Standard Windows offline collection excludes SAM/SECURITY hives and supporting files. Its optional browser-history collection excludes the Web Data autofill database. New runs record the scope in the existing results and custody text; historical runs retain their original record. Read the [offline scope and software-test limits](offline-examination.md#standard-collection-scope) before choosing evidence sources.
 
+Standard live Windows browser acquisition also excludes reusable authentication,
+cookie, autofill, key and session stores and their sidecars before copying them.
+Ordinary browser history remains eligible. These scope exclusions do not remove
+such files from a historical archive or make remaining evidence nonsensitive.
+
 ## Read the source-specific guides
 
 - [Windows, Mac and Linux collection](incident-trace.md)

@@ -24,6 +24,33 @@ Choose **Make report** after review. Each report gets a new version; earlier ver
 
 ![A new examiner report in the case list, verified against 14 listed files](../../screenshot-h5-report-list.png)
 
+## Landscape chronology and source precision
+
+New versions use landscape Letter pages and six columns: ID, time/precision,
+record type, address/number, explanation and source. Date chapters and repeated
+headings keep long rows readable. Explanations are wrapped and continued rather
+than silently shortened. Earlier report versions stay as they were made.
+
+![Actual landscape PDF output from eight source-derived synthetic records and four imported exhibits](../../screenshot-landscape-chronology.png)
+
+This example was produced by the report engine from synthetic bank, phone and
+statement CSV files. Its pack passed file, four-exhibit, original-import and
+source-case custody-anchor checks. Display IDs are deterministic short forms;
+the source column and unchanged chronology CSV keep each full record ID.
+
+Keep the source's precision: seconds where recorded, minutes without invented
+seconds, dates without an invented midnight, and approximate call ends for
+whole-minute lengths. Statements show their event estimate and written date.
+An original estimate and a later correction stay attributed. A contradiction
+or examiner note does not become an independently observed event.
+
+Coverage limits precede the chronology. Missing browser, network or remote logs
+do not prove that no event occurred. A different network, nearby app input or an
+earliest retained visit does not alone establish device identity, a supplied
+authentication code or deleted history. These checks are synthetic software
+evidence; Windows acquisition, frozen third-party parser behavior and physical
+media testing remain separate requirements.
+
 ## Check the files and the source-case anchor
 
 Open the report in the source case. Read each check separately:

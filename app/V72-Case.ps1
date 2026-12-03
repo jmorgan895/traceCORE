@@ -1,4 +1,4 @@
-# traceCORE - cases and the shared record model (stage 1 of the evidence timeline workflow).
+﻿# traceCORE - cases and the shared record model (stage 1 of the evidence timeline workflow).
 # A case folder holds everything for one matter: settings (case.json), the sources register (sources.json),
 # copies of every imported file, labels for known IPs/numbers, every record (imported or collected) in ONE model,
 # and later the drafted rows, the review log and published versions. Every record carries its source code and
@@ -434,7 +434,7 @@ function ConvertFrom-RcDeletedFiles {
     return $out.ToArray()
 }
 
-$script:RcKeyKinds=@('Sign-in','Unlock','Lock','Sign-out','Remote sign-in','Remote session','Install','Service install','Lid open','Lid closed','Network join','Asleep','Start-up','Shut down','RSA app log','Browser history cleared','Security software','File deleted','System update')
+$script:RcKeyKinds=@('Sign-in','Unlock','Lock','Sign-out','Remote sign-in','Remote session','Install','Service install','Lid open','Lid closed','Network join','Asleep','Start-up','Shut down','RSA app log','Browser history boundary','Browser history cleared','Security software','File deleted','System update')
 function Test-RcKeyRecord {
     param($Rec)
     if($script:RcKeyKinds -contains [string]$Rec.Kind){return $true}
@@ -475,7 +475,7 @@ function ConvertFrom-RcComputerTimeline {
                 $kind=$(if($src -match '8001$'){'Wi-Fi connected'}else{'Wi-Fi disconnected'});$action=($kind+' "'+$ssid+'"')
                 if($NetMap.ContainsKey($ssid)){$addr=$NetMap[$ssid]}
             }
-            default {if([string]$e.State -eq 'HISTORY-CLEARED'){$kind='Browser history cleared';$action='Browser history shows earlier entries were cleared';$extra=$det}else{continue}}
+            default {if([string]$e.State -in @('HISTORY-CLEARED','HISTORY-BOUNDARY')){$kind='Browser history boundary';$action='Earliest retained browser entry; deletion is not established';$extra=$det}else{continue}}
         }
         if(-not $kind){continue}
         $r=New-RcRecord;$r.Side='Computer';$r.Kind=$kind;$r.RecordLabel='Laptop';$r.Start=([string]$e.TimeLocal);$r.Precision='second'

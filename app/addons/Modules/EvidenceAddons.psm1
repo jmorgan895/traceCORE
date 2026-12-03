@@ -22,8 +22,8 @@
    - No network access. No Install-Module. Windows PowerShell 5.1 compatible.
    - Writes ONLY under -OutputRoot (the flash drive). Changes made to the host are logged in RunLog.txt
      (shadow copy create/delete, temporary hive load, Sysinternals EULA registry key).
-   - Never decrypts or extracts saved passwords. Credential databases are copied as-is (encrypted) for
-     examiner use only and are flagged as sensitive in the manifest.
+   - Never decrypts or extracts saved passwords. Reusable browser credential, cookie and autofill
+     stores are excluded before reading, including supporting database files.
 
 .EXAMPLE
   Import-Module E:\Scanner\Modules\EvidenceAddons.psm1 -Force
@@ -121,7 +121,9 @@ function Export-Rows {
     $dir = Get-OutDir $Folder
     $path = Join-Path $dir $File
     if ($null -eq $Rows) { $Rows = @() }
-    @($Rows) | Export-Csv -LiteralPath $path -NoTypeInformation -Encoding UTF8
+    $arr=@($Rows | Where-Object {$null -ne $_})
+    if($arr.Count){$arr | Export-Csv -LiteralPath $path -NoTypeInformation -Encoding UTF8 -ErrorAction Stop}
+    else{Set-Content -LiteralPath $path -Value '"(no rows)"' -Encoding UTF8 -ErrorAction Stop}
     return $path
 }
 
@@ -244,6 +246,7 @@ function Resolve-ReadPath([string]$LivePath) {
 
 function Copy-Artifact {
     param([string]$LivePath, [string]$DestFolder)
+    if(Test-AddonSecretStore $LivePath){Write-AddonLog ('Excluded by standard scope: '+$LivePath) 'INFO';return}
     $src = Resolve-ReadPath $LivePath
     if (-not (Test-Path -LiteralPath $src)) { return }
     $rel = $LivePath -replace '^[A-Za-z]:\\', ''
@@ -251,6 +254,19 @@ function Copy-Artifact {
     New-Item -ItemType Directory -Force -Path (Split-Path $dest -Parent) | Out-Null
     try { Copy-Item -LiteralPath $src -Destination $dest -Force -ErrorAction Stop }
     catch { Write-AddonLog "Copy failed $LivePath : $($_.Exception.Message)" 'WARN' }
+}
+
+function Test-AddonSecretStore {
+    param([string]$Path)
+    $name=($Path -replace '\\','/').Split('/')[-1]
+    return $name -match '^(?i:Cookies|Login Data(?: For Account)?|(?:Account )?Web Data|Local State|cookies\.sqlite|logins\.json|key[34]\.db|formhistory\.sqlite|sessionstore\.jsonlz4)(?:[-.](?:wal|shm|journal|bak|backup|log).*)?$'
+}
+
+function Test-ScreenConnectClientFile {
+    param($File)
+    if($null -eq $File -or $File.PSIsContainer){return $false}
+    if(($File.Attributes -band [IO.FileAttributes]::ReparsePoint) -ne 0){return $false}
+    return [string]$File.Name -match '^(?i:ScreenConnect.*|ConnectWiseControl.*|.+\.ClientSetup)\.exe$'
 }
 
 # ----------------------------------------------------------------------------------------------
@@ -304,15 +320,21 @@ function Get-ScreenConnectAudit {
     }
 
     # B) Per-user ClickOnce / portable clients (no service; common in social-engineering attacks)
+    $seenClientPaths=@{}
     foreach ($p in Get-UserProfiles) {
         $roots = @( (Join-Path $p.Path 'AppData\Local\Apps\2.0'), (Join-Path $p.Path 'Downloads'), (Join-Path $p.Path 'AppData\Local\Temp') )
         foreach ($r in $roots) {
             if (-not (Test-Path -LiteralPath $r)) { continue }
-            Get-ChildItem -LiteralPath $r -Recurse -Force -ErrorAction SilentlyContinue -Include 'ScreenConnect*.exe','ConnectWiseControl*.exe','*.ClientSetup.exe' |
+            # Some Windows PowerShell enumeration paths do not enforce Include. Always qualify each result.
+            Get-ChildItem -LiteralPath $r -Recurse -File -Force -ErrorAction SilentlyContinue |
+            Where-Object {Test-ScreenConnectClientFile $_} |
             ForEach-Object {
+                $clientKey=[IO.Path]::GetFullPath($_.FullName).ToUpperInvariant()
+                if($seenClientPaths.ContainsKey($clientKey)){return}
+                $seenClientPaths[$clientKey]=$true
                 $rows += [pscustomobject]@{ Kind='UserFile'; Name=$_.Name; InstanceId=$null; RelayHost=$null; RelayPort=$null
                                             KeyThumbprint=$null; State=$null; StartMode=$null; Path=$_.FullName; Approved=$false }
-                Add-Finding 'HIGH' 'ScreenConnect' "Per-user ScreenConnect client found ($($p.Name))" 'Per-user/ClickOnce ScreenConnect clients are typical of attacker-sent "support" links. Confirm it belongs to your instance.' $_.FullName
+                Add-Finding 'MEDIUM' 'ScreenConnect' "Per-user remote-support client candidate ($($p.Name))" 'The file name matches a client pattern. Installation, instance ownership and use are not established by the name. Confirm its identity and whether it belongs to your approved instance.' $_.FullName
             }
         }
     }
@@ -648,9 +670,9 @@ $script:ChromiumBrowsers = @(
     @{ Name='Brave';  Rel='AppData\Local\BraveSoftware\Brave-Browser\User Data' }
     @{ Name='Opera';  Rel='AppData\Roaming\Opera Software\Opera Stable' }
 )
-# Files copied per Chromium profile. Login Data / Cookies are copied ENCRYPTED and never decrypted.
-$script:ChromiumFiles = @('History','History-journal','Network\Cookies','Cookies','Login Data','Web Data','Preferences','Secure Preferences','Shortcuts','Top Sites','Bookmarks','Favicons')
-$script:FirefoxFiles  = @('places.sqlite','cookies.sqlite','formhistory.sqlite','logins.json','key4.db','extensions.json','addons.json','prefs.js','sessionstore.jsonlz4','downloads.json')
+# History and metadata only. Authentication, autofill and session-content stores are not selected.
+$script:ChromiumFiles = @('History','History-journal','History-wal','History-shm','Preferences','Secure Preferences','Shortcuts','Top Sites','Bookmarks','Favicons')
+$script:FirefoxFiles  = @('places.sqlite','places.sqlite-wal','places.sqlite-shm','extensions.json','addons.json','prefs.js','downloads.json')
 
 function Get-BrowserArtifacts {
     $ext = @()
@@ -660,7 +682,6 @@ function Get-BrowserArtifacts {
             if (-not (Test-Path -LiteralPath $ud)) { continue }
             $profiles = @(Get-ChildItem -LiteralPath $ud -Directory -ErrorAction SilentlyContinue | Where-Object { $_.Name -match '^(Default|Profile \d+|Guest Profile)$' })
             if ($b.Name -eq 'Opera') { $profiles = @(Get-Item -LiteralPath $ud) }
-            Copy-Artifact (Join-Path $ud 'Local State') '06_Browsers'
             foreach ($pr in $profiles) {
                 foreach ($f in $script:ChromiumFiles) { Copy-Artifact (Join-Path $pr.FullName $f) '06_Browsers' }
                 $extRoot = Join-Path $pr.FullName 'Extensions'
@@ -694,7 +715,7 @@ function Get-BrowserArtifacts {
     }
     Set-Content -LiteralPath (Join-Path (Get-OutDir '06_Browsers') 'README_SENSITIVE.txt') -Encoding UTF8 -Value @(
         'This folder contains browser databases copied as-is.'
-        'Login Data, logins.json, key4.db and Cookies are ENCRYPTED credential/session stores. They were not decrypted.'
+        'Reusable authentication, cookie, autofill and session-content stores are excluded by standard scope, including database sidecars. No credential decryption is performed.'
         'Handle as sensitive evidence. Analyze offline with Hindsight / DB Browser for SQLite (History, Downloads, visits to banking domains).'
     )
 }

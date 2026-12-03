@@ -1,8 +1,8 @@
 [
   {
     "Path": "Bundle-Common.ps1",
-    "Bytes": 10974,
-    "SHA256": "35393CB0BE0263A93ABB6F13C6264D76124F137313469CFB7B06A0806DB6F547"
+    "Bytes": 11344,
+    "SHA256": "a7da6d6f8070a858c98ffe383474c4aae1f0f2d2556c932ba27a479abbb6ccf5"
   },
   {
     "Path": "Check-Bundle.ps1",

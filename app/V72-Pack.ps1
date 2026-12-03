@@ -16,6 +16,21 @@ function Get-TcDriveFormat {
     try{return [string](New-Object IO.DriveInfo ([IO.Path]::GetPathRoot([IO.Path]::GetFullPath($Path)))).DriveFormat}catch{return ''}
 }
 
+function Test-TcPackSourcePath {
+    param([string]$Root,[string]$Path)
+    $base=[IO.Path]::GetFullPath($Root).TrimEnd('\','/');$full=[IO.Path]::GetFullPath($Path)
+    $comparison=[StringComparison]::Ordinal
+    if([Environment]::OSVersion.Platform -eq [PlatformID]::Win32NT){$comparison=[StringComparison]::OrdinalIgnoreCase}
+    if(-not ($full.Equals($base,$comparison) -or $full.StartsWith($base+[IO.Path]::DirectorySeparatorChar,$comparison))){return $false}
+    $cursor=$full
+    while($cursor -and $cursor.Length -ge $base.Length){
+        $item=Get-Item -LiteralPath $cursor -Force -ErrorAction Stop
+        if(($item.Attributes -band [IO.FileAttributes]::ReparsePoint) -ne 0){return $false}
+        if($cursor.Equals($base,$comparison)){break};$cursor=Split-Path $cursor -Parent
+    }
+    return $true
+}
+
 function Add-TcEvidencePart {
     # CaseFolder: where the ZIPs and evidence-SHA256.csv go. EvidenceRoot: the run's evidence folder; paths inside
     # the ZIP are <evidence folder name>/<path below it>, so unpacking every part rebuilds the original folder.
@@ -27,12 +42,27 @@ function Add-TcEvidencePart {
     $root=[IO.Path]::GetFullPath($EvidenceRoot).TrimEnd('\','/')
     $leaf=Split-Path $root -Leaf
     $files=New-Object 'System.Collections.Generic.List[IO.FileInfo]'
-    foreach($p in @($Paths)){
+    $pathComparer=[StringComparer]::Ordinal
+    if([Environment]::OSVersion.Platform -eq [PlatformID]::Win32NT){$pathComparer=[StringComparer]::OrdinalIgnoreCase}
+    $seenFiles=New-Object 'System.Collections.Generic.HashSet[string]' $pathComparer
+    try{foreach($p in @($Paths)){
         if(-not $p){continue}
         $full=if([IO.Path]::IsPathRooted($p)){$p}else{Join-Path $root $p}
-        if(Test-Path -LiteralPath $full -PathType Container){foreach($f in @(Get-ChildItem -LiteralPath $full -Recurse -File -Force -ErrorAction SilentlyContinue)){$files.Add($f)}}
-        elseif(Test-Path -LiteralPath $full -PathType Leaf){$files.Add((Get-Item -LiteralPath $full -Force))}
-    }
+        if(-not (Test-TcPackSourcePath $root $full)){throw 'Evidence paths must remain below their root without redirected links.'}
+        $found=New-Object 'System.Collections.Generic.List[object]'
+        if(Test-Path -LiteralPath $full -PathType Container){
+            $folders=New-Object 'System.Collections.Generic.Stack[string]';$folders.Push($full)
+            while($folders.Count){foreach($entry in @(Get-ChildItem -LiteralPath $folders.Pop() -Force -ErrorAction Stop)){
+                if(($entry.Attributes -band [IO.FileAttributes]::ReparsePoint) -ne 0){throw 'Redirected evidence path encountered; no package was completed.'}
+                if($entry.PSIsContainer){$folders.Push($entry.FullName)}else{$found.Add($entry)}
+            }}
+        }
+        elseif(Test-Path -LiteralPath $full -PathType Leaf){$found=@(Get-Item -LiteralPath $full -Force -ErrorAction Stop)}
+        foreach($f in $found){
+            if(-not (Test-TcPackSourcePath $root $f.FullName)){throw 'Redirected evidence path encountered; no package was completed.'}
+            if($seenFiles.Add($f.FullName)){$files.Add($f)}
+        }
+    }}catch{$res.Error=$_.Exception.Message;return $res}
     if(-not $files.Count){return $res}
     # Step logs stay readable outside the ZIP (run-logs\), so Diagnostics can include them; they are also packed.
     $logNames=@('RunLog.txt','stage-errors.json','module-status.csv','collection.log','packing-log.txt','toolkit-integrity-problems.csv','toolkit-antivirus-detections.csv')
@@ -67,7 +97,7 @@ function Add-TcEvidencePart {
                             while(($r=$in.Read($buf,0,$buf.Length)) -gt 0){
                                 [void]$sha.TransformBlock($buf,0,$r,$null,0);$out.Write($buf,0,$r);$done+=$r
                                 # 7.2.1: a 1 GB file table used to show no movement at all while it compressed
-                                if($Step -and ((++$tick) % 64 -eq 0)){try{Set-CaseStepPercent $Step ([Math]::Min(80,80.0*$done/[Math]::Max(1,$res.Bytes))) ('Compressing '+$f.Name+': '+[math]::Round($done/1MB)+' of '+[math]::Round($res.Bytes/1MB)+' MB')}catch{}}
+                                if($Step -and ((++$tick) % 64 -eq 0)){try{Set-CaseStepPercent $Step ([Math]::Min(80,80.0*$done/[Math]::Max([long]1,[long]$res.Bytes))) ('Compressing '+$f.Name+': '+[math]::Round($done/1MB)+' of '+[math]::Round($res.Bytes/1MB)+' MB')}catch{}}
                             }
                         }finally{$out.Dispose()}
                     }finally{$in.Dispose()}
@@ -75,7 +105,7 @@ function Add-TcEvidencePart {
                     $h=([BitConverter]::ToString($sha.Hash) -replace '-','');$sha.Dispose()
                     $rows.Add([pscustomobject]@{Part=$Part;Zip=$res.Zip;Path=$name;Bytes=$f.Length;SHA256=$h;LastWriteUtc=$f.LastWriteTimeUtc.ToString('yyyy-MM-ddTHH:mm:ssZ')})
                     if($Step -and (Get-Command Set-CaseStepPercent -ErrorAction SilentlyContinue) -and ($k % 25 -eq 0 -or $f.Length -gt 100MB)){
-                        try{Set-CaseStepPercent $Step ([Math]::Min(80,80.0*$done/[Math]::Max(1,$res.Bytes))) ('Compressing '+$Part+': '+$k+' of '+$files.Count+' files, '+[math]::Round($done/1MB)+' of '+[math]::Round($res.Bytes/1MB)+' MB')}catch{}
+                        try{Set-CaseStepPercent $Step ([Math]::Min(80,80.0*$done/[Math]::Max([long]1,[long]$res.Bytes))) ('Compressing '+$Part+': '+$k+' of '+$files.Count+' files, '+[math]::Round($done/1MB)+' of '+[math]::Round($res.Bytes/1MB)+' MB')}catch{}
                     }
                 }
             }finally{$ar.Dispose()}
@@ -118,6 +148,7 @@ function Add-TcEvidencePart {
     }catch{
         if(Get-Command Write-RarError -ErrorAction SilentlyContinue){Write-RarError $_ ('Packing '+$Part) $true}
         $res.Error=$_.Exception.Message
+        $res.Verified=$false
         # A failed part leaves the loose files exactly as they were; the half-written ZIP is removed.
         try{if(Test-Path -LiteralPath $zip){Remove-Item -LiteralPath $zip -Force -ErrorAction SilentlyContinue}}catch{}
         $res.Zip=''
